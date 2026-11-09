@@ -42,3 +42,6 @@ nav button.on { color: var(--good); font-weight: 600; }
 td .act { margin: 0 0 0 .4rem; padding: .15rem .5rem; }
 td:first-child { white-space: nowrap; padding-right: .6rem; vertical-align: top; color: var(--muted); }
 td:last-child { text-align: left; } th:last-child { text-align: left; }
+
+/* The hidden attribute must win over display rules above (sign-in screen was showing over the app). */
+[hidden] { display: none !important; }
