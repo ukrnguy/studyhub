@@ -1,0 +1,38 @@
+:root {
+  --bg: #0e1116; --panel: #171b22; --line: #262c36; --text: #e8ebf0; --muted: #8b94a3;
+  --good: #4fd1a5; --warn: #f2c14e; --bad: #ef6a6a;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+h1 { font-size: 1.25rem; margin: 0; }
+h2 { font-size: 1rem; margin: 0 0 .25rem; }
+p { margin: 0; }
+.muted { color: var(--muted); font-size: .85rem; }
+button { font: inherit; color: inherit; border: 0; border-radius: 10px; padding: .7rem 1rem; cursor: pointer; }
+.primary { background: var(--good); color: #06231a; font-weight: 600; }
+.ghost { background: transparent; color: var(--muted); padding: .4rem .6rem; }
+
+.gate { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .9rem; padding: 2rem; text-align: center; }
+
+#app { min-height: 100%; display: flex; flex-direction: column; max-width: 720px; margin: 0 auto; }
+header { display: flex; justify-content: space-between; align-items: center;
+  padding: calc(env(safe-area-inset-top) + .9rem) 1rem .6rem; }
+main { flex: 1; padding: 0 1rem 5.5rem; }
+.banner { margin: 0 1rem .6rem; padding: .6rem .8rem; border-radius: 10px; background: #2a2212; color: var(--warn); font-size: .9rem; }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: .9rem 1rem; margin-bottom: .7rem; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.big { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+.empty { color: var(--muted); text-align: center; padding: 3rem 1rem; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+td, th { text-align: left; padding: .3rem 0; border-top: 1px solid var(--line); }
+td:last-child, th:last-child { text-align: right; }
+a { color: var(--good); }
+
+nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: var(--panel);
+  border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+nav button { flex: 1; background: transparent; border-radius: 0; padding: .9rem 0; color: var(--muted); font-size: .85rem; }
+nav button.on { color: var(--good); font-weight: 600; }

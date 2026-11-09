@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1116">
+  <meta name="robots" content="noindex, nofollow">
+  <title>StudyHub</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="gate" class="gate" hidden>
+    <img src="/icons/icon-192.png" alt="" width="72" height="72">
+    <h1>StudyHub</h1>
+    <p id="gate-msg">Private. Sign in to continue.</p>
+    <button id="signin" class="primary">Sign in with Google</button>
+  </div>
+
+  <div id="app" hidden>
+    <header>
+      <div>
+        <h1 id="title">Grades</h1>
+        <p id="synced" class="muted">Last sync: never</p>
+      </div>
+      <button id="signout" class="ghost" aria-label="Sign out">Sign out</button>
+    </header>
+    <p id="banner" class="banner" hidden></p>
+    <main>
+      <section id="view-grades"></section>
+      <section id="view-agents" hidden></section>
+      <section id="view-week" hidden></section>
+      <section id="view-suggestions" hidden></section>
+    </main>
+    <nav>
+      <button data-tab="grades" class="on">Grades</button>
+      <button data-tab="agents">Agents</button>
+      <button data-tab="week">Week</button>
+      <button data-tab="suggestions">Suggest</button>
+    </nav>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

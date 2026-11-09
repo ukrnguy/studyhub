@@ -1,0 +1,10 @@
+rules_version = '2';
+// Locked: nobody can read or write from the app until the owner account is set.
+// The sync job uses the Admin SDK, which bypasses these rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
