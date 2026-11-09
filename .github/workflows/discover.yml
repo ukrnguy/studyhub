@@ -1,0 +1,17 @@
+name: Discover sources
+on:
+  workflow_dispatch:
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/discover.mjs
+        env:
+          CANVAS_TOKEN: ${{ secrets.CANVAS_TOKEN }}
+          TODOIST_TOKEN: ${{ secrets.TODOIST_TOKEN }}
+          CALENDAR_ICS_URL: ${{ secrets.CALENDAR_ICS_URL }}
