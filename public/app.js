@@ -1,7 +1,7 @@
 // StudyHub app shell. All data lives in Firestore under hub/{grades|agents|week|suggestions},
 // written by the sync job. This page only reads it (plus a few light controls, added later).
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut }
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { initializeFirestore, persistentLocalCache, doc, onSnapshot }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
@@ -16,6 +16,12 @@ const firebaseConfig = {
   appId: '1:212876516987:web:53fbce36687df384900cde',
 };
 
+// Sign-in must run on the same domain as the app, or the phone drops the result.
+// Firebase serves this site on both domains; always use the one that matches authDomain.
+if (location.hostname === 'studyhub-edae9.web.app') {
+  location.replace('https://studyhub-edae9.firebaseapp.com' + location.pathname + location.hash);
+}
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = initializeFirestore(app, { localCache: persistentLocalCache() });
@@ -28,18 +34,27 @@ let unsubs = [];
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
 // ---------- sign-in ----------
+const standalone = window.matchMedia('(display-mode: standalone)').matches;
+const showAuthError = (err) => {
+  if (!err || err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') return;
+  $('gate-msg').textContent = 'Sign-in failed: ' + (err.code || err.message || 'unknown error');
+};
 $('signin').addEventListener('click', async () => {
   const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  $('gate-msg').textContent = 'Signing in…';
   try {
-    await signInWithPopup(auth, provider);
+    if (standalone) await signInWithRedirect(auth, provider);   // installed app: popups get lost
+    else await signInWithPopup(auth, provider);
   } catch (err) {
     if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
-      await signInWithRedirect(auth, provider);
-    } else if (err && err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
-      $('gate-msg').textContent = 'Sign-in failed: ' + (err.code || 'unknown error');
+      await signInWithRedirect(auth, provider).catch(showAuthError);
+    } else {
+      showAuthError(err);
     }
   }
 });
+getRedirectResult(auth).catch(showAuthError);
 $('signout').addEventListener('click', () => signOut(auth));
 
 onAuthStateChanged(auth, (user) => {
