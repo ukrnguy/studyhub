@@ -1,8 +1,23 @@
 rules_version = '2';
-// Locked: nobody can read or write from the app until the owner account is set.
-// The sync job uses the Admin SDK, which bypasses these rules.
+// Only the owner's verified Google account can read. The sync job uses the Admin SDK,
+// which bypasses these rules. The app may write only to controls/ (light controls).
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email == 'zakharo1@ualberta.ca'
+        && request.auth.token.email_verified == true;
+    }
+    match /hub/{doc=**} {
+      allow read: if isOwner();
+      allow write: if false;
+    }
+    match /controls/{doc=**} {
+      allow read, write: if isOwner();
+    }
+    match /devices/{doc=**} {
+      allow read, write: if isOwner();
+    }
     match /{document=**} {
       allow read, write: if false;
     }
