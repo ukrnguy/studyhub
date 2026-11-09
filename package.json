@@ -1,0 +1,10 @@
+{
+  "name": "studyhub-sync",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "cron-parser": "^4.9.0",
+    "firebase-admin": "^12.7.0",
+    "ical-expander": "^3.1.0"
+  }
+}

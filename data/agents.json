@@ -1,0 +1,14 @@
+{
+  "_note": "Schedules of the Claude scheduled tasks shown in the Agents tab. Run results arrive through the Todoist feed.",
+  "seededAt": "2026-11-09T20:00:00Z",
+  "agents": [
+    { "id": "canvas-sync", "name": "Daily Canvas sync", "cron": "0 10 * * *", "tz": "America/Edmonton", "enabled": true, "controllable": true,
+      "lastRun": "2026-11-09T17:23:37Z", "lastStatus": "ok", "latest": "No new or changed dated items. No new grades since the earlier pass. Still watching: MATH 100 midterm (unposted), ENCMP 100 Lab 4 V2 (ungraded)." },
+    { "id": "inbox-triage", "name": "Daily inbox triage", "cron": "30 13 * * *", "tz": "UTC", "enabled": true, "controllable": true,
+      "lastRun": "2026-11-09T13:43:17Z", "lastStatus": "ok", "latest": "" },
+    { "id": "weekly-checkin", "name": "Weekly Sunday study check-in", "cron": "0 7 * * 0", "tz": "America/Edmonton", "enabled": true, "controllable": true,
+      "lastRun": "2026-11-08T13:05:02Z", "lastStatus": "ok", "latest": "" },
+    { "id": "retrieval", "name": "Daily retrieval questions", "cron": "50 14 * 10-12 *", "tz": "America/Edmonton", "enabled": false, "controllable": false,
+      "lastRun": "2026-10-05T20:50:56Z", "lastStatus": "paused", "latest": "Paused on purpose. Daily quizzing was tried and dropped." }
+  ]
+}

@@ -1,0 +1,27 @@
+name: Sync data
+on:
+  schedule:
+    - cron: '17 * * * *'     # hourly: Todoist, calendar, agents
+    - cron: '47 13 * * *'    # 6:47 am Edmonton (MST): adds Canvas
+    - cron: '47 0 * * *'     # 5:47 pm Edmonton (MST): adds Canvas
+  workflow_dispatch:
+concurrency:
+  group: sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund --silent
+      - run: node scripts/sync.mjs
+        env:
+          SYNC_MODE: ${{ github.event.schedule == '17 * * * *' && 'light' || 'full' }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          CANVAS_TOKEN: ${{ secrets.CANVAS_TOKEN }}
+          TODOIST_TOKEN: ${{ secrets.TODOIST_TOKEN }}
+          CALENDAR_ICS_URL: ${{ secrets.CALENDAR_ICS_URL }}

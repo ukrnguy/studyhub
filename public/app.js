@@ -3,7 +3,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import { initializeFirestore, persistentLocalCache, doc, onSnapshot }
+import { initializeFirestore, persistentLocalCache, doc, onSnapshot, setDoc, arrayUnion }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 // Public project identifiers (not secrets). Access is enforced by sign-in + database rules.
@@ -65,7 +65,8 @@ onAuthStateChanged(auth, (user) => {
   $('gate').hidden = !!user;
   $('app').hidden = !user;
   if (!user) return;
-  for (const key of Object.keys(TABS)) {
+  unsubs.push(onSnapshot(doc(db, 'controls', 'state'), (snap) => { state.controls = snap.exists() ? snap.data() : {}; render(); }, () => {}));
+  for (const key of [...Object.keys(TABS), 'patterns', 'status']) {
     unsubs.push(onSnapshot(doc(db, 'hub', key), { includeMetadataChanges: true }, (snap) => {
       state.data[key] = snap.exists() ? snap.data() : null;
       state.fromCache = snap.metadata.fromCache;
@@ -93,46 +94,89 @@ const when = (iso) => {
 };
 const empty = (what) => `<p class="empty">No ${what} yet.<br>It appears here after the first sync.</p>`;
 
+const pct = (v) => (v == null ? '–' : esc(v) + '%');
 const views = {
   grades(d) {
     if (!d || !Array.isArray(d.courses) || !d.courses.length) return empty('grades');
     const gpa = typeof d.termGpa === 'number'
-      ? `<div class="card row"><div><h2>Term GPA</h2><p class="muted">Target ${esc(d.target ?? 3.6)}</p></div>
-         <div class="big ${d.termGpa >= (d.target ?? 3.6) ? 'good' : 'warn'}">${d.termGpa.toFixed(2)}</div></div>` : '';
+      ? `<div class="card"><div class="row"><div><h2>Term GPA (projected)</h2><p class="muted">Target ${esc(d.target)}</p></div>
+         <div class="big ${d.termGpa >= d.target ? 'good' : 'warn'}">${d.termGpa.toFixed(2)}</div></div>
+         <p class="muted">${esc(d.gpaNote || '')}</p></div>` : '';
     return gpa + d.courses.map((c) => `
       <div class="card">
-        <div class="row"><h2>${esc(c.code)}</h2><div class="big">${c.current == null ? '–' : esc(c.current) + '%'}</div></div>
-        <p class="muted">${esc(c.note || '')}</p>
-        ${Array.isArray(c.needed) && c.needed.length ? `<table><tr><th>For grade</th><th>Final exam needed</th></tr>
+        <div class="row"><h2>${esc(c.code)}</h2><div class="big">${pct(c.current)}</div></div>
+        <p class="muted">${esc(c.note || '')}${c.canvasCurrent != null ? ` · Canvas shows ${esc(c.canvasCurrent)}%` : ''}</p>
+        <table>${(c.components || []).map((k) => `<tr><td>${esc(k.name)} <span class="muted">${esc(k.weight)}% · ${esc(k.detail)}</span></td><td>${pct(k.pct)}</td></tr>`).join('')}</table>
+        ${Array.isArray(c.needed) && c.needed.length ? `<table><tr><th>For grade</th><th>Needed on ${esc(c.neededOn)}</th></tr>
           ${c.needed.map((n) => `<tr><td>${esc(n.grade)}</td><td>${esc(n.final)}</td></tr>`).join('')}</table>` : ''}
-      </div>`).join('');
+        ${c.gate ? `<p class="warn">${esc(c.gate)}</p>` : ''}
+      </div>`).join('') + `<p class="muted">${esc(d.scaleNote || '')}</p>`;
   },
   agents(d) {
     if (!d || !Array.isArray(d.agents) || !d.agents.length) return empty('agent runs');
-    return d.agents.map((a) => `
+    const want = (state.controls && state.controls.agents) || {};
+    return d.agents.map((a) => {
+      const paused = want[a.id] ? !!want[a.id].paused : a.paused;
+      return `
       <div class="card">
-        <div class="row"><h2>${esc(a.name)}</h2><span class="${a.status === 'ok' ? 'good' : a.status === 'paused' ? 'muted' : 'bad'}">${esc(a.status)}</span></div>
-        <p class="muted">Last run ${esc(when(a.lastRun))} · next ${esc(when(a.nextRun))}</p>
-        <p>${esc(a.latest || '')}</p>
-      </div>`).join('');
+        <div class="row"><h2>${esc(a.name)}</h2><span class="${paused ? 'muted' : a.status === 'ok' ? 'good' : 'bad'}">${paused ? 'paused' : esc(a.status)}</span></div>
+        <p class="muted">Last run ${esc(when(a.lastRun))}${a.nextRun && !paused ? ` · next ${esc(when(a.nextRun))}` : ''}</p>
+        <p class="pre">${esc(a.latest || '')}</p>
+        ${a.controllable ? `<button class="ghost act" data-act="pause" data-id="${esc(a.id)}" data-paused="${paused ? '1' : ''}">${paused ? 'Resume' : 'Pause'}</button>` : ''}
+      </div>`;
+    }).join('');
   },
   week(d) {
     if (!d || !Array.isArray(d.days) || !d.days.length) return empty('week plan');
-    return d.days.map((day) => `
+    const done = (state.controls && state.controls.doneTasks) || [];
+    const p = state.data.patterns;
+    const item = (i) => i.kind === 'task'
+      ? `<tr><td>${esc(i.time)}</td><td>${done.includes(i.id) ? `<s>${esc(i.title)}</s>` : `${esc(i.title)} <button class="ghost act" data-act="done" data-id="${esc(i.id)}">Done</button>`}</td></tr>`
+      : `<tr><td>${esc(i.time)}</td><td>${esc(i.title)}</td></tr>`;
+    const overdue = (d.overdue || []).filter((t) => !done.includes(t.id));
+    return (overdue.length ? `<div class="card"><h2 class="bad">Overdue (${overdue.length})</h2><table>${overdue.map((t) =>
+        `<tr><td>${esc(t.due)}</td><td>${esc(t.title)} <button class="ghost act" data-act="done" data-id="${esc(t.id)}">Done</button></td></tr>`).join('')}</table></div>` : '')
+      + d.days.map((day) => `
       <div class="card"><h2>${esc(day.label)}</h2>
-        <table>${(day.items || []).map((i) => `<tr><td>${esc(i.time)}</td><td>${esc(i.title)}</td></tr>`).join('')}</table>
-      </div>`).join('');
+        ${(day.items || []).length ? `<table>${day.items.map(item).join('')}</table>` : '<p class="muted">Nothing scheduled</p>'}
+      </div>`).join('')
+      + (p && p.overall ? `<div class="card"><h2>Hand-in timing (Canvas)</h2>
+        <p class="muted">${esc(p.overall.count)} timed submissions · median ${esc(p.overall.medianMarginH)} h before the deadline</p>
+        <table><tr><th>Course</th><th>Late / last hour / total</th></tr>
+        ${(p.byCourse || []).map((c) => `<tr><td>${esc(c.course)}</td><td>${esc(c.late)} / ${esc(c.lastHour)} / ${esc(c.count)}</td></tr>`).join('')}</table>
+        ${(p.lateItems || []).slice(0, 6).map((l) => `<p class="muted">${esc(l.course)} ${esc(l.name)}: ${esc(l.minutesLate)} min late</p>`).join('')}
+      </div>` : '');
   },
   suggestions(d) {
     if (!d || !Array.isArray(d.items) || !d.items.length) return empty('suggestions');
-    return d.items.map((s) => `
+    const snoozed = (state.controls && state.controls.snoozed) || {};
+    return d.items.filter((s) => !(snoozed[s.id] > Date.now())).map((s) => `
       <div class="card">
         <h2>${esc(s.action)}</h2>
         <p class="muted">Evidence: ${esc(s.evidence)} · <a href="${esc(s.sourceUrl)}" target="_blank" rel="noopener">${esc(s.sourceTitle || 'source')}</a></p>
         <p>${esc(s.data || '')}</p>
+        <button class="ghost act" data-act="snooze" data-id="${esc(s.id)}">Snooze 7 days</button>
       </div>`).join('');
   },
 };
+
+// Light controls only: pause/resume an agent, mark a task done, snooze a suggestion.
+document.querySelector('main').addEventListener('click', async (e) => {
+  const b = e.target.closest('button.act');
+  if (!b) return;
+  const ref = doc(db, 'controls', 'state');
+  const id = b.dataset.id;
+  b.disabled = true;
+  try {
+    if (b.dataset.act === 'pause') await setDoc(ref, { agents: { [id]: { paused: !b.dataset.paused } } }, { merge: true });
+    if (b.dataset.act === 'done') await setDoc(ref, { doneTasks: arrayUnion(id) }, { merge: true });
+    if (b.dataset.act === 'snooze') await setDoc(ref, { snoozed: { [id]: Date.now() + 7 * 86400e3 } }, { merge: true });
+  } catch (err) {
+    b.disabled = false;
+    $('banner').textContent = 'Could not save: ' + (err.code || 'error');
+    $('banner').hidden = false;
+  }
+});
 
 function render() {
   $('title').textContent = TABS[state.tab];
@@ -147,6 +191,9 @@ function render() {
   const banner = $('banner');
   if (state.denied) {
     banner.textContent = 'This account has no access to the data yet.';
+    banner.hidden = false;
+  } else if (state.data.status && (state.data.status.errors || []).length) {
+    banner.textContent = 'Last sync had a problem: ' + state.data.status.errors.join('; ');
     banner.hidden = false;
   } else if (!navigator.onLine) {
     banner.textContent = 'Offline. Showing the last saved data.';

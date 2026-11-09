@@ -1,0 +1,36 @@
+{
+  "target": 3.6,
+  "scaleNote": "Letter cutoffs are a provisional standard scale. These courses are curved, so real cutoffs can differ.",
+  "scale": [["A+", 90, 4.0], ["A", 85, 4.0], ["A-", 80, 3.7], ["B+", 77, 3.3], ["B", 73, 3.0], ["B-", 70, 2.7], ["C+", 67, 2.3], ["C", 63, 2.0], ["C-", 60, 1.7], ["D+", 55, 1.3], ["D", 50, 1.0]],
+  "showGrades": ["A", "A-", "B+", "B"],
+  "shells": [36772, 35736, 35332, 35334, 33773, 35312, 35835, 36138, 36218, 36224],
+  "shellNames": { "36772": "CHEM 103", "35736": "CHEM 103", "35332": "ENCMP 100", "35334": "ENCMP 100", "33773": "ENGG 100", "35312": "ENGG 130", "35835": "MATH 100", "36138": "MATH 100", "36218": "PHYS 130", "36224": "PHYS 130" },
+  "courses": [
+    { "code": "ENGG 130", "units": 4.0, "canvasShell": 35312, "components": [
+      { "name": "Assignments", "weight": 10, "type": "group", "course": 35312, "group": "Assignments", "keepBest": 9, "of": 11 },
+      { "name": "Labs", "weight": 20, "type": "group", "course": 35312, "group": "Labs", "keepBest": 10, "of": 12 },
+      { "name": "Midterm", "weight": 30, "type": "group", "course": 35312, "group": "Midterm Exam" },
+      { "name": "Final", "weight": 40, "type": "group", "course": 35312, "group": "Final Exam" } ] },
+    { "code": "MATH 100", "units": 3.5, "canvasShell": 35835, "components": [
+      { "name": "Online assignments", "weight": 5, "type": "group", "course": 35835, "group": "Online Assignments", "dropLowest": 1 },
+      { "name": "Labs", "weight": 15, "type": "shell", "course": 36138 },
+      { "name": "Midterm", "weight": 30, "type": "group", "course": 35835, "group": "Midterm exam" },
+      { "name": "Final", "weight": 50, "type": "group", "course": 35835, "group": "Final exam" } ] },
+    { "code": "PHYS 130", "units": 3.8, "canvasShell": 36224, "gate": "Labs must be 50% or higher to pass the course.", "components": [
+      { "name": "Prep quizzes", "weight": 5, "type": "group", "course": 36224, "group": "Weekly Prep Quizzes", "dropLowest": 2 },
+      { "name": "Homework", "weight": 10, "type": "group", "course": 36224, "group": "Homework", "dropLowest": 2 },
+      { "name": "Labs", "weight": 15, "type": "shell", "course": 36218 },
+      { "name": "Midterm", "weight": 20, "type": "group", "course": 36224, "group": "Midterm" },
+      { "name": "Final", "weight": 50, "type": "group", "course": 36224, "group": "Final" } ] },
+    { "code": "CHEM 103", "units": 4.3, "canvasShell": 35736, "components": [
+      { "name": "Quizzes", "weight": 5, "type": "manual" },
+      { "name": "Midterm 1", "weight": 10, "type": "manual" },
+      { "name": "Midterm 2", "weight": 20, "type": "manual" },
+      { "name": "Labs", "weight": 25, "type": "manual" },
+      { "name": "Final", "weight": 40, "type": "manual" } ] },
+    { "code": "ENCMP 100", "units": 3.8, "canvasShell": 35332, "components": [
+      { "name": "Labs", "weight": 60, "type": "group", "course": 35332, "group": "Assignments" },
+      { "name": "Quizzes", "weight": 10, "type": "group", "course": 35332, "group": "Quizzes" },
+      { "name": "Final", "weight": 30, "type": "group", "course": 35332, "group": "Exam" } ] }
+  ]
+}
