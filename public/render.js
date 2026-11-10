@@ -80,8 +80,12 @@ const views = {
       <div class="card" style="--c:${COLORS[c.code] || '#8b94a3'}">
         <div class="row"><h2><i class="dot" style="background:var(--c)"></i>${esc(c.code)}</h2><div class="big ${tone(c.current)}">${pct(c.current)}</div></div>
         <p class="muted">${esc(c.note || '')}${c.canvasCurrent != null ? ` · Canvas shows ${esc(c.canvasCurrent)}%` : ''}</p>
-        <ul class="comp">${(c.components || []).map((k) => `<li><span>${esc(k.name)} <em>${esc(k.weight)}%</em><span class="sub">${esc(k.detail)}</span></span>
-          <span class="cbar"><span style="width:${k.pct || 0}%"></span></span><b>${pct(k.pct)}</b></li>`).join('')}</ul>
+        <ul class="comp">${(c.components || []).map((k) => {
+          const typed = k.manual ? (((state.controls || {}).manual || {})[c.code] || {})[k.name] : undefined;
+          const waiting = k.manual && typeof typed === 'number' && typed !== k.pct;
+          return `<li><span>${esc(k.name)} <em>${esc(k.weight)}%</em><span class="sub">${waiting ? `${esc(typed)}% saved, counted at the next sync` : esc(k.detail)}</span></span>
+          ${k.manual ? `<span class="mark"><input type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="%" value="${typeof typed === 'number' ? esc(typed) : ''}" aria-label="${esc(c.code)} ${esc(k.name)} percent"><button class="act" data-act="mark" data-course="${esc(c.code)}" data-name="${esc(k.name)}">Save</button></span>` : `<span class="cbar"><span style="width:${k.pct || 0}%"></span></span>`}<b>${pct(k.pct)}</b></li>`;
+        }).join('')}</ul>
         ${Array.isArray(c.needed) && c.needed.length ? `<p class="label">Needed on ${esc(c.neededOn)}</p><div class="need">${c.needed.map((n) =>
           `<span><b>${esc(n.grade)}</b>${esc(n.final)}</span>`).join('')}</div>` : ''}
         ${c.gate ? `<p class="warn small">${esc(c.gate)}</p>` : ''}

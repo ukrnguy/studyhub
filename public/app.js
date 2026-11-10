@@ -112,6 +112,13 @@ document.querySelector('main').addEventListener('click', async (e) => {
   const id = b.dataset.id;
   b.disabled = true;
   try {
+    if (b.dataset.act === 'mark') {
+      const raw = b.parentElement.querySelector('input').value.trim();
+      const v = raw === '' ? null : Number(raw);
+      if (v !== null && !(v >= 0 && v <= 100)) throw { code: 'enter a percent from 0 to 100' };
+      await setDoc(ref, { manual: { [b.dataset.course]: { [b.dataset.name]: v } } }, { merge: true });
+      banner(v === null ? 'Mark cleared.' : 'Mark saved. Grades update at the next sync.');
+    }
     if (b.dataset.act === 'pause') await setDoc(ref, { agents: { [id]: { paused: !b.dataset.paused } } }, { merge: true });
     if (b.dataset.act === 'done') await setDoc(ref, { doneTasks: arrayUnion(id) }, { merge: true });
     if (b.dataset.act === 'snooze') await setDoc(ref, { snoozed: { [id]: Date.now() + 7 * 86400e3 } }, { merge: true });

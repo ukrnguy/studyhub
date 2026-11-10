@@ -38,7 +38,7 @@ export function computeCourse(course, shells, manual, cfg) {
       pct = typeof v === 'number' ? v : null;
       detail = pct == null ? 'not on Canvas, mark not entered' : 'entered by hand';
     }
-    return { name: c.name, weight: c.weight, pct: pct == null ? null : round1(pct), detail };
+    return { name: c.name, weight: c.weight, pct: pct == null ? null : round1(pct), detail, manual: c.type === 'manual' };
   });
 
   const known = components.filter((c) => c.pct != null);

@@ -214,7 +214,12 @@ const controls = controlsSnap.exists ? controlsSnap.data() : {};
 const manual = { ...manualFile };
 for (const [course, marks] of Object.entries(controls.manual || {})) manual[course] = { ...(manual[course] || {}), ...marks };
 
-if (MODE === 'full') await step('canvas', () => syncCanvas(manual));
+// Marks typed into the app force a grade recalculation on the next run, whatever the mode.
+const manualKey = JSON.stringify(controls.manual || {});
+if (MODE === 'full' || manualKey !== (prev.manualSeen || '{}')) {
+  const ok = await step('canvas', async () => { await syncCanvas(manual); return true; });
+  if (ok) nextState.manualSeen = manualKey;
+}
 const tdResult = await step('todoist', () => syncTodoist(controls));
 await step('agents', () => writeAgents(tdResult ? tdResult.runs : {}, tdResult ? tdResult.paused : []));
 await step('week', () => writeWeek(tdResult ? tdResult.tasks : []));
