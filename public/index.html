@@ -22,23 +22,19 @@
   <div id="app" hidden>
     <header>
       <div>
-        <h1 id="title">Grades</h1>
-        <p id="synced" class="muted">Last sync: never</p>
+        <h1 id="title">Today</h1>
+        <p id="synced" class="muted">Synced never</p>
       </div>
       <button id="signout" class="ghost" aria-label="Sign out">Sign out</button>
     </header>
     <p id="banner" class="banner" hidden></p>
-    <main>
-      <section id="view-grades"></section>
-      <section id="view-agents" hidden></section>
-      <section id="view-week" hidden></section>
-      <section id="view-suggestions" hidden></section>
-    </main>
+    <main id="view"></main>
     <nav>
-      <button data-tab="grades" class="on">Grades</button>
-      <button data-tab="agents">Agents</button>
-      <button data-tab="week">Week</button>
-      <button data-tab="suggestions">Suggest</button>
+      <button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Today</button>
+      <button data-tab="grades"><svg viewBox="0 0 24 24"><path d="M5 20V10h3v10zm5.5 0V4h3v16zM16 20v-7h3v7z"/></svg>Grades</button>
+      <button data-tab="week"><svg viewBox="0 0 24 24"><path d="M5 5h14v15H5zM5 9h14M9 3v4m6-4v4" fill="none" stroke="currentColor" stroke-width="2"/></svg>Week</button>
+      <button data-tab="agents"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v4m0 10v4M3 12h4m10 0h4" stroke="currentColor" stroke-width="2"/></svg>Agents</button>
+      <button data-tab="suggestions"><svg viewBox="0 0 24 24"><path d="M9 18h6v2H9zm3-15a6 6 0 00-3.5 10.9V16h7v-2.1A6 6 0 0012 3z"/></svg>Ideas</button>
     </nav>
   </div>
 

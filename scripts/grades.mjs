@@ -86,11 +86,14 @@ export function termGpa(courses, cfg) {
 // Behaviour signal: how close to the deadline work is handed in.
 export function submissionPatterns(shells, cfg, now) {
   const rows = [];
+  const night = [];
+  const hourOf = (iso) => Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Edmonton', hour: '2-digit', hour12: false }).format(new Date(iso))) % 24;
   for (const [id, shell] of Object.entries(shells)) {
     const code = cfg.shellNames[id];
     if (code === 'ENGG 100') continue;
     for (const g of shell.groups) for (const a of g.assignments || []) {
       const s = a.submission || {};
+      if (s.submitted_at && hourOf(s.submitted_at) < 5) night.push(`${code} ${g.name}`);
       if (!a.due_at || !s.submitted_at) continue;
       const marginH = (new Date(a.due_at) - new Date(s.submitted_at)) / 3600e3;
       rows.push({ course: code, name: a.name.trim(), due: a.due_at, submitted: s.submitted_at, marginH: Math.round(marginH * 100) / 100, late: !!s.late || marginH < 0 });
@@ -107,7 +110,12 @@ export function submissionPatterns(shells, cfg, now) {
   });
   const byCourse = {};
   for (const r of rows) (byCourse[r.course] ||= []).push(r);
+  const nightCount = {};
+  for (const n of night) nightCount[n] = (nightCount[n] || 0) + 1;
+  const top = Object.entries(nightCount).sort((a, b) => b[1] - a[1])[0];
   return {
+    lateNight: night.length,
+    lateNightTop: top ? top[0] : '',
     total: rows.length,
     overall: summarise(rows),
     byCourse: Object.entries(byCourse).map(([course, list]) => ({ course, ...summarise(list) })),

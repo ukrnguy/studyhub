@@ -4,6 +4,8 @@
 import fs from 'node:fs';
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
+import { getMessaging } from 'firebase-admin/messaging';
+import { buildWeek, buildSuggestions, dayKey, localHour } from './plan.mjs';
 import IcalExpander from 'ical-expander';
 import cronParser from 'cron-parser';
 import { computeCourse, termGpa, submissionPatterns } from './grades.mjs';
@@ -20,9 +22,11 @@ const now = new Date();
 const stamp = now.toISOString();
 const errors = [];
 
-const dayKey = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
-const dayLabel = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric' }).format(d);
-const timeLabel = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: false }).format(d);
+const suggestionSources = JSON.parse(fs.readFileSync('config/suggestions.json', 'utf8'));
+const alerts = [];
+const internal = db.doc('internal/state');
+const prev = (await internal.get()).data() || {};
+const nextState = { ...prev };
 
 // ---------- Canvas ----------
 const CANVAS = 'https://canvas.ualberta.ca/api/v1';
@@ -52,6 +56,15 @@ async function syncCanvas(manual) {
   await db.doc('hub/grades').set({
     updatedAt: stamp, target: cfg.target, termGpa: gpa.gpa, gpaNote: gpa.note, scaleNote: cfg.scaleNote, courses,
   });
+  const gradedNow = [];
+  for (const [id, shell] of Object.entries(shells)) for (const g of shell.groups) for (const a of g.assignments || []) {
+    if (a.submission && a.submission.score != null) gradedNow.push({ key: `${id}:${a.id}`, label: `${cfg.shellNames[id]} ${a.name.trim()}` });
+  }
+  if (Array.isArray(prev.graded)) {
+    const fresh = gradedNow.filter((g) => !prev.graded.includes(g.key));
+    if (fresh.length) alerts.push({ tag: 'grade', title: fresh.length === 1 ? 'New grade posted' : `${fresh.length} new grades posted`, body: fresh.slice(0, 4).map((f) => f.label).join(', ') });
+  }
+  nextState.graded = gradedNow.map((g) => g.key);
   const patterns = submissionPatterns(shells, cfg, now);
   await db.doc('hub/patterns').set({ updatedAt: stamp, ...patterns });
   console.log(`canvas: ${Object.keys(shells).length} shells, ${courses.length} courses, ${patterns.total} timed submissions`);
@@ -141,38 +154,54 @@ async function writeAgents(runs, paused) {
   await db.doc('hub/agents').set({ updatedAt: stamp, agents });
 }
 
-// ---------- Calendar + week ----------
+// ---------- Calendar + week plan + suggestions ----------
 async function writeWeek(tasks) {
   const r = await fetch(process.env.CALENDAR_ICS_URL);
   if (!r.ok) throw new Error(`Calendar HTTP ${r.status}`);
   const expander = new IcalExpander({ ics: await r.text(), maxIterations: 5000 });
-  const start = new Date(now.getTime() - 12 * 3600e3);
-  const end = new Date(now.getTime() + 8 * 86400e3);
-  const { events, occurrences } = expander.between(start, end);
-  const items = [
+  const { events, occurrences } = expander.between(new Date(now.getTime() - 12 * 3600e3), new Date(now.getTime() + 10 * 86400e3));
+  const calItems = [
     ...events.map((e) => ({ start: e.startDate.toJSDate(), end: e.endDate.toJSDate(), title: e.summary, allDay: e.startDate.isDate, where: e.location || '' })),
     ...occurrences.map((o) => ({ start: o.startDate.toJSDate(), end: o.endDate.toJSDate(), title: o.item.summary, allDay: o.startDate.isDate, where: o.item.location || '' })),
   ];
-  const days = [];
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(now.getTime() + i * 86400e3);
-    const key = dayKey(d);
-    const cal = items
-      .filter((it) => (it.allDay ? it.start.toISOString().slice(0, 10) === key : dayKey(it.start) === key))
-      .sort((a, b) => a.start - b.start)
-      .map((it) => ({ kind: 'event', time: it.allDay ? 'all day' : `${timeLabel(it.start)}–${timeLabel(it.end)}`, title: it.title, where: it.where }));
-    const due = tasks
-      .filter((t) => t.due && String(t.due.date).slice(0, 10) === key)
-      .map((t) => ({ kind: 'task', id: t.id, time: String(t.due.date).length > 10 ? 'due ' + timeLabel(new Date(t.due.datetime || t.due.date)) : 'due', title: t.content, priority: 5 - (t.priority || 1) }));
-    days.push({ key, label: dayLabel(d), items: [...cal, ...due] });
-  }
+  const grades = (await db.doc('hub/grades').get()).data() || { courses: [] };
+  const patterns = (await db.doc('hub/patterns').get()).data() || {};
+  const week = buildWeek({ now, calItems, tasks, grades });
+  await db.doc('hub/week').set({ updatedAt: stamp, ...week });
+  const items = buildSuggestions({ grades, patterns, week, sources: suggestionSources });
+  await db.doc('hub/suggestions').set({ updatedAt: stamp, items });
+
+  // Evening digest of what is due tomorrow, once a day.
   const today = dayKey(now);
-  const overdue = tasks
-    .filter((t) => t.due && String(t.due.date).slice(0, 10) < today)
-    .map((t) => ({ id: t.id, title: t.content, due: String(t.due.date).slice(0, 10) }))
-    .sort((a, b) => a.due.localeCompare(b.due));
-  await db.doc('hub/week').set({ updatedAt: stamp, days, overdue });
-  console.log(`week: ${items.length} calendar items, ${overdue.length} overdue tasks`);
+  if (localHour(now) >= 17 && prev.digestDay !== today && week.days[1]) {
+    const due = week.days[1].items.filter((i) => i.kind === 'task');
+    if (due.length) alerts.push({ tag: 'due', title: `Due tomorrow: ${due.length}`, body: due.slice(0, 4).map((d) => d.title).join(', ') });
+    nextState.digestDay = today;
+  }
+  console.log(`week: ${calItems.length} calendar items, ${week.planned} blocks planned, ${week.unplaced.length} unplaced, ${week.overdue.length} overdue, ${items.length} suggestions`);
+}
+
+// ---------- Push alerts ----------
+async function sendAlerts(runs) {
+  for (const [id, run] of Object.entries(runs || {})) {
+    if (run.lastStatus === 'failed' && (prev.failedSeen || {})[id] !== run.lastRun) {
+      alerts.push({ tag: 'agent-' + id, title: 'An agent run failed', body: `${id}: ${run.latest.slice(0, 120)}` });
+      nextState.failedSeen = { ...(nextState.failedSeen || {}), [id]: run.lastRun };
+    }
+  }
+  const snap = await db.collection('devices').get();
+  const tokens = snap.docs.map((d) => d.id);
+  let sent = 0;
+  if (alerts.length && tokens.length) {
+    for (const a of alerts) {
+      const res = await getMessaging().sendEachForMulticast({ tokens, data: { title: a.title, body: a.body, tag: a.tag }, webpush: { headers: { Urgency: 'high', TTL: '86400' } } });
+      sent += res.successCount;
+      res.responses.forEach((x, i) => {
+        if (!x.success && /not-registered|invalid-argument|invalid-registration/.test((x.error && x.error.code) || '')) db.doc(`devices/${tokens[i]}`).delete();
+      });
+    }
+  }
+  console.log(`alerts: ${alerts.length} to send, ${tokens.length} devices, ${sent} delivered`);
 }
 
 // ---------- run ----------
@@ -189,6 +218,8 @@ if (MODE === 'full') await step('canvas', () => syncCanvas(manual));
 const tdResult = await step('todoist', () => syncTodoist(controls));
 await step('agents', () => writeAgents(tdResult ? tdResult.runs : {}, tdResult ? tdResult.paused : []));
 await step('week', () => writeWeek(tdResult ? tdResult.tasks : []));
+await step('alerts', () => sendAlerts(tdResult ? tdResult.runs : {}));
+await internal.set(nextState);
 await db.doc('hub/status').set({ updatedAt: stamp, mode: MODE, errors });
 console.log(`done: mode=${MODE}, errors=${errors.length}`);
 if (errors.length) process.exit(1);

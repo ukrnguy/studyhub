@@ -1,0 +1,197 @@
+// Week planner and suggestion builder. Pure functions: no network, testable.
+//
+// Planner rules (sources are in config/suggestions.json):
+//  1. Finish-ahead: work due Mon–Fri is placed on the weekend before it when one is available.
+//  2. Buffer: nothing is planned for its own due day; the latest slot is the day before.
+//  3. Weekdays keep lectures and labs, plus at most three short spaced review blocks a week.
+//  4. Blocks go in the afternoon focus window first, then the evening.
+
+const TZ = 'America/Edmonton';
+const fmt = (opts) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, ...opts });
+export const dayKey = (d) => fmt({ year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+export const dayLabel = (d) => fmt({ weekday: 'short', month: 'short', day: 'numeric' }).format(d);
+export const hm = (d) => fmt({ hour: '2-digit', minute: '2-digit', hour12: false }).format(d).replace(/^24/, '00');
+const weekday = (d) => fmt({ weekday: 'short' }).format(d);
+export const localHour = (d) => Number(fmt({ hour: '2-digit', hour12: false }).format(d).replace(/^24/, '00'));
+
+// Local wall-clock time in Edmonton -> Date.
+export function zoned(key, minutes) {
+  const [y, m, d] = key.split('-').map(Number);
+  const guess = new Date(Date.UTC(y, m - 1, d, 0, minutes));
+  const p = Object.fromEntries(fmt({ year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(guess).map((x) => [x.type, x.value]));
+  const shown = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour) % 24, Number(p.minute));
+  return new Date(guess.getTime() - (shown - guess.getTime()));
+}
+
+const EXAM = /\b(exam|midterm|final)\b/i;
+const NOT_WORK = /\b(survey|pick up|return|register|sign up|see |attend|pickup)\b/i;
+const REVIEW_EVENT = /(mixed set|warm-up|review|study block|retrieval)/i;
+const COURSE = /\b(ENGG ?130|ENGG ?100|MATH ?100|PHYS ?130|CHEM ?103|ENCMP ?100)\b/i;
+
+export function estimateMinutes(title) {
+  if (/ENGG ?100/i.test(title)) return 30;
+  if (/lab report|report/i.test(title)) return 120;
+  if (/\blab\b/i.test(title)) return 120;
+  if (/assignment/i.test(title)) return 90;
+  if (/quiz|homework|\bhw\b/i.test(title)) return 60;
+  return 45;
+}
+
+export function buildWeek({ now, calItems, tasks, grades }) {
+  const HORIZON = 12;
+  const days = [];
+  for (let i = 0; i < HORIZON; i++) {
+    const key = dayKey(new Date(now.getTime() + i * 86400e3));
+    const date = zoned(key, 12 * 60);
+    days.push({ key, label: dayLabel(date), dow: weekday(date), busy: [], items: [] });
+  }
+  const byKey = Object.fromEntries(days.map((d) => [d.key, d]));
+
+  for (const it of calItems) {
+    const key = it.allDay ? it.start.toISOString().slice(0, 10) : dayKey(it.start);
+    const day = byKey[key];
+    if (!day) continue;
+    day.items.push({ kind: 'event', sort: it.allDay ? 0 : it.start.getTime(), time: it.allDay ? 'all day' : `${hm(it.start)}–${hm(it.end)}`, title: it.title, where: it.where || '' });
+    if (!it.allDay) day.busy.push([it.start.getTime() - 10 * 60e3, it.end.getTime() + 10 * 60e3]);
+  }
+
+  const allocate = (day, fromMin, toMin, dur) => {
+    let t = Math.max(zoned(day.key, fromMin).getTime(), now.getTime() + 30 * 60e3);
+    t = Math.ceil(t / (15 * 60e3)) * 15 * 60e3;
+    const end = zoned(day.key, toMin).getTime();
+    const busy = [...day.busy].sort((a, b) => a[0] - b[0]);
+    for (;;) {
+      if (t + dur * 60e3 > end) return null;
+      const clash = busy.find(([s, e]) => t < e && t + dur * 60e3 > s);
+      if (!clash) break;
+      t = Math.ceil(clash[1] / (15 * 60e3)) * 15 * 60e3;
+    }
+    day.busy.push([t, t + dur * 60e3 + 10 * 60e3]);
+    return [new Date(t), new Date(t + dur * 60e3)];
+  };
+
+  const today = days[0].key;
+  const unplaced = [];
+  const work = tasks
+    .filter((t) => t.due && !EXAM.test(t.content) && !NOT_WORK.test(t.content))
+    .map((t) => ({ id: t.id, title: t.content, due: String(t.due.date).slice(0, 10) }))
+    .filter((t) => t.due >= today && byKey[t.due])
+    .sort((a, b) => a.due.localeCompare(b.due));
+
+  for (const t of work) {
+    const dueIdx = days.findIndex((d) => d.key === t.due);
+    const lastIdx = Math.max(0, dueIdx - 1);
+    const candidates = days.slice(0, lastIdx + 1);
+    const dueDow = days[dueIdx].dow;
+    const weekend = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(dueDow) ? candidates.filter((d) => d.dow === 'Sat' || d.dow === 'Sun') : [];
+    const dur = estimateMinutes(t.title);
+    let slot = null;
+    let rule = '';
+    for (const d of weekend) { slot = allocate(d, 10 * 60, 18 * 60, dur); if (slot) { slot.day = d; rule = 'weekend, ahead of the week'; break; } }
+    if (!slot) for (const d of candidates) {
+      slot = allocate(d, 13 * 60, 18 * 60, dur) || allocate(d, 18 * 60 + 30, 21 * 60 + 30, dur);
+      if (slot) { slot.day = d; rule = d.key === t.due ? 'due today' : 'at least a day before it is due'; break; }
+    }
+    if (!slot) { unplaced.push({ id: t.id, title: t.title, due: t.due }); continue; }
+    slot.day.items.push({ kind: 'block', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: t.title, sub: `Due ${days[dueIdx].label} · ${rule}`, id: t.id, dayLabel: slot.day.label });
+  }
+
+  // Spaced review: at most three weekday blocks, on days with no review already in the calendar.
+  const ranked = (grades && grades.courses ? grades.courses : [])
+    .map((c) => {
+      const pending = (c.components || []).filter((k) => k.pct == null && /final|midterm/i.test(k.name)).reduce((s, k) => s + k.weight, 0);
+      return { code: c.code, score: pending * (100 - (c.current == null ? 75 : c.current)) };
+    })
+    .sort((a, b) => b.score - a.score)
+    .map((c) => c.code);
+  let reviews = 0;
+  for (const d of days.slice(0, 7)) {
+    if (!ranked.length || reviews >= 3) break;
+    if (d.dow === 'Sat' || d.dow === 'Sun') continue;
+    if (d.items.some((i) => i.kind === 'event' && REVIEW_EVENT.test(i.title))) continue;
+    const slot = allocate(d, 13 * 60, 18 * 60, 40);
+    if (!slot) continue;
+    const code = ranked[reviews % ranked.length];
+    d.items.push({ kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${code}`, sub: 'Mixed problems from earlier weeks, closed notes, 40 min' });
+    reviews++;
+  }
+
+  for (const t of tasks) {
+    if (!t.due) continue;
+    const key = String(t.due.date).slice(0, 10);
+    if (!byKey[key]) continue;
+    // Todoist gives either a floating local time ("2026-11-13T14:00:00") or an absolute one (ends in Z).
+    const raw = String(t.due.datetime || t.due.date);
+    let at = zoned(key, 23 * 60 + 59).getTime();
+    let time = 'due';
+    if (raw.length > 10) {
+      if (/Z$|[+-]\d\d:\d\d$/.test(raw)) { const d = new Date(raw); at = d.getTime(); time = `due ${hm(d)}`; }
+      else { at = zoned(key, Number(raw.slice(11, 13)) * 60 + Number(raw.slice(14, 16))).getTime(); time = `due ${raw.slice(11, 16)}`; }
+    }
+    const m = t.content.match(COURSE);
+    byKey[key].items.push({ kind: 'task', sort: at, time, title: t.content, id: t.id, course: m ? m[1].toUpperCase().replace(/ ?(\d)/, ' $1') : '' });
+  }
+
+  const overdue = tasks
+    .filter((t) => t.due && String(t.due.date).slice(0, 10) < today)
+    .map((t) => ({ id: t.id, title: t.content, due: String(t.due.date).slice(0, 10) }))
+    .sort((a, b) => a.due.localeCompare(b.due));
+
+  return {
+    days: days.map((d) => ({ key: d.key, label: d.label, weekend: d.dow === 'Sat' || d.dow === 'Sun', items: d.items.sort((a, b) => a.sort - b.sort).map(({ sort, ...rest }) => ({ ...rest, at: sort })) })),
+    overdue, unplaced,
+    planned: work.length - unplaced.length,
+    rules: 'Work due Mon–Fri goes on the weekend before. Nothing is planned for its own due day. Weekdays keep classes and labs plus up to three short review blocks.',
+  };
+}
+
+// Suggestions: each has one action, the data behind it, a source and an evidence rating.
+export function buildSuggestions({ grades, patterns, week, sources }) {
+  const out = [];
+  const course = (code) => (grades.courses || []).find((c) => c.code === code);
+  const comp = (c, name) => (c && c.components.find((k) => k.name === name)) || {};
+  const add = (id, action, data) => out.push({ id, action, data, ...sources[id] });
+
+  const enggLate = (patterns.lateItems || []).filter((l) => l.course === 'ENGG 130' && /^Lab/i.test(l.name) && l.minutesLate <= 30);
+  const engg = (patterns.byCourse || []).find((c) => c.course === 'ENGG 130');
+  if (enggLate.length >= 2 && engg) {
+    add('buzzer', 'In ENGG 130 lab, upload 10 minutes before the session ends.',
+      `${enggLate.length} of your ENGG 130 labs were uploaded after the cutoff, each by ${Math.max(...enggLate.map((l) => l.minutesLate))} minutes or less. Your median hand-in for that course is ${engg.medianMarginH} h before the deadline.`);
+  }
+
+  const veryLate = (patterns.lateItems || []).filter((l) => l.minutesLate > 24 * 60);
+  const nextWeek = week.days.flatMap((d) => d.items.filter((i) => i.kind === 'block' && /weekend/.test(i.sub || '')));
+  if (veryLate.length || nextWeek.length) {
+    const first = nextWeek[0];
+    add('ifthen', first
+      ? `Say this plan out loud once: "When it is ${first.time.split('–')[0]} on ${first.dayLabel}, I open ${first.title} at my desk before anything else."`
+      : 'On Saturday at 10:00, open next week\'s first deliverable at your desk before anything else.',
+      `Work due next week that is placed on the weekend: ${nextWeek.length}.` + (veryLate.length ? ` ${veryLate[0].course} ${veryLate[0].name} went in ${Math.round(veryLate[0].minutesLate / 1440)} days after it was due.` : ''));
+  }
+
+  const phys = course('PHYS 130');
+  const hw = comp(phys, 'Homework').pct;
+  const mt = comp(phys, 'Midterm').pct;
+  if (hw != null && mt != null && hw - mt >= 15) {
+    add('timed', 'This week, do one PHYS 130 past-exam section timed and closed-book, then mark it.',
+      `PHYS 130 homework is at ${hw}% but the midterm was ${mt}%: a ${Math.round(hw - mt)}-point gap between open and exam conditions. The final is 50% of the course.`);
+  }
+
+  const math = course('MATH 100');
+  if (math) {
+    const pendingW = math.components.filter((k) => k.pct == null).reduce((s, k) => s + k.weight, 0);
+    if (pendingW >= 50) {
+      const a = (math.needed.find((n) => n.grade === 'A') || {}).final;
+      add('spacing', 'Start MATH 100 final review now: three 40-minute sessions a week, oldest topics first.',
+        `${pendingW}% of MATH 100 is still ungraded exam weight (${math.neededOn}). You need about ${a} across it for an A.`);
+      add('interleave', 'In each MATH 100 review session, mix problem types from different weeks instead of one chapter at a time.',
+        `Your calendar already has mixed sets for PHYS 130 but none for MATH 100, where ${pendingW}% of the grade is still to be written.`);
+    }
+  }
+
+  if ((patterns.lateNight || 0) >= 3) {
+    add('sleep', 'Move the PHYS 130 weekly prep quiz into the weekend block so nothing is submitted after midnight.',
+      `${patterns.lateNight} of your Canvas submissions this term went in between midnight and 5 am, most often ${patterns.lateNightTop || 'weekly quizzes'}.`);
+  }
+  return out;
+}

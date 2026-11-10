@@ -1,6 +1,6 @@
 // App-shell cache. Data itself is cached by Firestore's offline persistence.
-const CACHE = 'studyhub-shell-v4';
-const SHELL = ['/', '/index.html', '/app.js', '/styles.css', '/manifest.webmanifest', '/icons/icon-192.png'];
+const CACHE = 'studyhub-shell-v5';
+const SHELL = ['/', '/index.html', '/app.js', '/render.js', '/styles.css', '/manifest.webmanifest', '/icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -38,4 +38,15 @@ self.addEventListener('fetch', (e) => {
       return res;
     }).catch(() => caches.match(req).then((hit) => hit || caches.match('/index.html')))
   );
+});
+
+// Push alerts sent by the sync job (data-only messages).
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { const j = e.data.json(); d = j.data || j.notification || {}; } catch { /* no payload */ }
+  e.waitUntil(self.registration.showNotification(d.title || 'StudyHub', { body: d.body || '', icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', tag: d.tag || 'studyhub' }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then((list) => (list[0] ? list[0].focus() : self.clients.openWindow('/'))));
 });
