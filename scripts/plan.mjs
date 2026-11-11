@@ -181,9 +181,9 @@ export function buildSuggestions({ grades, patterns, week, sources }) {
   if (math) {
     const pendingW = math.components.filter((k) => k.pct == null).reduce((s, k) => s + k.weight, 0);
     if (pendingW >= 50) {
-      const a = (math.needed.find((n) => n.grade === 'A') || {}).final;
+      const top = math.needed[0] || {};
       add('spacing', 'Start MATH 100 final review now: three 40-minute sessions a week, oldest topics first.',
-        `${pendingW}% of MATH 100 is still ungraded exam weight (${math.neededOn}). You need about ${a} across it for an A.`);
+        `${pendingW}% of MATH 100 is still ungraded exam weight (${math.neededOn}). You need about ${top.final} across it for ${top.grade}.`);
       add('interleave', 'In each MATH 100 review session, mix problem types from different weeks instead of one chapter at a time.',
         `Your calendar already has mixed sets for PHYS 130 but none for MATH 100, where ${pendingW}% of the grade is still to be written.`);
     }

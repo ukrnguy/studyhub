@@ -49,7 +49,7 @@ export function computeCourse(course, shells, manual, cfg) {
   const current = knownW ? round1((earned / knownW) * 100) : null;
 
   const needed = pendingW
-    ? cfg.scale.filter(([g]) => cfg.showGrades.includes(g)).map(([grade, cutoff]) => {
+    ? (course.scale || cfg.scale).filter(([g]) => (course.showGrades || cfg.showGrades).includes(g)).map(([grade, cutoff]) => {
         const need = ((cutoff - earned) / pendingW) * 100;
         return { grade, final: need <= 0 ? 'secured' : need > 100 ? 'out of reach' : `${Math.ceil(need)}%` };
       })
@@ -61,7 +61,8 @@ export function computeCourse(course, shells, manual, cfg) {
     canvasCurrent: shell ? shell.current : null,
     components, needed,
     neededOn: pending.map((c) => c.name).join(' + '),
-    gate: course.gate || '',
+    gate: course.gate || '', curved: !!course.curved, scaleSource: course.scaleSource || '',
+    letter: current == null ? null : letterFor(current, { scale: course.scale || cfg.scale }),
     note: knownW ? `Based on ${knownW}% of the course` : 'No marks available yet',
   };
 }
@@ -75,7 +76,7 @@ export function termGpa(courses, cfg) {
   const withData = courses.filter((c) => c.current != null);
   if (!withData.length) return { gpa: null, note: 'No graded courses yet' };
   const units = withData.reduce((s, c) => s + c.units, 0);
-  const gpa = withData.reduce((s, c) => s + c.units * letterFor(c.current, cfg).points, 0) / units;
+  const gpa = withData.reduce((s, c) => s + c.units * c.letter.points, 0) / units;
   const missing = courses.filter((c) => c.current == null).map((c) => c.code);
   return {
     gpa: Math.round(gpa * 100) / 100,

@@ -46,13 +46,13 @@ const views = {
         <div class="row"><div><p class="label">Term GPA · projected</p><p class="huge ${has && g.termGpa >= g.target ? 'good' : 'warn'}">${has ? g.termGpa.toFixed(2) : '–'}</p></div>
         <div class="right"><p class="label">Target</p><p class="big">${esc(g.target)}</p></div></div>
         <div class="meter"><span style="width:${pos}%"></span><b style="left:${tpos}%"></b></div>
-        <p class="muted">${esc(g.gpaNote || '')}. Cutoffs are provisional.</p></div>`;
+        <p class="muted">${esc(g.gpaNote || '')}. Three courses are curved, so this is an estimate.</p></div>`;
       html += `<div class="grid">${g.courses.map((c) => {
-        const top = (c.needed || []).find((n) => n.grade === 'A');
+        const top = (c.needed || [])[0];
         return `<button class="tile" data-go="grades" style="--c:${COLORS[c.code] || '#8b94a3'}">
           <span class="code">${esc(c.code)}</span><span class="val ${tone(c.current)}">${pct(c.current)}</span>
           <span class="bar"><span style="width:${c.current || 0}%"></span></span>
-          <span class="sub">${c.current == null ? 'No marks entered yet' : top ? `A: ${esc(top.final)} on ${esc(c.neededOn)}` : esc(c.note)}</span></button>`;
+          <span class="sub">${c.current == null ? 'No marks entered yet' : top ? `${esc(top.grade)}: ${esc(top.final)} on ${esc(c.neededOn)}` : esc(c.note)}</span></button>`;
       }).join('')}</div>`;
     }
     if (w && Array.isArray(w.days)) {
@@ -79,7 +79,7 @@ const views = {
     return d.courses.map((c) => `
       <div class="card" style="--c:${COLORS[c.code] || '#8b94a3'}">
         <div class="row"><h2><i class="dot" style="background:var(--c)"></i>${esc(c.code)}</h2><div class="big ${tone(c.current)}">${pct(c.current)}</div></div>
-        <p class="muted">${esc(c.note || '')}${c.canvasCurrent != null ? ` · Canvas shows ${esc(c.canvasCurrent)}%` : ''}</p>
+        <p class="muted">${esc(c.note || '')}${c.letter ? ` · ${c.curved ? 'about ' : ''}${esc(c.letter.grade)} today` : ''}${c.canvasCurrent != null ? ` · Canvas shows ${esc(c.canvasCurrent)}%` : ''}</p>
         <ul class="comp">${(c.components || []).map((k) => {
           const typed = k.manual ? (((state.controls || {}).manual || {})[c.code] || {})[k.name] : undefined;
           const waiting = k.manual && typeof typed === 'number' && typed !== k.pct;
@@ -88,6 +88,7 @@ const views = {
         }).join('')}</ul>
         ${Array.isArray(c.needed) && c.needed.length ? `<p class="label">Needed on ${esc(c.neededOn)}</p><div class="need">${c.needed.map((n) =>
           `<span><b>${esc(n.grade)}</b>${esc(n.final)}</span>`).join('')}</div>` : ''}
+        ${c.scaleSource ? `<p class="muted">${esc(c.scaleSource)}</p>` : ''}
         ${c.gate ? `<p class="warn small">${esc(c.gate)}</p>` : ''}
       </div>`).join('') + `<p class="muted pad">${esc(d.scaleNote || '')}</p>`;
   },
