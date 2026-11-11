@@ -52,7 +52,27 @@ async function syncCanvas(manual) {
     const groups = await canvasAll(`${CANVAS}/courses/${id}/assignment_groups?include[]=assignments&include[]=submission&include[]=score_statistics&per_page=50`);
     shells[id] = { current: ((c.enrollments || [])[0] || {}).computed_current_score ?? null, groups };
   }
-  const courses = cfg.courses.map((c) => ({ ...computeCourse(c, shells, manual, cfg), final: exams.find((e) => e.code === c.code) || null }));
+  // Class averages are not in the Canvas gradebook; instructors mention them in announcements.
+  const mentions = {};
+  for (const id of cfg.shells) {
+    try {
+      const list = await canvasAll(`${CANVAS}/announcements?context_codes[]=course_${id}&start_date=2026-08-25&end_date=${stamp.slice(0, 10)}&per_page=50`);
+      for (const a of list) {
+        const text = String(a.message || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+        for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+          if (/\b(average|mean|median)\b/i.test(sentence) && /\d/.test(sentence) && sentence.length < 400) {
+            (mentions[cfg.shellNames[id]] ||= []).push({ date: String(a.posted_at || '').slice(0, 10), title: String(a.title || '').slice(0, 80), text: sentence.trim().slice(0, 240) });
+          }
+        }
+      }
+    } catch (err) { console.log(`announcements ${id}: ${err.message}`); }
+  }
+  const courses = cfg.courses.map((c) => ({
+    ...computeCourse(c, shells, manual, cfg),
+    final: exams.find((e) => e.code === c.code) || null,
+    classNotes: (mentions[c.code] || []).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3),
+  }));
+  console.log(`announcements: ${Object.values(mentions).reduce((n, m) => n + m.length, 0)} sentences mentioning a class average`);
   const gpa = termGpa(courses, cfg);
   await db.doc('hub/grades').set({
     updatedAt: stamp, target: cfg.target, targets: cfg.targets, winter: JSON.parse(fs.readFileSync('config/winter2027.json', 'utf8')).courses, termGpa: gpa.gpa, gpaNote: gpa.note, scaleNote: cfg.scaleNote, courses,
@@ -188,6 +208,7 @@ async function writeWeek(tasks, topics) {
     if (due.length) alerts.push({ tag: 'due', title: `Due tomorrow: ${due.length}`, body: due.slice(0, 4).map((d) => d.title).join(', ') });
     nextState.digestDay = today;
   }
+  console.log(`reviews: ${week.days.flatMap((d) => d.items).filter((i) => i.kind === 'review').length} planned, ${week.days.flatMap((d) => d.items).filter((i) => i.kind === 'review' && i.id).length} with a topic; calendar review events: ${week.days.flatMap((d) => d.items).filter((i) => i.kind === 'event' && /(mixed set|warm-up|review|study block|retrieval)/i.test(i.title)).length}`);
   console.log(`week: ${calItems.length} calendar items, ${week.planned} blocks planned, ${week.unplaced.length} unplaced, ${week.overdue.length} overdue, ${items.length} suggestions`);
 }
 

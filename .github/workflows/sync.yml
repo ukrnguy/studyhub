@@ -6,6 +6,11 @@ on:
     - cron: '47 0 * * *'     # 6:47 pm Edmonton (UTC-6): adds Canvas
   workflow_dispatch:
     inputs:
+      mode:
+        description: light skips Canvas, full includes it
+        type: choice
+        options: [full, light]
+        default: full
       test_alert:
         description: Send a test alert to registered devices
         type: boolean
@@ -26,7 +31,7 @@ jobs:
       - run: node scripts/sync.mjs
         env:
           TEST_ALERT: ${{ inputs.test_alert }}
-          SYNC_MODE: ${{ github.event.schedule == '7,37 * * * *' && 'light' || 'full' }}
+          SYNC_MODE: ${{ github.event.schedule == '7,37 * * * *' && 'light' || inputs.mode || 'full' }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           CANVAS_TOKEN: ${{ secrets.CANVAS_TOKEN }}
           TODOIST_TOKEN: ${{ secrets.TODOIST_TOKEN }}

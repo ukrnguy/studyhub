@@ -106,6 +106,7 @@ const views = {
         }).join('')}</ul>
         ${Array.isArray(c.needed) && c.needed.length ? `<p class="label">Needed on ${esc(c.neededOn)}</p><div class="need">${c.needed.map((n) =>
           `<span><b>${esc(n.grade)}</b>${esc(n.final)}</span>`).join('')}</div>` : ''}
+        ${(c.classNotes || []).length ? `<p class="label">Class average, from announcements</p>${c.classNotes.map((n) => `<p class="small note">${esc(n.date)}: ${esc(n.text)}</p>`).join('')}` : ''}
         ${c.final ? `<p class="small">Final: ${esc(c.final.date)} at ${esc(c.final.start)}, ${esc(c.final.hours)} h, ${esc(c.final.place)}</p>` : ''}
         ${c.scaleSource ? `<p class="muted">${esc(c.scaleSource)}</p>` : ''}
         ${c.gate ? `<p class="warn small">${esc(c.gate)}</p>` : ''}
