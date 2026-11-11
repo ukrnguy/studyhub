@@ -7,10 +7,12 @@ const strip = (s) => String(s || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' '
 const out = [];
 for (const q of queries) {
   const u = new URL('https://commons.wikimedia.org/w/api.php');
-  u.search = new URLSearchParams({ action: 'query', format: 'json', generator: 'search', gsrnamespace: '6', gsrlimit: '40', gsrsearch: `filetype:video ${q}`,
+  u.search = new URLSearchParams({ action: 'query', format: 'json', generator: 'search', gsrnamespace: '6', gsrlimit: '30', gsrsearch: `filetype:video ${q}`,
     prop: 'videoinfo', viprop: 'url|size|mime|extmetadata' }).toString();
   try {
-    const j = await (await fetch(u, { headers: UA })).json();
+    let r = await fetch(u, { headers: UA });
+    for (let k = 0; k < 4 && !r.ok; k++) { await new Promise((x) => setTimeout(x, 15000)); r = await fetch(u, { headers: UA }); }
+    const j = await r.json();
     const pages = Object.values(j.query?.pages || {}).sort((a, b) => a.index - b.index);
     for (const p of pages) {
       const v = p.videoinfo?.[0]; if (!v) continue;
@@ -21,7 +23,7 @@ for (const q of queries) {
         by: strip(v.extmetadata?.Artist?.value).slice(0, 70), desc: strip(v.extmetadata?.ImageDescription?.value).slice(0, 160), url: v.url.split('?')[0], page: v.descriptionurl });
     }
   } catch (e) { out.push({ q, error: String(e) }); }
-  await new Promise((r) => setTimeout(r, 400));
+  await new Promise((r) => setTimeout(r, 2500));
 }
 for (const q of nasa) {
   try {
