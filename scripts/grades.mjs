@@ -20,6 +20,7 @@ export function computeCourse(course, shells, manual, cfg) {
   const components = course.components.map((c) => {
     let pct = null;
     let detail = '';
+    let classMean = null;
     if (c.type === 'group') {
       const shell = shells[c.course];
       const group = shell && shell.groups.find((g) => g.name === c.group);
@@ -28,6 +29,11 @@ export function computeCourse(course, shells, manual, cfg) {
         const drops = c.keepBest ? Math.max(0, c.of - c.keepBest) : (c.dropLowest || 0);
         const r = groupPercent(group, drops);
         pct = r.pct;
+        // Class average, when Canvas publishes it and the component is a single exam.
+        const marked = (group.assignments || []).filter((a) => a.submission && a.submission.score != null && a.points_possible > 0);
+        if (marked.length === 1 && marked[0].score_statistics && marked[0].score_statistics.mean != null) {
+          classMean = round1((marked[0].score_statistics.mean / marked[0].points_possible) * 100);
+        }
         detail = r.graded ? `${r.graded} graded${r.dropped ? `, lowest ${r.dropped} dropped` : ''}` : 'nothing graded yet';
       }
     } else if (c.type === 'shell') {
@@ -38,7 +44,7 @@ export function computeCourse(course, shells, manual, cfg) {
       pct = typeof v === 'number' ? v : null;
       detail = pct == null ? 'not on Canvas, mark not entered' : 'entered by hand';
     }
-    return { name: c.name, weight: c.weight, pct: pct == null ? null : round1(pct), detail, manual: c.type === 'manual' };
+    return { name: c.name, weight: c.weight, pct: pct == null ? null : round1(pct), detail, manual: c.type === 'manual', classMean };
   });
 
   const known = components.filter((c) => c.pct != null);
@@ -88,7 +94,7 @@ export function termGpa(courses, cfg) {
 export function submissionPatterns(shells, cfg, now) {
   const rows = [];
   const night = [];
-  const hourOf = (iso) => Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Edmonton', hour: '2-digit', hour12: false }).format(new Date(iso))) % 24;
+  const hourOf = (iso) => Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Etc/GMT+6', hour: '2-digit', hour12: false }).format(new Date(iso))) % 24;
   for (const [id, shell] of Object.entries(shells)) {
     const code = cfg.shellNames[id];
     if (code === 'ENGG 100') continue;

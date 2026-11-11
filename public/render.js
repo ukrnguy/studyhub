@@ -6,7 +6,7 @@ const pct = (v) => (v == null ? '–' : esc(v) + '%');
 export const when = (iso) => {
   if (!iso) return 'never';
   const d = new Date(iso);
-  return isNaN(d) ? 'never' : d.toLocaleString('en-CA', { timeZone: 'America/Edmonton', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return isNaN(d) ? 'never' : d.toLocaleString('en-CA', { timeZone: 'Etc/GMT+6', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 };
 const empty = (what) => `<p class="empty">No ${what} yet.<br>It appears here after the next sync.</p>`;
 const COLORS = { 'ENGG 130': '#6ea8fe', 'MATH 100': '#f2c14e', 'PHYS 130': '#c58af9', 'CHEM 103': '#4fd1a5', 'ENCMP 100': '#ff8f6b', 'ENGG 100': '#8b94a3' };
@@ -90,7 +90,7 @@ const views = {
         <ul class="comp">${(c.components || []).map((k) => {
           const typed = k.manual ? (((state.controls || {}).manual || {})[c.code] || {})[k.name] : undefined;
           const waiting = k.manual && typeof typed === 'number' && typed !== k.pct;
-          return `<li><span>${esc(k.name)} <em>${esc(k.weight)}%</em><span class="sub">${waiting ? `${esc(typed)}% saved, counted at the next sync` : esc(k.detail)}</span></span>
+          return `<li><span>${esc(k.name)} <em>${esc(k.weight)}%</em><span class="sub">${waiting ? `${esc(typed)}% saved, counted at the next sync` : esc(k.detail)}${k.classMean != null ? ` · class average ${esc(k.classMean)}%` : ''}</span></span>
           ${k.manual ? `<span class="mark"><input type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="%" value="${typeof typed === 'number' ? esc(typed) : ''}" aria-label="${esc(c.code)} ${esc(k.name)} percent"><button class="act" data-act="mark" data-course="${esc(c.code)}" data-name="${esc(k.name)}">Save</button></span>` : `<span class="cbar"><span style="width:${k.pct || 0}%"></span></span>`}<b>${pct(k.pct)}</b></li>`;
         }).join('')}</ul>
         ${Array.isArray(c.needed) && c.needed.length ? `<p class="label">Needed on ${esc(c.neededOn)}</p><div class="need">${c.needed.map((n) =>

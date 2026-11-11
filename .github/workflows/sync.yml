@@ -2,8 +2,8 @@ name: Sync data
 on:
   schedule:
     - cron: '7,37 * * * *'   # twice an hour: Todoist, calendar, agents (GitHub drops many scheduled runs)
-    - cron: '47 13 * * *'    # 6:47 am Edmonton (MST): adds Canvas
-    - cron: '47 0 * * *'     # 5:47 pm Edmonton (MST): adds Canvas
+    - cron: '47 13 * * *'    # 7:47 am Edmonton (UTC-6): adds Canvas
+    - cron: '47 0 * * *'     # 6:47 pm Edmonton (UTC-6): adds Canvas
   workflow_dispatch:
     inputs:
       test_alert:

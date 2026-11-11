@@ -6,7 +6,8 @@
 //  3. Weekdays keep lectures and labs, plus at most three short spaced review blocks a week.
 //  4. Blocks go in the afternoon focus window first, then the evening.
 
-const TZ = 'America/Edmonton';
+// Alberta is on UTC-6 all year. A fixed offset avoids depending on each machine's timezone data.
+const TZ = 'Etc/GMT+6';
 const fmt = (opts) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, ...opts });
 export const dayKey = (d) => fmt({ year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 export const dayLabel = (d) => fmt({ weekday: 'short', month: 'short', day: 'numeric' }).format(d);

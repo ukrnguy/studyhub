@@ -10,7 +10,7 @@ import IcalExpander from 'ical-expander';
 import cronParser from 'cron-parser';
 import { computeCourse, termGpa, submissionPatterns } from './grades.mjs';
 
-const TZ = 'America/Edmonton';
+const TZ = 'Etc/GMT+6';
 const MODE = process.env.SYNC_MODE || 'full';           // 'full' includes Canvas, 'light' skips it
 const cfg = JSON.parse(fs.readFileSync('config/courses.json', 'utf8'));
 const manualFile = JSON.parse(fs.readFileSync('config/manual.json', 'utf8'));
@@ -49,7 +49,7 @@ async function syncCanvas(manual) {
   for (const id of cfg.shells) {
     const c = list.find((x) => x.id === id);
     if (!c) { errors.push(`Canvas shell ${id} not found`); continue; }
-    const groups = await canvasAll(`${CANVAS}/courses/${id}/assignment_groups?include[]=assignments&include[]=submission&per_page=50`);
+    const groups = await canvasAll(`${CANVAS}/courses/${id}/assignment_groups?include[]=assignments&include[]=submission&include[]=score_statistics&per_page=50`);
     shells[id] = { current: ((c.enrollments || [])[0] || {}).computed_current_score ?? null, groups };
   }
   const courses = cfg.courses.map((c) => ({ ...computeCourse(c, shells, manual, cfg), final: exams.find((e) => e.code === c.code) || null }));
