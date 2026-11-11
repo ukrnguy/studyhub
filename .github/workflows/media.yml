@@ -1,0 +1,29 @@
+name: Media
+on:
+  workflow_dispatch:
+    inputs:
+      step: { description: 'search or build', default: 'search' }
+      queries: { description: 'Commons queries, | separated', default: '' }
+      nasa: { description: 'NASA queries, | separated', default: '' }
+permissions:
+  contents: write
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Search
+        if: inputs.step == 'search'
+        env: { QUERIES: '${{ inputs.queries }}', NASA: '${{ inputs.nasa }}' }
+        run: node scripts/media-search.mjs
+      - name: Build
+        if: inputs.step == 'build'
+        run: sudo apt-get install -y -qq ffmpeg >/dev/null && node scripts/media-build.mjs
+      - name: Publish to the media branch
+        run: |
+          git config user.name "studyhub-media"; git config user.email "media@users.noreply.github.com"
+          mkdir -p /tmp/out && cp -r candidates.json media-out /tmp/out/ 2>/dev/null || true
+          git checkout --orphan media-tmp && git rm -rfq . && cp -r /tmp/out/. . && git add -A && git commit -qm "media ${{ inputs.step }}" && git push -f origin media-tmp:media
