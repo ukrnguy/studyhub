@@ -63,6 +63,13 @@ const views = {
       html += `<div class="card"><div class="row"><h2>Next up</h2><button class="link" data-go="week">Week</button></div>
         ${upcoming.length ? `<ul class="list">${upcoming.slice(0, 6).map((i) => line(i, done)).join('')}</ul>` : '<p class="muted">Nothing scheduled today or tomorrow.</p>'}</div>`;
     }
+    if (w && Array.isArray(w.finals) && w.finals.length) {
+      html += `<div class="card"><div class="row"><h2>Finals</h2><span class="label">${esc(w.finals[0].daysLeft)} days to the first</span></div><ul class="list">${w.finals.map((f) => {
+        const c = g && g.courses ? g.courses.find((x) => x.code === f.code) : null;
+        const top = c && (c.needed || [])[0];
+        return `<li class="k-exam"><span class="t">${esc(new Date(f.date + 'T12:00:00Z').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' }))} · ${esc(f.start)}</span><span class="b">${dot(f.code)}<span>${esc(f.code)}<span class="sub">${esc(f.daysLeft)} days${top ? ` · ${esc(top.grade)} needs ${esc(top.final)}` : ''}</span></span></span></li>`;
+      }).join('')}</ul></div>`;
+    }
     const s = visibleSuggestions(state)[0];
     if (s) html += `<div class="card idea"><div class="row"><p class="label">Idea · ${esc(s.evidence)} evidence</p><button class="link" data-go="suggestions">All</button></div><h2>${esc(s.action)}</h2><p class="muted">${esc(s.data)}</p></div>`;
     if (a && Array.isArray(a.agents)) {
@@ -88,6 +95,7 @@ const views = {
         }).join('')}</ul>
         ${Array.isArray(c.needed) && c.needed.length ? `<p class="label">Needed on ${esc(c.neededOn)}</p><div class="need">${c.needed.map((n) =>
           `<span><b>${esc(n.grade)}</b>${esc(n.final)}</span>`).join('')}</div>` : ''}
+        ${c.final ? `<p class="small">Final: ${esc(c.final.date)} at ${esc(c.final.start)}, ${esc(c.final.hours)} h, ${esc(c.final.place)}</p>` : ''}
         ${c.scaleSource ? `<p class="muted">${esc(c.scaleSource)}</p>` : ''}
         ${c.gate ? `<p class="warn small">${esc(c.gate)}</p>` : ''}
       </div>`).join('') + `<p class="muted pad">${esc(d.scaleNote || '')}</p>`;

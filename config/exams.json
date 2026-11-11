@@ -1,0 +1,10 @@
+{
+  "_source": "Bear Tracks, Final Exam Schedule, read 2026-11-10. Locations can change; check again closer to exams.",
+  "finals": [
+    { "code": "MATH 100", "date": "2026-12-09", "start": "08:30", "hours": 3, "place": "Van Vliet Complex Pavilion" },
+    { "code": "ENGG 130", "date": "2026-12-14", "start": "13:00", "hours": 3, "place": "Van Vliet Complex Pavilion" },
+    { "code": "ENCMP 100", "date": "2026-12-17", "start": "13:00", "hours": 3, "place": "Van Vliet Complex Pavilion" },
+    { "code": "CHEM 103", "date": "2026-12-19", "start": "08:30", "hours": 3, "place": "Van Vliet Complex Pavilion" },
+    { "code": "PHYS 130", "date": "2026-12-22", "start": "08:30", "hours": 3, "place": "Van Vliet Complex Pavilion" }
+  ]
+}

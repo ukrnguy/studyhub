@@ -22,6 +22,7 @@ const now = new Date();
 const stamp = now.toISOString();
 const errors = [];
 
+const exams = JSON.parse(fs.readFileSync('config/exams.json', 'utf8')).finals;
 const suggestionSources = JSON.parse(fs.readFileSync('config/suggestions.json', 'utf8'));
 const alerts = [];
 const internal = db.doc('internal/state');
@@ -51,7 +52,7 @@ async function syncCanvas(manual) {
     const groups = await canvasAll(`${CANVAS}/courses/${id}/assignment_groups?include[]=assignments&include[]=submission&per_page=50`);
     shells[id] = { current: ((c.enrollments || [])[0] || {}).computed_current_score ?? null, groups };
   }
-  const courses = cfg.courses.map((c) => computeCourse(c, shells, manual, cfg));
+  const courses = cfg.courses.map((c) => ({ ...computeCourse(c, shells, manual, cfg), final: exams.find((e) => e.code === c.code) || null }));
   const gpa = termGpa(courses, cfg);
   await db.doc('hub/grades').set({
     updatedAt: stamp, target: cfg.target, termGpa: gpa.gpa, gpaNote: gpa.note, scaleNote: cfg.scaleNote, courses,
@@ -166,7 +167,7 @@ async function writeWeek(tasks) {
   ];
   const grades = (await db.doc('hub/grades').get()).data() || { courses: [] };
   const patterns = (await db.doc('hub/patterns').get()).data() || {};
-  const week = buildWeek({ now, calItems, tasks, grades });
+  const week = buildWeek({ now, calItems, tasks, grades, exams });
   await db.doc('hub/week').set({ updatedAt: stamp, ...week });
   const items = buildSuggestions({ grades, patterns, week, sources: suggestionSources });
   await db.doc('hub/suggestions').set({ updatedAt: stamp, items });

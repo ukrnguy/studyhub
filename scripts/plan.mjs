@@ -37,7 +37,7 @@ export function estimateMinutes(title) {
   return 45;
 }
 
-export function buildWeek({ now, calItems, tasks, grades }) {
+export function buildWeek({ now, calItems, tasks, grades, exams = [] }) {
   const HORIZON = 12;
   const days = [];
   for (let i = 0; i < HORIZON; i++) {
@@ -53,6 +53,19 @@ export function buildWeek({ now, calItems, tasks, grades }) {
     if (!day) continue;
     day.items.push({ kind: 'event', sort: it.allDay ? 0 : it.start.getTime(), time: it.allDay ? 'all day' : `${hm(it.start)}–${hm(it.end)}`, title: it.title, where: it.where || '' });
     if (!it.allDay) day.busy.push([it.start.getTime() - 10 * 60e3, it.end.getTime() + 10 * 60e3]);
+  }
+
+  const todayKey = days[0].key;
+  const daysTo = (date) => Math.round((zoned(date, 720) - zoned(todayKey, 720)) / 86400e3);
+  for (const e of exams) {
+    const day = byKey[e.date];
+    if (!day) continue;
+    const [h, m] = e.start.split(':').map(Number);
+    const start = zoned(e.date, h * 60 + m);
+    const end = new Date(start.getTime() + e.hours * 3600e3);
+    day.busy.push([start.getTime() - 60 * 60e3, end.getTime() + 30 * 60e3]);
+    if (!day.items.some((i) => i.kind === 'event' && /final/i.test(i.title) && i.title.includes(e.code.split(' ')[0])))
+      day.items.push({ kind: 'exam', sort: start.getTime(), time: `${hm(start)}–${hm(end)}`, title: `${e.code} final exam`, where: e.place });
   }
 
   const allocate = (day, fromMin, toMin, dur) => {
@@ -100,8 +113,12 @@ export function buildWeek({ now, calItems, tasks, grades }) {
   const ranked = (grades && grades.courses ? grades.courses : [])
     .map((c) => {
       const pending = (c.components || []).filter((k) => k.pct == null && /final|midterm/i.test(k.name)).reduce((s, k) => s + k.weight, 0);
-      return { code: c.code, score: pending * (100 - (c.current == null ? 75 : c.current)) };
+      const exam = exams.find((e) => e.code === c.code);
+      const left = exam ? daysTo(exam.date) : 30;
+      if (left < 0) return { code: c.code, score: -1 };
+      return { code: c.code, score: (pending * (100 - (c.current == null ? 75 : c.current))) / Math.sqrt(Math.max(left, 1)) };
     })
+    .filter((c) => c.score >= 0)
     .sort((a, b) => b.score - a.score)
     .map((c) => c.code);
   let reviews = 0;
@@ -141,6 +158,7 @@ export function buildWeek({ now, calItems, tasks, grades }) {
     days: days.map((d) => ({ key: d.key, label: d.label, weekend: d.dow === 'Sat' || d.dow === 'Sun', items: d.items.sort((a, b) => a.sort - b.sort).map(({ sort, ...rest }) => ({ ...rest, at: sort })) })),
     overdue, unplaced,
     planned: work.length - unplaced.length,
+    finals: exams.map((e) => ({ ...e, daysLeft: daysTo(e.date) })).filter((e) => e.daysLeft >= 0).sort((a, b) => a.daysLeft - b.daysLeft),
     rules: 'Work due Mon–Fri goes on the weekend before. Nothing is planned for its own due day. Weekdays keep classes and labs plus up to three short review blocks.',
   };
 }

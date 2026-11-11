@@ -1,7 +1,7 @@
 name: Sync data
 on:
   schedule:
-    - cron: '17 * * * *'     # hourly: Todoist, calendar, agents
+    - cron: '7,37 * * * *'   # twice an hour: Todoist, calendar, agents (GitHub drops many scheduled runs)
     - cron: '47 13 * * *'    # 6:47 am Edmonton (MST): adds Canvas
     - cron: '47 0 * * *'     # 5:47 pm Edmonton (MST): adds Canvas
   workflow_dispatch:
@@ -26,7 +26,7 @@ jobs:
       - run: node scripts/sync.mjs
         env:
           TEST_ALERT: ${{ inputs.test_alert }}
-          SYNC_MODE: ${{ github.event.schedule == '17 * * * *' && 'light' || 'full' }}
+          SYNC_MODE: ${{ github.event.schedule == '7,37 * * * *' && 'light' || 'full' }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           CANVAS_TOKEN: ${{ secrets.CANVAS_TOKEN }}
           TODOIST_TOKEN: ${{ secrets.TODOIST_TOKEN }}
