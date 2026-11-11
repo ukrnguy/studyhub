@@ -183,6 +183,7 @@ async function writeWeek(tasks) {
 
 // ---------- Push alerts ----------
 async function sendAlerts(runs) {
+  if (process.env.TEST_ALERT === 'true') alerts.push({ tag: 'test', title: 'StudyHub test alert', body: 'If you can read this, alerts work on this device.' });
   for (const [id, run] of Object.entries(runs || {})) {
     if (run.lastStatus === 'failed' && (prev.failedSeen || {})[id] !== run.lastRun) {
       alerts.push({ tag: 'agent-' + id, title: 'An agent run failed', body: `${id}: ${run.latest.slice(0, 120)}` });

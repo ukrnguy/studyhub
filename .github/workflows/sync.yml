@@ -5,6 +5,11 @@ on:
     - cron: '47 13 * * *'    # 6:47 am Edmonton (MST): adds Canvas
     - cron: '47 0 * * *'     # 5:47 pm Edmonton (MST): adds Canvas
   workflow_dispatch:
+    inputs:
+      test_alert:
+        description: Send a test alert to registered devices
+        type: boolean
+        default: false
 concurrency:
   group: sync
   cancel-in-progress: false
@@ -20,6 +25,7 @@ jobs:
       - run: npm install --no-audit --no-fund --silent
       - run: node scripts/sync.mjs
         env:
+          TEST_ALERT: ${{ inputs.test_alert }}
           SYNC_MODE: ${{ github.event.schedule == '17 * * * *' && 'light' || 'full' }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           CANVAS_TOKEN: ${{ secrets.CANVAS_TOKEN }}
