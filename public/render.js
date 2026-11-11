@@ -74,6 +74,10 @@ const views = {
         return `<li class="k-exam"><span class="t">${esc(new Date(f.date + 'T12:00:00Z').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' }))} · ${esc(f.start)}</span><span class="b">${dot(f.code)}<span>${esc(f.code)}<span class="sub">${esc(f.daysLeft)} days${top ? ` · ${esc(top.grade)} needs ${esc(top.final)}` : ''}${f.topics ? `<br>${esc(f.topics)} topics · ${esc(f.never)} not reviewed${f.errors ? ` · ${esc(f.errors)} with a logged error` : ''}` : ''}</span></span></span></li>`;
       }).join('')}</ul></div>`;
     }
+    const week7 = Date.now() - 7 * 86400e3;
+    const c = state.controls || {};
+    const finished = Object.values(c.reviewed || {}).filter((ms) => ms > week7).length + (c.doneLog || []).filter((ms) => ms > week7).length + (c.doneTasks || []).length;
+    if (w) html += `<div class="card"><div class="row"><h2>Finished in the last 7 days</h2><div class="big good">${finished}</div></div><p class="muted">Tasks and review blocks you marked done.</p></div>`;
     const s = visibleSuggestions(state)[0];
     if (s) html += `<div class="card idea"><div class="row"><p class="label">Idea · ${esc(s.evidence)} evidence</p><button class="link" data-go="suggestions">All</button></div><h2>${esc(s.action)}</h2><p class="muted">${esc(s.data)}</p></div>`;
     if (a && Array.isArray(a.agents)) {
@@ -120,14 +124,15 @@ const views = {
     const p = state.data.patterns;
     const overdue = (d.overdue || []).filter((t) => !done.includes(t.id));
     const unplaced = d.unplaced || [];
-    return `<p class="muted pad">${esc(d.rules || '')}</p>`
+    return ''
       + (overdue.length ? `<div class="card alert"><h2>Overdue · ${overdue.length}</h2><ul class="list">${overdue.map((t) => line({ kind: 'task', time: t.due.slice(5), title: t.title, id: t.id }, done)).join('')}</ul></div>` : '')
       + (unplaced.length ? `<div class="card alert"><h2>No free slot before the deadline</h2><ul class="list">${unplaced.map((t) => line({ kind: 'task', time: t.due.slice(5), title: t.title, id: t.id }, done)).join('')}</ul></div>` : '')
       + d.days.map((day) => `
-      <div class="card ${day.weekend ? 'weekend' : ''}"><div class="row"><h2>${esc(day.label)}</h2>${day.weekend ? '<span class="label">Finish-ahead day</span>' : ''}</div>
+      <div class="card ${day.weekend ? 'weekend' : ''}"><div class="row"><h2>${esc(day.label)}</h2><span class="label">${day.freeAfter ? `Free after ${esc(day.freeAfter)}` : day.weekend ? 'Finish-ahead day' : ''}</span></div>
         ${(day.items || []).length ? `<ul class="list">${day.items.map((i) => line(i, done)).join('')}</ul>` : '<p class="muted">Nothing scheduled</p>'}
       </div>`).join('')
       + `<p class="muted pad"><span class="key k-block"></span> planned work <span class="key k-review"></span> review <span class="key k-task"></span> due</p>`
+      + (Array.isArray(d.rulesList) ? `<div class="card"><h2>Why this plan</h2><ul class="rules">${d.rulesList.map((r) => `<li><b>${esc(r.rule)}</b><span class="sub">${esc(r.why)} ${esc(r.evidence)} evidence${r.sourceUrl ? ` · <a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">${esc(r.sourceTitle)}</a>` : ''}</span></li>`).join('')}</ul><p class="muted">${esc(d.notUsed || '')}</p></div>` : '')
       + (p && p.overall ? `<div class="card"><h2>Hand-in timing</h2>
         <p class="muted">${esc(p.overall.count)} timed Canvas submissions · median ${esc(p.overall.medianMarginH)} h before the deadline · ${esc(p.lateNight || 0)} sent between midnight and 5 am</p>
         <ul class="comp">${(p.byCourse || []).map((c) => `<li><span>${esc(c.course)}<span class="sub">${esc(c.late)} late · ${esc(c.lastHour)} in the last hour · ${esc(c.count)} total</span></span>

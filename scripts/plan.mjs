@@ -13,6 +13,7 @@ export const dayKey = (d) => fmt({ year: 'numeric', month: '2-digit', day: '2-di
 export const dayLabel = (d) => fmt({ weekday: 'short', month: 'short', day: 'numeric' }).format(d);
 export const hm = (d) => fmt({ hour: '2-digit', minute: '2-digit', hour12: false }).format(d).replace(/^24/, '00');
 const weekday = (d) => fmt({ weekday: 'short' }).format(d);
+const hmNum = (ms) => { const [h, m] = hm(new Date(ms)).split(':').map(Number); return h * 60 + m; };
 export const localHour = (d) => Number(fmt({ hour: '2-digit', hour12: false }).format(d).replace(/^24/, '00'));
 
 // Local wall-clock time in Edmonton -> Date.
@@ -23,6 +24,21 @@ export function zoned(key, minutes) {
   const shown = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour) % 24, Number(p.minute));
   return new Date(guess.getTime() - (shown - guess.getTime()));
 }
+
+// Research-backed rules. Each number below is used by the planner; the text is shown in the app.
+export const RULES = [
+  { id: 'ahead', rule: 'Work due Monday to Friday is placed on the weekend before, and nothing is planned for its own due day.', why: 'Your own Canvas data: late and last-hour hand-ins cluster on due days.', evidence: 'Your data', sourceTitle: 'Hand-in timing in the Week tab', sourceUrl: '' },
+  { id: 'spacing', rule: 'A topic comes back after about 15% of the days left until that final (2 to 7 days).', why: 'The best gap between study sessions grows with the time until the test: about 20% of it for tests a few weeks away.', evidence: 'Strong', sourceTitle: 'Cepeda et al. 2008, Psychological Science', sourceUrl: 'https://doi.org/10.1111/j.1467-9280.2008.02209.x' },
+  { id: 'mix', rule: 'Review blocks rotate between courses and ask for mixed problem types.', why: 'Meta-analysis of 59 studies: mixed practice beats blocked practice (g = 0.42), most for similar-looking and complex material.', evidence: 'Moderate', sourceTitle: 'Brunmair & Richter 2019, Psychological Bulletin', sourceUrl: 'https://doi.org/10.1037/bul0000209' },
+  { id: 'padding', rule: 'Every time estimate is raised by 25%.', why: 'Students predicted 33.9 days for a thesis and took 55.5; only about 30% finished when they predicted.', evidence: 'Moderate', sourceTitle: 'Buehler, Griffin & Ross 1994, JPSP', sourceUrl: 'https://doi.org/10.1037/0022-3514.67.3.366' },
+  { id: 'breaks', rule: 'Blocks are capped at 90 minutes with a 15-minute break after each (20 after a long one).', why: 'Meta-analysis of 22 samples: short breaks raise vigor (d = 0.36) and cut fatigue (d = 0.35); demanding work needs breaks longer than 10 minutes.', evidence: 'Moderate', sourceTitle: 'Albulescu et al. 2022, PLOS ONE', sourceUrl: 'https://doi.org/10.1371/journal.pone.0272460' },
+  { id: 'exercise', rule: 'When you train during the day, the review block goes about 30 minutes after it when that slot is free.', why: 'A single exercise session gives a small boost to thinking afterwards (g = 0.10 across 79 studies).', evidence: 'Weak', sourceTitle: 'Chang et al. 2012, Brain Research', sourceUrl: 'https://doi.org/10.1016/j.brainres.2012.02.068' },
+  { id: 'limits', rule: 'Planned work is capped at 2.5 hours on weekdays (plus one 40-minute review) and 4 hours on weekend days. Evenings are used only when something is due within 2 days, and nothing ends after 21:30.', why: 'Switching off from work in free time goes with less exhaustion, better sleep and better performance (86 studies, 38,124 people; correlational). Sleep across the weeks before a test tracks grades.', evidence: 'Moderate', sourceTitle: 'Wendsche & Lohmann-Haislah 2017, Frontiers in Psychology', sourceUrl: 'https://doi.org/10.3389/fpsyg.2016.02072' },
+  { id: 'progress', rule: 'The Today tab counts what you finished in the last 7 days.', why: 'In about 12,000 daily diary entries from 238 people, progress on meaningful work was the most common feature of the best days. Workplace study, not students.', evidence: 'Weak', sourceTitle: 'Amabile & Kramer 2011, Harvard Business Review', sourceUrl: 'https://hbr.org/2011/05/the-power-of-small-wins' },
+];
+export const NOT_USED = 'Not used: self-set, evenly spaced deadlines. The 2002 study behind that advice failed to replicate in 2026.';
+const PAD = 1.25, MAX_BLOCK = 90, CAP_WEEKDAY = 150, CAP_WEEKEND = 240;
+const TRAINING = /(train|run\b|ride|bike|cycling|gym|swim|workout|practice)/i;
 
 const EXAM = /\b(exam|midterm|final)\b/i;
 const NOT_WORK = /\b(survey|pick up|return|register|sign up|see |attend|pickup)\b/i;
@@ -46,7 +62,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
   for (let i = 0; i < HORIZON; i++) {
     const key = dayKey(new Date(now.getTime() + i * 86400e3));
     const date = zoned(key, 12 * 60);
-    days.push({ key, label: dayLabel(date), dow: weekday(date), busy: [], items: [] });
+    days.push({ key, label: dayLabel(date), dow: weekday(date), busy: [], items: [], planned: 0, trainingEnd: 0, lastEnd: 0 });
   }
   const byKey = Object.fromEntries(days.map((d) => [d.key, d]));
 
@@ -56,6 +72,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     if (!day) continue;
     day.items.push({ kind: 'event', sort: it.allDay ? 0 : it.start.getTime(), time: it.allDay ? 'all day' : `${hm(it.start)}–${hm(it.end)}`, title: it.title, where: it.where || '' });
     if (!it.allDay) day.busy.push([it.start.getTime() - 10 * 60e3, it.end.getTime() + 10 * 60e3]);
+    if (!it.allDay && TRAINING.test(it.title)) day.trainingEnd = Math.max(day.trainingEnd, it.end.getTime());
   }
 
   const todayKey = days[0].key;
@@ -71,10 +88,12 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
       day.items.push({ kind: 'exam', sort: start.getTime(), time: `${hm(start)}–${hm(end)}`, title: `${e.code} final exam`, where: e.place });
   }
 
-  const allocate = (day, fromMin, toMin, dur) => {
-    let t = Math.max(zoned(day.key, fromMin).getTime(), now.getTime() + 30 * 60e3);
+  const allocate = (day, fromMin, toMin, dur, notBefore = 0, extraCap = 0) => {
+    const weekendDay = day.dow === 'Sat' || day.dow === 'Sun';
+    if (day.planned + dur > (weekendDay ? CAP_WEEKEND : CAP_WEEKDAY) + extraCap) return null;
+    let t = Math.max(zoned(day.key, fromMin).getTime(), now.getTime() + 30 * 60e3, notBefore);
     t = Math.ceil(t / (15 * 60e3)) * 15 * 60e3;
-    const end = zoned(day.key, toMin).getTime();
+    const end = Math.min(zoned(day.key, toMin).getTime(), zoned(day.key, 21 * 60 + 30).getTime());
     const busy = [...day.busy].sort((a, b) => a[0] - b[0]);
     for (;;) {
       if (t + dur * 60e3 > end) return null;
@@ -82,7 +101,9 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
       if (!clash) break;
       t = Math.ceil(clash[1] / (15 * 60e3)) * 15 * 60e3;
     }
-    day.busy.push([t, t + dur * 60e3 + 10 * 60e3]);
+    day.busy.push([t - 15 * 60e3, t + dur * 60e3 + (dur >= 75 ? 20 : 15) * 60e3]);
+    day.planned += dur;
+    day.lastEnd = Math.max(day.lastEnd, t + dur * 60e3);
     return [new Date(t), new Date(t + dur * 60e3)];
   };
 
@@ -100,16 +121,25 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     const candidates = days.slice(0, lastIdx + 1);
     const dueDow = days[dueIdx].dow;
     const weekend = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(dueDow) ? candidates.filter((d) => d.dow === 'Sat' || d.dow === 'Sun') : [];
-    const dur = estimateMinutes(t.title);
-    let slot = null;
-    let rule = '';
-    for (const d of weekend) { slot = allocate(d, 10 * 60, 18 * 60, dur); if (slot) { slot.day = d; rule = 'weekend, ahead of the week'; break; } }
-    if (!slot) for (const d of candidates) {
-      slot = allocate(d, 13 * 60, 18 * 60, dur) || allocate(d, 18 * 60 + 30, 21 * 60 + 30, dur);
-      if (slot) { slot.day = d; rule = d.key === t.due ? 'due today' : 'at least a day before it is due'; break; }
+    // Padded estimate, split into parts of at most 90 minutes.
+    const total = Math.ceil((estimateMinutes(t.title) * PAD) / 15) * 15;
+    const parts = Math.ceil(total / MAX_BLOCK);
+    const dur = Math.ceil(total / parts / 15) * 15;
+    const urgent = dueIdx <= 2;
+    let placed = 0;
+    for (let part = 1; part <= parts; part++) {
+      let slot = null;
+      let rule = '';
+      for (const d of weekend) { slot = allocate(d, 10 * 60, 18 * 60, dur); if (slot) { slot.day = d; rule = 'weekend, ahead of the week'; break; } }
+      if (!slot) for (const d of candidates) {
+        slot = allocate(d, 13 * 60, 18 * 60, dur) || (urgent ? allocate(d, 18 * 60 + 30, 21 * 60 + 30, dur) : null);
+        if (slot) { slot.day = d; rule = d.key === t.due ? 'due today' : 'at least a day before it is due'; break; }
+      }
+      if (!slot) break;
+      placed++;
+      slot.day.items.push({ kind: 'block', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: parts > 1 ? `${t.title} (part ${part} of ${parts})` : t.title, sub: `Due ${days[dueIdx].label} · ${rule}`, id: t.id, dayLabel: slot.day.label });
     }
-    if (!slot) { unplaced.push({ id: t.id, title: t.title, due: t.due }); continue; }
-    slot.day.items.push({ kind: 'block', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: t.title, sub: `Due ${days[dueIdx].label} · ${rule}`, id: t.id, dayLabel: slot.day.label });
+    if (placed < parts) unplaced.push({ id: t.id, title: t.title, due: t.due });
   }
 
   // Spaced review: at most three weekday blocks, on days with no review already in the calendar.
@@ -129,7 +159,9 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
   const lastMs = (t) => Math.max(t.last ? Date.parse(t.last + 'T12:00:00Z') : 0, reviewed[topicKey(t.course, t.topic)] || 0);
   const openError = (t) => t.error && !/^fixed/i.test(t.error) && !(reviewed[topicKey(t.course, t.topic)] > 0);
   const pickTopic = (code) => {
-    const pool = topics.filter((t) => t.course === code && !used.has(t.topic) && now.getTime() - lastMs(t) > 5 * 86400e3);
+    const exam = exams.find((e) => e.code === code);
+    const gapDays = Math.min(7, Math.max(2, Math.round(0.15 * (exam ? Math.max(daysTo(exam.date), 0) : 30))));
+    const pool = topics.filter((t) => t.course === code && !used.has(t.topic) && now.getTime() - lastMs(t) > gapDays * 86400e3);
     pool.sort((a, b) => (openError(b) ? 2 : 0) - (openError(a) ? 2 : 0) || lastMs(a) - lastMs(b));
     if (pool[0]) used.add(pool[0].topic);
     return pool[0] || null;
@@ -139,7 +171,8 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     if (!ranked.length || reviews >= 3) break;
     if (d.dow === 'Sat' || d.dow === 'Sun') continue;
     if (d.items.some((i) => i.kind === 'event' && REVIEW_EVENT.test(i.title))) continue;
-    const slot = allocate(d, 13 * 60, 18 * 60, 40);
+    const afterTraining = d.trainingEnd && hmNum(d.trainingEnd) >= 9 * 60 && hmNum(d.trainingEnd) <= 17 * 60;
+    const slot = (afterTraining ? allocate(d, 9 * 60, 19 * 60, 40, d.trainingEnd + 30 * 60e3, 40) : null) || allocate(d, 13 * 60, 18 * 60, 40, 0, 40);
     if (!slot) continue;
     const code = ranked[reviews % ranked.length];
     const t = pickTopic(code);
@@ -171,7 +204,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     .sort((a, b) => a.due.localeCompare(b.due));
 
   return {
-    days: days.map((d) => ({ key: d.key, label: d.label, weekend: d.dow === 'Sat' || d.dow === 'Sun', items: d.items.sort((a, b) => a.sort - b.sort).map(({ sort, ...rest }) => ({ ...rest, at: sort })) })),
+    days: days.map((d) => ({ key: d.key, label: d.label, weekend: d.dow === 'Sat' || d.dow === 'Sun', freeAfter: d.lastEnd ? hm(new Date(d.lastEnd)) : '', plannedMin: d.planned, items: d.items.sort((a, b) => a.sort - b.sort).map(({ sort, ...rest }) => ({ ...rest, at: sort })) })),
     overdue, unplaced,
     planned: work.length - unplaced.length,
     finals: exams.map((e) => {
@@ -179,6 +212,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
       return { ...e, daysLeft: daysTo(e.date), topics: mine.length, errors: mine.filter(openError).length, never: mine.filter((t) => !lastMs(t)).length };
     }).filter((e) => e.daysLeft >= 0).sort((a, b) => a.daysLeft - b.daysLeft),
     rules: 'Work due Mon–Fri goes on the weekend before. Nothing is planned for its own due day. Weekdays keep classes and labs plus up to three short review blocks.',
+    rulesList: RULES, notUsed: NOT_USED,
   };
 }
 

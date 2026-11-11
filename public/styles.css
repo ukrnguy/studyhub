@@ -92,3 +92,5 @@ nav button.on { color: var(--accent); font-weight: 650; }
 .k-exam .t { color: var(--bad); font-weight: 600; }
 
 .note { color: var(--muted); margin: .2rem 0 .4rem; }
+
+.rules li { padding: .55rem 0; border-top: 1px solid var(--line); font-size: .9rem; } .rules li:first-child { border-top: 0; } .rules b { font-weight: 600; } .rules .sub { margin-top: .15rem; } .rules a { font-size: .76rem; }

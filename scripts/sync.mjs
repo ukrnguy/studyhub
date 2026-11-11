@@ -149,7 +149,8 @@ async function syncTodoist(controls) {
     if (tasks.some((t) => t.id === id)) await td(`/tasks/${id}/close`, { method: 'POST' });
   }
   if (done.length) {
-    await db.doc('controls/state').set({ doneTasks: [] }, { merge: true });
+    const log = [...(Array.isArray(controls.doneLog) ? controls.doneLog : []), ...done.map(() => now.getTime())].filter((ms) => now.getTime() - ms < 14 * 86400e3);
+    await db.doc('controls/state').set({ doneTasks: [], doneLog: log }, { merge: true });
     tasks = tasks.filter((t) => !done.includes(t.id));
   }
   // Topic list written by the weekly check-in agent: "COURSE | TOPIC | TAUGHT | LAST | ERROR" per line.
