@@ -16,14 +16,18 @@ const tone = (v) => (v == null ? '' : v >= 85 ? 'good' : v >= 73 ? 'warn' : 'bad
 const btn = (act, id, label, extra = '') => `<button class="act" data-act="${act}" data-id="${esc(id)}" ${extra}>${label}</button>`;
 
 function line(i, done) {
-  const isDone = i.id && done.includes(i.id);
+  const isDone = i.id && (done.includes(i.id) || done.reviewed[i.id] > 0);
   const title = isDone ? `<s>${esc(i.title)}</s>` : esc(i.title);
   const sub = i.sub || i.where ? `<span class="sub">${esc(i.sub || i.where)}</span>` : '';
-  const action = (i.kind === 'task' || i.kind === 'block') && i.id && !isDone ? btn('done', i.id, 'Done') : '';
+  const action = (i.kind === 'task' || i.kind === 'block' || i.kind === 'review') && i.id && !isDone ? btn('done', i.id, 'Done') : '';
   return `<li class="k-${esc(i.kind)}"><span class="t">${esc(i.time)}</span><span class="b">${dot(i.title)}<span>${title}${sub}</span></span>${action}</li>`;
 }
 
-function agentDone(state) { return (state.controls && state.controls.doneTasks) || []; }
+function agentDone(state) {
+  const list = [...((state.controls && state.controls.doneTasks) || [])];
+  list.reviewed = (state.controls && state.controls.reviewed) || {};
+  return list;
+}
 function visibleSuggestions(state) {
   const d = state.data.suggestions;
   const snoozed = (state.controls && state.controls.snoozed) || {};
@@ -67,7 +71,7 @@ const views = {
       html += `<div class="card"><div class="row"><h2>Finals</h2><span class="label">${esc(w.finals[0].daysLeft)} days to the first</span></div><ul class="list">${w.finals.map((f) => {
         const c = g && g.courses ? g.courses.find((x) => x.code === f.code) : null;
         const top = c && (c.needed || [])[0];
-        return `<li class="k-exam"><span class="t">${esc(new Date(f.date + 'T12:00:00Z').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' }))} · ${esc(f.start)}</span><span class="b">${dot(f.code)}<span>${esc(f.code)}<span class="sub">${esc(f.daysLeft)} days${top ? ` · ${esc(top.grade)} needs ${esc(top.final)}` : ''}</span></span></span></li>`;
+        return `<li class="k-exam"><span class="t">${esc(new Date(f.date + 'T12:00:00Z').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' }))} · ${esc(f.start)}</span><span class="b">${dot(f.code)}<span>${esc(f.code)}<span class="sub">${esc(f.daysLeft)} days${top ? ` · ${esc(top.grade)} needs ${esc(top.final)}` : ''}${f.topics ? `<br>${esc(f.topics)} topics · ${esc(f.never)} not reviewed${f.errors ? ` · ${esc(f.errors)} with a logged error` : ''}` : ''}</span></span></span></li>`;
       }).join('')}</ul></div>`;
     }
     const s = visibleSuggestions(state)[0];
@@ -83,7 +87,14 @@ const views = {
   grades(state) {
     const d = state.data.grades;
     if (!d || !Array.isArray(d.courses) || !d.courses.length) return empty('grades');
-    return d.courses.map((c) => `
+    const t = d.targets || {};
+    const has = typeof d.termGpa === 'number';
+    const targets = `<div class="card"><h2>Targets</h2>
+      <ul class="comp"><li><span>Fall term, projected<span class="sub">${esc(d.gpaNote || '')}</span></span><span></span><b class="${has && d.termGpa >= d.target ? 'good' : 'warn'}">${has ? d.termGpa.toFixed(2) : '–'}</b></li>
+      <li><span>Co-op placement<span class="sub">${esc(t.placement || '')}</span></span><span></span><b>${esc(d.target)}</b></li>
+      <li><span>Scholarship<span class="sub">${esc(t.scholarship || '')}</span></span><span></span><b>${esc(t.scholarshipMin || '')}</b></li></ul>
+      ${Array.isArray(d.winter) ? `<p class="muted">Winter 2027: ${esc(d.winter.join(', '))}. Added to the GPA once their grade weights are published.</p>` : ''}</div>`;
+    return targets + d.courses.map((c) => `
       <div class="card" style="--c:${COLORS[c.code] || '#8b94a3'}">
         <div class="row"><h2><i class="dot" style="background:var(--c)"></i>${esc(c.code)}</h2><div class="big ${tone(c.current)}">${pct(c.current)}</div></div>
         <p class="muted">${esc(c.note || '')}${c.letter ? ` · ${c.curved ? 'about ' : ''}${esc(c.letter.grade)} today` : ''}${c.canvasCurrent != null ? ` · Canvas shows ${esc(c.canvasCurrent)}%` : ''}</p>

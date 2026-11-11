@@ -391,5 +391,10 @@
     "B"
    ]
   }
- ]
+ ],
+ "targets": {
+  "placement": "Mechanical Co-op placement uses the best 8 of 10 graded courses over Fall and Winter. Target 3.6.",
+  "scholarship": "Second-year scholarship needs at least 3.5 on 24 or more credits (Sept to Apr). Apply Feb 1 to Mar 31 on Awards Hub.",
+  "scholarshipMin": 3.5
+ }
 }

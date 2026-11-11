@@ -120,7 +120,8 @@ document.querySelector('main').addEventListener('click', async (e) => {
       banner(v === null ? 'Mark cleared.' : 'Mark saved. Grades update at the next sync.');
     }
     if (b.dataset.act === 'pause') await setDoc(ref, { agents: { [id]: { paused: !b.dataset.paused } } }, { merge: true });
-    if (b.dataset.act === 'done') await setDoc(ref, { doneTasks: arrayUnion(id) }, { merge: true });
+    if (b.dataset.act === 'done' && id.startsWith('rv-')) await setDoc(ref, { reviewed: { [id]: Date.now() } }, { merge: true });
+    else if (b.dataset.act === 'done') await setDoc(ref, { doneTasks: arrayUnion(id) }, { merge: true });
     if (b.dataset.act === 'snooze') await setDoc(ref, { snoozed: { [id]: Date.now() + 7 * 86400e3 } }, { merge: true });
   } catch (err) {
     b.disabled = false;

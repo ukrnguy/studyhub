@@ -38,7 +38,9 @@ export function estimateMinutes(title) {
   return 45;
 }
 
-export function buildWeek({ now, calItems, tasks, grades, exams = [] }) {
+export const topicKey = (code, topic) => 'rv-' + `${code}-${topic}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [], reviewed = {} }) {
   const HORIZON = 12;
   const days = [];
   for (let i = 0; i < HORIZON; i++) {
@@ -122,6 +124,16 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [] }) {
     .filter((c) => c.score >= 0)
     .sort((a, b) => b.score - a.score)
     .map((c) => c.code);
+  // Topic choice for a review block: open errors first, then never reviewed, then longest ago.
+  const used = new Set();
+  const lastMs = (t) => Math.max(t.last ? Date.parse(t.last + 'T12:00:00Z') : 0, reviewed[topicKey(t.course, t.topic)] || 0);
+  const openError = (t) => t.error && !/^fixed/i.test(t.error) && !(reviewed[topicKey(t.course, t.topic)] > 0);
+  const pickTopic = (code) => {
+    const pool = topics.filter((t) => t.course === code && !used.has(t.topic) && now.getTime() - lastMs(t) > 5 * 86400e3);
+    pool.sort((a, b) => (openError(b) ? 2 : 0) - (openError(a) ? 2 : 0) || lastMs(a) - lastMs(b));
+    if (pool[0]) used.add(pool[0].topic);
+    return pool[0] || null;
+  };
   let reviews = 0;
   for (const d of days.slice(0, 7)) {
     if (!ranked.length || reviews >= 3) break;
@@ -130,7 +142,10 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [] }) {
     const slot = allocate(d, 13 * 60, 18 * 60, 40);
     if (!slot) continue;
     const code = ranked[reviews % ranked.length];
-    d.items.push({ kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${code}`, sub: 'Mixed problems from earlier weeks, closed notes, 40 min' });
+    const t = pickTopic(code);
+    d.items.push(t
+      ? { kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${code} · ${t.topic}`, sub: openError(t) ? `Logged error: ${t.error}` : lastMs(t) ? 'Closed notes, 40 min' : 'Not reviewed yet · closed notes, 40 min', id: topicKey(code, t.topic) }
+      : { kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${code}`, sub: 'Mixed problems from earlier weeks, closed notes, 40 min' });
     reviews++;
   }
 
@@ -159,7 +174,10 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [] }) {
     days: days.map((d) => ({ key: d.key, label: d.label, weekend: d.dow === 'Sat' || d.dow === 'Sun', items: d.items.sort((a, b) => a.sort - b.sort).map(({ sort, ...rest }) => ({ ...rest, at: sort })) })),
     overdue, unplaced,
     planned: work.length - unplaced.length,
-    finals: exams.map((e) => ({ ...e, daysLeft: daysTo(e.date) })).filter((e) => e.daysLeft >= 0).sort((a, b) => a.daysLeft - b.daysLeft),
+    finals: exams.map((e) => {
+      const mine = topics.filter((t) => t.course === e.code);
+      return { ...e, daysLeft: daysTo(e.date), topics: mine.length, errors: mine.filter(openError).length, never: mine.filter((t) => !lastMs(t)).length };
+    }).filter((e) => e.daysLeft >= 0).sort((a, b) => a.daysLeft - b.daysLeft),
     rules: 'Work due Mon–Fri goes on the weekend before. Nothing is planned for its own due day. Weekdays keep classes and labs plus up to three short review blocks.',
   };
 }

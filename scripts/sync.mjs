@@ -55,7 +55,7 @@ async function syncCanvas(manual) {
   const courses = cfg.courses.map((c) => ({ ...computeCourse(c, shells, manual, cfg), final: exams.find((e) => e.code === c.code) || null }));
   const gpa = termGpa(courses, cfg);
   await db.doc('hub/grades').set({
-    updatedAt: stamp, target: cfg.target, termGpa: gpa.gpa, gpaNote: gpa.note, scaleNote: cfg.scaleNote, courses,
+    updatedAt: stamp, target: cfg.target, targets: cfg.targets, winter: JSON.parse(fs.readFileSync('config/winter2027.json', 'utf8')).courses, termGpa: gpa.gpa, gpaNote: gpa.note, scaleNote: cfg.scaleNote, courses,
   });
   const gradedNow = [];
   for (const [id, shell] of Object.entries(shells)) for (const g of shell.groups) for (const a of g.assignments || []) {
@@ -132,9 +132,18 @@ async function syncTodoist(controls) {
     await db.doc('controls/state').set({ doneTasks: [] }, { merge: true });
     tasks = tasks.filter((t) => !done.includes(t.id));
   }
+  // Topic list written by the weekly check-in agent: "COURSE | TOPIC | TAUGHT | LAST | ERROR" per line.
+  const topicTask = tasks.find((t) => t.content === 'StudyHub Topics (do not complete)');
+  const topics = [];
+  for (const line of String((topicTask && topicTask.description) || '').split('\n').slice(1)) {
+    const f = line.split('|').map((x) => x.trim());
+    if (f.length < 5 || !/^[A-Z]+ \d+$/.test(f[0])) continue;
+    topics.push({ course: f[0], topic: f[1], taught: f[2], last: /^\d{4}-\d\d-\d\d$/.test(f[3]) ? f[3] : null, error: f[4] === '-' ? '' : f.slice(4).join(', ') });
+  }
   tasks = tasks.filter((t) => !/\(do not complete\)/i.test(t.content));
+  console.log(`topics: ${topics.length}`);
   console.log(`todoist: ${tasks.length} open tasks, ${Object.keys(runs).length} agents with feed entries`);
-  return { tasks, runs, paused };
+  return { tasks, runs, paused, topics };
 }
 
 // ---------- Agents ----------
@@ -156,7 +165,7 @@ async function writeAgents(runs, paused) {
 }
 
 // ---------- Calendar + week plan + suggestions ----------
-async function writeWeek(tasks) {
+async function writeWeek(tasks, topics) {
   const r = await fetch(process.env.CALENDAR_ICS_URL);
   if (!r.ok) throw new Error(`Calendar HTTP ${r.status}`);
   const expander = new IcalExpander({ ics: await r.text(), maxIterations: 5000 });
@@ -167,7 +176,7 @@ async function writeWeek(tasks) {
   ];
   const grades = (await db.doc('hub/grades').get()).data() || { courses: [] };
   const patterns = (await db.doc('hub/patterns').get()).data() || {};
-  const week = buildWeek({ now, calItems, tasks, grades, exams });
+  const week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: controls.reviewed || {} });
   await db.doc('hub/week').set({ updatedAt: stamp, ...week });
   const items = buildSuggestions({ grades, patterns, week, sources: suggestionSources });
   await db.doc('hub/suggestions').set({ updatedAt: stamp, items });
@@ -224,7 +233,7 @@ if (MODE === 'full' || manualKey !== (prev.manualSeen || '{}')) {
 }
 const tdResult = await step('todoist', () => syncTodoist(controls));
 await step('agents', () => writeAgents(tdResult ? tdResult.runs : {}, tdResult ? tdResult.paused : []));
-await step('week', () => writeWeek(tdResult ? tdResult.tasks : []));
+await step('week', () => writeWeek(tdResult ? tdResult.tasks : [], tdResult ? tdResult.topics : []));
 await step('alerts', () => sendAlerts(tdResult ? tdResult.runs : {}));
 await internal.set(nextState);
 await db.doc('hub/status').set({ updatedAt: stamp, mode: MODE, errors });
