@@ -1,0 +1,168 @@
+// Everything the screen does that is not sign-in or the database: footage, sky and weather, tabs, motion.
+import { TABS, renderTab, heroOf, lastSync } from './render.js';
+import { scene, phaseOf } from './scene.js';
+
+const $ = (id) => document.getElementById(id);
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const saver = !!(navigator.connection && navigator.connection.saveData);
+const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } } };
+
+// Edmonton is UTC-6 all year.
+const edm = (ms) => { const d = new Date(ms - 6 * 3600e3); return { hour: d.getUTCHours() + d.getUTCMinutes() / 60, month: d.getUTCMonth() }; };
+const WX = [[0, 'Clear'], [2, 'Partly cloudy'], [3, 'Overcast'], [48, 'Fog'], [57, 'Drizzle'], [67, 'Rain'], [77, 'Snow'], [82, 'Showers'], [86, 'Snow showers'], [99, 'Thunderstorm']];
+const wxWord = (code) => (WX.find(([max]) => code <= max) || WX[0])[1];
+const wxKind = (code) => ((code >= 71 && code <= 77) || code === 85 || code === 86 ? 'snow' : (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95 ? 'rain' : '');
+
+export function mount(state, hooks) {
+  let weather = store.get('wx');
+  let clips = [];
+  let clipAt = Number(store.get('clip') || 0);
+  let shownTab = null;
+  let bannerNote = '';
+  let lastPhase = '';
+  const film = $('film');
+
+  // ---------- sky: real sunrise and sunset when the weather service answers, the clock otherwise ----------
+  function phase(now) {
+    if (state.debug && state.debug.phase) return state.debug.phase;
+    const { hour } = edm(now);
+    if (weather && weather.rise != null && weather.day === new Date(now - 6 * 3600e3).toISOString().slice(0, 10)) {
+      const { rise, set } = weather;
+      return hour < rise - 0.7 || hour >= set + 0.6 ? 'night' : hour < rise + 0.8 ? 'dawn' : hour < set - 1 ? 'day' : 'dusk';
+    }
+    return phaseOf(hour);
+  }
+  async function loadWeather() {
+    if (weather && Date.now() - weather.at < 30 * 60e3) return;
+    try {
+      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=53.5232&longitude=-113.5263&current=temperature_2m,weather_code&daily=sunrise,sunset&timezone=Etc%2FGMT%2B6&forecast_days=1');
+      const j = await r.json();
+      const hm = (iso) => Number(iso.slice(11, 13)) + Number(iso.slice(14, 16)) / 60;
+      weather = { at: Date.now(), day: j.daily.time[0], temp: Math.round(j.current.temperature_2m), code: j.current.weather_code, rise: hm(j.daily.sunrise[0]), set: hm(j.daily.sunset[0]), setText: j.daily.sunset[0].slice(11, 16) };
+      store.set('wx', weather);
+      render();
+    } catch { /* offline: keep the last reading */ }
+  }
+  function paintSky() {
+    const now = state.now;
+    const ph = phase(now);
+    const kind = (state.debug && state.debug.wx) || (weather && Date.now() - weather.at < 3 * 3600e3 ? wxKind(weather.code) : '');
+    document.documentElement.dataset.phase = ph;
+    document.documentElement.dataset.theme = ph === 'night' || ph === 'dusk' ? 'night' : 'day';
+    $('dateline').textContent = new Date(now).toLocaleDateString('en-CA', { timeZone: 'Etc/GMT+6', weekday: 'long', month: 'long', day: 'numeric' });
+    $('weather').textContent = weather && Date.now() - weather.at < 3 * 3600e3 ? `${weather.temp}°, ${wxWord(weather.code).toLowerCase()}${ph === 'day' ? `, sunset ${weather.setText}` : ''}` : '';
+    if (ph + kind !== lastPhase) {
+      lastPhase = ph + kind;
+      const { hour, month } = edm(now);
+      const fake = { night: 23, dawn: 7, day: 12, dusk: 17.5 }[ph];
+      $('scene').innerHTML = scene({ hour: state.debug && state.debug.phase ? fake : hour, month, workLeft: true, books: ['#8fb3c9', '#e3c06a', '#c9a0c4', '#9fc5a1', '#e89a78'] });
+      const n = calm ? 0 : kind === 'snow' ? 34 : kind === 'rain' ? 26 : 0;
+      $('wx').className = kind;
+      $('wx').innerHTML = Array.from({ length: n }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${-((i * 13) % 90) / 10}s;animation-duration:${kind === 'snow' ? 7 + (i % 6) : 0.7 + (i % 5) / 10}s;--s:${0.6 + (i % 4) / 4}"></i>`).join('');
+      pickClip(false);
+    }
+  }
+
+  // ---------- footage ----------
+  const pool = () => { const ph = document.documentElement.dataset.phase; const dark = clips.filter((c) => c.night); return (ph === 'night' && dark.length ? dark : clips.filter((c) => !c.nightOnly)); };
+  function pickClip(advance) {
+    const list = pool();
+    if (!list.length) return;
+    if (advance) { clipAt += 1; store.set('clip', clipAt); }
+    const c = list[clipAt % list.length];
+    if (film.dataset.id === c.id) return;
+    film.dataset.id = c.id;
+    const stage = $('stage');
+    stage.classList.add('swap');
+    setTimeout(() => {
+      film.poster = `/media/${c.id}.jpg`;
+      film.style.objectPosition = c.pos || '50% 50%';
+      if (calm || saver) film.removeAttribute('src'); else { film.src = `/media/${c.id}.mp4`; film.play().catch(() => {}); }
+      stage.classList.add('has-film');
+      stage.classList.remove('swap');
+    }, advance ? 380 : 0);
+    $('clip').hidden = false;
+    $('clip-name').textContent = c.title;
+    $('peek-where').textContent = c.where;
+    $('peek-title').textContent = c.title;
+    $('peek-fact').textContent = c.fact;
+    $('peek-src').textContent = `Footage: ${c.credit}, ${c.lic}`;
+    $('peek-src').href = c.page;
+    $('credit').textContent = `Footage: ${c.title}. ${c.credit}, ${c.lic}.`;
+  }
+  fetch('/media/clips.json').then((r) => r.json()).then((j) => { clips = j.clips || []; pickClip(false); }).catch(() => {});
+  if (!store.get('clipDay') || store.get('clipDay') !== new Date().toDateString()) { clipAt += 1; store.set('clip', clipAt); store.set('clipDay', new Date().toDateString()); }
+  // Stop decoding video when it cannot be seen.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) film.pause(); else if (film.src && scrollY < innerHeight) film.play().catch(() => {}); });
+  let ticking = false;
+  addEventListener('scroll', () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => { ticking = false; if (!film.src) return; if (scrollY > innerHeight * 0.85) film.pause(); else if (film.paused && !document.hidden) film.play().catch(() => {}); });
+  }, { passive: true });
+
+  const peek = (on) => {
+    if (on) scrollTo({ top: 0, behavior: 'smooth' });
+    document.body.classList.toggle('peek', on);
+    $('peek').hidden = false;
+    if (!on) setTimeout(() => { if (!document.body.classList.contains('peek')) $('peek').hidden = true; }, 500);
+  };
+
+  // ---------- tabs and controls ----------
+  function go(tab) {
+    if (tab === state.tab) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    const swap = () => { state.tab = tab; render(); scrollTo(0, 0); };
+    if (document.startViewTransition && !calm) document.startViewTransition(swap); else swap();
+  }
+  document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => go(b.dataset.tab)));
+  $('app').addEventListener('click', (e) => {
+    const t = e.target;
+    if (t.closest('#clip')) return peek(true);
+    if (t.closest('#peek-close')) return peek(false);
+    if (t.closest('#peek-next')) return pickClip(true);
+    if (t.closest('#signout')) return hooks.signOut();
+    const link = t.closest('[data-go]');
+    if (link) return go(link.dataset.go);
+    if (t.id === 'alerts') return hooks.enableAlerts(t);
+    const b = t.closest('button.act');
+    if (b) hooks.act(b);
+  });
+
+  function countUp(root) {
+    if (calm) return;
+    root.querySelectorAll('[data-count]').forEach((el) => {
+      const end = Number(el.dataset.count); const dec = (el.dataset.count.split('.')[1] || '').length; const t0 = performance.now();
+      const step = (t) => { const k = Math.min(1, (t - t0) / 900); el.textContent = (end * (1 - Math.pow(1 - k, 3))).toFixed(dec); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+  }
+
+  function render() {
+    state.now = (state.debug && state.debug.now) || Date.now();
+    const fresh = shownTab !== state.tab;
+    document.body.dataset.tab = state.tab;
+    document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === state.tab));
+    paintSky();
+    $('hero-body').innerHTML = heroOf(state.tab, state);
+    $('view').innerHTML = `<h2 class="tabname">${TABS[state.tab]}</h2>` + renderTab(state.tab, state);
+    $('synced').textContent = 'Synced ' + lastSync(state.tab, state);
+    const status = state.data.status;
+    const text = bannerNote
+      || (state.denied ? 'This account has no access to the data.' : '')
+      || (status && (status.errors || []).length ? 'Last sync had a problem: ' + status.errors.join('; ') : '')
+      || (!navigator.onLine ? 'Offline. Showing the last saved data.' : '');
+    $('banner').textContent = text;
+    $('banner').hidden = !text;
+    if (fresh) {
+      shownTab = state.tab;
+      const app = $('app');
+      app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
+      countUp(app);
+    }
+  }
+  function banner(text) { bannerNote = text; render(); setTimeout(() => { bannerNote = ''; render(); }, 6000); }
+  addEventListener('online', render);
+  addEventListener('offline', render);
+  setInterval(() => { if (!document.hidden) { loadWeather(); render(); } }, 5 * 60e3);
+  loadWeather();
+  return { render, banner };
+}

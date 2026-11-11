@@ -1,6 +1,4 @@
 // Pure view code: takes state, returns HTML strings. No network, so it can be tested with mock data.
-import { scene, phaseOf } from './scene.js';
-export { phaseOf };
 export const TABS = { home: 'Today', grades: 'Grades', week: 'Week', agents: 'Agents', suggestions: 'Ideas' };
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -36,6 +34,49 @@ function visibleSuggestions(state) {
   return d && Array.isArray(d.items) ? d.items.filter((s) => !(snoozed[s.id] > Date.now())) : [];
 }
 
+const clock = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Etc/GMT+6', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms)).replace(/^24/, '00');
+const span = (min) => (min >= 60 ? `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}` : `${Math.max(1, min)} min`);
+
+// The words that sit on top of the footage: one sentence and the next thing to do on Today, one number elsewhere.
+export function heroOf(tab, state) {
+  const g = state.data.grades, w = state.data.week, a = state.data.agents;
+  const now = state.now || Date.now();
+  const mega = (value, count, unit, under) => `<h1 class="mega"><span${count == null ? '' : ` data-count="${esc(count)}"`}>${esc(value)}</span>${unit ? `<small>${esc(unit)}</small>` : ''}</h1><p class="under">${esc(under)}</p>`;
+  if (tab === 'grades') return typeof (g && g.termGpa) === 'number' ? mega(g.termGpa.toFixed(2), g.termGpa.toFixed(2), '', `Projected term GPA. Target ${g.target}.`) : mega('Grades', null, '', 'Marks appear after the next sync.');
+  if (tab === 'week') {
+    const min = w && Array.isArray(w.days) ? w.days.slice(0, 7).reduce((n, x) => n + (x.plannedMin || 0), 0) : 0;
+    const h = Math.round(min / 6) / 10;
+    return mega(String(h), String(h), 'h', 'of planned work in the next 7 days.');
+  }
+  if (tab === 'agents') {
+    const list = (a && a.agents) || [];
+    const on = list.filter((x) => !x.paused).length;
+    return mega(String(on), String(on), `of ${list.length}`, 'agents running. The rest are paused.');
+  }
+  if (tab === 'suggestions') { const n = visibleSuggestions(state).length; return mega(String(n), String(n), n === 1 ? 'idea' : 'ideas', 'Each from your own data, with a source.'); }
+
+  if (!w || !Array.isArray(w.days) || !w.days.length) return '<h1 class="lede">StudyHub</h1>';
+  const done = agentDone(state);
+  const isDone = (i) => i.id && (done.includes(i.id) || done.reviewed[i.id] > 0);
+  const today = w.days[0];
+  const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
+  const mine = today.items.filter((i) => (i.kind === 'block' || i.kind === 'review') && !isDone(i) && (i.end || i.at) > now);
+  const due = today.items.filter((i) => i.kind === 'task' && !done.includes(i.id)).length;
+  const lede = mine.length
+    ? `${words[mine.length] || mine.length} block${mine.length === 1 ? '' : 's'} left today${today.freeAfter ? `, free after ${today.freeAfter}` : ''}.`
+    : due ? `No blocks left today, ${due} due.` : (today.plannedMin ? 'Done for today. The evening is yours.' : 'Nothing planned today.');
+  const next = today.items.find((i) => i.at && (i.end || i.at) > now && !isDone(i) && i.kind !== 'task');
+  let card = '';
+  if (next) {
+    const live = next.at <= now;
+    const mins = Math.round(((live ? next.end || next.at : next.at) - now) / 60000);
+    card = `<div class="next" style="--c:${COLORS[courseOf(next.title)] || '#f0b45a'}"><span class="bar"></span>
+      <span class="nb"><span class="k">${live ? `Now, ${esc(span(mins))} left` : `Next at ${esc(clock(next.at))}, in ${esc(span(mins))}`}</span><b>${esc(next.title)}</b></span>
+      ${(next.kind === 'block' || next.kind === 'review') && next.id ? btn('done', next.id, 'Done') : ''}</div>`;
+  }
+  return `<h1 class="lede">${esc(lede)}</h1>${card}`;
+}
+
 const views = {
   home(state) {
     const g = state.data.grades;
@@ -44,26 +85,11 @@ const views = {
     if (!g && !w) return empty('data');
     const done = agentDone(state);
     const now = state.now || Date.now();
-    const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
     let html = '';
 
-    // Hero: the view from the desk, with one sentence about today. Then today as a timeline.
-    const hourNow = Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Etc/GMT+6', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(now)).replace(':', '.').replace(/^24/, '00'));
-    const hh = Math.floor(hourNow) + ((hourNow % 1) * 100) / 60;
     if (w && Array.isArray(w.days) && w.days.length) {
       const today = w.days[0];
       const isDone = (i) => i.id && (done.includes(i.id) || done.reviewed[i.id] > 0);
-      const mine = today.items.filter((i) => (i.kind === 'block' || i.kind === 'review') && !isDone(i) && (i.end || i.at) > now);
-      const due = today.items.filter((i) => i.kind === 'task' && !done.includes(i.id)).length;
-      const lede = mine.length
-        ? `${words[mine.length] || mine.length} block${mine.length === 1 ? '' : 's'} left today${today.freeAfter ? `, free after ${today.freeAfter}` : ''}.`
-        : due ? `No blocks left today, ${due} due.` : (today.plannedMin ? 'Done for today. The evening is yours.' : 'Nothing planned today.');
-      html += `<section class="hero ${phaseOf(hh)}">
-        ${scene({ hour: hh, month: new Date(now).getUTCMonth(), workLeft: mine.length > 0, books: (g && g.courses ? g.courses : []).map((c) => COLORS[c.code]) })}
-        <div class="over"><p class="date">${esc(new Date(now).toLocaleDateString('en-CA', { timeZone: 'Etc/GMT+6', weekday: 'long', month: 'long', day: 'numeric' }))}</p>
-        <p class="lede">${esc(lede)}</p></div>
-      </section>`;
-
       const overdue = (w.overdue || []).filter((t) => !done.includes(t.id));
       if (overdue.length) html += `<div class="card alert"><h2>Overdue, ${overdue.length}</h2><ul class="list">${overdue.slice(0, 4).map((t) => line({ kind: 'task', time: t.due.slice(5), title: t.title, id: t.id }, done)).join('')}</ul></div>`;
 
@@ -89,10 +115,9 @@ const views = {
       html += `<section class="sec"><div class="head"><h3>Courses</h3><span>${has ? `Projected GPA ${g.termGpa.toFixed(2)}, target ${esc(g.target)}` : `Target ${esc(g.target)}`}</span></div>
         <div class="rings">${g.courses.map((c) => {
           const top = (c.needed || [])[0];
-          const C = 2 * Math.PI * 25;
           return `<button class="ring" data-go="grades" style="--c:${COLORS[c.code] || '#a89a88'}">
-            <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" class="track"/><circle cx="32" cy="32" r="25" class="arc" stroke-dasharray="${((c.current || 0) / 100) * C} ${C}" transform="rotate(-90 32 32)"/>
-            <text x="32" y="36" text-anchor="middle">${c.current == null ? '–' : Math.round(c.current)}</text></svg>
+            <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" class="track"/><circle cx="32" cy="32" r="25" class="arc" pathLength="100" stroke-dasharray="${Math.round(c.current || 0)} 100" style="--v:${Math.round(c.current || 0)}" transform="rotate(-90 32 32)"/>
+            <text x="32" y="36" text-anchor="middle"${c.current == null ? '' : ` data-count="${Math.round(c.current)}"`}>${c.current == null ? '–' : Math.round(c.current)}</text></svg>
             <span class="code">${esc(c.code.replace(' ', ' '))}</span><span class="sub">${c.current == null ? 'no marks' : top ? `${esc(top.grade)}: ${esc(top.final)}` : ''}</span></button>`;
         }).join('')}</div><p class="muted">Under each ring: the mark you need on what is left for that grade.</p></section>`;
     }

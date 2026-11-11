@@ -18,7 +18,7 @@ for (const c of list) {
     }
     if (c.start != null) {
       const x = c.x == null ? 0.5 : c.x;
-      const vf = `crop='min(iw,ih*3/4)':ih:'(iw-min(iw,ih*3/4))*${x}':0,scale=-2:${c.h || 960},fps=24${c.vf ? ',' + c.vf : ''}`;
+      const vf = `${c.pre ? c.pre + ',' : ''}crop='min(iw,ih*3/4)':ih:'(iw-min(iw,ih*3/4))*${x}':0,scale=-2:${c.h || 960},fps=24${c.vf ? ',' + c.vf : ''}`;
       run('ffmpeg', ['-v', 'error', '-y', '-ss', String(c.start), '-t', String(c.len || 8), '-i', src, '-an', '-vf', vf, '-c:v', 'libx264', '-preset', 'slow', '-crf', String(c.crf || 27),
         '-pix_fmt', 'yuv420p', '-movflags', '+faststart', `media-out/${c.id}.mp4`]);
       run('ffmpeg', ['-v', 'error', '-y', '-i', `media-out/${c.id}.mp4`, '-frames:v', '1', '-q:v', '6', `media-out/${c.id}.jpg`]);

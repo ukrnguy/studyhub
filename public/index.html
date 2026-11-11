@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1f1a16">
+  <meta name="theme-color" content="#14110e">
   <meta name="robots" content="noindex, nofollow">
   <title>StudyHub</title>
   <link rel="manifest" href="/manifest.webmanifest">
@@ -20,15 +20,33 @@
   </div>
 
   <div id="app" hidden>
-    <header>
-      <div>
-        <h1 id="title">Today</h1>
-        <p id="synced" class="muted">Synced never</p>
-      </div>
-      <button id="signout" class="ghost" aria-label="Sign out">Sign out</button>
+    <div id="stage" aria-hidden="true">
+      <div id="scene"></div>
+      <video id="film" muted playsinline loop preload="none" disablepictureinpicture></video>
+      <div id="grade"></div>
+      <div id="wx"></div>
+    </div>
+    <header id="hero">
+      <p class="topline"><span id="dateline"></span><span id="weather"></span></p>
+      <div id="hero-body"></div>
+      <button id="clip" class="clip" hidden><i></i><span id="clip-name"></span></button>
     </header>
-    <p id="banner" class="banner" hidden></p>
-    <main id="view"></main>
+    <div class="sheet">
+      <p id="banner" class="banner" hidden></p>
+      <main id="view"></main>
+      <footer class="foot">
+        <p id="synced">Synced never</p>
+        <p id="credit"></p>
+        <button id="signout" class="ghost">Sign out</button>
+      </footer>
+    </div>
+    <aside id="peek" hidden>
+      <p class="where" id="peek-where"></p>
+      <h2 id="peek-title"></h2>
+      <p id="peek-fact"></p>
+      <p class="src"><a id="peek-src" target="_blank" rel="noopener"></a></p>
+      <div class="peek-actions"><button id="peek-next" class="primary">Next clip</button><button id="peek-close" class="glass">Back to today</button></div>
+    </aside>
     <nav>
       <button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Today</button>
       <button data-tab="grades"><svg viewBox="0 0 24 24"><path d="M5 20V10h3v10zm5.5 0V4h3v16zM16 20v-7h3v7z"/></svg>Grades</button>

@@ -5,7 +5,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRe
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { initializeFirestore, persistentLocalCache, doc, onSnapshot, setDoc, arrayUnion }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import { TABS, renderTab, lastSync, phaseOf } from './render.js';
+import { mount } from './ui.js';
 
 // Public project identifiers (not secrets). Access is enforced by sign-in + database rules.
 const firebaseConfig = {
@@ -55,7 +55,6 @@ $('signin').addEventListener('click', async () => {
   }
 });
 getRedirectResult(auth).catch(showAuthError);
-$('signout').addEventListener('click', () => signOut(auth));
 
 onAuthStateChanged(auth, (user) => {
   unsubs.forEach((u) => u());
@@ -100,14 +99,8 @@ async function enableAlerts(button) {
   render();
 }
 
-// ---------- navigation + light controls ----------
-document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => { state.tab = b.dataset.tab; render(); window.scrollTo(0, 0); }));
-document.querySelector('main').addEventListener('click', async (e) => {
-  const go = e.target.closest('[data-go]');
-  if (go) { state.tab = go.dataset.go; render(); window.scrollTo(0, 0); return; }
-  if (e.target.id === 'alerts') { enableAlerts(e.target); return; }
-  const b = e.target.closest('button.act');
-  if (!b) return;
+// ---------- light controls ----------
+async function act(b) {
   const ref = doc(db, 'controls', 'state');
   const id = b.dataset.id;
   b.disabled = true;
@@ -127,30 +120,8 @@ document.querySelector('main').addEventListener('click', async (e) => {
     b.disabled = false;
     banner('Could not save: ' + (err.code || 'error'));
   }
-});
-
-// ---------- rendering ----------
-let bannerNote = '';
-function banner(text) { bannerNote = text; render(); setTimeout(() => { bannerNote = ''; render(); }, 6000); }
-
-function render() {
-  $('title').textContent = TABS[state.tab];
-  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === state.tab));
-  state.now = Date.now();
-  // Day theme on warm paper from 7:00 to 18:00, lamp-lit dark otherwise (Edmonton time).
-  const hr = (new Date(state.now).getUTCHours() + 18) % 24;
-  document.documentElement.dataset.theme = hr >= 7 && hr < 18 ? 'day' : 'night';
-  document.querySelector('meta[name=theme-color]').content = hr >= 7 && hr < 18 ? '#f5eddf' : '#1f1a16';
-  $('view').innerHTML = renderTab(state.tab, state);
-  $('synced').textContent = 'Synced ' + lastSync(state.tab, state);
-  const el = $('banner');
-  const status = state.data.status;
-  const text = bannerNote
-    || (state.denied ? 'This account has no access to the data.' : '')
-    || (status && (status.errors || []).length ? 'Last sync had a problem: ' + status.errors.join('; ') : '')
-    || (!navigator.onLine ? 'Offline. Showing the last saved data.' : '');
-  el.textContent = text;
-  el.hidden = !text;
 }
-window.addEventListener('online', render);
-window.addEventListener('offline', render);
+
+const ui = mount(state, { act, enableAlerts, signOut: () => signOut(auth) });
+function render() { ui.render(); }
+function banner(text) { ui.banner(text); }

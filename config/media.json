@@ -1,6 +1,121 @@
 {
  "clips": [
   {
+   "id": "artemis",
+   "url": "https://images-assets.nasa.gov/video/KSC-20260401-MH-JMB01-0001-Artemis_II_Launch_UAS_4K-M19183/KSC-20260401-MH-JMB01-0001-Artemis_II_Launch_UAS_4K-M19183~large.mp4",
+   "sheet": false,
+   "start": 13,
+   "len": 10,
+   "x": 0.5
+  },
+  {
+   "id": "pad39b",
+   "url": "https://images-assets.nasa.gov/video/SLS_KSC_01282026_ART%20II%20at%20Pad%20sunset%20timelapse/SLS_KSC_01282026_ART%20II%20at%20Pad%20sunset%20timelapse~large.mp4",
+   "sheet": false,
+   "start": 3,
+   "len": 12,
+   "x": 0.42
+  },
+  {
+   "id": "bombers",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Super_Bowl_LV_Flyover_%28782884%29.webm",
+   "sheet": false,
+   "start": 99,
+   "len": 9,
+   "x": 0.5
+  },
+  {
+   "id": "bridge",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Aerial_views_of_Williamsburg_Bridge_and_Downtown_New_York_City_USA_at_twilight.webm",
+   "sheet": false,
+   "start": 148,
+   "len": 10,
+   "x": 0.5
+  },
+  {
+   "id": "crane",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/2026-02-27_demolition_Wallstra%C3%9Fenbr%C3%BCcke_aerial_video_02.webm",
+   "sheet": false,
+   "start": 4,
+   "len": 10,
+   "x": 0.5
+  },
+  {
+   "id": "earthworks",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Miejscu-pracy-koparka-budowlanych-3741.webm",
+   "sheet": false,
+   "start": 2,
+   "len": 10,
+   "x": 0.4
+  },
+  {
+   "id": "f16",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/83/B-Roll_-_Viper_Demonstration_at_F-AIR_2025_%28969927%29.webm",
+   "sheet": false,
+   "start": 24,
+   "len": 8,
+   "x": 0.42
+  },
+  {
+   "id": "f22",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Seoul_ADEX_23_B-roll.webm",
+   "sheet": false,
+   "start": 277,
+   "len": 8,
+   "x": 0.5
+  },
+  {
+   "id": "falconheavy",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Falcon_Heavy_test_flight.webm",
+   "sheet": false,
+   "start": 122,
+   "len": 9,
+   "x": 0.45
+  },
+  {
+   "id": "mars",
+   "url": "https://images-assets.nasa.gov/video/JPL-20210222-M2020f-0001-Perseverance%20Rover’s%20Descent%20and%20Touchdown%20on%20Mars/JPL-20210222-M2020f-0001-Perseverance%20Rover’s%20Descent%20and%20Touchdown%20on%20Mars~large.mp4",
+   "sheet": false,
+   "start": 100,
+   "len": 10,
+   "x": 0.5,
+   "pre": "crop=880:880:440:0"
+  },
+  {
+   "id": "rs25",
+   "url": "https://images-assets.nasa.gov/video/SSC_2025-11-12_RS-25_Engine_Test/SSC_2025-11-12_RS-25_Engine_Test~large.mp4",
+   "sheet": false,
+   "start": 44,
+   "len": 8,
+   "x": 0.5
+  },
+  {
+   "id": "shinkansen",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Nishi-Kyushu_Shinkansen_N700S-8000_set_Y3_Kamome_at_Isahaya_Station_2022-10-23.webm",
+   "sheet": false,
+   "start": 21,
+   "len": 8,
+   "x": 0.72
+  },
+  {
+   "id": "turbines",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Wind_turbines_in_the_snow_as_viewed_from_FPV_drone.webm",
+   "sheet": false,
+   "start": 1,
+   "len": 10,
+   "x": 0.6
+  },
+  {
+   "id": "x59",
+   "url": "https://images-assets.nasa.gov/video/AFRC-2025-14544-X-59_First_Flight_4K_MEDIA_BROLL_v4_10-28-25YT/AFRC-2025-14544-X-59_First_Flight_4K_MEDIA_BROLL_v4_10-28-25YT~large.mp4",
+   "sheet": false,
+   "start": 112,
+   "len": 10,
+   "x": 0.5
+  }
+ ],
+ "sources": [
+  {
    "id": "artemis-slowmo",
    "url": "https://images-assets.nasa.gov/video/KSC%20ART%20II%20Cause%20Way%20Launch%20low%20angle/KSC%20ART%20II%20Cause%20Way%20Launch%20low%20angle~large.mp4",
    "page": "https://images.nasa.gov/details/KSC ART II Cause Way Launch low angle",
@@ -143,6 +258,139 @@
    "by": "U.S. Navy",
    "srcTitle": "File:First Catapult Launch Of The X-47B Unmanned Combat Air System (UCAS) Demonstrator.ogv",
    "desc": "PATUXENT RIVER, MD (Nov. 29, 2012) Launch crew prepares the X-47B Unmanned Combat Air System (UCAS) demonstrator for its first land-based catapult launch. The N"
+  }
+ ],
+ "published": [
+  {
+   "id": "artemis",
+   "title": "Artemis II lifts off",
+   "where": "Kennedy Space Center, Florida, 1 April 2026",
+   "fact": "SLS leaves the pad on about 8.8 million pounds of thrust, carrying four astronauts on the first crewed trip around the Moon since 1972.",
+   "credit": "NASA",
+   "lic": "Public domain",
+   "page": "https://images.nasa.gov/details/KSC-20260401-MH-JMB01-0001-Artemis_II_Launch_UAS_4K-M19183"
+  },
+  {
+   "id": "pad39b",
+   "title": "SLS on Pad 39B at sunset",
+   "where": "Kennedy Space Center, Florida, January 2026",
+   "fact": "The stacked rocket stands 98 m tall. This is a time-lapse of one sunset behind it.",
+   "credit": "NASA",
+   "night": true,
+   "lic": "Public domain",
+   "page": "https://images.nasa.gov/details/SLS_KSC_01282026_ART II at Pad sunset timelapse"
+  },
+  {
+   "id": "bombers",
+   "title": "B-1, B-2 and B-52 in formation",
+   "where": "Super Bowl LV flyover, Tampa, Florida, 2021",
+   "fact": "Three generations of bomber in one formation. The B-52 design first flew in 1952 and is still in service.",
+   "credit": "U.S. Air Force, Tech. Sgt. Jensen Stidham",
+   "night": true,
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Super_Bowl_LV_Flyover_(782884).webm"
+  },
+  {
+   "id": "bridge",
+   "title": "Williamsburg Bridge at twilight",
+   "where": "New York City",
+   "fact": "Opened in 1903 with a 488 m main span, the longest suspension span in the world until 1924.",
+   "credit": "the Dronalist",
+   "night": true,
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Aerial_views_of_Williamsburg_Bridge_and_Downtown_New_York_City_USA_at_twilight.webm"
+  },
+  {
+   "id": "crane",
+   "title": "A 1,000-tonne crane lifts out a bridge",
+   "where": "Wallstraßenbrücke demolition, 27 February 2026",
+   "fact": "The red machine is a Liebherr LR 11000 crawler crane, rated for lifts up to 1,000 tonnes, removing concrete segments one at a time.",
+   "credit": "-stk",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:2026-02-27_demolition_Wallstra%C3%9Fenbr%C3%BCcke_aerial_video_02.webm"
+  },
+  {
+   "id": "earthworks",
+   "title": "Excavators and haul trucks at work",
+   "where": "Earthworks site, filmed by drone",
+   "fact": "Earthmoving runs as a cycle: dig, haul, dump, return. The cycle time decides how many trucks one excavator can keep busy.",
+   "credit": "bellergy",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Miejscu-pracy-koparka-budowlanych-3741.webm"
+  },
+  {
+   "id": "f16",
+   "title": "F-16 Viper demonstration",
+   "where": "F-AIR 2025, Colombia",
+   "fact": "The F-16 was the first production fighter with fly-by-wire controls, and its airframe is built for 9 g turns.",
+   "credit": "U.S. Air Force, Master Sgt. Hugo",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:B-Roll_-_Viper_Demonstration_at_F-AIR_2025_(969927).webm"
+  },
+  {
+   "id": "f22",
+   "title": "F-22 Raptor demonstration",
+   "where": "Seoul ADEX 2023, South Korea",
+   "fact": "Its two engine nozzles swivel 20 degrees up or down, so the jet can point its nose where the wings alone could not.",
+   "credit": "U.S. Air Force, Sgt. Elijah Florence",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Seoul_ADEX_23_B-roll.webm"
+  },
+  {
+   "id": "falconheavy",
+   "title": "Falcon Heavy, first flight",
+   "where": "Kennedy Space Center, Florida, 6 February 2018",
+   "fact": "Twenty-seven engines burn together at liftoff. The two side boosters flew back and landed minutes later.",
+   "credit": "NASA, Charles A. Babir",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Falcon_Heavy_test_flight.webm"
+  },
+  {
+   "id": "mars",
+   "title": "Landing on Mars, filmed from the rover",
+   "where": "Jezero Crater, Mars, 18 February 2021",
+   "fact": "Real onboard video from Perseverance's descent. The last 20 metres were flown by a rocket-powered sky crane.",
+   "credit": "NASA/JPL-Caltech",
+   "night": true,
+   "lic": "Public domain",
+   "page": "https://images.nasa.gov/details/JPL-20210222-M2020f-0001-Perseverance Rover’s Descent and Touchdown on Mars"
+  },
+  {
+   "id": "rs25",
+   "title": "RS-25 engine test firing",
+   "where": "Stennis Space Center, Mississippi, 12 November 2025",
+   "fact": "It burns liquid hydrogen with liquid oxygen. Four of these power the SLS core stage.",
+   "credit": "NASA",
+   "night": true,
+   "lic": "Public domain",
+   "page": "https://images.nasa.gov/details/SSC_2025-11-12_RS-25_Engine_Test"
+  },
+  {
+   "id": "shinkansen",
+   "title": "N700S Shinkansen \"Kamome\"",
+   "where": "Isahaya Station, Nishi-Kyushu Shinkansen, Japan",
+   "fact": "The line runs at up to 260 km/h. The long nose is shaped to soften the pressure wave when the train enters a tunnel.",
+   "credit": "鉄撮ゲリラ映団",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Nishi-Kyushu_Shinkansen_N700S-8000_set_Y3_Kamome_at_Isahaya_Station_2022-10-23.webm"
+  },
+  {
+   "id": "turbines",
+   "title": "Wind turbines in the snow",
+   "where": "Filmed from an FPV drone",
+   "fact": "Power captured grows with the square of blade length and the cube of wind speed, which is why turbines keep getting taller.",
+   "credit": "SE FPV",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wind_turbines_in_the_snow_as_viewed_from_FPV_drone.webm"
+  },
+  {
+   "id": "x59",
+   "title": "X-59, first flight",
+   "where": "Southern California, 28 October 2025",
+   "fact": "NASA's quiet supersonic research aircraft. Its shape is meant to turn the sonic boom into a soft thump.",
+   "credit": "NASA",
+   "lic": "Public domain",
+   "page": "https://images.nasa.gov/details/AFRC-2025-14544-X-59_First_Flight_4K_MEDIA_BROLL_v4_10-28-25YT"
   }
  ]
 }
