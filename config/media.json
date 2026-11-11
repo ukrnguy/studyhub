@@ -1,117 +1,28 @@
 {
  "clips": [
   {
-   "id": "artemis",
-   "url": "https://images-assets.nasa.gov/video/KSC-20260401-MH-JMB01-0001-Artemis_II_Launch_UAS_4K-M19183/KSC-20260401-MH-JMB01-0001-Artemis_II_Launch_UAS_4K-M19183~large.mp4",
-   "sheet": false,
-   "start": 13,
-   "len": 10,
-   "x": 0.5
-  },
-  {
-   "id": "pad39b",
-   "url": "https://images-assets.nasa.gov/video/SLS_KSC_01282026_ART%20II%20at%20Pad%20sunset%20timelapse/SLS_KSC_01282026_ART%20II%20at%20Pad%20sunset%20timelapse~large.mp4",
-   "sheet": false,
-   "start": 3,
-   "len": 12,
-   "x": 0.42
-  },
-  {
-   "id": "bombers",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Super_Bowl_LV_Flyover_%28782884%29.webm",
-   "sheet": false,
-   "start": 99,
-   "len": 9,
-   "x": 0.5
-  },
-  {
-   "id": "bridge",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Aerial_views_of_Williamsburg_Bridge_and_Downtown_New_York_City_USA_at_twilight.webm",
-   "sheet": false,
-   "start": 148,
-   "len": 10,
-   "x": 0.5
-  },
-  {
-   "id": "crane",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/2026-02-27_demolition_Wallstra%C3%9Fenbr%C3%BCcke_aerial_video_02.webm",
-   "sheet": false,
-   "start": 4,
-   "len": 10,
-   "x": 0.5
-  },
-  {
-   "id": "earthworks",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Miejscu-pracy-koparka-budowlanych-3741.webm",
-   "sheet": false,
-   "start": 2,
-   "len": 10,
-   "x": 0.4
-  },
-  {
-   "id": "f16",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/8/83/B-Roll_-_Viper_Demonstration_at_F-AIR_2025_%28969927%29.webm",
-   "sheet": false,
-   "start": 24,
-   "len": 8,
-   "x": 0.42
-  },
-  {
-   "id": "f22",
+   "id": "flyby",
    "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Seoul_ADEX_23_B-roll.webm",
    "sheet": false,
-   "start": 277,
-   "len": 8,
-   "x": 0.5
+   "start": 66.3,
+   "len": 4.9,
+   "x": 0.42
   },
   {
    "id": "falconheavy",
    "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Falcon_Heavy_test_flight.webm",
    "sheet": false,
-   "start": 122,
-   "len": 9,
-   "x": 0.45
-  },
-  {
-   "id": "mars",
-   "url": "https://images-assets.nasa.gov/video/JPL-20210222-M2020f-0001-Perseverance%20Rover’s%20Descent%20and%20Touchdown%20on%20Mars/JPL-20210222-M2020f-0001-Perseverance%20Rover’s%20Descent%20and%20Touchdown%20on%20Mars~large.mp4",
-   "sheet": false,
-   "start": 100,
-   "len": 10,
-   "x": 0.5,
-   "pre": "crop=880:880:440:0"
+   "start": 130,
+   "len": 6,
+   "x": 0.47
   },
   {
    "id": "rs25",
    "url": "https://images-assets.nasa.gov/video/SSC_2025-11-12_RS-25_Engine_Test/SSC_2025-11-12_RS-25_Engine_Test~large.mp4",
    "sheet": false,
-   "start": 44,
+   "start": 41,
    "len": 8,
-   "x": 0.5
-  },
-  {
-   "id": "shinkansen",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Nishi-Kyushu_Shinkansen_N700S-8000_set_Y3_Kamome_at_Isahaya_Station_2022-10-23.webm",
-   "sheet": false,
-   "start": 21,
-   "len": 8,
-   "x": 0.72
-  },
-  {
-   "id": "turbines",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Wind_turbines_in_the_snow_as_viewed_from_FPV_drone.webm",
-   "sheet": false,
-   "start": 1,
-   "len": 10,
-   "x": 0.6
-  },
-  {
-   "id": "x59",
-   "url": "https://images-assets.nasa.gov/video/AFRC-2025-14544-X-59_First_Flight_4K_MEDIA_BROLL_v4_10-28-25YT/AFRC-2025-14544-X-59_First_Flight_4K_MEDIA_BROLL_v4_10-28-25YT~large.mp4",
-   "sheet": false,
-   "start": 112,
-   "len": 10,
-   "x": 0.5
+   "x": 0.25
   }
  ],
  "sources": [
@@ -319,19 +230,10 @@
    "page": "https://commons.wikimedia.org/wiki/File:Miejscu-pracy-koparka-budowlanych-3741.webm"
   },
   {
-   "id": "f16",
-   "title": "F-16 Viper demonstration",
-   "where": "F-AIR 2025, Colombia",
-   "fact": "The F-16 was the first production fighter with fly-by-wire controls, and its airframe is built for 9 g turns.",
-   "credit": "U.S. Air Force, Master Sgt. Hugo",
-   "lic": "Public domain",
-   "page": "https://commons.wikimedia.org/wiki/File:B-Roll_-_Viper_Demonstration_at_F-AIR_2025_(969927).webm"
-  },
-  {
-   "id": "f22",
-   "title": "F-22 Raptor demonstration",
-   "where": "Seoul ADEX 2023, South Korea",
-   "fact": "Its two engine nozzles swivel 20 degrees up or down, so the jet can point its nose where the wings alone could not.",
+   "id": "flyby",
+   "title": "Fighter jet pass",
+   "where": "Seoul ADEX 2023 air show, South Korea",
+   "fact": "The white streaks off the wings are vapour. Air pressure drops so sharply over the wing in a hard turn that the moisture condenses.",
    "credit": "U.S. Air Force, Sgt. Elijah Florence",
    "lic": "Public domain",
    "page": "https://commons.wikimedia.org/wiki/File:Seoul_ADEX_23_B-roll.webm"
@@ -359,9 +261,8 @@
    "id": "rs25",
    "title": "RS-25 engine test firing",
    "where": "Stennis Space Center, Mississippi, 12 November 2025",
-   "fact": "It burns liquid hydrogen with liquid oxygen. Four of these power the SLS core stage.",
+   "fact": "It burns liquid hydrogen with liquid oxygen, so the cloud is steam. Four of these power the SLS core stage.",
    "credit": "NASA",
-   "night": true,
    "lic": "Public domain",
    "page": "https://images.nasa.gov/details/SSC_2025-11-12_RS-25_Engine_Test"
   },
@@ -441,6 +342,121 @@
     20,
     34
    ]
+  }
+ ],
+ "clipsAll": [
+  {
+   "id": "artemis",
+   "url": "https://images-assets.nasa.gov/video/KSC-20260401-MH-JMB01-0001-Artemis_II_Launch_UAS_4K-M19183/KSC-20260401-MH-JMB01-0001-Artemis_II_Launch_UAS_4K-M19183~large.mp4",
+   "sheet": false,
+   "start": 13,
+   "len": 10,
+   "x": 0.5
+  },
+  {
+   "id": "pad39b",
+   "url": "https://images-assets.nasa.gov/video/SLS_KSC_01282026_ART%20II%20at%20Pad%20sunset%20timelapse/SLS_KSC_01282026_ART%20II%20at%20Pad%20sunset%20timelapse~large.mp4",
+   "sheet": false,
+   "start": 3,
+   "len": 12,
+   "x": 0.42
+  },
+  {
+   "id": "bombers",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Super_Bowl_LV_Flyover_%28782884%29.webm",
+   "sheet": false,
+   "start": 99,
+   "len": 9,
+   "x": 0.5
+  },
+  {
+   "id": "bridge",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Aerial_views_of_Williamsburg_Bridge_and_Downtown_New_York_City_USA_at_twilight.webm",
+   "sheet": false,
+   "start": 148,
+   "len": 10,
+   "x": 0.5
+  },
+  {
+   "id": "crane",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/2026-02-27_demolition_Wallstra%C3%9Fenbr%C3%BCcke_aerial_video_02.webm",
+   "sheet": false,
+   "start": 4,
+   "len": 10,
+   "x": 0.5
+  },
+  {
+   "id": "earthworks",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Miejscu-pracy-koparka-budowlanych-3741.webm",
+   "sheet": false,
+   "start": 2,
+   "len": 10,
+   "x": 0.4
+  },
+  {
+   "id": "f16",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/83/B-Roll_-_Viper_Demonstration_at_F-AIR_2025_%28969927%29.webm",
+   "sheet": false,
+   "start": 24,
+   "len": 8,
+   "x": 0.42
+  },
+  {
+   "id": "f22",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Seoul_ADEX_23_B-roll.webm",
+   "sheet": false,
+   "start": 277,
+   "len": 8,
+   "x": 0.5
+  },
+  {
+   "id": "falconheavy",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Falcon_Heavy_test_flight.webm",
+   "sheet": false,
+   "start": 122,
+   "len": 9,
+   "x": 0.45
+  },
+  {
+   "id": "mars",
+   "url": "https://images-assets.nasa.gov/video/JPL-20210222-M2020f-0001-Perseverance%20Rover’s%20Descent%20and%20Touchdown%20on%20Mars/JPL-20210222-M2020f-0001-Perseverance%20Rover’s%20Descent%20and%20Touchdown%20on%20Mars~large.mp4",
+   "sheet": false,
+   "start": 100,
+   "len": 10,
+   "x": 0.5,
+   "pre": "crop=880:880:440:0"
+  },
+  {
+   "id": "rs25",
+   "url": "https://images-assets.nasa.gov/video/SSC_2025-11-12_RS-25_Engine_Test/SSC_2025-11-12_RS-25_Engine_Test~large.mp4",
+   "sheet": false,
+   "start": 44,
+   "len": 8,
+   "x": 0.5
+  },
+  {
+   "id": "shinkansen",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Nishi-Kyushu_Shinkansen_N700S-8000_set_Y3_Kamome_at_Isahaya_Station_2022-10-23.webm",
+   "sheet": false,
+   "start": 21,
+   "len": 8,
+   "x": 0.72
+  },
+  {
+   "id": "turbines",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Wind_turbines_in_the_snow_as_viewed_from_FPV_drone.webm",
+   "sheet": false,
+   "start": 1,
+   "len": 10,
+   "x": 0.6
+  },
+  {
+   "id": "x59",
+   "url": "https://images-assets.nasa.gov/video/AFRC-2025-14544-X-59_First_Flight_4K_MEDIA_BROLL_v4_10-28-25YT/AFRC-2025-14544-X-59_First_Flight_4K_MEDIA_BROLL_v4_10-28-25YT~large.mp4",
+   "sheet": false,
+   "start": 112,
+   "len": 10,
+   "x": 0.5
   }
  ]
 }
