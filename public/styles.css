@@ -270,3 +270,29 @@ nav { background: rgba(31, 26, 22, .72); -webkit-backdrop-filter: blur(22px) sat
 #stage.has-film #scene { display: none; }
 body.peek #stage > #film { height: 100%; -webkit-mask-image: none; mask-image: none; }
 #grade { background: linear-gradient(180deg, rgba(12, 10, 8, .55) 0%, rgba(12, 10, 8, .05) 22%, rgba(12, 10, 8, .1) 40%, rgba(20, 17, 14, .9) 64%, #14110e 100%); }
+
+/* Arriving: the day's footage full screen with a greeting, then the app slides in */
+.hello { font-size: 1rem; font-weight: 500; opacity: .92; margin-bottom: .45rem; }
+#intro { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: flex-end; padding: 2rem 1.5rem calc(env(safe-area-inset-bottom) + 3.2rem); color: #fff7ea; text-shadow: 0 2px 24px rgba(0, 0, 0, .5);
+  background: linear-gradient(transparent 40%, rgba(10, 8, 6, .72)); opacity: 0; pointer-events: none; transition: opacity .6s ease; cursor: pointer; }
+#hello { font-size: clamp(2.9rem, 13vw, 4.6rem); line-height: .98; font-weight: 700; letter-spacing: -.035em; max-width: 9ch; text-wrap: balance; }
+#intro-clip { margin-top: .9rem; font-size: .82rem; opacity: .8; max-width: 34ch; }
+#intro .bar { position: absolute; left: 1.5rem; right: 1.5rem; bottom: calc(env(safe-area-inset-bottom) + 1.6rem); height: 2px; border-radius: 2px; background: rgba(255, 247, 234, .25); overflow: hidden; }
+#intro .bar::after { content: ""; position: absolute; inset: 0; background: #fff7ea; transform-origin: left; transform: scaleX(0); }
+body.intro { overflow: hidden; }
+body.intro #intro { opacity: 1; pointer-events: auto; }
+body.intro #intro .bar::after { animation: fill 5s linear both; }
+body.intro #hello { animation: settle .9s .25s cubic-bezier(.2, .8, .2, 1) both; } body.intro #intro-clip { animation: settle .9s .5s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes fill { to { transform: scaleX(1); } }
+body.intro .sheet { transform: translateY(110vh); } body.intro nav { transform: translateY(180%); }
+body.intro #hero-body, body.intro .clip { opacity: 0; }
+body.intro #stage > #film { height: 100%; -webkit-mask-image: none; mask-image: none; }
+body.intro #grade { opacity: .3; }
+/* Wide screens: keep the footage sharp in a centre column instead of stretching it */
+@media (min-width: 900px) {
+  #stage > #film { left: 50%; width: 860px; margin-left: -430px;
+    -webkit-mask-image: linear-gradient(#000 62%, transparent), linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(#000 62%, transparent), linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-composite: intersect; }
+  body.peek #stage > #film, body.intro #stage > #film { -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
+  #intro, #peek { left: 50%; right: auto; width: 720px; margin-left: -360px; background: none; }
+}

@@ -74,7 +74,7 @@ export function heroOf(tab, state) {
       <span class="nb"><span class="k">${live ? `Now, ${esc(span(mins))} left` : `Next at ${esc(clock(next.at))}, in ${esc(span(mins))}`}</span><b>${esc(next.title)}</b></span>
       ${(next.kind === 'block' || next.kind === 'review') && next.id ? btn('done', next.id, 'Done') : ''}</div>`;
   }
-  return `<h1 class="lede">${esc(lede)}</h1>${card}`;
+  return `${state.hello ? `<p class="hello">${esc(state.hello)}</p>` : ''}<h1 class="lede">${esc(lede)}</h1>${card}`;
 }
 
 const views = {

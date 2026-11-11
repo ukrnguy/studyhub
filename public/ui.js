@@ -13,6 +13,22 @@ const WX = [[0, 'Clear'], [2, 'Partly cloudy'], [3, 'Overcast'], [48, 'Fog'], [5
 const wxWord = (code) => (WX.find(([max]) => code <= max) || WX[0])[1];
 const wxKind = (code) => ((code >= 71 && code <= 77) || code === 85 || code === 86 ? 'snow' : (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95 ? 'rain' : '');
 
+// A greeting that depends on the hour, the weekday, and how long it has been.
+export function greeting(name, now, lastVisit) {
+  const d = new Date(now - 6 * 3600e3);
+  const h = d.getUTCHours(), day = d.getUTCDay(), pick = (list) => list[Math.floor(now / 86400e3) % list.length];
+  if (lastVisit && now - lastVisit > 3 * 86400e3) return `Glad to see you back, ${name}.`;
+  if (h < 5) return `Up late, ${name}?`;
+  if (h < 8) return pick([`Early start, ${name}.`, `First one up, ${name}?`]);
+  if (h >= 22) return pick([`Still at it, ${name}?`, `Wrapping up, ${name}?`]);
+  if (day === 1 && h < 12) return `New week, ${name}.`;
+  if (day === 5 && h >= 17) return `Friday night, ${name}.`;
+  if ((day === 0 || day === 6) && h < 12) return `Happy ${day ? 'Saturday' : 'Sunday'}, ${name}.`;
+  if (h < 12) return pick([`Good morning, ${name}.`, `Morning, ${name}.`]);
+  if (h < 17) return pick([`Good afternoon, ${name}.`, `Back at it, ${name}.`, `Good to see you, ${name}.`]);
+  return pick([`Good evening, ${name}.`, `Evening, ${name}.`]);
+}
+
 export function mount(state, hooks) {
   let weather = store.get('wx');
   let clips = [];
@@ -89,6 +105,7 @@ export function mount(state, hooks) {
     $('peek-src').textContent = `Footage: ${c.credit}, ${c.lic}`;
     $('peek-src').href = c.page;
     $('credit').textContent = `Footage: ${c.title}. ${c.credit}, ${c.lic}.`;
+    $('intro-clip').textContent = `${c.title}. ${c.where}.`;
   }
   fetch('/media/clips.json').then((r) => r.json()).then((j) => { clips = j.clips || []; pickClip(false); }).catch(() => {});
   if (!store.get('clipDay') || store.get('clipDay') !== new Date().toDateString()) { clipAt += 1; store.set('clip', clipAt); store.set('clipDay', new Date().toDateString()); }
@@ -107,6 +124,31 @@ export function mount(state, hooks) {
     if (!on) setTimeout(() => { if (!document.body.classList.contains('peek')) $('peek').hidden = true; }, 500);
   };
 
+  // ---------- arriving: five seconds of the day's footage and a greeting, then the app slides in ----------
+  let introTimer = 0;
+  function endIntro() {
+    clearTimeout(introTimer);
+    if (!document.body.classList.contains('intro')) return;
+    document.body.classList.remove('intro');
+    const app = $('app'); app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
+    countUp(app);
+    setTimeout(() => { $('intro').hidden = true; }, 700);
+  }
+  function enter(name) {
+    const now = Date.now();
+    const last = Number(store.get('seenAt') || 0);
+    state.hello = greeting(name, (state.debug && state.debug.now) || now, last);
+    store.set('seenAt', now);
+    const force = state.debug && state.debug.intro;
+    if (calm || (!force && now - last < 20 * 60e3)) return;
+    $('hello').textContent = state.hello;
+    $('intro').hidden = false;
+    document.body.classList.add('intro');
+    scrollTo(0, 0);
+    introTimer = setTimeout(endIntro, 5000);
+  }
+  $('intro').addEventListener('click', endIntro);
+
   // ---------- tabs and controls ----------
   function go(tab) {
     if (tab === state.tab) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
@@ -119,7 +161,7 @@ export function mount(state, hooks) {
     if (t.closest('#clip')) return peek(true);
     if (t.closest('#peek-close')) return peek(false);
     if (t.closest('#peek-next')) return pickClip(true);
-    if (t.closest('#signout')) return hooks.signOut();
+    if (t.closest('#signout') || t.closest('[data-switch]')) return hooks.signOut();
     const link = t.closest('[data-go]');
     if (link) return go(link.dataset.go);
     if (t.id === 'alerts') return hooks.enableAlerts(t);
@@ -143,11 +185,13 @@ export function mount(state, hooks) {
     document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === state.tab));
     paintSky();
     $('hero-body').innerHTML = heroOf(state.tab, state);
-    $('view').innerHTML = `<h2 class="tabname">${TABS[state.tab]}</h2>` + renderTab(state.tab, state);
+    $('view').innerHTML = state.denied
+      ? `<p class="empty">Signed in as ${String(state.email || 'another account').replace(/[<>&]/g, '')}.<br>StudyHub only opens for the owner account.</p><button class="primary wide" data-switch>Switch account</button>`
+      : `<h2 class="tabname">${TABS[state.tab]}</h2>` + renderTab(state.tab, state);
+    if (state.denied) $('hero-body').innerHTML = '<h1 class="lede">Wrong account.</h1>';
     $('synced').textContent = 'Synced ' + lastSync(state.tab, state);
     const status = state.data.status;
     const text = bannerNote
-      || (state.denied ? 'This account has no access to the data.' : '')
       || (status && (status.errors || []).length ? 'Last sync had a problem: ' + status.errors.join('; ') : '')
       || (!navigator.onLine ? 'Offline. Showing the last saved data.' : '');
     $('banner').textContent = text;
@@ -164,5 +208,5 @@ export function mount(state, hooks) {
   addEventListener('offline', render);
   setInterval(() => { if (!document.hidden) { loadWeather(); render(); } }, 5 * 60e3);
   loadWeather();
-  return { render, banner };
+  return { render, banner, enter };
 }
