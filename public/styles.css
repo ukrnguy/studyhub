@@ -188,7 +188,7 @@ html { background: #14110e; } body { background: transparent; overscroll-behavio
 #grade::before { content: ""; position: absolute; inset: 0; transition: background 1.2s ease; }
 [data-phase="dawn"] #grade::before { background: linear-gradient(180deg, rgba(120, 130, 200, .22), rgba(255, 170, 130, .22)); }
 [data-phase="dusk"] #grade::before { background: linear-gradient(180deg, rgba(70, 50, 120, .30), rgba(255, 130, 60, .26)); }
-[data-phase="night"] #grade::before { background: linear-gradient(180deg, rgba(8, 12, 44, .62), rgba(14, 16, 40, .46)); }
+[data-phase="night"] #grade::before { background: linear-gradient(180deg, rgba(8, 12, 44, .40), rgba(14, 16, 40, .28)); }
 #grade::after { content: ""; position: absolute; inset: 0; background: #14110e; opacity: 0; }
 #wx { pointer-events: none; }
 #wx i { position: absolute; top: -12px; width: calc(5px * var(--s)); height: calc(5px * var(--s)); border-radius: 50%; background: #fff; opacity: .8; animation: snow linear infinite; }
@@ -265,3 +265,8 @@ nav { background: rgba(31, 26, 22, .72); -webkit-backdrop-filter: blur(22px) sat
 :root[data-theme="day"] nav { background: rgba(255, 250, 241, .78); }
 @media (prefers-reduced-motion: reduce) { #wx, .clip i { animation: none; } .enter * { animation: none !important; } }
 @media (min-width: 760px) { #hero { max-width: 720px; margin: 0 auto; } }
+/* Footage sits in the top of the screen so its subject stays clear of the words, then fades into the dark. */
+#stage > #film { height: 62svh; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); transition: opacity .9s ease, height .55s cubic-bezier(.2, .8, .2, 1); transform-origin: 50% 30%; }
+#stage.has-film #scene { display: none; }
+body.peek #stage > #film { height: 100%; -webkit-mask-image: none; mask-image: none; }
+#grade { background: linear-gradient(180deg, rgba(12, 10, 8, .55) 0%, rgba(12, 10, 8, .05) 22%, rgba(12, 10, 8, .1) 40%, rgba(20, 17, 14, .9) 64%, #14110e 100%); }

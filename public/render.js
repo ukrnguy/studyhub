@@ -195,8 +195,7 @@ const views = {
       <line class="axis" x1="10" x2="310" y1="84" y2="84"/><line class="axis" x1="10" x2="310" y1="${PY(120)}" y2="${PY(120)}" stroke-dasharray="2 5"/><text x="310" y="${PY(120) - 4}" text-anchor="end">2 h</text>
       <path class="wash" d="${path} L${pts[6][0]},84 L${pts[0][0]},84 Z"/><path class="trace" d="${path}"/>
       ${pts.map((q, i) => `<circle class="${i === 0 ? 'now' : 'pt'}" cx="${q[0]}" cy="${q[1]}" r="${i === 0 ? 4 : 2.6}"/>`).join('')}
-      ${wk.map((x, i) => `<text x="${PX(i)}" y="102" text-anchor="middle">${esc(x.label.slice(0, 3))}</text>`).join('')}</svg>
-      <p class="muted">${esc(totalH)} hours of planned work in the next 7 days</p></div>` : '';
+      ${wk.map((x, i) => `<text x="${PX(i)}" y="102" text-anchor="middle">${esc(x.label.slice(0, 3))}</text>`).join('')}</svg></div>` : '';
     const dayCard = (day) => `
       <div class="card ${day.weekend ? 'weekend' : ''}"><div class="row"><h2>${esc(day.label)}</h2><span class="label">${day.freeAfter ? `Free after ${esc(day.freeAfter)}` : ''}</span></div>
         ${day.plannedMin ? `<p class="muted">${esc(hrs(day.plannedMin))}</p>` : ''}

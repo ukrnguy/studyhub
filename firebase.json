@@ -37,7 +37,7 @@
         ]
       },
       {
-        "source": "/media/**/*.@(mp4|jpg)",
+        "source": "/media/*.@(mp4|jpg)",
         "headers": [
           {
             "key": "Cache-Control",

@@ -1,1 +1,116 @@
-{"clips":[]}
+{
+ "clips": [
+  {
+   "id": "artemis",
+   "title": "Artemis II lifts off",
+   "where": "Kennedy Space Center, Florida, 1 April 2026",
+   "fact": "SLS leaves the pad on about 8.8 million pounds of thrust, carrying four astronauts on the first crewed trip around the Moon since 1972.",
+   "credit": "NASA",
+   "lic": "Public domain",
+   "page": "https://images.nasa.gov/details/KSC-20260401-MH-JMB01-0001-Artemis_II_Launch_UAS_4K-M19183"
+  },
+  {
+   "id": "pad39b",
+   "title": "SLS on Pad 39B at sunset",
+   "where": "Kennedy Space Center, Florida, January 2026",
+   "fact": "The stacked rocket stands 98 m tall. This is a time-lapse of one sunset behind it.",
+   "credit": "NASA",
+   "night": true,
+   "lic": "Public domain",
+   "page": "https://images.nasa.gov/details/SLS_KSC_01282026_ART II at Pad sunset timelapse"
+  },
+  {
+   "id": "bombers",
+   "title": "B-1, B-2 and B-52 in formation",
+   "where": "Super Bowl LV flyover, Tampa, Florida, 2021",
+   "fact": "Three generations of bomber in one formation. The B-52 design first flew in 1952 and is still in service.",
+   "credit": "U.S. Air Force, Tech. Sgt. Jensen Stidham",
+   "night": true,
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Super_Bowl_LV_Flyover_(782884).webm"
+  },
+  {
+   "id": "bridge",
+   "title": "Williamsburg Bridge at twilight",
+   "where": "New York City",
+   "fact": "Opened in 1903 with a 488 m main span, the longest suspension span in the world until 1924.",
+   "credit": "the Dronalist",
+   "night": true,
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Aerial_views_of_Williamsburg_Bridge_and_Downtown_New_York_City_USA_at_twilight.webm"
+  },
+  {
+   "id": "crane",
+   "title": "A 1,000-tonne crane lifts out a bridge",
+   "where": "Wallstraßenbrücke demolition, 27 February 2026",
+   "fact": "The red machine is a Liebherr LR 11000 crawler crane, rated for lifts up to 1,000 tonnes, removing concrete segments one at a time.",
+   "credit": "-stk",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:2026-02-27_demolition_Wallstra%C3%9Fenbr%C3%BCcke_aerial_video_02.webm"
+  },
+  {
+   "id": "earthworks",
+   "title": "Excavators and haul trucks at work",
+   "where": "Earthworks site, filmed by drone",
+   "fact": "Earthmoving runs as a cycle: dig, haul, dump, return. The cycle time decides how many trucks one excavator can keep busy.",
+   "credit": "bellergy",
+   "lic": "CC0",
+   "page": "https://commons.wikimedia.org/wiki/File:Miejscu-pracy-koparka-budowlanych-3741.webm"
+  },
+  {
+   "id": "falconheavy",
+   "title": "Falcon Heavy, first flight",
+   "where": "Kennedy Space Center, Florida, 6 February 2018",
+   "fact": "Twenty-seven engines burn together at liftoff. The two side boosters flew back and landed minutes later.",
+   "credit": "NASA, Charles A. Babir",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Falcon_Heavy_test_flight.webm"
+  },
+  {
+   "id": "mars",
+   "title": "Landing on Mars, filmed from the rover",
+   "where": "Jezero Crater, Mars, 18 February 2021",
+   "fact": "Real onboard video from Perseverance's descent. The last 20 metres were flown by a rocket-powered sky crane.",
+   "credit": "NASA/JPL-Caltech",
+   "night": true,
+   "lic": "Public domain",
+   "page": "https://images.nasa.gov/details/JPL-20210222-M2020f-0001-Perseverance Rover’s Descent and Touchdown on Mars"
+  },
+  {
+   "id": "rs25",
+   "title": "RS-25 engine test firing",
+   "where": "Stennis Space Center, Mississippi, 12 November 2025",
+   "fact": "It burns liquid hydrogen with liquid oxygen, so the cloud is steam. Four of these power the SLS core stage.",
+   "credit": "NASA",
+   "lic": "Public domain",
+   "page": "https://images.nasa.gov/details/SSC_2025-11-12_RS-25_Engine_Test"
+  },
+  {
+   "id": "shinkansen",
+   "title": "N700S Shinkansen \"Kamome\"",
+   "where": "Isahaya Station, Nishi-Kyushu Shinkansen, Japan",
+   "fact": "The line runs at up to 260 km/h. The long nose is shaped to soften the pressure wave when the train enters a tunnel.",
+   "credit": "鉄撮ゲリラ映団",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Nishi-Kyushu_Shinkansen_N700S-8000_set_Y3_Kamome_at_Isahaya_Station_2022-10-23.webm"
+  },
+  {
+   "id": "turbines",
+   "title": "Wind turbines in the snow",
+   "where": "Filmed from an FPV drone",
+   "fact": "Power captured grows with the square of blade length and the cube of wind speed, which is why turbines keep getting taller.",
+   "credit": "SE FPV",
+   "lic": "CC BY 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Wind_turbines_in_the_snow_as_viewed_from_FPV_drone.webm"
+  },
+  {
+   "id": "x59",
+   "title": "X-59, first flight",
+   "where": "Southern California, 28 October 2025",
+   "fact": "NASA's quiet supersonic research aircraft. Its shape is meant to turn the sonic boom into a soft thump.",
+   "credit": "NASA",
+   "lic": "Public domain",
+   "page": "https://images.nasa.gov/details/AFRC-2025-14544-X-59_First_Flight_4K_MEDIA_BROLL_v4_10-28-25YT"
+  }
+ ]
+}
