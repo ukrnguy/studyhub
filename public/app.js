@@ -65,7 +65,7 @@ onAuthStateChanged(auth, (user) => {
   $('app').hidden = !user;
   if (!user) return;
   state.email = user.email || '';
-  ui.enter((user.displayName || '').trim().split(/\s+/)[0] || 'Vlad');
+  ui.enter('Vlad');
   unsubs.push(onSnapshot(doc(db, 'controls', 'state'), (snap) => { state.controls = snap.exists() ? snap.data() : {}; render(); }, () => {}));
   for (const key of ['grades', 'agents', 'week', 'suggestions', 'patterns', 'status']) {
     unsubs.push(onSnapshot(doc(db, 'hub', key), (snap) => { state.data[key] = snap.exists() ? snap.data() : null; render(); },
