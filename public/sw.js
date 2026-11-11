@@ -1,5 +1,5 @@
 // App-shell cache. Data itself is cached by Firestore's offline persistence.
-const CACHE = 'studyhub-shell-v12';
+const CACHE = 'studyhub-shell-v13';
 const SHELL = ['/', '/index.html', '/app.js', '/render.js', '/styles.css', '/manifest.webmanifest', '/icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {

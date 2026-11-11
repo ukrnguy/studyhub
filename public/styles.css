@@ -94,3 +94,8 @@ nav button.on { color: var(--accent); font-weight: 650; }
 .note { color: var(--muted); margin: .2rem 0 .4rem; }
 
 .rules li { padding: .55rem 0; border-top: 1px solid var(--line); font-size: .9rem; } .rules li:first-child { border-top: 0; } .rules b { font-weight: 600; } .rules .sub { margin-top: .15rem; } .rules a { font-size: .76rem; }
+
+.fold { margin-bottom: .7rem; } .fold > summary { list-style: none; cursor: pointer; padding: .8rem 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; font-size: .9rem; color: var(--muted); } .fold > summary::after { content: '+'; float: right; } .fold[open] > summary::after { content: '–'; } .fold[open] > summary { margin-bottom: .6rem; color: var(--text); }
+.mini summary { cursor: pointer; color: var(--muted); font-size: .8rem; margin: .3rem 0; } .mini p { margin-bottom: .3rem; }
+.group { margin: 1rem .2rem .5rem; } .group:first-child { margin-top: 0; }
+.mono { font-family: ui-monospace, monospace; font-size: .74rem; overflow-wrap: anywhere; user-select: all; }

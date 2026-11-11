@@ -135,9 +135,14 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
         slot = allocate(d, 13 * 60, 18 * 60, dur) || (urgent ? allocate(d, 18 * 60 + 30, 22 * 60, dur) : null);
         if (slot) { slot.day = d; rule = d.key === t.due ? 'due today' : 'at least a day before it is due'; break; }
       }
+      // A deadline beats the daily cap: last resort is any free slot before the due day, evenings included.
+      if (!slot) for (const d of [...candidates].reverse()) {
+        slot = allocate(d, 10 * 60, 22 * 60, dur, 0, 600);
+        if (slot) { slot.day = d; rule = 'over your daily cap, no other room'; break; }
+      }
       if (!slot) break;
       placed++;
-      slot.day.items.push({ kind: 'block', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: parts > 1 ? `${t.title} (part ${part} of ${parts})` : t.title, sub: `Due ${days[dueIdx].label} · ${rule}`, id: t.id, dayLabel: slot.day.label });
+      slot.day.items.push({ kind: 'block', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: parts > 1 ? `${t.title} (part ${part} of ${parts})` : t.title, sub: `Due ${days[dueIdx].label} · ${rule}`, id: t.id, dayLabel: slot.day.label, end: slot[1].getTime() });
     }
     if (placed < parts) unplaced.push({ id: t.id, title: t.title, due: t.due });
   }
@@ -177,8 +182,8 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     const code = ranked[reviews % ranked.length];
     const t = pickTopic(code);
     d.items.push(t
-      ? { kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${code} · ${t.topic}`, sub: openError(t) ? `Logged error: ${t.error}` : lastMs(t) ? 'Closed notes, 40 min' : 'Not reviewed yet · closed notes, 40 min', id: topicKey(code, t.topic) }
-      : { kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${code}`, sub: 'Mixed problems from earlier weeks, closed notes, 40 min' });
+      ? { kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${code} · ${t.topic}`, sub: openError(t) ? `Logged error: ${t.error}` : lastMs(t) ? 'Closed notes, 40 min' : 'Not reviewed yet · closed notes, 40 min', id: topicKey(code, t.topic), end: slot[1].getTime() }
+      : { kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${code}`, sub: 'Mixed problems from earlier weeks, closed notes, 40 min', end: slot[1].getTime() });
     reviews++;
   }
 
@@ -260,6 +265,13 @@ export function buildSuggestions({ grades, patterns, week, sources }) {
     }
   }
 
+  const next7 = week.days.slice(0, 7);
+  const lightest = [...next7].filter((d) => d.freeAfter).sort((a, b) => a.freeAfter.localeCompare(b.freeAfter))[0];
+  const total = next7.reduce((n, d) => n + (d.plannedMin || 0), 0);
+  if (lightest && total >= 240) {
+    add('detach', `Keep ${lightest.label} after ${lightest.freeAfter} completely free: no coursework, no checking Canvas.`,
+      `The plan has ${Math.round(total / 6) / 10} hours of work in the next 7 days. ${lightest.label} is the day that ends earliest.`);
+  }
   if ((patterns.lateNight || 0) >= 3) {
     add('sleep', 'Move the PHYS 130 weekly prep quiz into the weekend block so nothing is submitted after midnight.',
       `${patterns.lateNight} of your Canvas submissions this term went in between midnight and 5 am, most often ${patterns.lateNightTop || 'weekly quizzes'}.`);

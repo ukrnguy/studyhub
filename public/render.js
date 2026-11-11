@@ -122,22 +122,27 @@ const views = {
     if (!d || !Array.isArray(d.days) || !d.days.length) return empty('week plan');
     const done = agentDone(state);
     const p = state.data.patterns;
+    const st = state.data.status || {};
     const overdue = (d.overdue || []).filter((t) => !done.includes(t.id));
     const unplaced = d.unplaced || [];
-    return ''
-      + (overdue.length ? `<div class="card alert"><h2>Overdue · ${overdue.length}</h2><ul class="list">${overdue.map((t) => line({ kind: 'task', time: t.due.slice(5), title: t.title, id: t.id }, done)).join('')}</ul></div>` : '')
-      + (unplaced.length ? `<div class="card alert"><h2>No free slot before the deadline</h2><ul class="list">${unplaced.map((t) => line({ kind: 'task', time: t.due.slice(5), title: t.title, id: t.id }, done)).join('')}</ul></div>` : '')
-      + d.days.map((day) => `
-      <div class="card ${day.weekend ? 'weekend' : ''}"><div class="row"><h2>${esc(day.label)}</h2><span class="label">${day.freeAfter ? `Free after ${esc(day.freeAfter)}` : day.weekend ? 'Finish-ahead day' : ''}</span></div>
+    const hrs = (m) => (m ? `${Math.floor(m / 60)} h ${m % 60} min planned` : '');
+    const dayCard = (day) => `
+      <div class="card ${day.weekend ? 'weekend' : ''}"><div class="row"><h2>${esc(day.label)}</h2><span class="label">${day.freeAfter ? `Free after ${esc(day.freeAfter)}` : ''}</span></div>
+        ${day.plannedMin ? `<p class="muted">${esc(hrs(day.plannedMin))}</p>` : ''}
         ${(day.items || []).length ? `<ul class="list">${day.items.map((i) => line(i, done)).join('')}</ul>` : '<p class="muted">Nothing scheduled</p>'}
-      </div>`).join('')
+      </div>`;
+    return (overdue.length ? `<div class="card alert"><h2>Overdue · ${overdue.length}</h2><ul class="list">${overdue.map((t) => line({ kind: 'task', time: t.due.slice(5), title: t.title, id: t.id }, done)).join('')}</ul></div>` : '')
+      + (unplaced.length ? `<div class="card alert"><h2>No free slot before the deadline</h2><ul class="list">${unplaced.map((t) => line({ kind: 'task', time: t.due.slice(5), title: t.title, id: t.id }, done)).join('')}</ul></div>` : '')
+      + d.days.slice(0, 7).map(dayCard).join('')
+      + (d.days.length > 7 ? `<details class="fold"><summary>Later: ${esc(d.days[7].label)} to ${esc(d.days[d.days.length - 1].label)}</summary>${d.days.slice(7).map(dayCard).join('')}</details>` : '')
       + `<p class="muted pad"><span class="key k-block"></span> planned work <span class="key k-review"></span> review <span class="key k-task"></span> due</p>`
-      + (Array.isArray(d.rulesList) ? `<div class="card"><h2>Why this plan</h2><ul class="rules">${d.rulesList.map((r) => `<li><b>${esc(r.rule)}</b><span class="sub">${esc(r.why)} ${esc(r.evidence)} evidence${r.sourceUrl ? ` · <a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">${esc(r.sourceTitle)}</a>` : ''}</span></li>`).join('')}</ul><p class="muted">${esc(d.notUsed || '')}</p></div>` : '')
-      + (p && p.overall ? `<div class="card"><h2>Hand-in timing</h2>
-        <p class="muted">${esc(p.overall.count)} timed Canvas submissions · median ${esc(p.overall.medianMarginH)} h before the deadline · ${esc(p.lateNight || 0)} sent between midnight and 5 am</p>
+      + (st.planCalendarId ? `<details class="fold"><summary>Show these blocks in Google Calendar</summary><div class="card"><p class="small">In Google Calendar: Other calendars → + → Subscribe to calendar, then paste this ID:</p><p class="pre mono">${esc(st.planCalendarId)}</p></div></details>` : '')
+      + (Array.isArray(d.rulesList) ? `<details class="fold"><summary>Why this plan: ${d.rulesList.length} rules and their sources</summary><div class="card"><ul class="rules">${d.rulesList.map((r) => `<li><b>${esc(r.rule)}</b><span class="sub">${esc(r.why)} ${esc(r.evidence)} evidence${r.sourceUrl ? ` · <a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">${esc(r.sourceTitle)}</a>` : ''}</span></li>`).join('')}</ul><p class="muted">${esc(d.notUsed || '')}</p></div></details>` : '')
+      + (p && p.overall ? `<details class="fold"><summary>Hand-in timing: ${esc(p.overall.late)} late of ${esc(p.overall.count)}</summary><div class="card">
+        <p class="muted">Median ${esc(p.overall.medianMarginH)} h before the deadline · ${esc(p.lateNight || 0)} sent between midnight and 5 am</p>
         <ul class="comp">${(p.byCourse || []).map((c) => `<li><span>${esc(c.course)}<span class="sub">${esc(c.late)} late · ${esc(c.lastHour)} in the last hour · ${esc(c.count)} total</span></span>
           <span class="cbar bad"><span style="width:${c.count ? Math.round(((c.late + c.lastHour) / c.count) * 100) : 0}%"></span></span><b>${esc(c.medianMarginH)} h</b></li>`).join('')}</ul>
-      </div>` : '');
+      </div></details>` : '');
   },
 
   agents(state) {
@@ -160,14 +165,17 @@ const views = {
   suggestions(state) {
     const items = visibleSuggestions(state);
     if (!items.length) return empty('suggestions');
-    return items.map((s) => `
+    const card = (s) => `
       <div class="card idea">
-        <p class="label">${esc(s.evidence)} evidence</p>
         <h2>${esc(s.action)}</h2>
         <p class="why"><b>Your data:</b> ${esc(s.data)}</p>
-        <p class="muted">${esc(s.evidenceNote || '')}</p>
-        <div class="row"><a href="${esc(s.sourceUrl)}" target="_blank" rel="noopener">${esc(s.sourceTitle || 'Source')}</a>${btn('snooze', s.id, 'Snooze 7 days')}</div>
-      </div>`).join('');
+        <details class="mini"><summary>${esc(s.evidence)} evidence · source</summary><p class="muted">${esc(s.evidenceNote || '')}</p><a href="${esc(s.sourceUrl)}" target="_blank" rel="noopener">${esc(s.sourceTitle || 'Source')}</a></details>
+        ${btn('snooze', s.id, 'Snooze 7 days')}
+      </div>`;
+    return ['Learning', 'Productivity', 'Recovery'].map((g) => {
+      const mine = items.filter((s) => (s.group || 'Learning') === g);
+      return mine.length ? `<p class="label group">${g}</p>${mine.map(card).join('')}` : '';
+    }).join('');
   },
 };
 

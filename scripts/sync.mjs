@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
+import { JWT } from 'google-auth-library';
 import { buildWeek, buildSuggestions, dayKey, localHour } from './plan.mjs';
 import IcalExpander from 'ical-expander';
 import cronParser from 'cron-parser';
@@ -25,6 +26,7 @@ const errors = [];
 const exams = JSON.parse(fs.readFileSync('config/exams.json', 'utf8')).finals;
 const suggestionSources = JSON.parse(fs.readFileSync('config/suggestions.json', 'utf8'));
 const alerts = [];
+let planNote = '';
 const internal = db.doc('internal/state');
 const prev = (await internal.get()).data() || {};
 const nextState = { ...prev };
@@ -202,6 +204,21 @@ async function writeWeek(tasks, topics) {
   const items = buildSuggestions({ grades, patterns, week, sources: suggestionSources });
   await db.doc('hub/suggestions').set({ updatedAt: stamp, items });
 
+  try { nextState.planCalendarId = await mirrorPlan(week); planNote = ''; } catch (err) { planNote = err.message; console.log(`plan calendar: ${err.message}`); }
+
+  // Morning plan, once a day between 7 and 11.
+  const hour = localHour(now);
+  if (hour >= 7 && hour < 11 && prev.morningDay !== dayKey(now)) {
+    const mine = week.days[0].items.filter((i) => i.kind === 'block' || i.kind === 'review');
+    const due = week.days[0].items.filter((i) => i.kind === 'task');
+    if (mine.length || due.length) {
+      const mins = week.days[0].plannedMin || 0;
+      alerts.push({ tag: 'morning', title: `Today: ${mine.length} block${mine.length === 1 ? '' : 's'}, ${Math.floor(mins / 60)} h ${mins % 60} min${week.days[0].freeAfter ? `, free after ${week.days[0].freeAfter}` : ''}`,
+        body: [mine[0] ? `First: ${mine[0].time.split('–')[0]} ${mine[0].title}` : '', due.length ? `Due today: ${due.map((d) => d.title).slice(0, 3).join(', ')}` : ''].filter(Boolean).join('. ') });
+    }
+    nextState.morningDay = dayKey(now);
+  }
+
   // Evening digest of what is due tomorrow, once a day.
   const today = dayKey(now);
   if (localHour(now) >= 17 && prev.digestDay !== today && week.days[1]) {
@@ -211,6 +228,45 @@ async function writeWeek(tasks, topics) {
   }
   console.log(`reviews: ${week.days.flatMap((d) => d.items).filter((i) => i.kind === 'review').length} planned, ${week.days.flatMap((d) => d.items).filter((i) => i.kind === 'review' && i.id).length} with a topic; calendar review events: ${week.days.flatMap((d) => d.items).filter((i) => i.kind === 'event' && /(mixed set|warm-up|review|study block|retrieval)/i.test(i.title)).length}`);
   console.log(`week: ${calItems.length} calendar items, ${week.planned} blocks planned, ${week.unplaced.length} unplaced, ${week.overdue.length} overdue, ${items.length} suggestions`);
+}
+
+// ---------- Mirror planned blocks into a separate Google calendar ----------
+// The job owns a calendar called "StudyHub plan" and shares it read-only with the owner.
+// It never touches the owner's own calendar. Failure here does not fail the sync.
+async function mirrorPlan(week) {
+  const sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+  const auth = new JWT({ email: sa.client_email, key: sa.private_key, scopes: ['https://www.googleapis.com/auth/calendar'] });
+  const api = async (path, init = {}) => {
+    const { token } = await auth.getAccessToken();
+    const r = await fetch('https://www.googleapis.com/calendar/v3' + path, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
+    if (!r.ok) throw new Error(`Google Calendar HTTP ${r.status} ${(await r.text()).slice(0, 160).replace(/\s+/g, ' ')}`);
+    return r.status === 204 ? null : r.json();
+  };
+  let id = prev.planCalendarId;
+  if (!id) {
+    const cal = await api('/calendars', { method: 'POST', body: JSON.stringify({ summary: cfg.planCalendar.name, timeZone: 'America/Edmonton' }) });
+    id = cal.id;
+    await api(`/calendars/${encodeURIComponent(id)}/acl?sendNotifications=false`, { method: 'POST', body: JSON.stringify({ role: 'reader', scope: { type: 'user', value: cfg.planCalendar.shareWith } }) });
+    nextState.planCalendarId = id;
+  }
+  const want = new Map();
+  for (const d of week.days) for (const i of d.items) {
+    if ((i.kind !== 'block' && i.kind !== 'review') || !i.end) continue;
+    if (i.id && ((controls.doneTasks || []).includes(i.id) || (controls.reviewed || {})[i.id] > 0)) continue;
+    const start = new Date(i.at).toISOString(), end = new Date(i.end).toISOString();
+    want.set(`${i.title}|${start}|${end}`, { summary: i.title, description: `${i.sub || ''}\nPlanned by StudyHub. Changes there, not here.`, start: { dateTime: start }, end: { dateTime: end }, colorId: i.kind === 'review' ? '3' : '2' });
+  }
+  const from = new Date(now.getTime() - 86400e3).toISOString();
+  const have = (await api(`/calendars/${encodeURIComponent(id)}/events?singleEvents=true&maxResults=250&timeMin=${encodeURIComponent(from)}`)).items || [];
+  let added = 0, removed = 0;
+  for (const e of have) {
+    const key = `${e.summary}|${new Date(e.start.dateTime).toISOString()}|${new Date(e.end.dateTime).toISOString()}`;
+    if (want.has(key)) want.delete(key);
+    else if (new Date(e.end.dateTime) > now) { await api(`/calendars/${encodeURIComponent(id)}/events/${e.id}`, { method: 'DELETE' }); removed++; }
+  }
+  for (const body of want.values()) { await api(`/calendars/${encodeURIComponent(id)}/events`, { method: 'POST', body: JSON.stringify(body) }); added++; }
+  console.log(`plan calendar: ${added} added, ${removed} removed, id ${id}`);
+  return id;
 }
 
 // ---------- Push alerts ----------
@@ -258,6 +314,6 @@ await step('agents', () => writeAgents(tdResult ? tdResult.runs : {}, tdResult ?
 await step('week', () => writeWeek(tdResult ? tdResult.tasks : [], tdResult ? tdResult.topics : []));
 await step('alerts', () => sendAlerts(tdResult ? tdResult.runs : {}));
 await internal.set(nextState);
-await db.doc('hub/status').set({ updatedAt: stamp, mode: MODE, errors });
+await db.doc('hub/status').set({ updatedAt: stamp, mode: MODE, errors, planCalendarId: nextState.planCalendarId || '', planNote });
 console.log(`done: mode=${MODE}, errors=${errors.length}`);
 if (errors.length) process.exit(1);
