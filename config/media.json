@@ -169,6 +169,51 @@
    "by": "U.S. Navy",
    "srcTitle": "File:First Catapult Launch Of The X-47B Unmanned Combat Air System (UCAS) Demonstrator.ogv",
    "desc": "PATUXENT RIVER, MD (Nov. 29, 2012) Launch crew prepares the X-47B Unmanned Combat Air System (UCAS) demonstrator for its first land-based catapult launch. The N"
+  },
+  {
+   "id": "ba-close",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/USAF_Blue_Angels_in_close_formation.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:USAF_Blue_Angels_in_close_formation.webm",
+   "lic": "CC BY 4.0",
+   "by": "Lucastphotography",
+   "srcTitle": "File:USAF Blue Angels in close formation.webm",
+   "desc": "USAF Super Hornets of the Blue Angels in close formation at the Toronto International Airshow"
+  },
+  {
+   "id": "ba-sf",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Blue_Angels_Perform_During_San_Francisco_Fleet_Week_%2824097344528%29.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:Blue_Angels_Perform_During_San_Francisco_Fleet_Week_(24097344528).webm",
+   "lic": "Public domain",
+   "by": "Official U.S. Navy Page",
+   "srcTitle": "File:Blue Angels Perform During San Francisco Fleet Week (24097344528).webm",
+   "desc": "The U.S. Navy flight demonstration squadron, the Blue Angels, performs during the San Francisco Fleet Week Air Show, October 2017. The Blue Angels are scheduled"
+  },
+  {
+   "id": "ba-truman",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Blue_Angels_Salute_to_USS_Harry_S._Truman_Strike_Group_-_Ready_Carrier.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:Blue_Angels_Salute_to_USS_Harry_S._Truman_Strike_Group_-_Ready_Carrier.webm",
+   "lic": "Public domain",
+   "by": "U.S. Navy",
+   "srcTitle": "File:Blue Angels Salute to USS Harry S. Truman Strike Group - Ready Carrier.webm",
+   "desc": "The U.S. Navy Flight Demonstration Squadron, the Blue Angels, flew over Nimitz-class aircraft carrier, USS Harry S. Truman (CVN 75), on a return transit to Nava"
+  },
+  {
+   "id": "f15e",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/391st_F-15s_takeoff_for_Marauder_Shield_exercise_%28989208%29.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:391st_F-15s_takeoff_for_Marauder_Shield_exercise_(989208).webm",
+   "lic": "Public domain",
+   "by": "U.S. Air Force video by Senior Airman Karalyn Degraffenreed",
+   "srcTitle": "File:391st F-15s takeoff for Marauder Shield exercise (989208).webm",
+   "desc": "U.S. Air Force F-15E Strike Eagle aircraft assigned to the 391st Expeditionary Fighter Squadron takeoff during Exercise Marauder Shield in the U.S. Central Comm"
+  },
+  {
+   "id": "ba-sd",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Blue_Angels_flying_over_San_Diego_25Sp2016.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:Blue_Angels_flying_over_San_Diego_25Sp2016.webm",
+   "lic": "CC BY-SA 4.0",
+   "by": "CapitanLab",
+   "srcTitle": "File:Blue Angels flying over San Diego 25Sp2016.webm",
+   "desc": "Blue Angels flying over San Diego"
   }
  ],
  "published": [
@@ -296,51 +341,43 @@
  ],
  "probe": [
   {
-   "id": "f22a",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Seoul_ADEX_23_B-roll.webm",
+   "id": "ba-close",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/USAF_Blue_Angels_in_close_formation.webm",
    "win": [
-    272,
-    290
+    0,
+    10
    ]
   },
   {
-   "id": "f22b",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Seoul_ADEX_23_B-roll.webm",
+   "id": "ba-sf",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Blue_Angels_Perform_During_San_Francisco_Fleet_Week_%2824097344528%29.webm",
    "win": [
-    60,
-    78
+    0,
+    67
    ]
   },
   {
-   "id": "f16",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/8/83/B-Roll_-_Viper_Demonstration_at_F-AIR_2025_%28969927%29.webm",
+   "id": "ba-truman",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Blue_Angels_Salute_to_USS_Harry_S._Truman_Strike_Group_-_Ready_Carrier.webm",
    "win": [
-    18,
+    0,
     30
    ]
   },
   {
-   "id": "falcon",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Falcon_Heavy_test_flight.webm",
+   "id": "f15e",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/391st_F-15s_takeoff_for_Marauder_Shield_exercise_%28989208%29.webm",
    "win": [
-    100,
-    136
+    0,
+    56
    ]
   },
   {
-   "id": "rs25",
-   "url": "https://images-assets.nasa.gov/video/SSC_2025-11-12_RS-25_Engine_Test/SSC_2025-11-12_RS-25_Engine_Test~large.mp4",
+   "id": "ba-sd",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Blue_Angels_flying_over_San_Diego_25Sp2016.webm",
    "win": [
-    36,
-    60
-   ]
-  },
-  {
-   "id": "x47",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/First_Catapult_Launch_Of_The_X-47B_Unmanned_Combat_Air_System_%28UCAS%29_Demonstrator.ogv",
-   "win": [
-    20,
-    34
+    0,
+    14
    ]
   }
  ],
