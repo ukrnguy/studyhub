@@ -20,7 +20,8 @@ jobs:
         env: { QUERIES: '${{ inputs.queries }}', NASA: '${{ inputs.nasa }}' }
         run: node scripts/media-search.mjs
       - name: Build
-        if: inputs.step == 'build'
+        if: inputs.step != 'search'
+        env: { STEP: '${{ inputs.step }}' }
         run: sudo apt-get install -y -qq ffmpeg >/dev/null && node scripts/media-build.mjs
       - name: Publish to the media branch
         run: |

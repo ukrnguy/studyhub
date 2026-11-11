@@ -2,7 +2,8 @@
 // and a contact sheet of the whole source so clips can be chosen by eye.
 import { readFileSync, mkdirSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-const list = JSON.parse(readFileSync('config/media.json', 'utf8')).clips;
+const cfg = JSON.parse(readFileSync('config/media.json', 'utf8'));
+const list = process.env.STEP === 'probe' ? cfg.probe : cfg.clips;
 mkdirSync('media-out', { recursive: true });
 const report = [];
 const run = (cmd, args) => execFileSync(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 }).toString();
@@ -12,7 +13,10 @@ for (const c of list) {
     run('curl', ['-sSL', '--fail', '--retry', '3', '--max-time', '900', '-A', 'StudyHubMedia/1.0 (personal study app; github.com/ukrnguy/studyhub)', '-o', src, c.url]);
     const dur = Number(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src]).trim());
     const dims = run('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', src]).trim();
-    if (c.sheet !== false) {
+    if (c.win) {
+      const step = (c.win[1] - c.win[0]) / 12;
+      run('ffmpeg', ['-v', 'error', '-y', '-ss', String(c.win[0]), '-t', String(c.win[1] - c.win[0]), '-i', src, '-vf', `fps=1/${step},scale=320:-2,tile=4x3`, '-frames:v', '1', '-q:v', '5', `media-out/probe-${c.id}.jpg`]);
+    } else if (c.sheet !== false) {
       const n = 12, step = Math.max(1, (c.sheetTo || dur) / n);
       run('ffmpeg', ['-v', 'error', '-y', '-i', src, '-vf', `fps=1/${step},scale=320:-2,drawtext=text='%{pts\\:hms}':x=6:y=6:fontsize=20:fontcolor=white:box=1:boxcolor=black@0.6,tile=4x3`, '-frames:v', '1', '-q:v', '5', `media-out/sheet-${c.id}.jpg`]);
     }
