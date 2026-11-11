@@ -9,9 +9,9 @@ export const when = (iso) => {
   return isNaN(d) ? 'never' : d.toLocaleString('en-CA', { timeZone: 'Etc/GMT+6', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 };
 const empty = (what) => `<p class="empty">No ${what} yet.<br>It appears here after the next sync.</p>`;
-const COLORS = { 'ENGG 130': '#6ea8fe', 'MATH 100': '#f2c14e', 'PHYS 130': '#c58af9', 'CHEM 103': '#4fd1a5', 'ENCMP 100': '#ff8f6b', 'ENGG 100': '#8b94a3' };
+const COLORS = { 'ENGG 130': '#8fb3c9', 'MATH 100': '#e3c06a', 'PHYS 130': '#c9a0c4', 'CHEM 103': '#9fc5a1', 'ENCMP 100': '#e89a78', 'ENGG 100': '#a89a88' };
 const courseOf = (title) => { const m = String(title).match(/(ENGG ?130|ENGG ?100|MATH ?100|PHYS ?130|CHEM ?103|ENCMP ?100)/i); return m ? m[1].toUpperCase().replace(/ ?(\d)/, ' $1') : ''; };
-const dot = (title) => `<i class="dot" style="background:${COLORS[courseOf(title)] || '#3a4250'}"></i>`;
+const dot = (title) => `<i class="dot" style="background:${COLORS[courseOf(title)] || '#5a4e42'}"></i>`;
 const tone = (v) => (v == null ? '' : v >= 85 ? 'good' : v >= 73 ? 'warn' : 'bad');
 const btn = (act, id, label, extra = '') => `<button class="act" data-act="${act}" data-id="${esc(id)}" ${extra}>${label}</button>`;
 
@@ -41,49 +41,78 @@ const views = {
     const a = state.data.agents;
     if (!g && !w) return empty('data');
     const done = agentDone(state);
+    const now = state.now || Date.now();
+    const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
     let html = '';
+
+    // Hero: one sentence about today, then the week's workload as a single warm line.
+    if (w && Array.isArray(w.days) && w.days.length) {
+      const today = w.days[0];
+      const mine = today.items.filter((i) => (i.kind === 'block' || i.kind === 'review') && !(i.id && (done.includes(i.id) || done.reviewed[i.id] > 0)));
+      const due = today.items.filter((i) => i.kind === 'task' && !done.includes(i.id)).length;
+      const lede = mine.length
+        ? `${words[mine.length] || mine.length} block${mine.length === 1 ? '' : 's'} today${today.freeAfter ? `, free after ${today.freeAfter}` : ''}.`
+        : due ? `Nothing planned today, ${due} due.` : 'Nothing planned today.';
+      const week = w.days.slice(0, 7);
+      const top = Math.max(240, ...week.map((d) => d.plannedMin || 0));
+      const X = (i) => 22 + i * (276 / 6);
+      const Y = (m) => 84 - ((m || 0) / top) * 62;
+      const pts = week.map((d, i) => [X(i), Y(d.plannedMin)]);
+      const path = pts.map((p, i) => (i === 0 ? `M${p[0]},${p[1]}` : `C${(pts[i - 1][0] + p[0]) / 2},${pts[i - 1][1]} ${(pts[i - 1][0] + p[0]) / 2},${p[1]} ${p[0]},${p[1]}`)).join(' ');
+      const hours = Math.round(week.reduce((n, d) => n + (d.plannedMin || 0), 0) / 6) / 10;
+      html += `<section class="hero">
+        <p class="date">${esc(new Date(now).toLocaleDateString('en-CA', { timeZone: 'Etc/GMT+6', weekday: 'long', month: 'long', day: 'numeric' }))}</p>
+        <p class="lede">${esc(lede)}</p>
+        <svg class="profile" viewBox="0 0 320 112" role="img" aria-label="Planned work over the next 7 days, ${esc(hours)} hours in total">
+          <defs><linearGradient id="lampwash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0b45a" stop-opacity=".22"/><stop offset="1" stop-color="#f0b45a" stop-opacity="0"/></linearGradient></defs>
+          <line class="axis" x1="10" x2="310" y1="84" y2="84"/><line class="axis" x1="10" x2="310" y1="${Y(120)}" y2="${Y(120)}" stroke-dasharray="2 5"/>
+          <text x="310" y="${Y(120) - 4}" text-anchor="end">2 h</text>
+          <path class="wash" d="${path} L${pts[6][0]},84 L${pts[0][0]},84 Z"/>
+          <path class="trace" d="${path}"/>
+          ${pts.map((p, i) => `<circle class="${i === 0 ? 'now' : 'pt'}" cx="${p[0]}" cy="${p[1]}" r="${i === 0 ? 4 : 2.6}"/>`).join('')}
+          ${week.map((d, i) => `<text x="${X(i)}" y="102" text-anchor="middle">${esc(d.label.slice(0, 3))}</text>`).join('')}
+        </svg>
+        <p class="muted">${esc(hours)} hours of planned work in the next 7 days</p>
+      </section>`;
+
+      const overdue = (w.overdue || []).filter((t) => !done.includes(t.id));
+      if (overdue.length) html += `<div class="card alert"><h2>Overdue, ${overdue.length}</h2><ul class="list">${overdue.slice(0, 4).map((t) => line({ kind: 'task', time: t.due.slice(5), title: t.title, id: t.id }, done)).join('')}</ul></div>`;
+      const upcoming = w.days.slice(0, 2).flatMap((d, idx) => d.items.filter((i) => i.kind !== 'event' || i.time === 'all day' || (i.at || 0) > now - 3600e3).map((i) => ({ ...i, time: idx ? `Tmrw ${i.time.split('–')[0]}` : i.time })));
+      html += `<section class="sec"><div class="head"><h3>Next up</h3><button class="link" data-go="week">Open the week</button></div>
+        ${upcoming.length ? `<ul class="list">${upcoming.slice(0, 5).map((i) => line(i, done)).join('')}</ul>` : '<p class="muted pad">Nothing scheduled today or tomorrow.</p>'}</section>`;
+    }
+
     if (g && Array.isArray(g.courses)) {
       const has = typeof g.termGpa === 'number';
-      const pos = has ? Math.max(0, Math.min(100, ((g.termGpa - 2) / 2) * 100)) : 0;
-      const tpos = ((g.target - 2) / 2) * 100;
-      html += `<div class="card hero">
-        <div class="row"><div><p class="label">Term GPA · projected</p><p class="huge ${has && g.termGpa >= g.target ? 'good' : 'warn'}">${has ? g.termGpa.toFixed(2) : '–'}</p></div>
-        <div class="right"><p class="label">Target</p><p class="big">${esc(g.target)}</p></div></div>
-        <div class="meter"><span style="width:${pos}%"></span><b style="left:${tpos}%"></b></div>
-        <p class="muted">${esc(g.gpaNote || '')}. Three courses are curved, so this is an estimate.</p></div>`;
-      html += `<div class="grid">${g.courses.map((c) => {
-        const top = (c.needed || [])[0];
-        return `<button class="tile" data-go="grades" style="--c:${COLORS[c.code] || '#8b94a3'}">
-          <span class="code">${esc(c.code)}</span><span class="val ${tone(c.current)}">${pct(c.current)}</span>
-          <span class="bar"><span style="width:${c.current || 0}%"></span></span>
-          <span class="sub">${c.current == null ? 'No marks entered yet' : top ? `${esc(top.grade)}: ${esc(top.final)} on ${esc(c.neededOn)}` : esc(c.note)}</span></button>`;
-      }).join('')}</div>`;
+      html += `<section class="sec"><div class="head"><h3>Courses</h3><span>${has ? `Projected GPA ${g.termGpa.toFixed(2)}, target ${esc(g.target)}` : `Target ${esc(g.target)}`}</span></div>
+        ${g.courses.map((c) => {
+          const top = (c.needed || [])[0];
+          return `<button class="course" data-go="grades" style="--c:${COLORS[c.code] || '#a89a88'}">
+            <span class="code">${esc(c.code)}</span><span class="bar"><span style="width:${c.current || 0}%"></span></span><span class="val">${pct(c.current)}</span>
+            <span class="sub">${c.current == null ? 'No marks entered yet' : top ? `${esc(top.grade)} needs ${esc(top.final)} on ${esc(c.neededOn.toLowerCase())}` : esc(c.note)}</span></button>`;
+        }).join('')}</section>`;
     }
-    if (w && Array.isArray(w.days)) {
-      const overdue = (w.overdue || []).filter((t) => !done.includes(t.id));
-      if (overdue.length) html += `<div class="card alert"><h2>Overdue · ${overdue.length}</h2><ul class="list">${overdue.slice(0, 4).map((t) => line({ kind: 'task', time: t.due.slice(5), title: t.title, id: t.id }, done)).join('')}</ul></div>`;
-      const now = state.now || Date.now();
-      const upcoming = w.days.slice(0, 2).flatMap((d, idx) => d.items.filter((i) => i.kind !== 'event' || i.time === 'all day' || (i.at || 0) > now - 3600e3).map((i) => ({ ...i, time: idx ? `Tmrw ${i.time}` : i.time })));
-      html += `<div class="card"><div class="row"><h2>Next up</h2><button class="link" data-go="week">Week</button></div>
-        ${upcoming.length ? `<ul class="list">${upcoming.slice(0, 6).map((i) => line(i, done)).join('')}</ul>` : '<p class="muted">Nothing scheduled today or tomorrow.</p>'}</div>`;
-    }
+
     if (w && Array.isArray(w.finals) && w.finals.length) {
-      html += `<div class="card"><div class="row"><h2>Finals</h2><span class="label">${esc(w.finals[0].daysLeft)} days to the first</span></div><ul class="list">${w.finals.map((f) => {
-        const c = g && g.courses ? g.courses.find((x) => x.code === f.code) : null;
-        const top = c && (c.needed || [])[0];
-        return `<li class="k-exam"><span class="t">${esc(new Date(f.date + 'T12:00:00Z').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' }))} · ${esc(f.start)}</span><span class="b">${dot(f.code)}<span>${esc(f.code)}<span class="sub">${esc(f.daysLeft)} days${top ? ` · ${esc(top.grade)} needs ${esc(top.final)}` : ''}${f.topics ? `<br>${esc(f.topics)} topics · ${esc(f.never)} not reviewed${f.errors ? ` · ${esc(f.errors)} with a logged error` : ''}` : ''}</span></span></span></li>`;
-      }).join('')}</ul></div>`;
+      const first = w.finals[0].daysLeft;
+      const span = Math.max(1, w.finals[w.finals.length - 1].daysLeft - first);
+      const pos = (f) => 4 + ((f.daysLeft - first) / span) * 92;
+      const day = (f, long) => new Date(f.date + 'T12:00:00Z').toLocaleDateString('en-CA', long ? { month: 'short', day: 'numeric', timeZone: 'UTC' } : { day: 'numeric', timeZone: 'UTC' });
+      html += `<section class="sec"><div class="head"><h3>Finals</h3><span>First in ${esc(first)} days</span></div>
+        <div class="timeline">${w.finals.map((f, i) => `<i style="left:${pos(f)}%;--c:${COLORS[f.code] || '#a89a88'}"></i><span style="left:${pos(f)}%">${esc(day(f, i === 0))}</span>`).join('')}</div>
+        <p class="muted">${w.finals.map((f) => f.topics ? `${esc(f.code)}: ${esc(f.never)} of ${esc(f.topics)} topics not reviewed` : '').filter(Boolean).slice(0, 2).join('. ')}</p></section>`;
     }
+
+    const s = visibleSuggestions(state)[0];
+    if (s) html += `<section class="sec"><div class="head"><h3>One idea</h3><button class="link" data-go="suggestions">All ideas</button></div>
+      <div class="card idea" style="margin-top:.7rem"><h2>${esc(s.action)}</h2><p class="muted">${esc(s.data)}</p></div></section>`;
+
     const week7 = Date.now() - 7 * 86400e3;
     const c = state.controls || {};
     const finished = Object.values(c.reviewed || {}).filter((ms) => ms > week7).length + (c.doneLog || []).filter((ms) => ms > week7).length + (c.doneTasks || []).length;
-    if (w) html += `<div class="card"><div class="row"><h2>Finished in the last 7 days</h2><div class="big good">${finished}</div></div><p class="muted">Tasks and review blocks you marked done.</p></div>`;
-    const s = visibleSuggestions(state)[0];
-    if (s) html += `<div class="card idea"><div class="row"><p class="label">Idea · ${esc(s.evidence)} evidence</p><button class="link" data-go="suggestions">All</button></div><h2>${esc(s.action)}</h2><p class="muted">${esc(s.data)}</p></div>`;
-    if (a && Array.isArray(a.agents)) {
-      html += `<div class="card"><div class="row"><h2>Agents</h2><button class="link" data-go="agents">Details</button></div><div class="pills">${a.agents.map((x) =>
-        `<span class="pill ${x.paused ? 'off' : x.status === 'ok' ? 'ok' : 'err'}">${esc(x.name.replace(/^(Daily|Weekly Sunday) /, ''))}</span>`).join('')}</div></div>`;
-    }
+    html += `<section class="sec"><div class="head"><h3>This week</h3><button class="link" data-go="agents">Agents</button></div>
+      <div class="pair"><span class="count${finished ? '' : ' zero'}">${finished}</span><span>finished in the last 7 days<span class="sub">Tasks and review blocks you marked done</span></span></div>
+      ${a && Array.isArray(a.agents) ? `<div class="pills">${a.agents.map((x) => `<span class="pill ${x.paused ? 'off' : x.status === 'ok' ? 'ok' : 'err'}">${esc(x.name.replace(/^(Daily|Weekly Sunday) /, ''))}</span>`).join('')}</div>` : ''}</section>`;
     if (state.canAlert) html += `<button class="primary wide" id="alerts">Turn on alerts</button>`;
     return html;
   },
@@ -131,7 +160,7 @@ const views = {
         ${day.plannedMin ? `<p class="muted">${esc(hrs(day.plannedMin))}</p>` : ''}
         ${(day.items || []).length ? `<ul class="list">${day.items.map((i) => line(i, done)).join('')}</ul>` : '<p class="muted">Nothing scheduled</p>'}
       </div>`;
-    return (overdue.length ? `<div class="card alert"><h2>Overdue · ${overdue.length}</h2><ul class="list">${overdue.map((t) => line({ kind: 'task', time: t.due.slice(5), title: t.title, id: t.id }, done)).join('')}</ul></div>` : '')
+    return (overdue.length ? `<div class="card alert"><h2>Overdue, ${overdue.length}</h2><ul class="list">${overdue.map((t) => line({ kind: 'task', time: t.due.slice(5), title: t.title, id: t.id }, done)).join('')}</ul></div>` : '')
       + (unplaced.length ? `<div class="card alert"><h2>No free slot before the deadline</h2><ul class="list">${unplaced.map((t) => line({ kind: 'task', time: t.due.slice(5), title: t.title, id: t.id }, done)).join('')}</ul></div>` : '')
       + d.days.slice(0, 7).map(dayCard).join('')
       + (d.days.length > 7 ? `<details class="fold"><summary>Later: ${esc(d.days[7].label)} to ${esc(d.days[d.days.length - 1].label)}</summary>${d.days.slice(7).map(dayCard).join('')}</details>` : '')
