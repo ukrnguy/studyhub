@@ -33,7 +33,7 @@ export const RULES = [
   { id: 'padding', rule: 'Every time estimate is raised by 25%.', why: 'Students predicted 33.9 days for a thesis and took 55.5; only about 30% finished when they predicted.', evidence: 'Moderate', sourceTitle: 'Buehler, Griffin & Ross 1994, JPSP', sourceUrl: 'https://doi.org/10.1037/0022-3514.67.3.366' },
   { id: 'breaks', rule: 'Blocks are capped at 90 minutes with a 15-minute break after each (20 after a long one).', why: 'Meta-analysis of 22 samples: short breaks raise vigor (d = 0.36) and cut fatigue (d = 0.35); demanding work needs breaks longer than 10 minutes.', evidence: 'Moderate', sourceTitle: 'Albulescu et al. 2022, PLOS ONE', sourceUrl: 'https://doi.org/10.1371/journal.pone.0272460' },
   { id: 'exercise', rule: 'When you train during the day, the review block goes about 30 minutes after it when that slot is free.', why: 'A single exercise session gives a small boost to thinking afterwards (g = 0.10 across 79 studies).', evidence: 'Weak', sourceTitle: 'Chang et al. 2012, Brain Research', sourceUrl: 'https://doi.org/10.1016/j.brainres.2012.02.068' },
-  { id: 'limits', rule: 'Planned work is capped at 2.5 hours on weekdays (plus one 40-minute review) and 4 hours on weekend days. Evenings are used only when something is due within 2 days, and nothing ends after 21:30.', why: 'Switching off from work in free time goes with less exhaustion, better sleep and better performance (86 studies, 38,124 people; correlational). Sleep across the weeks before a test tracks grades.', evidence: 'Moderate', sourceTitle: 'Wendsche & Lohmann-Haislah 2017, Frontiers in Psychology', sourceUrl: 'https://doi.org/10.3389/fpsyg.2016.02072' },
+  { id: 'limits', rule: 'Planned work is capped at 2.5 hours on weekdays (plus one 40-minute review) and 4 hours on weekend days. Evenings are used only when something is due within 2 days, and nothing ends after 22:00.', why: 'Switching off from work in free time goes with less exhaustion, better sleep and better performance (86 studies, 38,124 people; correlational). Sleep across the weeks before a test tracks grades.', evidence: 'Moderate', sourceTitle: 'Wendsche & Lohmann-Haislah 2017, Frontiers in Psychology', sourceUrl: 'https://doi.org/10.3389/fpsyg.2016.02072' },
   { id: 'progress', rule: 'The Today tab counts what you finished in the last 7 days.', why: 'In about 12,000 daily diary entries from 238 people, progress on meaningful work was the most common feature of the best days. Workplace study, not students.', evidence: 'Weak', sourceTitle: 'Amabile & Kramer 2011, Harvard Business Review', sourceUrl: 'https://hbr.org/2011/05/the-power-of-small-wins' },
 ];
 export const NOT_USED = 'Not used: self-set, evenly spaced deadlines. The 2002 study behind that advice failed to replicate in 2026.';
@@ -93,7 +93,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     if (day.planned + dur > (weekendDay ? CAP_WEEKEND : CAP_WEEKDAY) + extraCap) return null;
     let t = Math.max(zoned(day.key, fromMin).getTime(), now.getTime() + 30 * 60e3, notBefore);
     t = Math.ceil(t / (15 * 60e3)) * 15 * 60e3;
-    const end = Math.min(zoned(day.key, toMin).getTime(), zoned(day.key, 21 * 60 + 30).getTime());
+    const end = Math.min(zoned(day.key, toMin).getTime(), zoned(day.key, 22 * 60).getTime());
     const busy = [...day.busy].sort((a, b) => a[0] - b[0]);
     for (;;) {
       if (t + dur * 60e3 > end) return null;
@@ -132,7 +132,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
       let rule = '';
       for (const d of weekend) { slot = allocate(d, 10 * 60, 18 * 60, dur); if (slot) { slot.day = d; rule = 'weekend, ahead of the week'; break; } }
       if (!slot) for (const d of candidates) {
-        slot = allocate(d, 13 * 60, 18 * 60, dur) || (urgent ? allocate(d, 18 * 60 + 30, 21 * 60 + 30, dur) : null);
+        slot = allocate(d, 13 * 60, 18 * 60, dur) || (urgent ? allocate(d, 18 * 60 + 30, 22 * 60, dur) : null);
         if (slot) { slot.day = d; rule = d.key === t.due ? 'due today' : 'at least a day before it is due'; break; }
       }
       if (!slot) break;
