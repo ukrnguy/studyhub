@@ -23,6 +23,16 @@ function line(i, done) {
   return `<li class="k-${esc(i.kind)}"><span class="t">${esc(i.time)}</span><span class="b">${dot(i.title)}<span>${title}${sub}</span></span>${action}</li>`;
 }
 
+// One row of a day: time, rail dot, title, and a Done button for work you can finish.
+function tlRow(i, done) {
+  const over = i.id && (done.includes(i.id) || done.reviewed[i.id] > 0);
+  const c = COLORS[courseOf(i.title)] || 'var(--muted)';
+  return `<li class="tl k-${esc(i.kind)}${over ? ' over' : ''}" style="--c:${c}">
+    <span class="t">${esc(String(i.time || '').replace('due ', '').split(/[–-]/)[0])}</span><span class="rail"><i></i></span>
+    <span class="b"><b>${esc(i.title)}</b>${i.kind === 'task' ? '<span class="sub">Due</span>' : i.sub || i.where ? `<span class="sub">${esc(i.sub || i.where)}</span>` : ''}</span>
+    ${(i.kind === 'task' || i.kind === 'block' || i.kind === 'review') && i.id && !over ? btn('done', i.id, 'Done') : ''}</li>`;
+}
+
 function agentDone(state) {
   const list = [...((state.controls && state.controls.doneTasks) || [])];
   list.reviewed = (state.controls && state.controls.reviewed) || {};
@@ -99,12 +109,7 @@ const views = {
       const rows = day.items.map((i) => {
         let mark = '';
         if (!placedNow && (i.at || 0) > now) { placedNow = true; mark = `<li class="nowline"><span>${esc(new Intl.DateTimeFormat('en-CA', { timeZone: 'Etc/GMT+6', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(now)))}</span></li>`; }
-        const c = COLORS[courseOf(i.title)] || 'var(--muted)';
-        const over = isDone(i);
-        return `${mark}<li class="tl k-${esc(i.kind)}${over ? ' over' : ''}" style="--c:${c}">
-          <span class="t">${esc(i.time.replace('due ', '').split(/[–-]/)[0])}</span><span class="rail"><i></i></span>
-          <span class="b"><b>${esc(i.title)}</b>${i.kind === 'task' ? '<span class="sub">Due</span>' : i.sub || i.where ? `<span class="sub">${esc(i.sub || i.where)}</span>` : ''}</span>
-          ${(i.kind === 'task' || i.kind === 'block' || i.kind === 'review') && i.id && !over ? btn('done', i.id, 'Done') : ''}</li>`;
+        return mark + tlRow(i, done);
       }).join('');
       html += `<section class="sec"><div class="head"><h3>${showTomorrow ? 'Tomorrow' : 'Today'}</h3><button class="link" data-go="week">Open the week</button></div>
         ${rows ? `<ul class="timeline-v">${rows}</ul>` : '<p class="muted pad">Nothing scheduled.</p>'}</section>`;
@@ -151,28 +156,48 @@ const views = {
     if (!d || !Array.isArray(d.courses) || !d.courses.length) return empty('grades');
     const t = d.targets || {};
     const has = typeof d.termGpa === 'number';
-    const targets = `<div class="card"><h2>Targets</h2>
-      <ul class="comp"><li><span>Fall term, projected<span class="sub">${esc(d.gpaNote || '')}</span></span><span></span><b class="${has && d.termGpa >= d.target ? 'good' : 'warn'}">${has ? d.termGpa.toFixed(2) : '–'}</b></li>
-      <li><span>Co-op placement<span class="sub">${esc(t.placement || '')}</span></span><span></span><b>${esc(d.target)}</b></li>
-      <li><span>Scholarship<span class="sub">${esc(t.scholarship || '')}</span></span><span></span><b>${esc(t.scholarshipMin || '')}</b></li></ul>
-      ${Array.isArray(d.winter) ? `<p class="muted">Winter 2027: ${esc(d.winter.join(', '))}. Added to the GPA once their grade weights are published.</p>` : ''}</div>`;
-    return targets + d.courses.map((c) => `
-      <div class="card" style="--c:${COLORS[c.code] || '#8b94a3'}">
-        <div class="row"><h2><i class="dot" style="background:var(--c)"></i>${esc(c.code)}</h2><div class="big ${tone(c.current)}">${pct(c.current)}</div></div>
+    const sch = Number(t.scholarshipMin) || 3.5, goal = Number(d.target) || 3.6;
+    const lo = has ? Math.min(3, Math.floor(d.termGpa * 2) / 2) : 3, hi = 4.3;
+    const X = (v) => Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100));
+    const gauge = `<section class="sec"><div class="head"><h3>Term GPA against your targets</h3><span>${has ? (d.termGpa >= goal ? 'Above both' : d.termGpa >= sch ? 'Above scholarship only' : 'Below both') : ''}</span></div>
+      <div class="gauge">${has ? `<span class="fill" style="width:${X(d.termGpa)}%"></span><i class="you" style="left:${X(d.termGpa)}%"><b>${d.termGpa.toFixed(2)}</b></i>` : ''}
+        <i class="tick" style="left:${X(sch)}%"></i><i class="tick" style="left:${X(goal)}%"></i></div>
+      <div class="gkey"><span><b>${esc(sch)}</b> scholarship</span><span><b>${esc(goal)}</b> co-op placement</span></div>
+      <p class="muted">${esc(d.gpaNote || '')}</p>
+      <details class="mini"><summary>What the targets mean</summary><p class="muted">${esc(t.placement || '')}</p><p class="muted">${esc(t.scholarship || '')}</p>
+        ${Array.isArray(d.winter) ? `<p class="muted">Winter 2027: ${esc(d.winter.join(', '))}. Added to the GPA once their grade weights are published.</p>` : ''}</details></section>`;
+    const spark = (c) => {
+      const m = (c.marks || []).slice(-24);
+      if (m.length < 3) return '';
+      const lowest = Math.min(50, ...m.map((x) => x.p));
+      const px = (i) => 4 + (i / (m.length - 1)) * 312, py = (v) => 46 - ((Math.min(100, v) - lowest) / (100 - lowest)) * 38;
+      const line = m.map((x, i) => `${i ? 'L' : 'M'}${px(i).toFixed(1)},${py(x.p).toFixed(1)}`).join(' ');
+      const last = m[m.length - 1];
+      return `<svg class="spark" viewBox="0 0 320 54" role="img" aria-label="Your last ${m.length} marks in ${esc(c.code)}, oldest to newest. Latest: ${esc(last.p)}%">
+        <path class="area" d="${line} L316,50 L4,50 Z"/><path class="ln" d="${line}"/><circle cx="${px(m.length - 1).toFixed(1)}" cy="${py(last.p).toFixed(1)}" r="3.5"/></svg>
+        <p class="muted cap">Your last ${m.length} marks, oldest to newest. Latest: ${esc(last.n)}, ${esc(last.p)}%.</p>`;
+    };
+    return gauge + d.courses.map((c) => {
+      const extra = [(c.classNotes || []).map((n) => `<p class="small note">Class average, ${esc(n.date)}: ${esc(n.text)}</p>`).join(''),
+        c.final ? `<p class="small">Final: ${esc(c.final.date)} at ${esc(c.final.start)}, ${esc(c.final.hours)} h, ${esc(c.final.place)}</p>` : '',
+        c.scaleSource ? `<p class="muted">${esc(c.scaleSource)}</p>` : ''].join('');
+      return `<section class="sec course2" style="--c:${COLORS[c.code] || '#8b94a3'}">
+        <div class="chead"><h2>${esc(c.code)}</h2><div class="cnum ${tone(c.current)}">${c.current == null ? '–' : `<span data-count="${esc(c.current)}">${esc(c.current)}</span><small>%</small>`}</div></div>
         <p class="muted">${esc(c.note || '')}${c.letter ? ` · ${c.curved ? 'about ' : ''}${esc(c.letter.grade)} today` : ''}${c.canvasCurrent != null ? ` · Canvas shows ${esc(c.canvasCurrent)}%` : ''}</p>
-        <ul class="comp">${(c.components || []).map((k) => {
+        ${spark(c)}
+        <div class="stack" aria-hidden="true">${(c.components || []).map((k) => `<span style="flex:${Number(k.weight) || 1}"><i style="width:${k.pct == null ? 0 : k.pct}%"></i></span>`).join('')}</div>
+        <ul class="comp2">${(c.components || []).map((k) => {
           const typed = k.manual ? (((state.controls || {}).manual || {})[c.code] || {})[k.name] : undefined;
           const waiting = k.manual && typeof typed === 'number' && typed !== k.pct;
           return `<li><span>${esc(k.name)} <em>${esc(k.weight)}%</em><span class="sub">${waiting ? `${esc(typed)}% saved, counted at the next sync` : esc(k.detail)}${k.classMean != null ? ` · class average ${esc(k.classMean)}%` : ''}</span></span>
-          ${k.manual ? `<span class="mark"><input type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="%" value="${typeof typed === 'number' ? esc(typed) : ''}" aria-label="${esc(c.code)} ${esc(k.name)} percent"><button class="act" data-act="mark" data-course="${esc(c.code)}" data-name="${esc(k.name)}">Save</button></span>` : `<span class="cbar"><span style="width:${k.pct || 0}%"></span></span>`}<b>${pct(k.pct)}</b></li>`;
+          ${k.manual ? `<span class="mark"><input type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="%" value="${typeof typed === 'number' ? esc(typed) : ''}" aria-label="${esc(c.code)} ${esc(k.name)} percent"><button class="act" data-act="mark" data-course="${esc(c.code)}" data-name="${esc(k.name)}">Save</button></span>` : ''}
+          <b>${pct(k.pct)}</b></li>`;
         }).join('')}</ul>
-        ${Array.isArray(c.needed) && c.needed.length ? `<p class="label">Needed on ${esc(c.neededOn)}</p><div class="need">${c.needed.map((n) =>
-          `<span><b>${esc(n.grade)}</b>${esc(n.final)}</span>`).join('')}</div>` : ''}
-        ${(c.classNotes || []).length ? `<p class="label">Class average, from announcements</p>${c.classNotes.map((n) => `<p class="small note">${esc(n.date)}: ${esc(n.text)}</p>`).join('')}` : ''}
-        ${c.final ? `<p class="small">Final: ${esc(c.final.date)} at ${esc(c.final.start)}, ${esc(c.final.hours)} h, ${esc(c.final.place)}</p>` : ''}
-        ${c.scaleSource ? `<p class="muted">${esc(c.scaleSource)}</p>` : ''}
+        ${Array.isArray(c.needed) && c.needed.length ? `<p class="label">Needed on ${esc(c.neededOn)}</p><div class="need">${c.needed.map((n) => `<span><b>${esc(n.grade)}</b>${esc(n.final)}</span>`).join('')}</div>` : ''}
         ${c.gate ? `<p class="warn small">${esc(c.gate)}</p>` : ''}
-      </div>`).join('') + `<p class="muted pad">${esc(d.scaleNote || '')}</p>`;
+        ${extra ? `<details class="mini"><summary>Final exam, class averages, grade scale</summary>${extra}</details>` : ''}
+      </section>`;
+    }).join('') + `<p class="muted pad">${esc(d.scaleNote || '')}</p>`;
   },
 
   week(state) {
@@ -183,7 +208,7 @@ const views = {
     const st = state.data.status || {};
     const overdue = (d.overdue || []).filter((t) => !done.includes(t.id));
     const unplaced = d.unplaced || [];
-    const hrs = (m) => (m ? `${Math.floor(m / 60)} h ${m % 60} min planned` : '');
+    const hrs = (m) => (m ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : '');
     const wk = d.days.slice(0, 7);
     const topMin = Math.max(240, ...wk.map((x) => x.plannedMin || 0));
     const PX = (i) => 22 + i * (276 / 6), PY = (m) => 84 - ((m || 0) / topMin) * 62;
@@ -196,18 +221,18 @@ const views = {
       <path class="wash" d="${path} L${pts[6][0]},84 L${pts[0][0]},84 Z"/><path class="trace" d="${path}"/>
       ${pts.map((q, i) => `<circle class="${i === 0 ? 'now' : 'pt'}" cx="${q[0]}" cy="${q[1]}" r="${i === 0 ? 4 : 2.6}"/>`).join('')}
       ${wk.map((x, i) => `<text x="${PX(i)}" y="102" text-anchor="middle">${esc(x.label.slice(0, 3))}</text>`).join('')}</svg></div>` : '';
-    const dayCard = (day) => `
-      <div class="card ${day.weekend ? 'weekend' : ''}"><div class="row"><h2>${esc(day.label)}</h2><span class="label">${day.freeAfter ? `Free after ${esc(day.freeAfter)}` : ''}</span></div>
-        ${day.plannedMin ? `<p class="muted">${esc(hrs(day.plannedMin))}</p>` : ''}
-        ${(day.items || []).length ? `<ul class="list">${day.items.map((i) => line(i, done)).join('')}</ul>` : '<p class="muted">Nothing scheduled</p>'}
-      </div>`;
-    return profile + (overdue.length ? `<div class="card alert"><h2>Overdue, ${overdue.length}</h2><ul class="list">${overdue.map((t) => line({ kind: 'task', time: t.due.slice(5), title: t.title, id: t.id }, done)).join('')}</ul></div>` : '')
-      + (unplaced.length ? `<div class="card alert"><h2>No free slot before the deadline</h2><ul class="list">${unplaced.map((t) => line({ kind: 'task', time: t.due.slice(5), title: t.title, id: t.id }, done)).join('')}</ul></div>` : '')
-      + d.days.slice(0, 7).map(dayCard).join('')
-      + (d.days.length > 7 ? `<details class="fold"><summary>Later: ${esc(d.days[7].label)} to ${esc(d.days[d.days.length - 1].label)}</summary>${d.days.slice(7).map(dayCard).join('')}</details>` : '')
-      + `<p class="muted pad"><span class="key k-block"></span> planned work <span class="key k-review"></span> review <span class="key k-task"></span> due</p>`
+    const dayCard = (day, n) => `
+      <section class="sec day${day.weekend ? ' weekend' : ''}${n === 0 ? ' today' : ''}"><div class="dhead"><h2>${n === 0 ? 'Today' : esc(day.label)}</h2>
+        <span>${[day.plannedMin ? hrs(day.plannedMin) : '', day.freeAfter ? `free after ${esc(day.freeAfter)}` : ''].filter(Boolean).join(' · ')}</span></div>
+        ${(day.items || []).length ? `<ul class="timeline-v">${day.items.map((i) => tlRow(i, done)).join('')}</ul>` : '<p class="muted quiet">Nothing scheduled</p>'}
+      </section>`;
+    const alertList = (title, list) => `<div class="card alert"><h2>${title}</h2><ul class="list">${list.map((t) => line({ kind: 'task', time: t.due.slice(5), title: t.title, id: t.id }, done)).join('')}</ul></div>`;
+    return profile + (overdue.length ? alertList(`Overdue, ${overdue.length}`, overdue) : '')
+      + (unplaced.length ? alertList('No free slot before the deadline', unplaced) : '')
+      + d.days.slice(0, 7).map((x, n) => dayCard(x, n)).join('')
+      + (d.days.length > 7 ? `<details class="fold"><summary>Later: ${esc(d.days[7].label)} to ${esc(d.days[d.days.length - 1].label)}</summary>${d.days.slice(7).map((x) => dayCard(x, 9)).join('')}</details>` : '')
       + (st.planCalendarId ? `<details class="fold"><summary>Show these blocks in Google Calendar</summary><div class="card"><p class="small">In Google Calendar: Other calendars → + → Subscribe to calendar, then paste this ID:</p><p class="pre mono">${esc(st.planCalendarId)}</p></div></details>` : '')
-      + (Array.isArray(d.rulesList) ? `<details class="fold"><summary>Why this plan: ${d.rulesList.length} rules and their sources</summary><div class="card"><ul class="rules">${d.rulesList.map((r) => `<li><b>${esc(r.rule)}</b><span class="sub">${esc(r.why)} ${esc(r.evidence)} evidence${r.sourceUrl ? ` · <a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">${esc(r.sourceTitle)}</a>` : ''}</span></li>`).join('')}</ul><p class="muted">${esc(d.notUsed || '')}</p></div></details>` : '')
+      + (Array.isArray(d.rulesList) ? `<details class="fold"><summary>Why this plan: ${d.rulesList.length} rules and their sources</summary><div class="card"><ul class="rules">${d.rulesList.map((r) => `<li><b>${esc(r.rule)}</b><span class="sub">${esc(r.why)} ${esc(r.evidence)} evidence${r.sourceUrl ? ` · <a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">${esc(r.sourceTitle)}</a>` : ''}</span></li>`).join('')}</ul></div></details>` : '')
       + (p && p.overall ? `<details class="fold"><summary>Hand-in timing: ${esc(p.overall.late)} late of ${esc(p.overall.count)}</summary><div class="card">
         <p class="muted">Median ${esc(p.overall.medianMarginH)} h before the deadline · ${esc(p.lateNight || 0)} sent between midnight and 5 am</p>
         <ul class="comp">${(p.byCourse || []).map((c) => `<li><span>${esc(c.course)}<span class="sub">${esc(c.late)} late · ${esc(c.lastHour)} in the last hour · ${esc(c.count)} total</span></span>
@@ -222,24 +247,25 @@ const views = {
     return d.agents.map((a) => {
       const paused = want[a.id] ? !!want[a.id].paused : a.paused;
       const pending = want[a.id] && !!want[a.id].paused !== a.paused;
-      return `<div class="card">
-        <div class="row"><h2>${esc(a.name)}</h2><span class="pill ${paused ? 'off' : a.status === 'ok' ? 'ok' : 'err'}">${paused ? 'paused' : esc(a.status)}</span></div>
-        <p class="muted">Last run ${esc(when(a.lastRun))}${a.nextRun && !paused ? ` · next ${esc(when(a.nextRun))}` : ''}</p>
-        ${a.latest ? `<p class="pre">${esc(a.latest)}</p>` : ''}
+      const tone2 = paused ? 'off' : a.status === 'ok' ? 'ok' : 'err';
+      return `<section class="sec agent ${tone2}">
+        <div class="chead"><h2><i class="status"></i>${esc(a.name)}</h2>${a.controllable ? btn('pause', a.id, paused ? 'Resume' : 'Pause', `data-paused="${paused ? '1' : ''}"`) : ''}</div>
+        <p class="muted">${paused ? 'Paused' : a.status === 'ok' ? 'Running' : esc(a.status)} · last run ${esc(when(a.lastRun))}${a.nextRun && !paused ? ` · next ${esc(when(a.nextRun))}` : ''}</p>
+        ${a.latest ? `<p class="pre said">${esc(a.latest)}</p>` : ''}
         ${pending ? '<p class="muted">Change saved. It takes effect at the next hourly sync.</p>' : ''}
-        ${a.controllable ? btn('pause', a.id, paused ? 'Resume' : 'Pause', `data-paused="${paused ? '1' : ''}"`) : ''}
-      </div>`;
+      </section>`;
     }).join('');
   },
 
   suggestions(state) {
     const items = visibleSuggestions(state);
     if (!items.length) return empty('suggestions');
+    const level = (e) => (/strong/i.test(e) ? 3 : /moderate/i.test(e) ? 2 : 1);
     const card = (s) => `
       <div class="card idea">
         <h2>${esc(s.action)}</h2>
         <p class="why"><b>Your data:</b> ${esc(s.data)}</p>
-        <details class="mini"><summary>${esc(s.evidence)} evidence · source</summary><p class="muted">${esc(s.evidenceNote || '')}</p><a href="${esc(s.sourceUrl)}" target="_blank" rel="noopener">${esc(s.sourceTitle || 'Source')}</a></details>
+        <details class="mini"><summary><span class="meter m${level(s.evidence)}" aria-hidden="true"><i></i><i></i><i></i></span>${esc(s.evidence)} evidence · source</summary><p class="muted">${esc(s.evidenceNote || '')}</p><a href="${esc(s.sourceUrl)}" target="_blank" rel="noopener">${esc(s.sourceTitle || 'Source')}</a></details>
         ${btn('snooze', s.id, 'Snooze 7 days')}
       </div>`;
     return ['Learning', 'Productivity', 'Recovery'].map((g) => {

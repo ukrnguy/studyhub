@@ -69,8 +69,23 @@ async function syncCanvas(manual) {
       }
     } catch (err) { console.log(`announcements ${id}: ${err.message}`); }
   }
+  // Every graded item in date order, for the trend line under each course.
+  const marksFor = (code) => {
+    const out = [];
+    for (const [id, shell] of Object.entries(shells)) {
+      if (cfg.shellNames[id] !== code) continue;
+      for (const g of shell.groups) for (const a of g.assignments || []) {
+        const sub = a.submission;
+        if (!sub || sub.score == null || !(a.points_possible > 0)) continue;
+        const d = String(sub.graded_at || a.due_at || '').slice(0, 10);
+        if (d) out.push({ d, p: Math.round((sub.score / a.points_possible) * 1000) / 10, n: String(a.name || '').trim().slice(0, 40) });
+      }
+    }
+    return out.sort((x, y) => x.d.localeCompare(y.d)).slice(-40);
+  };
   const courses = cfg.courses.map((c) => ({
     ...computeCourse(c, shells, manual, cfg),
+    marks: marksFor(c.code),
     final: exams.find((e) => e.code === c.code) || null,
     classNotes: (mentions[c.code] || []).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3),
   }));

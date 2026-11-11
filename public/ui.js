@@ -166,7 +166,16 @@ export function mount(state, hooks) {
     if (link) return go(link.dataset.go);
     if (t.id === 'alerts') return hooks.enableAlerts(t);
     const b = t.closest('button.act');
-    if (b) hooks.act(b);
+    if (!b) return;
+    if (b.dataset.act !== 'done' || calm) return hooks.act(b);
+    // Finishing something: a tick and a short buzz, then it is saved and the row settles as done.
+    const row = b.closest('.tl, .next, li');
+    if (!row || row.classList.contains('going')) return;
+    row.classList.add('going');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    if (navigator.vibrate) navigator.vibrate(14);
+    if (row.classList.contains('next')) setTimeout(() => { row.style.height = row.offsetHeight + 'px'; void row.offsetHeight; row.classList.add('gone'); }, 520);
+    setTimeout(() => hooks.act(b), row.classList.contains('next') ? 900 : 650);
   });
 
   function countUp(root) {
