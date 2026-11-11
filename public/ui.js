@@ -93,7 +93,7 @@ export function mount(state, hooks) {
     setTimeout(() => {
       film.poster = `/media/${c.id}.jpg`;
       film.style.objectPosition = c.pos || '50% 50%';
-      if (calm || saver) film.removeAttribute('src'); else { film.src = `/media/${c.id}.mp4`; film.play().catch(() => {}); }
+      if (calm || saver) film.removeAttribute('src'); else { film.src = `/media/${c.id}${c.hd && innerWidth >= 900 ? '-hd' : ''}.mp4`; film.play().catch(() => {}); }
       stage.classList.add('has-film');
       stage.classList.remove('swap');
     }, advance ? 380 : 0);

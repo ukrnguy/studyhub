@@ -1,12 +1,85 @@
 {
  "clips": [
   {
-   "id": "flyby",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Seoul_ADEX_23_B-roll.webm",
+   "id": "artemis",
+   "url": "https://images-assets.nasa.gov/video/KSC-20260401-MH-JMB01-0001-Artemis_II_Launch_UAS_4K-M19183/KSC-20260401-MH-JMB01-0001-Artemis_II_Launch_UAS_4K-M19183~large.mp4",
    "sheet": false,
-   "start": 66.3,
-   "len": 4.9,
+   "start": 13,
+   "len": 10,
+   "x": 0.5
+  },
+  {
+   "id": "pad39b",
+   "url": "https://images-assets.nasa.gov/video/SLS_KSC_01282026_ART%20II%20at%20Pad%20sunset%20timelapse/SLS_KSC_01282026_ART%20II%20at%20Pad%20sunset%20timelapse~large.mp4",
+   "sheet": false,
+   "start": 3,
+   "len": 12,
    "x": 0.42
+  },
+  {
+   "id": "bombers",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Super_Bowl_LV_Flyover_%28782884%29.webm",
+   "sheet": false,
+   "start": 99,
+   "len": 9,
+   "x": 0.5
+  },
+  {
+   "id": "bridge",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Aerial_views_of_Williamsburg_Bridge_and_Downtown_New_York_City_USA_at_twilight.webm",
+   "sheet": false,
+   "start": 148,
+   "len": 10,
+   "x": 0.5
+  },
+  {
+   "id": "crane",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/2026-02-27_demolition_Wallstra%C3%9Fenbr%C3%BCcke_aerial_video_02.webm",
+   "sheet": false,
+   "start": 4,
+   "len": 10,
+   "x": 0.5
+  },
+  {
+   "id": "earthworks",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Miejscu-pracy-koparka-budowlanych-3741.webm",
+   "sheet": false,
+   "start": 2,
+   "len": 10,
+   "x": 0.4
+  },
+  {
+   "id": "mars",
+   "url": "https://images-assets.nasa.gov/video/JPL-20210222-M2020f-0001-Perseverance%20Rover’s%20Descent%20and%20Touchdown%20on%20Mars/JPL-20210222-M2020f-0001-Perseverance%20Rover’s%20Descent%20and%20Touchdown%20on%20Mars~large.mp4",
+   "sheet": false,
+   "start": 100,
+   "len": 10,
+   "x": 0.5,
+   "pre": "crop=880:880:440:0"
+  },
+  {
+   "id": "shinkansen",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Nishi-Kyushu_Shinkansen_N700S-8000_set_Y3_Kamome_at_Isahaya_Station_2022-10-23.webm",
+   "sheet": false,
+   "start": 21,
+   "len": 8,
+   "x": 0.72
+  },
+  {
+   "id": "turbines",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Wind_turbines_in_the_snow_as_viewed_from_FPV_drone.webm",
+   "sheet": false,
+   "start": 1,
+   "len": 10,
+   "x": 0.6
+  },
+  {
+   "id": "x59",
+   "url": "https://images-assets.nasa.gov/video/AFRC-2025-14544-X-59_First_Flight_4K_MEDIA_BROLL_v4_10-28-25YT/AFRC-2025-14544-X-59_First_Flight_4K_MEDIA_BROLL_v4_10-28-25YT~large.mp4",
+   "sheet": false,
+   "start": 112,
+   "len": 10,
+   "x": 0.5
   },
   {
    "id": "falconheavy",
@@ -23,6 +96,22 @@
    "start": 41,
    "len": 8,
    "x": 0.25
+  },
+  {
+   "id": "blueangels",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Blue_Angels_Perform_During_San_Francisco_Fleet_Week_%2824097344528%29.webm",
+   "sheet": false,
+   "start": 38,
+   "len": 9,
+   "x": 0.5
+  },
+  {
+   "id": "cockpit",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Blue_Angels_Salute_to_USS_Harry_S._Truman_Strike_Group_-_Ready_Carrier.webm",
+   "sheet": false,
+   "start": 10,
+   "len": 8,
+   "x": 0.62
   }
  ],
  "sources": [
@@ -224,7 +313,8 @@
    "fact": "SLS leaves the pad on about 8.8 million pounds of thrust, carrying four astronauts on the first crewed trip around the Moon since 1972.",
    "credit": "NASA",
    "lic": "Public domain",
-   "page": "https://images.nasa.gov/details/KSC-20260401-MH-JMB01-0001-Artemis_II_Launch_UAS_4K-M19183"
+   "page": "https://images.nasa.gov/details/KSC-20260401-MH-JMB01-0001-Artemis_II_Launch_UAS_4K-M19183",
+   "hd": true
   },
   {
    "id": "pad39b",
@@ -234,7 +324,8 @@
    "credit": "NASA",
    "night": true,
    "lic": "Public domain",
-   "page": "https://images.nasa.gov/details/SLS_KSC_01282026_ART II at Pad sunset timelapse"
+   "page": "https://images.nasa.gov/details/SLS_KSC_01282026_ART II at Pad sunset timelapse",
+   "hd": true
   },
   {
    "id": "bombers",
@@ -244,7 +335,8 @@
    "credit": "U.S. Air Force, Tech. Sgt. Jensen Stidham",
    "night": true,
    "lic": "Public domain",
-   "page": "https://commons.wikimedia.org/wiki/File:Super_Bowl_LV_Flyover_(782884).webm"
+   "page": "https://commons.wikimedia.org/wiki/File:Super_Bowl_LV_Flyover_(782884).webm",
+   "hd": true
   },
   {
    "id": "bridge",
@@ -254,7 +346,8 @@
    "credit": "the Dronalist",
    "night": true,
    "lic": "CC BY 3.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Aerial_views_of_Williamsburg_Bridge_and_Downtown_New_York_City_USA_at_twilight.webm"
+   "page": "https://commons.wikimedia.org/wiki/File:Aerial_views_of_Williamsburg_Bridge_and_Downtown_New_York_City_USA_at_twilight.webm",
+   "hd": true
   },
   {
    "id": "crane",
@@ -263,7 +356,8 @@
    "fact": "The red machine is a Liebherr LR 11000 crawler crane, rated for lifts up to 1,000 tonnes, removing concrete segments one at a time.",
    "credit": "-stk",
    "lic": "CC BY-SA 4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:2026-02-27_demolition_Wallstra%C3%9Fenbr%C3%BCcke_aerial_video_02.webm"
+   "page": "https://commons.wikimedia.org/wiki/File:2026-02-27_demolition_Wallstra%C3%9Fenbr%C3%BCcke_aerial_video_02.webm",
+   "hd": true
   },
   {
    "id": "earthworks",
@@ -272,16 +366,8 @@
    "fact": "Earthmoving runs as a cycle: dig, haul, dump, return. The cycle time decides how many trucks one excavator can keep busy.",
    "credit": "bellergy",
    "lic": "CC0",
-   "page": "https://commons.wikimedia.org/wiki/File:Miejscu-pracy-koparka-budowlanych-3741.webm"
-  },
-  {
-   "id": "flyby",
-   "title": "Fighter jet pass",
-   "where": "Seoul ADEX 2023 air show, South Korea",
-   "fact": "The white streaks off the wings are vapour. Air pressure drops so sharply over the wing in a hard turn that the moisture condenses.",
-   "credit": "U.S. Air Force, Sgt. Elijah Florence",
-   "lic": "Public domain",
-   "page": "https://commons.wikimedia.org/wiki/File:Seoul_ADEX_23_B-roll.webm"
+   "page": "https://commons.wikimedia.org/wiki/File:Miejscu-pracy-koparka-budowlanych-3741.webm",
+   "hd": true
   },
   {
    "id": "falconheavy",
@@ -290,7 +376,8 @@
    "fact": "Twenty-seven engines burn together at liftoff. The two side boosters flew back and landed minutes later.",
    "credit": "NASA, Charles A. Babir",
    "lic": "Public domain",
-   "page": "https://commons.wikimedia.org/wiki/File:Falcon_Heavy_test_flight.webm"
+   "page": "https://commons.wikimedia.org/wiki/File:Falcon_Heavy_test_flight.webm",
+   "hd": true
   },
   {
    "id": "mars",
@@ -300,7 +387,8 @@
    "credit": "NASA/JPL-Caltech",
    "night": true,
    "lic": "Public domain",
-   "page": "https://images.nasa.gov/details/JPL-20210222-M2020f-0001-Perseverance Rover’s Descent and Touchdown on Mars"
+   "page": "https://images.nasa.gov/details/JPL-20210222-M2020f-0001-Perseverance Rover’s Descent and Touchdown on Mars",
+   "hd": true
   },
   {
    "id": "rs25",
@@ -309,7 +397,8 @@
    "fact": "It burns liquid hydrogen with liquid oxygen, so the cloud is steam. Four of these power the SLS core stage.",
    "credit": "NASA",
    "lic": "Public domain",
-   "page": "https://images.nasa.gov/details/SSC_2025-11-12_RS-25_Engine_Test"
+   "page": "https://images.nasa.gov/details/SSC_2025-11-12_RS-25_Engine_Test",
+   "hd": true
   },
   {
    "id": "shinkansen",
@@ -318,7 +407,8 @@
    "fact": "The line runs at up to 260 km/h. The long nose is shaped to soften the pressure wave when the train enters a tunnel.",
    "credit": "鉄撮ゲリラ映団",
    "lic": "CC BY 3.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Nishi-Kyushu_Shinkansen_N700S-8000_set_Y3_Kamome_at_Isahaya_Station_2022-10-23.webm"
+   "page": "https://commons.wikimedia.org/wiki/File:Nishi-Kyushu_Shinkansen_N700S-8000_set_Y3_Kamome_at_Isahaya_Station_2022-10-23.webm",
+   "hd": true
   },
   {
    "id": "turbines",
@@ -327,7 +417,8 @@
    "fact": "Power captured grows with the square of blade length and the cube of wind speed, which is why turbines keep getting taller.",
    "credit": "SE FPV",
    "lic": "CC BY 3.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Wind_turbines_in_the_snow_as_viewed_from_FPV_drone.webm"
+   "page": "https://commons.wikimedia.org/wiki/File:Wind_turbines_in_the_snow_as_viewed_from_FPV_drone.webm",
+   "hd": true
   },
   {
    "id": "x59",
@@ -336,7 +427,28 @@
    "fact": "NASA's quiet supersonic research aircraft. Its shape is meant to turn the sonic boom into a soft thump.",
    "credit": "NASA",
    "lic": "Public domain",
-   "page": "https://images.nasa.gov/details/AFRC-2025-14544-X-59_First_Flight_4K_MEDIA_BROLL_v4_10-28-25YT"
+   "page": "https://images.nasa.gov/details/AFRC-2025-14544-X-59_First_Flight_4K_MEDIA_BROLL_v4_10-28-25YT",
+   "hd": true
+  },
+  {
+   "id": "blueangels",
+   "title": "Blue Angels over San Francisco",
+   "where": "Fleet Week Air Show, October 2017, filmed from one of the jets",
+   "fact": "In the tightest diamond formation the jets fly about 46 cm apart, wingtip to canopy.",
+   "credit": "U.S. Navy",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Blue_Angels_Perform_During_San_Francisco_Fleet_Week_(24097344528).webm",
+   "hd": true
+  },
+  {
+   "id": "cockpit",
+   "title": "Formation flying, seen from the cockpit",
+   "where": "U.S. Navy Blue Angels over the Atlantic",
+   "fact": "Each pilot holds position by eye, lining up fixed points on the lead jet, with no autopilot.",
+   "credit": "U.S. Navy",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Blue_Angels_Salute_to_USS_Harry_S._Truman_Strike_Group_-_Ready_Carrier.webm",
+   "hd": true
   }
  ],
  "probe": [
@@ -431,30 +543,6 @@
    "x": 0.4
   },
   {
-   "id": "f16",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/8/83/B-Roll_-_Viper_Demonstration_at_F-AIR_2025_%28969927%29.webm",
-   "sheet": false,
-   "start": 24,
-   "len": 8,
-   "x": 0.42
-  },
-  {
-   "id": "f22",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Seoul_ADEX_23_B-roll.webm",
-   "sheet": false,
-   "start": 277,
-   "len": 8,
-   "x": 0.5
-  },
-  {
-   "id": "falconheavy",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Falcon_Heavy_test_flight.webm",
-   "sheet": false,
-   "start": 122,
-   "len": 9,
-   "x": 0.45
-  },
-  {
    "id": "mars",
    "url": "https://images-assets.nasa.gov/video/JPL-20210222-M2020f-0001-Perseverance%20Rover’s%20Descent%20and%20Touchdown%20on%20Mars/JPL-20210222-M2020f-0001-Perseverance%20Rover’s%20Descent%20and%20Touchdown%20on%20Mars~large.mp4",
    "sheet": false,
@@ -462,14 +550,6 @@
    "len": 10,
    "x": 0.5,
    "pre": "crop=880:880:440:0"
-  },
-  {
-   "id": "rs25",
-   "url": "https://images-assets.nasa.gov/video/SSC_2025-11-12_RS-25_Engine_Test/SSC_2025-11-12_RS-25_Engine_Test~large.mp4",
-   "sheet": false,
-   "start": 44,
-   "len": 8,
-   "x": 0.5
   },
   {
    "id": "shinkansen",
@@ -494,6 +574,38 @@
    "start": 112,
    "len": 10,
    "x": 0.5
+  },
+  {
+   "id": "falconheavy",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Falcon_Heavy_test_flight.webm",
+   "sheet": false,
+   "start": 130,
+   "len": 6,
+   "x": 0.47
+  },
+  {
+   "id": "rs25",
+   "url": "https://images-assets.nasa.gov/video/SSC_2025-11-12_RS-25_Engine_Test/SSC_2025-11-12_RS-25_Engine_Test~large.mp4",
+   "sheet": false,
+   "start": 41,
+   "len": 8,
+   "x": 0.25
+  },
+  {
+   "id": "blueangels",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Blue_Angels_Perform_During_San_Francisco_Fleet_Week_%2824097344528%29.webm",
+   "sheet": false,
+   "start": 38,
+   "len": 9,
+   "x": 0.5
+  },
+  {
+   "id": "cockpit",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Blue_Angels_Salute_to_USS_Harry_S._Truman_Strike_Group_-_Ready_Carrier.webm",
+   "sheet": false,
+   "start": 10,
+   "len": 8,
+   "x": 0.62
   }
  ]
 }

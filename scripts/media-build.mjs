@@ -26,6 +26,10 @@ for (const c of list) {
       run('ffmpeg', ['-v', 'error', '-y', '-ss', String(c.start), '-t', String(c.len || 8), '-i', src, '-an', '-vf', vf, '-c:v', 'libx264', '-preset', 'slow', '-crf', String(c.crf || 27),
         '-pix_fmt', 'yuv420p', '-movflags', '+faststart', `media-out/${c.id}.mp4`]);
       run('ffmpeg', ['-v', 'error', '-y', '-i', `media-out/${c.id}.mp4`, '-frames:v', '1', '-q:v', '6', `media-out/${c.id}.jpg`]);
+      // A sharper cut for wide screens.
+      const vfHd = vf.replace(`scale=-2:${c.h || 960}`, "scale=-2:'min(1080,ih)'");
+      run('ffmpeg', ['-v', 'error', '-y', '-ss', String(c.start), '-t', String(c.len || 8), '-i', src, '-an', '-vf', vfHd, '-c:v', 'libx264', '-preset', 'slow', '-crf', '25',
+        '-pix_fmt', 'yuv420p', '-movflags', '+faststart', `media-out/${c.id}-hd.mp4`]);
       // Three frames of the cut, for a quick look.
       run('ffmpeg', ['-v', 'error', '-y', '-i', `media-out/${c.id}.mp4`, '-vf', `fps=3/${c.len || 8},scale=240:-2,tile=3x1`, '-frames:v', '1', '-q:v', '5', `media-out/cut-${c.id}.jpg`]);
     }

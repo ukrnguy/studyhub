@@ -84,7 +84,19 @@ export function heroOf(tab, state) {
       <span class="nb"><span class="k">${live ? `Now, ${esc(span(mins))} left` : `Next at ${esc(clock(next.at))}, in ${esc(span(mins))}`}</span><b>${esc(next.title)}</b></span>
       ${(next.kind === 'block' || next.kind === 'review') && next.id ? btn('done', next.id, 'Done') : ''}</div>`;
   }
-  return `${state.hello ? `<p class="hello">${esc(state.hello)}</p>` : ''}<h1 class="lede">${esc(lede)}</h1>${card}`;
+  // Inside two weeks of an exam, the countdown leads and the day's sentence moves under it.
+  const todayKey = new Date(now - 6 * 3600e3).toISOString().slice(0, 10);
+  const left = (f) => Math.round((Date.parse(f.date + 'T00:00:00Z') - Date.parse(todayKey + 'T00:00:00Z')) / 86400e3);
+  const ahead = (w.finals || []).map((f) => ({ ...f, left: left(f) })).filter((f) => f.left >= 0).sort((x, y) => x.left - y.left);
+  const exam = ahead[0];
+  const hello = state.hello ? `<p class="hello">${esc(state.hello)}</p>` : '';
+  if (exam && exam.left <= 14) {
+    const at = exam.start ? ` at ${exam.start}` : '';
+    const head = exam.left === 0 ? `${exam.code} final today${at}.` : exam.left === 1 ? `${exam.code} final tomorrow${at}.` : `${exam.left} days to the ${exam.code} final.`;
+    const after = ahead.length - 1;
+    return `${hello}<h1 class="lede exam" style="--c:${COLORS[exam.code] || '#f0b45a'}">${esc(head)}</h1><p class="under">${esc(lede)}${after ? ` ${after} more final${after === 1 ? '' : 's'} after it.` : ''}</p>${card}`;
+  }
+  return `${hello}<h1 class="lede">${esc(lede)}</h1>${card}`;
 }
 
 const views = {

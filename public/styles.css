@@ -357,3 +357,7 @@ body.intro #grade { opacity: .55; }
 .gone { height: 0 !important; min-height: 0 !important; opacity: 0; transform: translateX(28px); overflow: hidden; padding-top: 0 !important; padding-bottom: 0 !important; margin-bottom: 0 !important;
   transition: height .36s cubic-bezier(.4, 0, .2, 1), opacity .25s, transform .36s, padding .36s, margin .36s; }
 .next.gone { border-width: 0; }
+
+/* Exam countdown on Today */
+.lede.exam { max-width: 11ch; margin-bottom: .5rem; text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 4px; text-underline-offset: .14em; }
+.lede.exam + .under { margin: 0 0 1rem; max-width: 30ch; font-size: .95rem; }
