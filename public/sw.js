@@ -1,6 +1,6 @@
 // App-shell cache. Data itself is cached by Firestore's offline persistence.
-const CACHE = 'studyhub-shell-v17';
-const SHELL = ['/', '/index.html', '/app.js', '/render.js', '/scene.js', '/ui.js', '/media/clips.json', '/styles.css', '/manifest.webmanifest', '/icons/icon-192.png', '/fonts/bricolage.woff2', '/fonts/instrument.woff2'];
+const CACHE = 'studyhub-shell-v18';
+const SHELL = ['/', '/index.html', '/app.js', '/render.js', '/scene.js', '/ui.js', '/media/clips.json', '/styles.css', '/manifest.webmanifest', '/icons/app-192.png', '/fonts/bricolage.woff2', '/fonts/instrument.woff2'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -44,7 +44,7 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('push', (e) => {
   let d = {};
   try { const j = e.data.json(); d = j.data || j.notification || {}; } catch { /* no payload */ }
-  e.waitUntil(self.registration.showNotification(d.title || 'StudyHub', { body: d.body || '', icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', tag: d.tag || 'studyhub' }));
+  e.waitUntil(self.registration.showNotification(d.title || 'StudyHub', { body: d.body || '', icon: '/icons/app-192.png', badge: '/icons/app-192.png', tag: d.tag || 'studyhub' }));
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
