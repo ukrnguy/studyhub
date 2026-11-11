@@ -5,7 +5,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRe
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { initializeFirestore, persistentLocalCache, doc, onSnapshot, setDoc, arrayUnion }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import { TABS, renderTab, lastSync } from './render.js';
+import { TABS, renderTab, lastSync, phaseOf } from './render.js';
 
 // Public project identifiers (not secrets). Access is enforced by sign-in + database rules.
 const firebaseConfig = {
@@ -137,6 +137,10 @@ function render() {
   $('title').textContent = TABS[state.tab];
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === state.tab));
   state.now = Date.now();
+  // Day theme on warm paper from 7:00 to 18:00, lamp-lit dark otherwise (Edmonton time).
+  const hr = (new Date(state.now).getUTCHours() + 18) % 24;
+  document.documentElement.dataset.theme = hr >= 7 && hr < 18 ? 'day' : 'night';
+  document.querySelector('meta[name=theme-color]').content = hr >= 7 && hr < 18 ? '#f5eddf' : '#1f1a16';
   $('view').innerHTML = renderTab(state.tab, state);
   $('synced').textContent = 'Synced ' + lastSync(state.tab, state);
   const el = $('banner');
