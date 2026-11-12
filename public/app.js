@@ -33,6 +33,7 @@ const alertsPossible = () => 'Notification' in window && 'PushManager' in window
 state.canAlert = alertsPossible() && Notification.permission === 'default';
 
 // ---------- sign-in ----------
+const OWNER = 'zakharo1@ualberta.ca';
 const standalone = window.matchMedia('(display-mode: standalone)').matches;
 const showAuthError = (err) => {
   if (!err || err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') return;
@@ -40,7 +41,8 @@ const showAuthError = (err) => {
 };
 $('signin').addEventListener('click', async () => {
   const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: 'select_account' });
+  // Ask Google for the university account by name, and only show ualberta.ca accounts in the chooser.
+  provider.setCustomParameters({ prompt: 'select_account', login_hint: OWNER, hd: 'ualberta.ca' });
   $('gate-msg').textContent = 'Signing in…';
   try {
     if (standalone) await signInWithRedirect(auth, provider);
@@ -61,6 +63,12 @@ onAuthStateChanged(auth, (user) => {
   $('gate').hidden = !!user;
   $('app').hidden = !user;
   if (!user) return;
+  // A different Google account is signed out at once, with a message saying which account to pick.
+  if ((user.email || '').toLowerCase() !== OWNER) {
+    const was = user.email || 'another account';
+    signOut(auth).then(() => { $('gate-msg').textContent = `That was ${was}. Tap Sign in and choose ${OWNER}.`; });
+    return;
+  }
   state.email = user.email || '';
   ui.enter('Vlad');
   unsubs.push(onSnapshot(doc(db, 'controls', 'state'), (snap) => { state.controls = snap.exists() ? snap.data() : {}; render(); }, () => {}));
