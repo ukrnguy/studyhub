@@ -68,6 +68,7 @@ export function computeCourse(course, shells, manual, cfg) {
     components, needed,
     neededOn: pending.map((c) => c.name).join(' + '),
     gate: course.gate || '', curved: !!course.curved, scaleSource: course.scaleSource || '',
+    scale: (course.scale || cfg.scale).map(([g, c, p]) => ({ g, c, p })),
     letter: current == null ? null : letterFor(current, { scale: course.scale || cfg.scale }),
     note: knownW ? `Based on ${knownW}% of the course` : 'No marks available yet',
   };

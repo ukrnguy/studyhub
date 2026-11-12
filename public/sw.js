@@ -1,5 +1,5 @@
 // App-shell cache. Data itself is cached by Firestore's offline persistence.
-const CACHE = 'studyhub-shell-v25';
+const CACHE = 'studyhub-shell-v26';
 const SHELL = ['/', '/index.html', '/app.js', '/render.js', '/scene.js', '/ui.js', '/media/clips.json', '/styles.css', '/manifest.webmanifest', '/icons/app-192.png', '/fonts/bricolage.woff2', '/fonts/instrument.woff2'];
 
 self.addEventListener('install', (e) => {
@@ -33,7 +33,8 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   e.respondWith(                               // shell: network first, cached copy when offline
-    fetch(req).then((res) => {
+    // Always ask the server whether the file changed, so the page and its scripts never come from different versions.
+    fetch(req.mode === 'navigate' ? new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : new Request(req, { cache: 'no-cache' })).then((res) => {
       const copy = res.clone();
       caches.open(CACHE).then((c) => c.put(req, copy));
       return res;

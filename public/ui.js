@@ -1,5 +1,5 @@
 // Everything the screen does that is not sign-in or the database: footage, sky and weather, tabs, motion.
-import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml } from './render.js';
+import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, project, gpaOf } from './render.js';
 import { scene, phaseOf } from './scene.js';
 
 const $ = (id) => document.getElementById(id);
@@ -30,6 +30,9 @@ export function greeting(name, now, lastVisit) {
 }
 
 export function mount(state, hooks) {
+  // The page shell and the scripts must be the same version. If the shell is older, fetch it again once.
+  if (!$('bell') || !$('inbox') || !$('focus')) { try { if (!sessionStorage.getItem('reshell')) { sessionStorage.setItem('reshell', '1'); location.reload(); } } catch { /* carry on */ } }
+
   let weather = store.get('wx');
   let clips = [];
   let clipAt = Number(store.get('clip') || 0);
@@ -223,6 +226,21 @@ export function mount(state, hooks) {
     if (navigator.vibrate) navigator.vibrate(14);
     if (row.classList.contains('next')) setTimeout(() => { row.style.height = row.offsetHeight + 'px'; void row.offsetHeight; row.classList.add('gone'); }, 520);
     setTimeout(() => hooks.act(b), row.classList.contains('next') ? 900 : 650);
+  });
+
+  // What-if sliders on Grades: move a course's average on the remaining work, see the letter and the term GPA change.
+  $('app').addEventListener('input', (e) => {
+    const sl = e.target.closest('input[data-what]'); if (!sl) return;
+    const courses = (state.data.grades || {}).courses || [];
+    const picks = {};
+    document.querySelectorAll('input[data-what]').forEach((i) => { picks[i.dataset.what] = Number(i.value); });
+    const c = courses.find((x) => x.code === sl.dataset.what); if (!c) return;
+    const r = project(c, Number(sl.value));
+    const row = sl.closest('.what');
+    row.querySelector('.wv').textContent = `${sl.value}%`;
+    row.querySelector('.wr').textContent = `${r.final.toFixed(1)}% · ${r.grade}`;
+    const g = gpaOf(courses, picks);
+    const out = $('what-gpa'); if (out && g != null) { out.textContent = g.toFixed(2); out.className = g >= Number((state.data.grades || {}).target || 3.6) ? 'good' : 'bad'; }
   });
 
   function countUp(root) {

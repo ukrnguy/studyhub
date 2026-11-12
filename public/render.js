@@ -98,6 +98,36 @@ export function noticesHtml(state) {
   }).join('');
 }
 
+// Grade arithmetic for "where an hour pays most" and the what-if sliders.
+// x is the average on everything not yet graded; the result is the final course mark and its letter.
+const openCourse = (c) => c && typeof c.current === 'number' && Array.isArray(c.scale) && c.gradedWeight > 0 && c.gradedWeight < 100;
+export function project(c, x) {
+  const final = (c.current * c.gradedWeight + x * (100 - c.gradedWeight)) / 100;
+  const hit = [...c.scale].sort((a, b) => b.c - a.c).find((s) => final >= s.c) || { g: 'F', p: 0, c: 0 };
+  return { final, grade: hit.g, points: hit.p, cutoff: hit.c };
+}
+export function gpaOf(courses, picks = {}) {
+  let pts = 0, units = 0;
+  for (const c of courses) {
+    if (typeof c.current !== 'number' || !Array.isArray(c.scale)) continue;
+    const r = openCourse(c) ? project(c, picks[c.code] == null ? c.current : picks[c.code]) : project({ ...c, gradedWeight: 100 }, 0);
+    pts += c.units * r.points; units += c.units;
+  }
+  return units ? pts / units : null;
+}
+function leverage(courses) {
+  const units = courses.filter((c) => typeof c.current === 'number' && Array.isArray(c.scale)).reduce((t, c) => t + c.units, 0);
+  return courses.filter(openCourse).map((c) => {
+    const rest = 100 - c.gradedWeight, base = project(c, c.current);
+    const need = (cut) => (cut * 100 - c.current * c.gradedWeight) / rest;
+    const up = [...c.scale].sort((a, b) => a.c - b.c).find((s) => s.c > base.final && s.p > base.points);
+    const upNeed = up ? need(up.c) : null;
+    const keepNeed = need(base.cutoff);
+    return { c, base, rest, up: up && upNeed <= 100 ? { g: up.g, need: upNeed, gain: (c.units * (up.p - base.points)) / units, cost: upNeed - c.current } : null,
+      keep: { need: Math.max(0, keepNeed), room: c.current - keepNeed } };
+  });
+}
+
 // Finals mode: for each exam, how many topics are ready, the pace needed, the one topic to do next, and the full map.
 export function finalsHtml(state) {
   const w = state.data.week, now = state.now || Date.now();
@@ -278,7 +308,20 @@ const views = {
         <path class="area" d="${line} L316,50 L4,50 Z"/><path class="ln" d="${line}"/><circle cx="${px(m.length - 1).toFixed(1)}" cy="${py(last.p).toFixed(1)}" r="3.5"/></svg>
         <p class="muted cap">Your last ${m.length} marks, oldest to newest. Latest: ${esc(last.n)}, ${esc(last.p)}%.</p>`;
     };
-    return gauge + d.courses.map((c) => {
+    const lev = leverage(d.courses);
+    const ups = lev.filter((l) => l.up).sort((x, y) => y.up.gain / y.up.cost - x.up.gain / x.up.cost);
+    const tight = [...lev].sort((x, y) => x.keep.room - y.keep.room)[0];
+    const pct0 = (v) => `${Math.max(0, Math.round(v))}%`;
+    const payoff = lev.length ? `<section class="sec pay"><div class="head"><h3>Where an hour pays most</h3><span>From weights, units and cutoffs</span></div>
+      <p class="payline">${ups[0] ? `Best return: <b>${esc(ups[0].c.code)}</b>. ${pct0(ups[0].up.need)} on what is left lifts it to ${esc(ups[0].up.g)}, worth +${ups[0].up.gain.toFixed(2)} GPA.` : 'No course is within reach of the next letter on what is left.'}${tight ? ` Least room to slip: <b>${esc(tight.c.code)}</b>, which drops a letter below ${pct0(tight.keep.need)} on what is left.` : ''}</p>
+      <ul class="lev">${lev.map((l) => `<li style="--c:${COLORS[l.c.code] || '#8b94a3'}"><span class="lc"><b>${esc(l.c.code)}</b><span class="sub">${esc(l.rest)}% of the course left · you average ${pct0(l.c.current)}${l.c.curved ? ' · estimate' : ''}</span></span>
+        <span class="lv"><b>${l.up ? `${pct0(l.up.need)} → ${esc(l.up.g)}` : '4.0 already'}</b><span class="sub">${l.up ? `+${l.up.gain.toFixed(2)} GPA` : 'no GPA to gain above this'}</span></span>
+        <span class="lv"><b>${pct0(l.keep.need)} keeps ${esc(l.base.grade)}</b><span class="sub">${l.keep.room >= 0 ? `${Math.round(l.keep.room)} points of room` : 'already below your average'}</span></span></li>`).join('')}</ul>
+      <p class="muted">Each figure is the average you need on everything not yet graded in that course.</p>
+      <div class="head whead"><h3>What if</h3><span>Term GPA <b id="what-gpa" class="${has && d.termGpa >= goal ? 'good' : 'bad'}">${has ? d.termGpa.toFixed(2) : '–'}</b></span></div>
+      ${lev.map((l) => `<div class="what" style="--c:${COLORS[l.c.code] || '#8b94a3'}"><span class="wc">${esc(l.c.code)}</span><input type="range" min="40" max="100" step="1" value="${Math.round(Math.min(100, Math.max(40, l.c.current)))}" data-what="${esc(l.c.code)}" aria-label="${esc(l.c.code)} average on remaining work"><span class="wv">${Math.round(l.c.current)}%</span><span class="wr">${l.base.final.toFixed(1)}% · ${esc(l.base.grade)}</span></div>`).join('')}
+      <p class="muted">Drag a slider to set your average on the rest of that course. The letter and the term GPA update as you move it.</p></section>` : '';
+    return gauge + payoff + d.courses.map((c) => {
       const extra = [(c.classNotes || []).map((n) => `<p class="small note">Class average, ${esc(n.date)}: ${esc(n.text)}</p>`).join(''),
         c.final ? `<p class="small">Final: ${esc(c.final.date)} at ${esc(c.final.start)}, ${esc(c.final.hours)} h, ${esc(c.final.place)}</p>` : '',
         c.scaleSource ? `<p class="muted">${esc(c.scaleSource)}</p>` : ''].join('');
