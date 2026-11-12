@@ -124,6 +124,16 @@ async function act(b) {
   }
 }
 
-const ui = mount(state, { act, enableAlerts, signOut: () => signOut(auth) });
+// A finished focus timer: the minutes are the evidence behind the streak and the stats.
+async function logFocus(entry, doneId) {
+  const ref = doc(db, 'controls', 'state');
+  try {
+    await setDoc(ref, { focusLog: arrayUnion(entry) }, { merge: true });
+    if (doneId && doneId.startsWith('rv-')) await setDoc(ref, { reviewed: { [doneId]: Date.now() } }, { merge: true });
+    else if (doneId) await setDoc(ref, { doneTasks: arrayUnion(doneId) }, { merge: true });
+  } catch (err) { banner('Could not save: ' + (err.code || 'error')); }
+}
+
+const ui = mount(state, { act, logFocus, enableAlerts, signOut: () => signOut(auth) });
 function render() { ui.render(); }
 function banner(text) { ui.banner(text); }

@@ -24,12 +24,40 @@ function line(i, done) {
 }
 
 // One row of a day: time, rail dot, title, and a Done button for work you can finish.
+const minsOf = (i) => (i.at && i.end ? Math.max(10, Math.round((i.end - i.at) / 60000)) : 30);
+const startBtn = (i, min, label = 'Start timer') => `<button class="act start" data-act="focus" data-id="${esc(i.id)}" data-min="${min || minsOf(i)}" data-title="${esc(i.title)}" data-course="${esc(courseOf(i.title) || '')}">${label}</button>`;
+
+// Verified study time: only focus-timer minutes count. A day counts at 25 minutes; one missed day does not break a streak, two do.
+export function focusStats(state, now) {
+  const log = ((state.controls || {}).focusLog || []).filter((e) => e && e.s && e.m > 0);
+  const key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
+  const byDay = {};
+  for (const e of log) byDay[key(e.s)] = (byDay[key(e.s)] || 0) + e.m;
+  const days = Array.from({ length: 7 }, (_, n) => { const ms = now - (6 - n) * 86400e3; return { k: key(ms), min: byDay[key(ms)] || 0, label: new Date(ms - 6 * 3600e3).toLocaleDateString('en-CA', { timeZone: 'UTC', weekday: 'narrow' }) }; });
+  let streak = 0, miss = 0;
+  for (let n = 0; n < 400; n++) {
+    const ok = (byDay[key(now - n * 86400e3)] || 0) >= 25;
+    if (ok) { streak += 1; miss = 0; } else if (n === 0) continue; else if (++miss >= 2) break;
+  }
+  return { days, streak, weekMin: days.reduce((t, d) => t + d.min, 0), sessions: log.filter((e) => e.s > now - 7 * 86400e3).length };
+}
+
+// "I have N minutes": the one thing to do now. First unfinished planned item that fits, otherwise the start of the next block.
+function pickFor(min, state, done) {
+  const w = state.data.week;
+  const todo = (w.days || []).slice(0, 4).flatMap((d) => d.items).filter((i) => (i.kind === 'block' || i.kind === 'review') && i.id && !(done.includes(i.id) || done.reviewed[i.id] > 0));
+  if (!todo.length) return '<p class="muted">Nothing left in the plan for the next few days. Take the time off.</p>';
+  const fit = todo.find((i) => minsOf(i) <= min + 5);
+  const i = fit || todo[0];
+  return `<div class="pick" style="--c:${COLORS[courseOf(i.title)] || '#f0b45a'}"><span class="bar"></span><span class="nb"><span class="k">${fit ? `Fits in ${min} minutes` : `Does not fit whole. Do the first ${min} minutes.`}</span><b>${esc(i.title)}</b>${i.sub ? `<span class="sub">${esc(i.sub)}</span>` : ''}</span>${startBtn(i, fit ? minsOf(i) : min, 'Start')}</div>`;
+}
+
 function tlRow(i, done) {
   const over = i.id && (done.includes(i.id) || done.reviewed[i.id] > 0);
   const c = COLORS[courseOf(i.title)] || 'var(--muted)';
   return `<li class="tl k-${esc(i.kind)}${over ? ' over' : ''}" style="--c:${c}">
     <span class="t">${esc(String(i.time || '').replace('due ', '').split(/[–-]/)[0])}</span><span class="rail"><i></i></span>
-    <span class="b"><b>${esc(i.title)}</b>${i.kind === 'task' ? '<span class="sub">Due</span>' : i.sub || i.where ? `<span class="sub">${esc(i.sub || i.where)}</span>` : ''}</span>
+    <span class="b"><b>${esc(i.title)}</b>${i.kind === 'task' ? '<span class="sub">Due</span>' : i.sub || i.where ? `<span class="sub">${esc(i.sub || i.where)}</span>` : ''}${(i.kind === 'block' || i.kind === 'review') && i.id && !over ? startBtn(i) : ''}</span>
     ${(i.kind === 'task' || i.kind === 'block' || i.kind === 'review') && i.id && !over ? btn('done', i.id, 'Done') : ''}</li>`;
 }
 
@@ -82,7 +110,7 @@ export function heroOf(tab, state) {
     const mins = Math.round(((live ? next.end || next.at : next.at) - now) / 60000);
     card = `<div class="next" style="--c:${COLORS[courseOf(next.title)] || '#f0b45a'}"><span class="bar"></span>
       <span class="nb"><span class="k">${live ? `Now, ${esc(span(mins))} left` : `Next at ${esc(clock(next.at))}, in ${esc(span(mins))}`}</span><b>${esc(next.title)}</b></span>
-      ${(next.kind === 'block' || next.kind === 'review') && next.id ? btn('done', next.id, 'Done') : ''}</div>`;
+      ${(next.kind === 'block' || next.kind === 'review') && next.id ? startBtn(next, live ? Math.max(5, mins) : undefined, 'Start') : ''}</div>`;
   }
   // Inside two weeks of an exam, the countdown leads and the day's sentence moves under it.
   const todayKey = new Date(now - 6 * 3600e3).toISOString().slice(0, 10);
@@ -125,6 +153,9 @@ const views = {
       }).join('');
       html += `<section class="sec"><div class="head"><h3>${showTomorrow ? 'Tomorrow' : 'Today'}</h3><button class="link" data-go="week">Open the week</button></div>
         ${rows ? `<ul class="timeline-v">${rows}</ul>` : '<p class="muted pad">Nothing scheduled.</p>'}</section>`;
+      html += `<section class="sec have"><div class="head"><h3>I have</h3><span>Pick a time, get one thing to do</span></div>
+        <div class="chips">${[15, 30, 45, 60, 90].map((m) => `<button class="chip${state.have === m ? ' on' : ''}" data-have="${m}">${m} min</button>`).join('')}</div>
+        ${state.have ? pickFor(state.have, state, done) : ''}</section>`;
     }
 
     if (g && Array.isArray(g.courses)) {
@@ -156,8 +187,13 @@ const views = {
     const week7 = Date.now() - 7 * 86400e3;
     const c = state.controls || {};
     const finished = Object.values(c.reviewed || {}).filter((ms) => ms > week7).length + (c.doneLog || []).filter((ms) => ms > week7).length + (c.doneTasks || []).length;
-    html += `<section class="sec"><div class="head"><h3>This week</h3><button class="link" data-go="agents">Agents</button></div>
-      <div class="pair"><span class="count${finished ? '' : ' zero'}">${finished}</span><span>finished in the last 7 days<span class="sub">Tasks and review blocks you marked done</span></span></div>
+    const fs = focusStats(state, now);
+    const top = Math.max(60, ...fs.days.map((d) => d.min));
+    const hours = Math.round(fs.weekMin / 6) / 10;
+    html += `<section class="sec"><div class="head"><h3>Focus</h3><span>Counted from the timer only</span></div>
+      <div class="stats3"><div><b data-count="${fs.streak}">${fs.streak}</b><span>day streak</span></div><div><b data-count="${hours}">${hours}</b><span>hours, last 7 days</span></div><div><b data-count="${finished}">${finished}</b><span>finished</span></div></div>
+      <div class="days7">${fs.days.map((d, n) => `<span class="${d.min >= 25 ? 'hit' : ''}${n === 6 ? ' now' : ''}"><i style="height:${Math.round((d.min / top) * 100)}%"></i><em>${esc(d.label)}</em></span>`).join('')}</div>
+      <p class="muted">A day counts at 25 minutes on the timer. One missed day keeps the streak, two end it.</p>
       ${a && Array.isArray(a.agents) ? `<div class="pills">${a.agents.map((x) => `<span class="pill ${x.paused ? 'off' : x.status === 'ok' ? 'ok' : 'err'}">${esc(x.name.replace(/^(Daily|Weekly Sunday) /, ''))}</span>`).join('')}</div>` : ''}</section>`;
     if (state.canAlert) html += `<button class="primary wide" id="alerts">Turn on alerts</button>`;
     return html;

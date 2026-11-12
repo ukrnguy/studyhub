@@ -145,7 +145,7 @@ export function mount(state, hooks) {
     state.hello = greeting(name, (state.debug && state.debug.now) || now, last);
     store.set('seenAt', now);
     const force = state.debug && state.debug.intro;
-    if (calm || (!force && now - last < 20 * 60e3)) return;
+    if (calm || store.get('focus') || (!force && now - last < 20 * 60e3)) return;
     $('hello').textContent = state.hello;
     $('intro').hidden = false;
     document.body.classList.add('intro');
@@ -154,9 +154,38 @@ export function mount(state, hooks) {
   }
   $('intro').addEventListener('click', endIntro);
 
+  // ---------- focus timer: full-screen footage, a countdown, and the minutes logged as evidence ----------
+  let focusTick = 0, wake = null, buzzed = false;
+  function paintFocus() {
+    const f = store.get('focus'); if (!f) return;
+    const left = f.planned * 60 - Math.floor((Date.now() - f.start) / 1000);
+    const abs = Math.abs(left), mm = String(Math.floor(abs / 60)).padStart(2, '0'), ss = String(abs % 60).padStart(2, '0');
+    $('focus-time').textContent = `${left < 0 ? '+' : ''}${mm}:${ss}`;
+    $('focus-sub').textContent = left < 0 ? 'Planned time is up. Finish when you are ready.' : `${f.planned} minutes planned`;
+    if (left <= 0 && !buzzed) { buzzed = true; if (navigator.vibrate) navigator.vibrate([60, 80, 60]); }
+  }
+  function startFocus(f) {
+    store.set('focus', f); buzzed = Date.now() - f.start > f.planned * 60e3;
+    $('focus-title').textContent = f.title;
+    $('focus').hidden = false; document.body.classList.add('focus'); scrollTo(0, 0);
+    paintFocus(); clearInterval(focusTick); focusTick = setInterval(paintFocus, 1000);
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { wake = w; }).catch(() => {});
+  }
+  function endFocus(finished) {
+    const f = store.get('focus'); clearInterval(focusTick); store.set('focus', null);
+    if (wake) { wake.release().catch(() => {}); wake = null; }
+    document.body.classList.remove('focus'); setTimeout(() => { $('focus').hidden = true; }, 500);
+    if (!f) return;
+    const m = Math.min(180, Math.round((Date.now() - f.start) / 60000));
+    if (m >= 1) hooks.logFocus({ s: f.start, m, c: f.course || '', t: String(f.title || '').slice(0, 60), f: finished ? 1 : 0 }, finished ? f.id : null);
+    if (finished && navigator.vibrate) navigator.vibrate(14);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && store.get('focus') && navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { wake = w; }).catch(() => {}); });
+
   // ---------- tabs and controls ----------
   function go(tab) {
     if (tab === state.tab) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    document.documentElement.dataset.nav = tab === 'home' ? 'to-home' : state.tab === 'home' ? 'from-home' : 'between';
     const swap = () => { state.tab = tab; render(); scrollTo(0, 0); };
     if (document.startViewTransition && !calm) document.startViewTransition(swap); else swap();
   }
@@ -170,8 +199,13 @@ export function mount(state, hooks) {
     const link = t.closest('[data-go]');
     if (link) return go(link.dataset.go);
     if (t.id === 'alerts') return hooks.enableAlerts(t);
+    const chip = t.closest('[data-have]');
+    if (chip) { state.have = state.have === Number(chip.dataset.have) ? 0 : Number(chip.dataset.have); return render(); }
+    if (t.closest('#focus-done')) return endFocus(true);
+    if (t.closest('#focus-stop')) return endFocus(false);
     const b = t.closest('button.act');
     if (!b) return;
+    if (b.dataset.act === 'focus') return startFocus({ id: b.dataset.id, title: b.dataset.title, course: b.dataset.course, planned: Number(b.dataset.min) || 25, start: Date.now() });
     if (b.dataset.act !== 'done' || calm) return hooks.act(b);
     // Finishing something: a tick and a short buzz, then it is saved and the row settles as done.
     const row = b.closest('.tl, .next, li');
@@ -222,5 +256,6 @@ export function mount(state, hooks) {
   addEventListener('offline', render);
   setInterval(() => { if (!document.hidden) { loadWeather(); render(); } }, 5 * 60e3);
   loadWeather();
+  { const f = store.get('focus'); if (f && Date.now() - f.start < 6 * 3600e3) setTimeout(() => startFocus(f), 0); else if (f) store.set('focus', null); }
   return { render, banner, enter };
 }
