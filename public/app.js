@@ -10,7 +10,8 @@ import { mount } from './ui.js';
 // Public project identifiers (not secrets). Access is enforced by sign-in + database rules.
 const firebaseConfig = {
   apiKey: 'AIzaSyAqut4YaN9tIhoX0WqOqmx_BODGpR7XGa0',
-  authDomain: 'studyhub-edae9.firebaseapp.com',
+  // Sign-in runs on whichever of the two addresses the app was opened from, so it never depends on the other one being reachable.
+  authDomain: location.hostname === 'studyhub-edae9.web.app' ? 'studyhub-edae9.web.app' : 'studyhub-edae9.firebaseapp.com',
   projectId: 'studyhub-edae9',
   storageBucket: 'studyhub-edae9.firebasestorage.app',
   messagingSenderId: '212876516987',
@@ -19,10 +20,6 @@ const firebaseConfig = {
 const VAPID_KEY = 'BJGHAUYzR-W_vD_fPqM9oa7itH7GCM3glT_KmMMMF48xdh6y9sluY-gN4hyo5XJ-Y7s2w2TqUB8Yqrk0buoofEg';
 
 // Sign-in must run on the same domain as the app, or the phone drops the result.
-if (location.hostname === 'studyhub-edae9.web.app') {
-  location.replace('https://studyhub-edae9.firebaseapp.com' + location.pathname + location.hash);
-}
-
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = initializeFirestore(app, { localCache: persistentLocalCache() });
