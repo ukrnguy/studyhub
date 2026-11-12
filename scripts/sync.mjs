@@ -96,11 +96,21 @@ async function syncCanvas(manual) {
   });
   const gradedNow = [];
   for (const [id, shell] of Object.entries(shells)) for (const g of shell.groups) for (const a of g.assignments || []) {
-    if (a.submission && a.submission.score != null) gradedNow.push({ key: `${id}:${a.id}`, label: `${cfg.shellNames[id]} ${a.name.trim()}` });
+    if (a.submission && a.submission.score != null) gradedNow.push({ key: `${id}:${a.id}`, label: `${cfg.shellNames[id]} ${a.name.trim()}`, code: cfg.shellNames[id], score: a.submission.score, points: a.points_possible });
   }
   if (Array.isArray(prev.graded)) {
     const fresh = gradedNow.filter((g) => !prev.graded.includes(g.key));
-    if (fresh.length) alerts.push({ tag: 'grade', title: fresh.length === 1 ? 'New grade posted' : `${fresh.length} new grades posted`, body: fresh.slice(0, 4).map((f) => f.label).join(', ') });
+    if (fresh.length) {
+      const lines = fresh.map((f) => `${f.label}: ${f.score}${f.points > 0 ? ` of ${f.points} (${Math.round((f.score / f.points) * 1000) / 10}%)` : ''}`);
+      for (const code of [...new Set(fresh.map((f) => f.code))]) {
+        const c = courses.find((x) => x.code === code);
+        if (!c || c.current == null) continue;
+        lines.push('', `${code} is now ${c.current}%${c.letter ? ` (${c.curved ? 'about ' : ''}${c.letter.grade})` : ''}.`);
+        if (Array.isArray(c.needed) && c.needed.length) lines.push(`Needed on ${c.neededOn}: ${c.needed.map((n) => `${n.grade} ${n.final}`).join(', ')}.`);
+      }
+      if (typeof gpa.gpa === 'number') lines.push('', `Projected term GPA ${gpa.gpa.toFixed(2)} against a target of ${cfg.target}.`);
+      alerts.push({ tag: 'grade', title: fresh.length === 1 ? 'New grade posted' : `${fresh.length} new grades posted`, body: fresh.slice(0, 4).map((f) => f.label).join(', '), detail: lines.join('\n') });
+    }
   }
   nextState.graded = gradedNow.map((g) => g.key);
   const patterns = submissionPatterns(shells, cfg, now);
@@ -253,7 +263,8 @@ async function writeWeek(tasks, topics) {
     if (mine.length || due.length) {
       const mins = week.days[0].plannedMin || 0;
       alerts.push({ tag: 'morning', title: `Today: ${mine.length} block${mine.length === 1 ? '' : 's'}, ${Math.floor(mins / 60)} h ${mins % 60} min${week.days[0].freeAfter ? `, free after ${week.days[0].freeAfter}` : ''}`,
-        body: [mine[0] ? `First: ${mine[0].time.split('–')[0]} ${mine[0].title}` : '', due.length ? `Due today: ${due.map((d) => d.title).slice(0, 3).join(', ')}` : ''].filter(Boolean).join('. ') });
+        body: [mine[0] ? `First: ${mine[0].time.split('–')[0]} ${mine[0].title}` : '', due.length ? `Due today: ${due.map((d) => d.title).slice(0, 3).join(', ')}` : ''].filter(Boolean).join('. '),
+        detail: [...mine.map((i) => `${i.time}  ${i.title}${i.sub ? `\n      ${i.sub}` : ''}`), ...(due.length ? ['', 'Due today:', ...due.map((d) => `  ${d.title}`)] : [])].join('\n') });
     }
     nextState.morningDay = dayKey(now);
   }
@@ -262,7 +273,11 @@ async function writeWeek(tasks, topics) {
   const today = dayKey(now);
   if (localHour(now) >= 17 && prev.digestDay !== today && week.days[1]) {
     const due = week.days[1].items.filter((i) => i.kind === 'task');
-    if (due.length) alerts.push({ tag: 'due', title: `Due tomorrow: ${due.length}`, body: due.slice(0, 4).map((d) => d.title).join(', ') });
+    if (due.length) {
+      const left = week.days.slice(0, 2).flatMap((d) => d.items).filter((i) => i.kind === 'block');
+      alerts.push({ tag: 'due', title: `Due tomorrow: ${due.length}`, body: due.slice(0, 4).map((d) => d.title).join(', '),
+        detail: [...due.map((d) => `${d.time || ''}  ${d.title}`), '', left.length ? `Blocks still planned before then: ${left.map((i) => `${i.time} ${i.title}`).join('; ')}.` : 'No work blocks are planned before these are due. If any is unfinished, it needs time tonight or tomorrow morning.'].join('\n') });
+    }
     nextState.digestDay = today;
   }
   console.log(`reviews: ${week.days.flatMap((d) => d.items).filter((i) => i.kind === 'review').length} planned, ${week.days.flatMap((d) => d.items).filter((i) => i.kind === 'review' && i.id).length} with a topic; calendar review events: ${week.days.flatMap((d) => d.items).filter((i) => i.kind === 'event' && /(mixed set|warm-up|review|study block|retrieval)/i.test(i.title)).length}`);
@@ -313,9 +328,15 @@ async function sendAlerts(runs) {
   if (process.env.TEST_ALERT === 'true') alerts.push({ tag: 'test', title: 'StudyHub test alert', body: 'If you can read this, alerts work on this device.' });
   for (const [id, run] of Object.entries(runs || {})) {
     if (run.lastStatus === 'failed' && (prev.failedSeen || {})[id] !== run.lastRun) {
-      alerts.push({ tag: 'agent-' + id, title: 'An agent run failed', body: `${id}: ${run.latest.slice(0, 120)}` });
+      alerts.push({ tag: 'agent-' + id, title: 'An agent run failed', body: `${id}: ${run.latest.slice(0, 120)}`, detail: String(run.latest || '') });
       nextState.failedSeen = { ...(nextState.failedSeen || {}), [id]: run.lastRun };
     }
+  }
+  // Keep the last 40 alerts so the app can show them as a list with details.
+  if (alerts.length) {
+    const old = ((await db.doc('hub/alerts').get()).data() || {}).items || [];
+    const at = Date.now();
+    await db.doc('hub/alerts').set({ updatedAt: stamp, items: [...alerts.map((a) => ({ at, tag: a.tag, title: a.title, body: a.body || '', detail: a.detail || '' })), ...old].slice(0, 40) });
   }
   const snap = await db.collection('devices').get();
   const tokens = snap.docs.map((d) => d.id);

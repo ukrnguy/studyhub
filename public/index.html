@@ -27,7 +27,7 @@
       <div id="wx"></div>
     </div>
     <header id="hero">
-      <p class="topline"><span id="dateline"></span><span id="weather"></span></p>
+      <p class="topline"><span id="dateline"></span><span class="tr"><span id="weather"></span><button id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6m4 9a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><i hidden></i></button></span></p>
       <div id="hero-body"></div>
       <button id="clip" class="clip" hidden><i></i><span id="clip-name"></span></button>
     </header>
@@ -45,9 +45,13 @@
       <p id="intro-clip"></p>
       <i class="bar"></i>
     </div>
+    <div id="inbox" hidden>
+      <div class="inbox-head"><h2>Notifications</h2><button id="inbox-close" class="glass">Close</button></div>
+      <div id="inbox-list"></div>
+    </div>
     <div id="focus" hidden>
       <p id="focus-title"></p>
-      <h1 id="focus-time">25:00</h1>
+      <h1 id="focus-time">00:00</h1>
       <p id="focus-sub"></p>
       <div class="peek-actions"><button id="focus-done" class="primary">Finished</button><button id="focus-stop" class="glass">Stop for now</button></div>
     </div>

@@ -1,5 +1,5 @@
 // Everything the screen does that is not sign-in or the database: footage, sky and weather, tabs, motion.
-import { TABS, renderTab, heroOf, lastSync } from './render.js';
+import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml } from './render.js';
 import { scene, phaseOf } from './scene.js';
 
 const $ = (id) => document.getElementById(id);
@@ -36,6 +36,7 @@ export function mount(state, hooks) {
   let shownTab = null;
   let bannerNote = '';
   let lastPhase = '';
+  let lastNotes = '';
   const film = $('film');
 
   // ---------- sky: real sunrise and sunset when the weather service answers, the clock otherwise ----------
@@ -155,17 +156,17 @@ export function mount(state, hooks) {
   $('intro').addEventListener('click', endIntro);
 
   // ---------- focus timer: full-screen footage, a countdown, and the minutes logged as evidence ----------
-  let focusTick = 0, wake = null, buzzed = false;
+  let focusTick = 0, wake = null;
   function paintFocus() {
     const f = store.get('focus'); if (!f) return;
-    const left = f.planned * 60 - Math.floor((Date.now() - f.start) / 1000);
-    const abs = Math.abs(left), mm = String(Math.floor(abs / 60)).padStart(2, '0'), ss = String(abs % 60).padStart(2, '0');
-    $('focus-time').textContent = `${left < 0 ? '+' : ''}${mm}:${ss}`;
-    $('focus-sub').textContent = left < 0 ? 'Planned time is up. Finish when you are ready.' : `${f.planned} minutes planned`;
-    if (left <= 0 && !buzzed) { buzzed = true; if (navigator.vibrate) navigator.vibrate([60, 80, 60]); }
+    const sec = Math.max(0, Math.floor((Date.now() - f.start) / 1000));
+    const h = Math.floor(sec / 3600), mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0'), ss = String(sec % 60).padStart(2, '0');
+    $('focus-time').textContent = h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+    const over = Math.floor(sec / 60) - f.planned;
+    $('focus-sub').textContent = over > 0 ? `Planned ${f.planned} min. ${over} min over so far.` : `Planned ${f.planned} min. The clock counts what it really takes.`;
   }
   function startFocus(f) {
-    store.set('focus', f); buzzed = Date.now() - f.start > f.planned * 60e3;
+    store.set('focus', f);
     $('focus-title').textContent = f.title;
     $('focus').hidden = false; document.body.classList.add('focus'); scrollTo(0, 0);
     paintFocus(); clearInterval(focusTick); focusTick = setInterval(paintFocus, 1000);
@@ -192,6 +193,8 @@ export function mount(state, hooks) {
   document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => go(b.dataset.tab)));
   $('app').addEventListener('click', (e) => {
     const t = e.target;
+    if (t.closest('#bell')) { store.set('inboxSeen', Date.now()); $('inbox').hidden = false; document.body.classList.add('inbox'); return render(); }
+    if (t.closest('#inbox-close')) { document.body.classList.remove('inbox'); setTimeout(() => { if (!document.body.classList.contains('inbox')) $('inbox').hidden = true; }, 400); return; }
     if (t.closest('#clip')) return peek(true);
     if (t.closest('#peek-close')) return peek(false);
     if (t.closest('#peek-next')) return pickClip(true);
@@ -238,6 +241,10 @@ export function mount(state, hooks) {
       : `<h2 class="tabname">${TABS[state.tab]}</h2>` + renderTab(state.tab, state);
     if (state.denied) $('hero-body').innerHTML = '<h1 class="lede">Wrong account.</h1>';
     $('synced').textContent = 'Synced ' + lastSync(state.tab, state);
+    const nh = noticesHtml(state);
+    if (nh !== lastNotes) { lastNotes = nh; $('inbox-list').innerHTML = nh; }
+    const newest = (notices(state)[0] || {}).at || 0;
+    $('bell').querySelector('i').hidden = !(newest > Number(store.get('inboxSeen') || 0));
     const status = state.data.status;
     const text = bannerNote
       || (status && (status.errors || []).length ? 'Last sync had a problem: ' + status.errors.join('; ') : '')

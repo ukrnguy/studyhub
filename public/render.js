@@ -81,6 +81,24 @@ function visibleSuggestions(state) {
 const clock = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Etc/GMT+6', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms)).replace(/^24/, '00');
 const span = (min) => (min >= 60 ? `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}` : `${Math.max(1, min)} min`);
 
+// Recent notifications: alerts the phone received plus each agent's latest report, newest first. Tap one for the detail.
+export function notices(state) {
+  const out = [];
+  for (const a of ((state.data.alerts || {}).items || [])) out.push({ at: a.at, kind: /^agent/.test(a.tag) ? 'err' : a.tag, title: a.title, body: a.body, detail: a.detail || a.body });
+  for (const g of ((state.data.agents || {}).agents || [])) if (g.lastRun && g.latest && !g.paused) out.push({ at: Date.parse(g.lastRun) || 0, kind: g.status === 'ok' ? 'agent' : 'err', title: g.name, body: String(g.latest).split('\n')[0].slice(0, 110), detail: g.latest });
+  return out.filter((n) => n.at).sort((x, y) => y.at - x.at).slice(0, 30);
+}
+export function noticesHtml(state) {
+  const list = notices(state);
+  if (!list.length) return '<p class="empty">Nothing yet.<br>Alerts and agent reports will collect here.</p>';
+  const label = { grade: 'Grade', morning: 'Plan', due: 'Due', agent: 'Agent', err: 'Problem', test: 'Test' };
+  return list.map((n) => {
+    const ask = `StudyHub notification from ${when(new Date(n.at).toISOString())}: ${n.title}.\n${n.detail}\n\nAnalyse what this means for my grades and my week, and tell me the one thing to do next. Do not solve or draft any graded work.`.slice(0, 1500);
+    return `<details class="note k-${esc(n.kind)}"><summary><span class="tag">${label[n.kind] || 'Note'}</span><b>${esc(n.title)}</b><span class="sub">${esc(when(new Date(n.at).toISOString()))}${n.body ? ` · ${esc(n.body)}` : ''}</span></summary>
+      <p class="pre">${esc(n.detail)}</p><a class="ask" href="https://claude.ai/new?q=${encodeURIComponent(ask)}" target="_blank" rel="noopener">Ask Claude to analyse this</a></details>`;
+  }).join('');
+}
+
 // The words that sit on top of the footage: one sentence and the next thing to do on Today, one number elsewhere.
 export function heroOf(tab, state) {
   const g = state.data.grades, w = state.data.week, a = state.data.agents;
