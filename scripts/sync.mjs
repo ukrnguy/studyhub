@@ -178,6 +178,15 @@ async function syncTodoist(controls) {
     if (f.length < 5 || !/^[A-Z]+ \d+$/.test(f[0])) continue;
     topics.push({ course: f[0], topic: f[1], taught: f[2], last: /^\d{4}-\d\d-\d\d$/.test(f[3]) ? f[3] : null, error: f[4] === '-' ? '' : f.slice(4).join(', ') });
   }
+  // Timed work goes to a Todoist note so the Sunday check-in can copy it into the Topic Ledger.
+  const timing = tasks.find((t) => /^StudyHub Timings/.test(t.content));
+  const timed = (Array.isArray(controls.focusLog) ? controls.focusLog : []).filter((e) => e && e.m > 0 && e.s).slice(-80);
+  if (timing && timed.length) {
+    const day = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
+    const lines = timed.map((e) => [e.c || '-', String(e.t || '').replace(/\|/g, '/').slice(0, 60), e.m, e.p || '-', day(e.s), e.f ? 'finished' : 'not finished'].join(' | '));
+    const description = [`TIMINGS v1 | updated ${day(timed[timed.length - 1].s)}`, 'COURSE | TASK | MINUTES | PLANNED | DATE | FINISHED', ...lines].join('\n');
+    if (description !== timing.description) { await td(`/tasks/${timing.id}`, { method: 'POST', body: JSON.stringify({ description }) }); console.log(`timings: ${lines.length} runs written`); }
+  }
   tasks = tasks.filter((t) => !/\(do not complete\)/i.test(t.content));
   console.log(`topics: ${topics.length}`);
   console.log(`todoist: ${tasks.length} open tasks, ${Object.keys(runs).length} agents with feed entries`);
