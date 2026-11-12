@@ -173,15 +173,18 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     if (pool[0]) used.add(pool[0].topic);
     return pool[0] || null;
   };
+  // Finals mode: inside three weeks of an exam, up to six review blocks a week, weekends included, every other one on the nearest exam.
+  const finalsNear = exams.filter((e) => daysTo(e.date) >= 0 && daysTo(e.date) <= 21 && topics.some((t) => t.course === e.code)).sort((x, y) => x.date.localeCompare(y.date));
+  const maxReviews = finalsNear.length ? 6 : 3;
   let reviews = 0;
   for (const d of days.slice(0, 7)) {
-    if (!ranked.length || reviews >= 3) break;
-    if (d.dow === 'Sat' || d.dow === 'Sun') continue;
+    if ((!ranked.length && !finalsNear.length) || reviews >= maxReviews) break;
+    if ((d.dow === 'Sat' || d.dow === 'Sun') && !finalsNear.length) continue;
     if (d.items.some((i) => i.kind === 'event' && REVIEW_EVENT.test(i.title))) continue;
     const afterTraining = d.trainingEnd && hmNum(d.trainingEnd) >= 9 * 60 && hmNum(d.trainingEnd) <= 17 * 60;
     const slot = (afterTraining ? allocate(d, 9 * 60, 19 * 60, 40, d.trainingEnd + 30 * 60e3, 40) : null) || allocate(d, 13 * 60, 18 * 60, 40, 0, 40);
     if (!slot) continue;
-    const code = ranked[reviews % ranked.length];
+    const code = finalsNear.length && (reviews % 2 === 0 || !ranked.length) ? finalsNear[0].code : ranked[reviews % ranked.length];
     const t = pickTopic(code);
     d.items.push(t
       ? { kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${code} · ${t.topic}`, sub: openError(t) ? `Logged error: ${t.error}` : lastMs(t) ? 'Closed notes, 40 min' : 'Not reviewed yet · closed notes, 40 min', id: topicKey(code, t.topic), end: slot[1].getTime() }
@@ -216,7 +219,11 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     planned: work.length - unplaced.length,
     finals: exams.map((e) => {
       const mine = topics.filter((t) => t.course === e.code);
-      return { ...e, daysLeft: daysTo(e.date), topics: mine.length, errors: mine.filter(openError).length, never: mine.filter((t) => !lastMs(t)).length };
+      // Readiness map: a topic is ready once it has been reviewed and has no open error.
+      const map = mine.map((t) => ({ id: topicKey(t.course, t.topic), t: t.topic, taught: t.taught || '', state: openError(t) ? 'error' : lastMs(t) ? 'ready' : 'never', err: openError(t) ? String(t.error).slice(0, 120) : '', last: lastMs(t) || 0 }));
+      const order = { error: 0, never: 1, ready: 2 };
+      const next = [...map].sort((x, y) => order[x.state] - order[y.state] || x.last - y.last)[0] || null;
+      return { ...e, daysLeft: daysTo(e.date), topics: mine.length, errors: mine.filter(openError).length, never: mine.filter((t) => !lastMs(t)).length, ready: map.filter((m) => m.state === 'ready').length, map, next: next && next.state !== 'ready' ? next.id : null };
     }).filter((e) => e.daysLeft >= 0).sort((a, b) => a.daysLeft - b.daysLeft),
     rules: 'Work due Mon–Fri goes on the weekend before. Nothing is planned for its own due day. Weekdays keep classes and labs plus up to three short review blocks.',
     rulesList: RULES, notUsed: NOT_USED,

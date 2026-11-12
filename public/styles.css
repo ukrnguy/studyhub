@@ -453,3 +453,17 @@ body.inbox { overflow: hidden; } body.inbox #inbox { opacity: 1; transform: none
 .note[open] .sub { -webkit-line-clamp: 1; }
 .note .pre { margin: .8rem 0 .7rem; padding: .85rem 1rem; border-radius: 14px; background: var(--panel); font-size: .88rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .note .ask { display: inline-block; padding: .55rem 1rem; border-radius: 12px; background: var(--lamp); color: #2a1e0c; font-weight: 600; font-size: .88rem; text-decoration: none; }
+.note .more::after { content: "Show analysis"; } .note[open] .more::after { content: "Hide"; }
+.note .more { grid-column: 2; margin-top: .35rem; font-size: .78rem; font-weight: 600; color: var(--lamp); }
+.sec .act[data-open] { margin-top: .8rem; }
+/* Finals mode */
+.exam { border-top: 3px solid var(--c); padding: .9rem 0 1.6rem; margin-bottom: 1rem; }
+.exam .cnum small { font-size: .32em; margin-left: .3rem; font-weight: 600; letter-spacing: 0; }
+.rbar { height: 10px; border-radius: 8px; background: var(--panel); margin: .9rem 0 .5rem; overflow: hidden; } .rbar span { display: block; height: 100%; border-radius: 8px; background: var(--c); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+.rline { font-size: .92rem; } .rline b { font-family: var(--display); }
+.exam .pick { --panel: rgba(255, 244, 225, .09); } .exam .pick .bar { background: var(--c); }
+.tmap { margin-top: 1rem; } .tmap li { display: grid; grid-template-columns: 12px 1fr auto; gap: .7rem; align-items: start; padding: .6rem 0; border-bottom: 1px solid var(--line); }
+.tmap i { width: 10px; height: 10px; border-radius: 50%; margin-top: .4rem; background: var(--muted); opacity: .6; } .tmap .s-ready i { background: var(--good); opacity: 1; } .tmap .s-error i { background: var(--bad); opacity: 1; box-shadow: 0 0 0 4px color-mix(in srgb, var(--bad) 22%, transparent); }
+.tmap b { font-weight: 550; display: block; } .tmap .s-ready b { color: var(--muted); } .tmap .act { font-size: .76rem; padding: .3rem .65rem; border-radius: 99px; background: var(--panel); border: 1px solid var(--line); color: var(--text); }
+.mockrow { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; font-size: .9rem; } .mockrow b { font: 650 1.2rem var(--display); margin-right: .2rem; }
+.mockrow .act, #inbox .pick .act.start { background: var(--lamp); color: #2a1e0c; border-color: transparent; font-weight: 600; border-radius: 12px; padding: .5rem .9rem; font-size: .85rem; }

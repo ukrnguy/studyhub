@@ -1,5 +1,5 @@
 // Everything the screen does that is not sign-in or the database: footage, sky and weather, tabs, motion.
-import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml } from './render.js';
+import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml } from './render.js';
 import { scene, phaseOf } from './scene.js';
 
 const $ = (id) => document.getElementById(id);
@@ -37,6 +37,7 @@ export function mount(state, hooks) {
   let bannerNote = '';
   let lastPhase = '';
   let lastNotes = '';
+  let panel = 'notes';
   const film = $('film');
 
   // ---------- sky: real sunrise and sunset when the weather service answers, the clock otherwise ----------
@@ -177,8 +178,9 @@ export function mount(state, hooks) {
     if (wake) { wake.release().catch(() => {}); wake = null; }
     document.body.classList.remove('focus'); setTimeout(() => { $('focus').hidden = true; }, 500);
     if (!f) return;
-    const m = Math.min(180, Math.round((Date.now() - f.start) / 60000));
-    if (m >= 1) hooks.logFocus({ s: f.start, m, p: f.planned || 0, c: f.course || '', t: String(f.title || '').slice(0, 60), f: finished ? 1 : 0 }, finished ? f.id : null);
+    // Every run is saved, rounded up to the minute, so even a short one counts and Finished always marks the block done.
+    const m = Math.min(300, Math.max(1, Math.ceil((Date.now() - f.start) / 60000)));
+    hooks.logFocus({ s: f.start, m, p: f.planned || 0, c: f.course || '', t: String(f.title || '').slice(0, 60), f: finished ? 1 : 0 }, finished ? f.id : null);
     if (finished && navigator.vibrate) navigator.vibrate(14);
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && store.get('focus') && navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { wake = w; }).catch(() => {}); });
@@ -193,7 +195,9 @@ export function mount(state, hooks) {
   document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => go(b.dataset.tab)));
   $('app').addEventListener('click', (e) => {
     const t = e.target;
-    if (t.closest('#bell')) { store.set('inboxSeen', Date.now()); $('inbox').hidden = false; document.body.classList.add('inbox'); return render(); }
+    const openPanel = (mode) => { panel = mode; lastNotes = ''; $('inbox').hidden = false; $('inbox').scrollTop = 0; document.body.classList.add('inbox'); render(); };
+    if (t.closest('#bell')) { store.set('inboxSeen', Date.now()); return openPanel('notes'); }
+    if (t.closest('[data-open="finals"]')) return openPanel('finals');
     if (t.closest('#inbox-close')) { document.body.classList.remove('inbox'); setTimeout(() => { if (!document.body.classList.contains('inbox')) $('inbox').hidden = true; }, 400); return; }
     if (t.closest('#clip')) return peek(true);
     if (t.closest('#peek-close')) return peek(false);
@@ -208,6 +212,7 @@ export function mount(state, hooks) {
     if (t.closest('#focus-stop')) return endFocus(false);
     const b = t.closest('button.act');
     if (!b) return;
+    if (b.dataset.act === 'focus') document.body.classList.remove('inbox');
     if (b.dataset.act === 'focus') return startFocus({ id: b.dataset.id, title: b.dataset.title, course: b.dataset.course, planned: Number(b.dataset.min) || 25, start: Date.now() });
     if (b.dataset.act !== 'done' || calm) return hooks.act(b);
     // Finishing something: a tick and a short buzz, then it is saved and the row settles as done.
@@ -241,8 +246,8 @@ export function mount(state, hooks) {
       : `<h2 class="tabname">${TABS[state.tab]}</h2>` + renderTab(state.tab, state);
     if (state.denied) $('hero-body').innerHTML = '<h1 class="lede">Wrong account.</h1>';
     $('synced').textContent = 'Synced ' + lastSync(state.tab, state);
-    const nh = noticesHtml(state);
-    if (nh !== lastNotes) { lastNotes = nh; $('inbox-list').innerHTML = nh; }
+    const nh = panel === 'finals' ? finalsHtml(state) : noticesHtml(state);
+    if (nh !== lastNotes) { lastNotes = nh; $('inbox-list').innerHTML = nh; $('inbox-title').textContent = panel === 'finals' ? 'Finals' : 'Notifications'; }
     const newest = (notices(state)[0] || {}).at || 0;
     $('bell').querySelector('i').hidden = !(newest > Number(store.get('inboxSeen') || 0));
     const status = state.data.status;

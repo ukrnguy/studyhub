@@ -93,9 +93,36 @@ export function noticesHtml(state) {
   if (!list.length) return '<p class="empty">Nothing yet.<br>Alerts and agent reports will collect here.</p>';
   const label = { grade: 'Grade', morning: 'Plan', due: 'Due', agent: 'Agent', err: 'Problem', test: 'Test' };
   return list.map((n) => {
-    const ask = `StudyHub notification from ${when(new Date(n.at).toISOString())}: ${n.title}.\n${n.detail}\n\nAnalyse what this means for my grades and my week, and tell me the one thing to do next. Do not solve or draft any graded work.`.slice(0, 1500);
-    return `<details class="note k-${esc(n.kind)}"><summary><span class="tag">${label[n.kind] || 'Note'}</span><b>${esc(n.title)}</b><span class="sub">${esc(when(new Date(n.at).toISOString()))}${n.body ? ` · ${esc(n.body)}` : ''}</span></summary>
-      <p class="pre">${esc(n.detail)}</p><a class="ask" href="https://claude.ai/new?q=${encodeURIComponent(ask)}" target="_blank" rel="noopener">Ask Claude to analyse this</a></details>`;
+    return `<details class="note k-${esc(n.kind)}"><summary><span class="tag">${label[n.kind] || 'Note'}</span><b>${esc(n.title)}</b><span class="sub">${esc(when(new Date(n.at).toISOString()))}${n.body ? ` · ${esc(n.body)}` : ''}</span><span class="more"></span></summary>
+      <p class="pre">${esc(n.detail)}</p></details>`;
+  }).join('');
+}
+
+// Finals mode: for each exam, how many topics are ready, the pace needed, the one topic to do next, and the full map.
+export function finalsHtml(state) {
+  const w = state.data.week, now = state.now || Date.now();
+  const todayKey = new Date(now - 6 * 3600e3).toISOString().slice(0, 10);
+  const list = ((w && w.finals) || []).map((f) => ({ ...f, left: Math.round((Date.parse(f.date + 'T00:00:00Z') - Date.parse(todayKey + 'T00:00:00Z')) / 86400e3) })).filter((f) => f.left >= 0);
+  if (!list.length) return '<p class="empty">No finals ahead.</p>';
+  const done = agentDone(state);
+  const mock = (state.controls || {}).mock || {};
+  return list.map((f) => {
+    const map = (f.map || []).map((m) => (done.reviewed[m.id] > 0 ? { ...m, state: 'ready', err: '' } : m));
+    const ready = map.filter((m) => m.state === 'ready').length, todo = map.length - ready;
+    const next = map.find((m) => m.id === f.next && m.state !== 'ready') || map.find((m) => m.state === 'error') || map.find((m) => m.state === 'never');
+    const every = todo ? Math.max(1, Math.floor(Math.max(1, f.left - 2) / todo)) : 0;
+    const pace = !map.length ? 'No topics listed yet. They appear after the next Canvas scan.' : !todo ? 'Every topic has been reviewed. Move to timed past exams.' : f.left - 2 < todo ? `${todo} topic${todo === 1 ? '' : 's'} to go in ${f.left} days. That is more than one a day: start now.` : `${todo} topic${todo === 1 ? '' : 's'} to go: one every ${every} day${every === 1 ? '' : 's'} leaves the last two days for past exams.`;
+    const n = (mock[f.code] || []).length;
+    const item = (m) => ({ id: m.id, title: `Review: ${f.code} · ${m.t}` });
+    return `<section class="exam" style="--c:${COLORS[f.code] || '#f0b45a'}">
+      <div class="chead"><h2>${esc(f.code)}</h2><div class="cnum">${f.left}<small>${f.left === 1 ? 'day' : 'days'}</small></div></div>
+      <p class="muted">${esc(f.date)} at ${esc(f.start)}, ${esc(f.hours)} h, ${esc(f.place)}</p>
+      <div class="rbar"><span style="width:${map.length ? Math.round((ready / map.length) * 100) : 0}%"></span></div>
+      <p class="rline"><b>${ready} of ${map.length}</b> topics ready. ${esc(pace)}</p>
+      ${next ? `<div class="pick"><span class="bar"></span><span class="nb"><span class="k">${next.state === 'error' ? 'Do next: it has an open error' : 'Do next: never reviewed'}</span><b>${esc(next.t)}</b>${next.err ? `<span class="sub">${esc(next.err)}</span>` : ''}</span>${startBtn(item(next), 40, 'Start')}</div>` : ''}
+      <ul class="tmap">${map.map((m) => `<li class="s-${m.state}"><i></i><span><b>${esc(m.t)}</b><span class="sub">${m.state === 'error' ? esc(m.err) : m.state === 'ready' ? 'Reviewed' : `Never reviewed${m.taught ? `, taught ${esc(m.taught)}` : ''}`}</span></span>${m.state === 'ready' ? '' : btn('done', m.id, 'Reviewed')}</li>`).join('')}</ul>
+      <div class="mockrow"><span><b>${n}</b> timed past exam${n === 1 ? '' : 's'} done</span>${btn('mock', f.code, 'Log one')}</div>
+    </section>`;
   }).join('');
 }
 
@@ -201,7 +228,7 @@ const views = {
       const day = (f, long) => new Date(f.date + 'T12:00:00Z').toLocaleDateString('en-CA', long ? { month: 'short', day: 'numeric', timeZone: 'UTC' } : { day: 'numeric', timeZone: 'UTC' });
       html += `<section class="sec"><div class="head"><h3>Finals</h3><span>First in ${esc(first)} days</span></div>
         <div class="timeline">${w.finals.map((f, i) => `<i style="left:${pos(f)}%;--c:${COLORS[f.code] || '#a89a88'}"></i><span style="left:${pos(f)}%">${esc(day(f, i === 0))}</span>`).join('')}</div>
-        <p class="muted">${w.finals.map((f) => f.topics ? `${esc(f.code)}: ${esc(f.never)} of ${esc(f.topics)} topics not reviewed` : '').filter(Boolean).slice(0, 2).join('. ')}</p></section>`;
+        <p class="muted">${w.finals.map((f) => f.topics ? `${esc(f.code)}: ${esc(f.never)} of ${esc(f.topics)} topics not reviewed` : '').filter(Boolean).slice(0, 2).join('. ')}</p><button class="act" data-open="finals">Open finals mode</button></section>`;
     }
 
     const s = visibleSuggestions(state)[0];

@@ -119,6 +119,7 @@ async function act(b) {
     else if (b.dataset.act === 'done') await setDoc(ref, { doneTasks: arrayUnion(id) }, { merge: true });
     if (b.dataset.act === 'done') await setDoc(ref, { doneAt: { [id]: Date.now() } }, { merge: true });
     if (b.dataset.act === 'rest') await setDoc(ref, { rest: { [id]: !b.dataset.on } }, { merge: true });
+    if (b.dataset.act === 'mock') { await setDoc(ref, { mock: { [id]: arrayUnion(Date.now()) } }, { merge: true }); b.disabled = false; banner('Logged one timed past exam for ' + id + '.'); }
     if (b.dataset.act === 'snooze') await setDoc(ref, { snoozed: { [id]: Date.now() + 7 * 86400e3 } }, { merge: true });
   } catch (err) {
     b.disabled = false;
@@ -134,6 +135,7 @@ async function logFocus(entry, doneId) {
     if (doneId && doneId.startsWith('rv-')) await setDoc(ref, { reviewed: { [doneId]: Date.now() } }, { merge: true });
     else if (doneId) await setDoc(ref, { doneTasks: arrayUnion(doneId) }, { merge: true });
     if (doneId) await setDoc(ref, { doneAt: { [doneId]: Date.now() } }, { merge: true });
+    banner(`Saved: ${entry.m} min on ${entry.t}${doneId ? ', marked done' : ''}.`);
   } catch (err) { banner('Could not save: ' + (err.code || 'error')); }
 }
 

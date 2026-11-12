@@ -91,6 +91,7 @@ async function syncCanvas(manual) {
   }));
   console.log(`announcements: ${Object.values(mentions).reduce((n, m) => n + m.length, 0)} sentences mentioning a class average`);
   const gpa = termGpa(courses, cfg);
+  const before = ((await db.doc('hub/grades').get()).data() || {}).courses || [];
   await db.doc('hub/grades').set({
     updatedAt: stamp, target: cfg.target, targets: cfg.targets, winter: JSON.parse(fs.readFileSync('config/winter2027.json', 'utf8')).courses, termGpa: gpa.gpa, gpaNote: gpa.note, scaleNote: cfg.scaleNote, courses,
   });
@@ -101,14 +102,22 @@ async function syncCanvas(manual) {
   if (Array.isArray(prev.graded)) {
     const fresh = gradedNow.filter((g) => !prev.graded.includes(g.key));
     if (fresh.length) {
-      const lines = fresh.map((f) => `${f.label}: ${f.score}${f.points > 0 ? ` of ${f.points} (${Math.round((f.score / f.points) * 1000) / 10}%)` : ''}`);
+      const lines = ['What was posted'];
+      for (const f of fresh) lines.push(`  ${f.label}: ${f.score}${f.points > 0 ? ` of ${f.points} (${Math.round((f.score / f.points) * 1000) / 10}%)` : ''}`);
       for (const code of [...new Set(fresh.map((f) => f.code))]) {
         const c = courses.find((x) => x.code === code);
         if (!c || c.current == null) continue;
-        lines.push('', `${code} is now ${c.current}%${c.letter ? ` (${c.curved ? 'about ' : ''}${c.letter.grade})` : ''}.`);
-        if (Array.isArray(c.needed) && c.needed.length) lines.push(`Needed on ${c.neededOn}: ${c.needed.map((n) => `${n.grade} ${n.final}`).join(', ')}.`);
+        const was = (before.find((x) => x.code === code) || {}).current;
+        const mine = fresh.filter((f) => f.code === code && f.points > 0).map((f) => (f.score / f.points) * 100);
+        const usual = (c.marks || []).length > mine.length ? c.marks.slice(0, -mine.length).reduce((t, m) => t + m.p, 0) / (c.marks.length - mine.length) : null;
+        lines.push('', `What it means for ${code}`);
+        lines.push(`  Course mark: ${typeof was === 'number' && was !== c.current ? `${was}% to ${c.current}%` : `${c.current}%, unchanged`}${c.letter ? ` (${c.curved ? 'about ' : ''}${c.letter.grade})` : ''}.`);
+        if (usual != null && mine.length) lines.push(`  Against your usual: ${Math.round(Math.min(...mine))}% here, ${Math.round(usual)}% average on your earlier marks in this course.`);
+        if (Array.isArray(c.needed) && c.needed.length) lines.push(`  Needed on ${c.neededOn}: ${c.needed.map((n) => `${n.grade} ${n.final}`).join(', ')}.`);
+        const low = mine.length && Math.min(...mine) < 70;
+        lines.push('', 'Next step', low ? '  Below 70%. Read the marker feedback on Canvas today and mark the topic it tested as an error in a Claude study session.' : (usual != null && mine.length && Math.min(...mine) < usual - 8 ? '  Lower than your usual in this course. Check the feedback for what was lost.' : '  Nothing to fix. No action needed.'));
       }
-      if (typeof gpa.gpa === 'number') lines.push('', `Projected term GPA ${gpa.gpa.toFixed(2)} against a target of ${cfg.target}.`);
+      if (typeof gpa.gpa === 'number') lines.push('', `Projected term GPA ${gpa.gpa.toFixed(2)}, target ${cfg.target}.`);
       alerts.push({ tag: 'grade', title: fresh.length === 1 ? 'New grade posted' : `${fresh.length} new grades posted`, body: fresh.slice(0, 4).map((f) => f.label).join(', '), detail: lines.join('\n') });
     }
   }
