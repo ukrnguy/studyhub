@@ -80,7 +80,7 @@ export function mount(state, hooks) {
   }
 
   // ---------- footage ----------
-  const pool = () => { const ph = document.documentElement.dataset.phase; const dark = clips.filter((c) => c.night); return (ph === 'night' && dark.length ? dark : clips.filter((c) => !c.nightOnly)); };
+  const pool = () => clips;
   function pickClip(advance) {
     const list = pool();
     if (!list.length) return;
@@ -91,9 +91,10 @@ export function mount(state, hooks) {
     const stage = $('stage');
     stage.classList.add('swap');
     setTimeout(() => {
-      film.poster = `/media/${c.id}.jpg`;
+      const wide = !!c.wide && innerWidth >= 900 && innerWidth > innerHeight;
+      film.poster = `/media/${c.id}${wide ? '-wide' : ''}.jpg`;
       film.style.objectPosition = c.pos || '50% 50%';
-      if (calm || saver) film.removeAttribute('src'); else { film.src = `/media/${c.id}${c.hd && innerWidth >= 900 ? '-hd' : ''}.mp4`; film.play().catch(() => {}); }
+      if (calm || saver) film.removeAttribute('src'); else { film.src = `/media/${c.id}${wide ? '-wide' : ''}.mp4`; film.play().catch(() => {}); }
       stage.classList.add('has-film');
       stage.classList.remove('swap');
     }, advance ? 380 : 0);
@@ -107,6 +108,10 @@ export function mount(state, hooks) {
     $('credit').textContent = `Footage: ${c.title}. ${c.credit}, ${c.lic}.`;
     $('intro-clip').textContent = `${c.title}. ${c.where}.`;
   }
+  // A clip that fails to load is skipped instead of leaving the screen empty.
+  let failed = 0;
+  film.addEventListener('error', () => { if (film.getAttribute('src') && failed++ < 3) { film.dataset.id = ''; pickClip(true); } });
+  film.addEventListener('playing', () => { failed = 0; });
   fetch('/media/clips.json').then((r) => r.json()).then((j) => { clips = j.clips || []; pickClip(false); }).catch(() => {});
   if (!store.get('clipDay') || store.get('clipDay') !== new Date().toDateString()) { clipAt += 1; store.set('clip', clipAt); store.set('clipDay', new Date().toDateString()); }
   // Stop decoding video when it cannot be seen.

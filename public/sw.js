@@ -1,5 +1,5 @@
 // App-shell cache. Data itself is cached by Firestore's offline persistence.
-const CACHE = 'studyhub-shell-v20';
+const CACHE = 'studyhub-shell-v21';
 const SHELL = ['/', '/index.html', '/app.js', '/render.js', '/scene.js', '/ui.js', '/media/clips.json', '/styles.css', '/manifest.webmanifest', '/icons/app-192.png', '/fonts/bricolage.woff2', '/fonts/instrument.woff2'];
 
 self.addEventListener('install', (e) => {
@@ -22,6 +22,7 @@ self.addEventListener('fetch', (e) => {
   const sdk = url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/');
   if (!sameOrigin && !sdk) return;            // auth + database traffic goes straight to the network
   if (url.pathname.startsWith('/__/')) return; // Firebase reserved paths
+  if (url.pathname.endsWith('.mp4')) return;   // video: the browser streams and caches it itself
 
   if (sdk) {                                   // versioned files: cache first
     e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {

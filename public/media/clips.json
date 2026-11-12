@@ -8,7 +8,7 @@
    "credit": "U.S. Navy",
    "lic": "Public domain",
    "page": "https://commons.wikimedia.org/wiki/File:Blue_Angels_Perform_During_San_Francisco_Fleet_Week_(24097344528).webm",
-   "hd": true
+   "wide": true
   },
   {
    "id": "artemis",
@@ -18,7 +18,7 @@
    "credit": "NASA",
    "lic": "Public domain",
    "page": "https://images.nasa.gov/details/KSC-20260401-MH-JMB01-0001-Artemis_II_Launch_UAS_4K-M19183",
-   "hd": true
+   "wide": true
   },
   {
    "id": "cockpit",
@@ -28,7 +28,7 @@
    "credit": "U.S. Navy",
    "lic": "Public domain",
    "page": "https://commons.wikimedia.org/wiki/File:Blue_Angels_Salute_to_USS_Harry_S._Truman_Strike_Group_-_Ready_Carrier.webm",
-   "hd": true
+   "wide": true
   },
   {
    "id": "pad39b",
@@ -39,7 +39,7 @@
    "night": true,
    "lic": "Public domain",
    "page": "https://images.nasa.gov/details/SLS_KSC_01282026_ART II at Pad sunset timelapse",
-   "hd": true
+   "wide": true
   },
   {
    "id": "bombers",
@@ -50,7 +50,7 @@
    "night": true,
    "lic": "Public domain",
    "page": "https://commons.wikimedia.org/wiki/File:Super_Bowl_LV_Flyover_(782884).webm",
-   "hd": true
+   "wide": true
   },
   {
    "id": "bridge",
@@ -61,7 +61,7 @@
    "night": true,
    "lic": "CC BY 3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Aerial_views_of_Williamsburg_Bridge_and_Downtown_New_York_City_USA_at_twilight.webm",
-   "hd": true
+   "wide": true
   },
   {
    "id": "crane",
@@ -71,7 +71,7 @@
    "credit": "-stk",
    "lic": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:2026-02-27_demolition_Wallstra%C3%9Fenbr%C3%BCcke_aerial_video_02.webm",
-   "hd": true
+   "wide": true
   },
   {
    "id": "earthworks",
@@ -81,7 +81,7 @@
    "credit": "bellergy",
    "lic": "CC0",
    "page": "https://commons.wikimedia.org/wiki/File:Miejscu-pracy-koparka-budowlanych-3741.webm",
-   "hd": true
+   "wide": true
   },
   {
    "id": "falconheavy",
@@ -91,7 +91,7 @@
    "credit": "NASA, Charles A. Babir",
    "lic": "Public domain",
    "page": "https://commons.wikimedia.org/wiki/File:Falcon_Heavy_test_flight.webm",
-   "hd": true
+   "wide": true
   },
   {
    "id": "mars",
@@ -102,7 +102,7 @@
    "night": true,
    "lic": "Public domain",
    "page": "https://images.nasa.gov/details/JPL-20210222-M2020f-0001-Perseverance Rover’s Descent and Touchdown on Mars",
-   "hd": true
+   "wide": false
   },
   {
    "id": "rs25",
@@ -112,7 +112,7 @@
    "credit": "NASA",
    "lic": "Public domain",
    "page": "https://images.nasa.gov/details/SSC_2025-11-12_RS-25_Engine_Test",
-   "hd": true
+   "wide": true
   },
   {
    "id": "shinkansen",
@@ -122,7 +122,7 @@
    "credit": "鉄撮ゲリラ映団",
    "lic": "CC BY 3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Nishi-Kyushu_Shinkansen_N700S-8000_set_Y3_Kamome_at_Isahaya_Station_2022-10-23.webm",
-   "hd": true
+   "wide": true
   },
   {
    "id": "turbines",
@@ -132,7 +132,7 @@
    "credit": "SE FPV",
    "lic": "CC BY 3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Wind_turbines_in_the_snow_as_viewed_from_FPV_drone.webm",
-   "hd": true
+   "wide": true
   },
   {
    "id": "x59",
@@ -142,7 +142,7 @@
    "credit": "NASA",
    "lic": "Public domain",
    "page": "https://images.nasa.gov/details/AFRC-2025-14544-X-59_First_Flight_4K_MEDIA_BROLL_v4_10-28-25YT",
-   "hd": true
+   "wide": true
   }
  ]
 }
