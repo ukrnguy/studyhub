@@ -431,4 +431,6 @@ body.focus .sheet { transform: translateY(110vh); } body.focus nav { transform: 
 body.focus #hero-body, body.focus .clip, body.focus .topline { opacity: 0; pointer-events: none; }
 body.focus #stage > #film { height: 100%; -webkit-mask-image: none; mask-image: none; }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) { #focus { padding: 3rem max(2.2rem, calc(50vw - 560px)); } #focus .peek-actions { max-width: 460px; } }
-[data-tab="home"] nav { --text: #f4ecdf; --muted: #b9ab98; --lamp: #f0b45a; --line: rgba(255, 244, 225, .16); background: rgba(24, 20, 16, .66); border-color: rgba(255, 244, 225, .14); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+:root[data-theme] body[data-tab="home"] nav { --text: #f4ecdf; --muted: #b9ab98; --lamp: #f0b45a; --line: rgba(255, 244, 225, .16); background: rgba(24, 20, 16, .66); border-color: rgba(255, 244, 225, .14); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+.days7 .rest em { font-size: .62rem; } .days7 .rest::before { background: repeating-linear-gradient(135deg, var(--panel) 0 5px, transparent 5px 10px); }
+.sec .act[data-act="rest"] { margin-top: .7rem; }

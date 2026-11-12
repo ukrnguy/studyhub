@@ -214,8 +214,23 @@ async function writeWeek(tasks, topics) {
   ];
   const grades = (await db.doc('hub/grades').get()).data() || { courses: [] };
   const patterns = (await db.doc('hub/patterns').get()).data() || {};
-  const week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: controls.reviewed || {} });
-  await db.doc('hub/week').set({ updatedAt: stamp, ...week });
+  // Pace: each finished timer run nudges that course's padding toward measured minutes / planned minutes.
+  const pace = { ...(prev.pace || {}) };
+  let paceSeen = prev.paceSeen || 0;
+  for (const e of (Array.isArray(controls.focusLog) ? controls.focusLog : []).filter((x) => x && x.f && x.p > 0 && x.c && x.s > (prev.paceSeen || 0)).sort((x, y) => x.s - y.s)) {
+    const r = Math.min(2.5, Math.max(0.4, e.m / e.p));
+    pace[e.c] = Math.round(Math.min(2, Math.max(0.8, (pace[e.c] || 1.25) * (1 + 0.3 * (r - 1)))) * 100) / 100;
+    paceSeen = Math.max(paceSeen, e.s);
+  }
+  nextState.pace = pace; nextState.paceSeen = paceSeen;
+  const week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: controls.reviewed || {}, pace });
+  // How many blocks each day was given, so the app can tell a rest day from a skipped one.
+  const planned = { ...(prev.planned || {}) };
+  const todayKey = week.days && week.days[0] ? week.days[0].key : null;
+  if (todayKey) planned[todayKey] = Math.max(planned[todayKey] || 0, week.days[0].items.filter((i) => i.kind === 'block' || i.kind === 'review').length);
+  for (const k of Object.keys(planned).sort().slice(0, -60)) delete planned[k];
+  nextState.planned = planned;
+  await db.doc('hub/week').set({ updatedAt: stamp, ...week, pace, plannedByDay: planned });
   const items = buildSuggestions({ grades, patterns, week, sources: suggestionSources });
   await db.doc('hub/suggestions').set({ updatedAt: stamp, items });
 

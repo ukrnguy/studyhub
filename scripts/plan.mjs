@@ -56,7 +56,7 @@ export function estimateMinutes(title) {
 
 export const topicKey = (code, topic) => 'rv-' + `${code}-${topic}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [], reviewed = {} }) {
+export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [], reviewed = {}, pace = {} }) {
   const HORIZON = 12;
   const days = [];
   for (let i = 0; i < HORIZON; i++) {
@@ -122,7 +122,9 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     const dueDow = days[dueIdx].dow;
     const weekend = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(dueDow) ? candidates.filter((d) => d.dow === 'Sat' || d.dow === 'Sun') : [];
     // Padded estimate, split into parts of at most 90 minutes.
-    const total = Math.ceil((estimateMinutes(t.title) * PAD) / 15) * 15;
+    // The padding per course is learned from his own timer: measured minutes against planned minutes.
+    const code = (String(t.title).match(/\b(ENGG|PHYS|CHEM|MATH|ENCMP|EN PH|ENGL) ?\d{3}\b/) || [])[0];
+    const total = Math.ceil((estimateMinutes(t.title) * (pace[code] || PAD)) / 15) * 15;
     const parts = Math.ceil(total / MAX_BLOCK);
     const dur = Math.ceil(total / parts / 15) * 15;
     const urgent = dueIdx <= 2;

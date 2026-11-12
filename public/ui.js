@@ -177,7 +177,7 @@ export function mount(state, hooks) {
     document.body.classList.remove('focus'); setTimeout(() => { $('focus').hidden = true; }, 500);
     if (!f) return;
     const m = Math.min(180, Math.round((Date.now() - f.start) / 60000));
-    if (m >= 1) hooks.logFocus({ s: f.start, m, c: f.course || '', t: String(f.title || '').slice(0, 60), f: finished ? 1 : 0 }, finished ? f.id : null);
+    if (m >= 1) hooks.logFocus({ s: f.start, m, p: f.planned || 0, c: f.course || '', t: String(f.title || '').slice(0, 60), f: finished ? 1 : 0 }, finished ? f.id : null);
     if (finished && navigator.vibrate) navigator.vibrate(14);
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && store.get('focus') && navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { wake = w; }).catch(() => {}); });

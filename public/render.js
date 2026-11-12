@@ -27,19 +27,25 @@ function line(i, done) {
 const minsOf = (i) => (i.at && i.end ? Math.max(10, Math.round((i.end - i.at) / 60000)) : 30);
 const startBtn = (i, min, label = 'Start timer') => `<button class="act start" data-act="focus" data-id="${esc(i.id)}" data-min="${min || minsOf(i)}" data-title="${esc(i.title)}" data-course="${esc(courseOf(i.title) || '')}">${label}</button>`;
 
-// Verified study time: only focus-timer minutes count. A day counts at 25 minutes; one missed day does not break a streak, two do.
+// Streak: a day counts when at least one planned block was finished, however long it took. A rest day (marked by him, or a
+// day the plan gave no blocks) keeps the streak. A day with blocks and nothing finished ends it.
 export function focusStats(state, now) {
-  const log = ((state.controls || {}).focusLog || []).filter((e) => e && e.s && e.m > 0);
+  const c = state.controls || {};
+  const log = (c.focusLog || []).filter((e) => e && e.s && e.m > 0);
   const key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
-  const byDay = {};
-  for (const e of log) byDay[key(e.s)] = (byDay[key(e.s)] || 0) + e.m;
-  const days = Array.from({ length: 7 }, (_, n) => { const ms = now - (6 - n) * 86400e3; return { k: key(ms), min: byDay[key(ms)] || 0, label: new Date(ms - 6 * 3600e3).toLocaleDateString('en-CA', { timeZone: 'UTC', weekday: 'narrow' }) }; });
-  let streak = 0, miss = 0;
+  const minBy = {}, doneBy = {};
+  for (const e of log) { minBy[key(e.s)] = (minBy[key(e.s)] || 0) + e.m; if (e.f) doneBy[key(e.s)] = (doneBy[key(e.s)] || 0) + 1; }
+  for (const ms of [...Object.values(c.doneAt || {}), ...Object.values(c.reviewed || {})]) if (ms > 0) doneBy[key(ms)] = (doneBy[key(ms)] || 0) + 1;
+  const planned = (state.data.week && state.data.week.plannedByDay) || {};
+  const isRest = (k) => !!(c.rest || {})[k] || planned[k] === 0;
+  const today = key(now);
+  const days = Array.from({ length: 7 }, (_, n) => { const ms = now - (6 - n) * 86400e3, k = key(ms); return { k, min: minBy[k] || 0, done: doneBy[k] || 0, rest: isRest(k) && !doneBy[k], label: new Date(ms - 6 * 3600e3).toLocaleDateString('en-CA', { timeZone: 'UTC', weekday: 'narrow' }) }; });
+  let streak = 0;
   for (let n = 0; n < 400; n++) {
-    const ok = (byDay[key(now - n * 86400e3)] || 0) >= 25;
-    if (ok) { streak += 1; miss = 0; } else if (n === 0) continue; else if (++miss >= 2) break;
+    const k = key(now - n * 86400e3);
+    if (doneBy[k]) streak += 1; else if (isRest(k) || n === 0) continue; else break;
   }
-  return { days, streak, weekMin: days.reduce((t, d) => t + d.min, 0), sessions: log.filter((e) => e.s > now - 7 * 86400e3).length };
+  return { days, streak, today, restToday: !!(c.rest || {})[today], weekMin: days.reduce((t, d) => t + d.min, 0), pace: (state.data.week && state.data.week.pace) || {} };
 }
 
 // "I have N minutes": the one thing to do now. First unfinished planned item that fits, otherwise the start of the next block.
@@ -190,10 +196,12 @@ const views = {
     const fs = focusStats(state, now);
     const top = Math.max(60, ...fs.days.map((d) => d.min));
     const hours = Math.round(fs.weekMin / 6) / 10;
-    html += `<section class="sec"><div class="head"><h3>Focus</h3><span>Counted from the timer only</span></div>
+    html += `<section class="sec"><div class="head"><h3>Streak and focus</h3><span>Last 7 days</span></div>
       <div class="stats3"><div><b data-count="${fs.streak}">${fs.streak}</b><span>day streak</span></div><div><b data-count="${hours}">${hours}</b><span>hours, last 7 days</span></div><div><b data-count="${finished}">${finished}</b><span>finished</span></div></div>
-      <div class="days7">${fs.days.map((d, n) => `<span class="${d.min >= 25 ? 'hit' : ''}${n === 6 ? ' now' : ''}"><i style="height:${Math.round((d.min / top) * 100)}%"></i><em>${esc(d.label)}</em></span>`).join('')}</div>
-      <p class="muted">A day counts at 25 minutes on the timer. One missed day keeps the streak, two end it.</p>
+      <div class="days7">${fs.days.map((d, n) => `<span class="${d.done ? 'hit' : d.rest ? 'rest' : ''}${n === 6 ? ' now' : ''}"><i style="height:${d.rest ? 0 : Math.max(d.done ? 12 : 0, Math.round((d.min / top) * 100))}%"></i><em>${d.rest ? 'rest' : esc(d.label)}</em></span>`).join('')}</div>
+      <p class="muted">A day counts when you finish at least one planned block. A rest day keeps the streak. A day with blocks and none finished resets it to zero. Bars show timer minutes.</p>
+      <p class="muted">Timer: press Start whenever you work on a planned block, then Finished. The app saves how long it really took and plans that course with your real pace.${Object.keys(fs.pace).length ? ` Learned so far: ${Object.entries(fs.pace).map(([k, v]) => `${esc(k)} ×${esc(v)}`).join(', ')}.` : ''}</p>
+      <button class="act" data-act="rest" data-id="${fs.today}" data-on="${fs.restToday ? '1' : ''}">${fs.restToday ? 'Undo rest day' : 'Make today a rest day'}</button>
       ${a && Array.isArray(a.agents) ? `<div class="pills">${a.agents.map((x) => `<span class="pill ${x.paused ? 'off' : x.status === 'ok' ? 'ok' : 'err'}">${esc(x.name.replace(/^(Daily|Weekly Sunday) /, ''))}</span>`).join('')}</div>` : ''}</section>`;
     if (state.canAlert) html += `<button class="primary wide" id="alerts">Turn on alerts</button>`;
     return html;

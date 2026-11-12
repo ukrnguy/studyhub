@@ -117,6 +117,8 @@ async function act(b) {
     if (b.dataset.act === 'pause') await setDoc(ref, { agents: { [id]: { paused: !b.dataset.paused } } }, { merge: true });
     if (b.dataset.act === 'done' && id.startsWith('rv-')) await setDoc(ref, { reviewed: { [id]: Date.now() } }, { merge: true });
     else if (b.dataset.act === 'done') await setDoc(ref, { doneTasks: arrayUnion(id) }, { merge: true });
+    if (b.dataset.act === 'done') await setDoc(ref, { doneAt: { [id]: Date.now() } }, { merge: true });
+    if (b.dataset.act === 'rest') await setDoc(ref, { rest: { [id]: !b.dataset.on } }, { merge: true });
     if (b.dataset.act === 'snooze') await setDoc(ref, { snoozed: { [id]: Date.now() + 7 * 86400e3 } }, { merge: true });
   } catch (err) {
     b.disabled = false;
@@ -131,6 +133,7 @@ async function logFocus(entry, doneId) {
     await setDoc(ref, { focusLog: arrayUnion(entry) }, { merge: true });
     if (doneId && doneId.startsWith('rv-')) await setDoc(ref, { reviewed: { [doneId]: Date.now() } }, { merge: true });
     else if (doneId) await setDoc(ref, { doneTasks: arrayUnion(doneId) }, { merge: true });
+    if (doneId) await setDoc(ref, { doneAt: { [doneId]: Date.now() } }, { merge: true });
   } catch (err) { banner('Could not save: ' + (err.code || 'error')); }
 }
 
