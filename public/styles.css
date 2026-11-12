@@ -476,3 +476,5 @@ body.inbox { overflow: hidden; } body.inbox #inbox { opacity: 1; transform: none
 .what .wc { font-weight: 600; } .what .wr { text-align: right; font-family: var(--display); font-weight: 600; }
 .what input[type=range] { width: 100%; accent-color: var(--c); height: 28px; }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) { [data-tab="grades"] main > .pay { grid-column: 1 / -1; max-width: 760px; } }
+.act.claude { display: inline-block; margin: .45rem 0 0 .4rem; padding: .28rem .7rem; font-size: .78rem; border-radius: 99px; text-decoration: none; color: var(--text); border: 1px solid var(--line); background: var(--panel); }
+.note.k-claude .tag { color: var(--lamp); }

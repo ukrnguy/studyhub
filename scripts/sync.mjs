@@ -6,7 +6,7 @@ import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 import { JWT } from 'google-auth-library';
-import { buildWeek, buildSuggestions, dayKey, localHour } from './plan.mjs';
+import { buildWeek, buildSuggestions, dayKey, localHour, topicKey } from './plan.mjs';
 import IcalExpander from 'ical-expander';
 import cronParser from 'cron-parser';
 import { computeCourse, termGpa, submissionPatterns } from './grades.mjs';
@@ -167,9 +167,17 @@ async function syncTodoist(controls) {
     await td(`/tasks/${feed.id}`, { method: 'POST', body: JSON.stringify({ description }) });
   }
   const runs = {};
+  const sessions = [];
   if (feed) {
     for (const c of await tdAll(`/comments?task_id=${feed.id}`)) {
       const [head, ...rest] = String(c.content || '').split('\n');
+      // Claude study sessions: "SESSION|<ISO time>|<COURSE>|<TOPIC>|<minutes>|<unaided yes/no>", then the error or "-".
+      const sm = head.match(/^SESSION\|([^|]+)\|([^|]+)\|([^|]+)\|\s*(\d+)\s*\|\s*(yes|no)/i);
+      if (sm && !isNaN(new Date(sm[1]))) {
+        const err = rest.join(' ').trim();
+        sessions.push({ at: new Date(sm[1]).getTime(), course: sm[2].trim().toUpperCase(), topic: sm[3].trim().slice(0, 80), min: Number(sm[4]), unaided: /yes/i.test(sm[5]), err: err === '-' ? '' : err.slice(0, 200) });
+        continue;
+      }
       const m = head.match(/^STUDYHUB\|([a-z-]+)\|([^|]+)\|([a-z]+)/i);
       if (!m) continue;
       const at = new Date(m[2]);
@@ -209,7 +217,33 @@ async function syncTodoist(controls) {
   tasks = tasks.filter((t) => !/\(do not complete\)/i.test(t.content));
   console.log(`topics: ${topics.length}`);
   console.log(`todoist: ${tasks.length} open tasks, ${Object.keys(runs).length} agents with feed entries`);
-  return { tasks, runs, paused, topics };
+  // Match each session to a topic in the list (same course, most shared words) so it counts for that topic.
+  const words = (x) => String(x).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 2);
+  for (const se of sessions) {
+    const sw = new Set(words(se.topic));
+    let best = null, score = 0;
+    for (const t of topics.filter((x) => x.course === se.course)) {
+      const tw = words(t.topic); const hit = tw.filter((w) => sw.has(w)).length / Math.max(1, Math.min(sw.size, tw.length));
+      if (hit > score) { score = hit; best = t; }
+    }
+    se.key = best && score >= 0.5 ? topicKey(best.course, best.topic) : null;
+    se.matched = best && score >= 0.5 ? best.topic : null;
+  }
+  sessions.sort((x, y) => y.at - x.at);
+  await db.doc('hub/sessions').set({ updatedAt: stamp, items: sessions.slice(0, 60) });
+  // An unaided session with no error counts as reviewing that topic; a session with an error reopens it.
+  const reviewedNow = { ...(controls.reviewed || {}) };
+  const sessionErrors = {};
+  for (const se of [...sessions].reverse()) {
+    if (!se.key) continue;
+    if (se.err) { if (!(reviewedNow[se.key] > se.at)) sessionErrors[se.key] = { err: se.err, at: se.at }; }
+    else if (se.unaided && !(reviewedNow[se.key] >= se.at)) { reviewedNow[se.key] = se.at; delete sessionErrors[se.key]; }
+  }
+  const addReviewed = Object.fromEntries(Object.entries(reviewedNow).filter(([k, v]) => (controls.reviewed || {})[k] !== v));
+  if (Object.keys(addReviewed).length) await db.doc('controls/state').set({ reviewed: addReviewed }, { merge: true });
+  for (const t of topics) { const e = sessionErrors[topicKey(t.course, t.topic)]; if (e) t.error = e.err; }
+  console.log(`sessions: ${sessions.length} logged, ${sessions.filter((x) => x.key).length} matched to a topic`);
+  return { tasks, runs, paused, topics, reviewed: Object.fromEntries(Object.entries(reviewedNow).filter(([k]) => !sessionErrors[k])) };
 }
 
 // ---------- Agents ----------
@@ -231,7 +265,7 @@ async function writeAgents(runs, paused) {
 }
 
 // ---------- Calendar + week plan + suggestions ----------
-async function writeWeek(tasks, topics) {
+async function writeWeek(tasks, topics, reviewedNow) {
   const r = await fetch(process.env.CALENDAR_ICS_URL);
   if (!r.ok) throw new Error(`Calendar HTTP ${r.status}`);
   const expander = new IcalExpander({ ics: await r.text(), maxIterations: 5000 });
@@ -251,7 +285,7 @@ async function writeWeek(tasks, topics) {
     paceSeen = Math.max(paceSeen, e.s);
   }
   nextState.pace = pace; nextState.paceSeen = paceSeen;
-  const week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: controls.reviewed || {}, pace });
+  const week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace });
   // How many blocks each day was given, so the app can tell a rest day from a skipped one.
   const planned = { ...(prev.planned || {}) };
   const todayKey = week.days && week.days[0] ? week.days[0].key : null;
@@ -380,7 +414,7 @@ if (MODE === 'full' || manualKey !== (prev.manualSeen || '{}')) {
 }
 const tdResult = await step('todoist', () => syncTodoist(controls));
 await step('agents', () => writeAgents(tdResult ? tdResult.runs : {}, tdResult ? tdResult.paused : []));
-await step('week', () => writeWeek(tdResult ? tdResult.tasks : [], tdResult ? tdResult.topics : []));
+await step('week', () => writeWeek(tdResult ? tdResult.tasks : [], tdResult ? tdResult.topics : [], tdResult ? tdResult.reviewed : null));
 await step('alerts', () => sendAlerts(tdResult ? tdResult.runs : {}));
 await internal.set(nextState);
 await db.doc('hub/status').set({ updatedAt: stamp, mode: MODE, errors, planCalendarId: nextState.planCalendarId || '', planNote });

@@ -36,6 +36,7 @@ export function focusStats(state, now) {
   const minBy = {}, doneBy = {};
   for (const e of log) { minBy[key(e.s)] = (minBy[key(e.s)] || 0) + e.m; if (e.f) doneBy[key(e.s)] = (doneBy[key(e.s)] || 0) + 1; }
   for (const ms of [...Object.values(c.doneAt || {}), ...Object.values(c.reviewed || {})]) if (ms > 0) doneBy[key(ms)] = (doneBy[key(ms)] || 0) + 1;
+  for (const se of ((state.data.sessions || {}).items || [])) { doneBy[key(se.at)] = (doneBy[key(se.at)] || 0) + 1; minBy[key(se.at)] = (minBy[key(se.at)] || 0) + (se.min || 0); }
   const planned = (state.data.week && state.data.week.plannedByDay) || {};
   const isRest = (k) => !!(c.rest || {})[k] || planned[k] === 0;
   const today = key(now);
@@ -58,12 +59,21 @@ function pickFor(min, state, done) {
   return `<div class="pick" style="--c:${COLORS[courseOf(i.title)] || '#f0b45a'}"><span class="bar"></span><span class="nb"><span class="k">${fit ? `Fits in ${min} minutes` : `Does not fit whole. Do the first ${min} minutes.`}</span><b>${esc(i.title)}</b>${i.sub ? `<span class="sub">${esc(i.sub)}</span>` : ''}</span>${startBtn(i, fit ? minsOf(i) : min, 'Start')}</div>`;
 }
 
+// A review block opens a Claude study session already set up for that topic and its logged error.
+function claudeLink(i) {
+  const m = String(i.title).match(/^Review: ([A-Z]+ \d+)(?: · (.+))?$/);
+  if (!m) return '';
+  const err = /^Logged error: /.test(i.sub || '') ? i.sub.replace(/^Logged error: /, '') : '';
+  const q = `Study session for StudyHub. Course: ${m[1]}. Topic: ${m[2] || 'mixed problems from earlier weeks'}.${err ? ` My logged error on it: ${err}.` : ''} Use my university study skill: short explanation, then practice, then check I can do it without help. Concept work only, nothing graded. At the end, log the session to StudyHub.`;
+  return `<a class="act claude" href="https://claude.ai/new?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">Study with Claude</a>`;
+}
+
 function tlRow(i, done) {
   const over = i.id && (done.includes(i.id) || done.reviewed[i.id] > 0);
   const c = COLORS[courseOf(i.title)] || 'var(--muted)';
   return `<li class="tl k-${esc(i.kind)}${over ? ' over' : ''}" style="--c:${c}">
     <span class="t">${esc(String(i.time || '').replace('due ', '').split(/[–-]/)[0])}</span><span class="rail"><i></i></span>
-    <span class="b"><b>${esc(i.title)}</b>${i.kind === 'task' ? '<span class="sub">Due</span>' : i.sub || i.where ? `<span class="sub">${esc(i.sub || i.where)}</span>` : ''}${(i.kind === 'block' || i.kind === 'review') && i.id && !over ? startBtn(i) : ''}</span>
+    <span class="b"><b>${esc(i.title)}</b>${i.kind === 'task' ? '<span class="sub">Due</span>' : i.sub || i.where ? `<span class="sub">${esc(i.sub || i.where)}</span>` : ''}${(i.kind === 'block' || i.kind === 'review') && i.id && !over ? startBtn(i) : ''}${i.kind === 'review' && !over ? claudeLink(i) : ''}</span>
     ${(i.kind === 'task' || i.kind === 'block' || i.kind === 'review') && i.id && !over ? btn('done', i.id, 'Done') : ''}</li>`;
 }
 
@@ -86,12 +96,15 @@ export function notices(state) {
   const out = [];
   for (const a of ((state.data.alerts || {}).items || [])) out.push({ at: a.at, kind: /^agent/.test(a.tag) ? 'err' : a.tag, title: a.title, body: a.body, detail: a.detail || a.body });
   for (const g of ((state.data.agents || {}).agents || [])) if (g.lastRun && g.latest && !g.paused) out.push({ at: Date.parse(g.lastRun) || 0, kind: g.status === 'ok' ? 'agent' : 'err', title: g.name, body: String(g.latest).split('\n')[0].slice(0, 110), detail: g.latest });
+  for (const se of ((state.data.sessions || {}).items || [])) out.push({ at: se.at, kind: 'claude', title: `Claude session: ${se.course} · ${se.topic}`, body: `${se.min} min · ${se.err ? 'error logged' : se.unaided ? 'done unaided' : 'needed help'}`,
+    detail: [`${se.course}, ${se.topic}. ${se.min} minutes.`, se.unaided ? 'At the end you could do it without help.' : 'At the end you still needed help.', se.err ? `Error logged: ${se.err}` : 'No error logged.', '',
+      se.matched ? (se.err ? `"${se.matched}" is open again and gets a review block soon.` : se.unaided ? `"${se.matched}" counts as reviewed today.` : `"${se.matched}" stays as it was.`) : 'This topic is not in your topic list yet, so it did not change the plan.'].join('\n') });
   return out.filter((n) => n.at).sort((x, y) => y.at - x.at).slice(0, 30);
 }
 export function noticesHtml(state) {
   const list = notices(state);
   if (!list.length) return '<p class="empty">Nothing yet.<br>Alerts and agent reports will collect here.</p>';
-  const label = { grade: 'Grade', morning: 'Plan', due: 'Due', agent: 'Agent', err: 'Problem', test: 'Test' };
+  const label = { grade: 'Grade', morning: 'Plan', due: 'Due', agent: 'Agent', err: 'Problem', test: 'Test', claude: 'Study' };
   return list.map((n) => {
     return `<details class="note k-${esc(n.kind)}"><summary><span class="tag">${label[n.kind] || 'Note'}</span><b>${esc(n.title)}</b><span class="sub">${esc(when(new Date(n.at).toISOString()))}${n.body ? ` · ${esc(n.body)}` : ''}</span><span class="more"></span></summary>
       <p class="pre">${esc(n.detail)}</p></details>`;
@@ -274,7 +287,7 @@ const views = {
     html += `<section class="sec"><div class="head"><h3>Streak and focus</h3><span>Last 7 days</span></div>
       <div class="stats3"><div><b data-count="${fs.streak}">${fs.streak}</b><span>day streak</span></div><div><b data-count="${hours}">${hours}</b><span>hours, last 7 days</span></div><div><b data-count="${finished}">${finished}</b><span>finished</span></div></div>
       <div class="days7">${fs.days.map((d, n) => `<span class="${d.done ? 'hit' : d.rest ? 'rest' : ''}${n === 6 ? ' now' : ''}"><i style="height:${d.rest ? 0 : Math.max(d.done ? 12 : 0, Math.round((d.min / top) * 100))}%"></i><em>${d.rest ? 'rest' : esc(d.label)}</em></span>`).join('')}</div>
-      <p class="muted">A day counts when you finish at least one planned block. A rest day keeps the streak. A day with blocks and none finished resets it to zero. Bars show timer minutes.</p>
+      <p class="muted">A day counts when you finish at least one planned block or log a Claude study session. A rest day keeps the streak. A day with blocks and none finished resets it to zero. Bars show timer minutes.</p>
       <p class="muted">Timer: press Start whenever you work on a planned block, then Finished. The app saves how long it really took and plans that course with your real pace.${Object.keys(fs.pace).length ? ` Learned so far: ${Object.entries(fs.pace).map(([k, v]) => `${esc(k)} ×${esc(v)}`).join(', ')}.` : ''}</p>
       <button class="act" data-act="rest" data-id="${fs.today}" data-on="${fs.restToday ? '1' : ''}">${fs.restToday ? 'Undo rest day' : 'Make today a rest day'}</button>
       ${a && Array.isArray(a.agents) ? `<div class="pills">${a.agents.map((x) => `<span class="pill ${x.paused ? 'off' : x.status === 'ok' ? 'ok' : 'err'}">${esc(x.name.replace(/^(Daily|Weekly Sunday) /, ''))}</span>`).join('')}</div>` : ''}</section>`;
