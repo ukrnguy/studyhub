@@ -303,6 +303,51 @@
    "by": "CapitanLab",
    "srcTitle": "File:Blue Angels flying over San Diego 25Sp2016.webm",
    "desc": "Blue Angels flying over San Diego"
+  },
+  {
+   "id": "boosters",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/da/Falcon_Heavy_side_boosters_landing_at_LZ-1_and_LZ-2.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:Falcon_Heavy_side_boosters_landing_at_LZ-1_and_LZ-2.webm",
+   "lic": "CC BY 2.0",
+   "by": "~Ealasaid~ (original frames) BugWarp (video)",
+   "srcTitle": "File:Falcon Heavy side boosters landing at LZ-1 and LZ-2.webm",
+   "desc": "The two Falcon Heavy side boosters landing at Landing Zone 1 and Landing Zone 2, during the inaugural flight of the Falcon Heavy. Video with still photographs f"
+  },
+  {
+   "id": "roman",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Nancy_Grace_Roman_Space_Telescope_High_Speed_Footage_%28KSC-20260830-MH-CSH01-0001-Roman_Space_Telescope_Launch_High_Speed_Footage%29.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:Nancy_Grace_Roman_Space_Telescope_High_Speed_Footage_(KSC-20260830-MH-CSH01-0001-Roman_Space_Telescope_Launch_High_Speed_Footage).webm",
+   "lic": "Public domain",
+   "by": "NASA Kennedy Space Center",
+   "srcTitle": "File:Nancy Grace Roman Space Telescope High Speed Footage (KSC-20260830-MH-CSH01-0001-Roman Space Telescope Launch High Speed Footage).webm",
+   "desc": "NASA’s Nancy Grace Roman Space Telescope rises to space atop a SpaceX Falcon Heavy rocket from Launch Complex 39A at the agency’s Kennedy Space Center in Florid"
+  },
+  {
+   "id": "tbm",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/Lowering_of_the_Tunnel_Boring_Machine_and_Inspection_of_the_Metro_Manila_Subway_Depot_-_12_June_2022.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:Lowering_of_the_Tunnel_Boring_Machine_and_Inspection_of_the_Metro_Manila_Subway_Depot_-_12_June_2022.webm",
+   "lic": "Public domain",
+   "by": "Philippine Government - Radio Television Malacañang",
+   "srcTitle": "File:Lowering of the Tunnel Boring Machine and Inspection of the Metro Manila Subway Depot - 12 June 2022.webm",
+   "desc": "Lowering of the Tunnel Boring Machine and Inspection of the Metro Manila Subway Depot - 12 June 2022"
+  },
+  {
+   "id": "f35svc",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/F-35_Cross-Servicing_Demo-_Great_Success_B-Roll_%28989946%29.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:F-35_Cross-Servicing_Demo-_Great_Success_B-Roll_(989946).webm",
+   "lic": "Public domain",
+   "by": "U.S. Air Force video by Senior Airman Edgar Grimaldo",
+   "srcTitle": "File:F-35 Cross-Servicing Demo- Great Success B-Roll (989946).webm",
+   "desc": "Royal Netherlands Air and Space Force service members perform a cross-servicing weapons load for the first time on a U.S. Air Force F-35A Lightning II aircraft "
+  },
+  {
+   "id": "crew12",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Crew_12_Launches_from_Cape_Canaveral_Space_Force_Station_%28998193%29.webm",
+   "page": "https://commons.wikimedia.org/wiki/File:Crew_12_Launches_from_Cape_Canaveral_Space_Force_Station_(998193).webm",
+   "lic": "Public domain",
+   "by": "U.S. Space Force video by Gwendolyn Kurzen",
+   "srcTitle": "File:Crew 12 Launches from Cape Canaveral Space Force Station (998193).webm",
+   "desc": "A Falcon 9 rocket launches the Crew Dragon’s 12th operational human spaceflight mission to the International Space Station from Space Launch Complex 40 at Cape "
   }
  ],
  "published": [
@@ -453,27 +498,43 @@
  ],
  "probe": [
   {
-   "id": "ba-close",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/USAF_Blue_Angels_in_close_formation.webm",
+   "id": "boosters",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/da/Falcon_Heavy_side_boosters_landing_at_LZ-1_and_LZ-2.webm",
    "win": [
     0,
-    10
+    14
    ]
   },
   {
-   "id": "ba-sf",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Blue_Angels_Perform_During_San_Francisco_Fleet_Week_%2824097344528%29.webm",
+   "id": "roman",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Nancy_Grace_Roman_Space_Telescope_High_Speed_Footage_%28KSC-20260830-MH-CSH01-0001-Roman_Space_Telescope_Launch_High_Speed_Footage%29.webm",
    "win": [
     0,
-    67
+    63
    ]
   },
   {
-   "id": "ba-truman",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Blue_Angels_Salute_to_USS_Harry_S._Truman_Strike_Group_-_Ready_Carrier.webm",
+   "id": "tbm",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/27/Lowering_of_the_Tunnel_Boring_Machine_and_Inspection_of_the_Metro_Manila_Subway_Depot_-_12_June_2022.webm",
    "win": [
     0,
-    30
+    86
+   ]
+  },
+  {
+   "id": "f35svc",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/F-35_Cross-Servicing_Demo-_Great_Success_B-Roll_%28989946%29.webm",
+   "win": [
+    0,
+    42
+   ]
+  },
+  {
+   "id": "crew12",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Crew_12_Launches_from_Cape_Canaveral_Space_Force_Station_%28998193%29.webm",
+   "win": [
+    0,
+    41
    ]
   },
   {
@@ -481,15 +542,15 @@
    "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/391st_F-15s_takeoff_for_Marauder_Shield_exercise_%28989208%29.webm",
    "win": [
     0,
-    56
+    60
    ]
   },
   {
-   "id": "ba-sd",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Blue_Angels_flying_over_San_Diego_25Sp2016.webm",
+   "id": "x47",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/First_Catapult_Launch_Of_The_X-47B_Unmanned_Combat_Air_System_%28UCAS%29_Demonstrator.ogv",
    "win": [
     0,
-    14
+    60
    ]
   }
  ],
