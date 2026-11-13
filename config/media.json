@@ -1,20 +1,84 @@
 {
  "clips": [
   {
-   "id": "m-launch",
-   "url": "https://images-assets.nasa.gov/video/Causeway%20Main%20Launch%20dust%20removal/Causeway%20Main%20Launch%20dust%20removal~large.mp4",
+   "id": "hornets",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3c/F-A-18F_Super_Hornets_launch_from_USS_Abraham_Lincoln_%28999721%29.webm",
    "sheet": false,
-   "from": 40,
-   "to": 60,
-   "fit": 20
+   "start": 14,
+   "len": 10,
+   "x": 0.55
   },
   {
-   "id": "m-moon",
-   "url": "https://images-assets.nasa.gov/video/ARTEMIS%20II%20Mission%20Recap_ANB_V3/ARTEMIS%20II%20Mission%20Recap_ANB_V3~large.mp4",
+   "id": "ikequal",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/USS_Dwight_D._Eisenhower_%28CVN_69%29_Begins_Flight_Deck_Qualifications.webm",
    "sheet": false,
-   "from": 93,
-   "to": 111,
-   "fit": 18
+   "start": 12,
+   "len": 10,
+   "x": 0.6
+  },
+  {
+   "id": "trident",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Trident_II_UGM-133A_D5LE_Missile_from_USS_Wyoming%2C_2021.webm",
+   "sheet": false,
+   "start": 13,
+   "len": 14,
+   "x": 0.5
+  },
+  {
+   "id": "subguam",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/USS_Alexandria_%22Silently%22_Departs_Naval_Base_Guam.webm",
+   "sheet": false,
+   "start": 3,
+   "len": 8,
+   "x": 0.35
+  },
+  {
+   "id": "kc135",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Intergalactic-_KC-135_Stratotanker_refuels_Navy_P-8A_Poseidon_over_Red_Sea_%28955041%29.webm",
+   "sheet": false,
+   "start": 44,
+   "len": 8,
+   "x": 0.5
+  },
+  {
+   "id": "icebreak",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/23/Icebreaker_in_action_in_Antarctica.webm",
+   "sheet": false,
+   "start": 5,
+   "len": 10,
+   "x": 0.5
+  },
+  {
+   "id": "nimitz",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/F-18_taking_off_from_Nimitz_%28Video%29.ogv",
+   "sheet": false,
+   "start": 18,
+   "len": 8,
+   "x": 0.4
+  },
+  {
+   "id": "mriya-go",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Mriya_departing_Gostomel_for_trip_to_Perth.ogv",
+   "sheet": false,
+   "start": 20,
+   "len": 12,
+   "x": 0.5
+  },
+  {
+   "id": "mriya-pass",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/2/20/%D0%90%D0%BD-225_%D0%B2%D0%B8%D0%BA%D0%BE%D0%BD%D1%83%D1%94_%D0%BF%D1%80%D0%BE%D1%85%D1%96%D0%B4_%D0%BD%D0%B0%D0%B4_%D0%B7%D0%BB%D1%96%D1%82%D0%BD%D0%BE-%D0%BF%D0%BE%D1%81%D0%B0%D0%B4%D0%BA%D0%BE%D0%B2%D0%BE%D1%8E_%D1%81%D0%BC%D1%83%D0%B3%D0%BE%D1%8E.ogv",
+   "sheet": false,
+   "start": 24,
+   "len": 12,
+   "x": 0.5
+  },
+  {
+   "id": "an124",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Antonov_An-124_Ruslan_landing_at_Lviv_Airport.ogv",
+   "sheet": false,
+   "start": 30,
+   "len": 14,
+   "x": 0.5
   }
  ],
  "sources": [
