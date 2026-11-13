@@ -40,6 +40,7 @@ export function mount(state, hooks) {
   let bannerNote = '';
   let lastPhase = '';
   let lastNotes = '';
+  let auroraWas = false;
   let panel = 'notes';
   const film = $('film');
 
@@ -72,6 +73,8 @@ export function mount(state, hooks) {
     document.documentElement.dataset.theme = ph === 'night' || ph === 'dusk' ? 'night' : 'day';
     $('dateline').textContent = new Date(now).toLocaleDateString('en-CA', { timeZone: 'Etc/GMT+6', weekday: 'long', month: 'long', day: 'numeric' });
     $('weather').textContent = weather && Date.now() - weather.at < 3 * 3600e3 ? `${weather.temp}°, ${wxWord(weather.code).toLowerCase()}${ph === 'day' ? `, sunset ${weather.setText}` : ''}` : '';
+    if (auroraOn()) { $('weather').textContent = `Aurora likely tonight, Kp ${Number((state.data.aurora || {}).kp || 5).toFixed(0)}` + ($('weather').textContent ? ` · ${$('weather').textContent.split(',')[0]}` : ''); }
+    if (auroraOn() !== auroraWas) { auroraWas = auroraOn(); film.dataset.id = ''; pickClip(false); }
     if (ph + kind !== lastPhase) {
       lastPhase = ph + kind;
       const { hour, month } = edm(now);
@@ -87,11 +90,13 @@ export function mount(state, hooks) {
   // ---------- footage ----------
   // Some clips are locked until the longest streak reaches their number of days.
   const level = () => recordStreak(state, Date.now());
-  const pool = () => { const lv = level(); return clips.filter((c) => !(c.unlock > lv)); };
+  // Aurora night: NOAA forecasts Kp 5 or more for tonight and it is dark. Then the aurora clip takes over.
+  const auroraOn = () => { const a = state.data.aurora, ph = document.documentElement.dataset.phase; return !!(state.debug && state.debug.aurora) || !!(a && a.kp >= 5 && Date.now() < a.until && Date.now() > a.until - 14 * 3600e3 && (ph === 'night' || ph === 'dusk')); };
+  const pool = () => { const lv = level(), au = clips.filter((c) => c.aurora); return auroraOn() && au.length ? au : clips.filter((c) => !c.aurora && !(c.unlock > lv)); };
   function checkUnlocks() {
     if (!clips.length || !state.gotControls) return;
     const lv = level(), locked = clips.filter((c) => c.unlock > lv).sort((x, y) => x.unlock - y.unlock);
-    state.clipInfo = { open: clips.length - locked.length, all: clips.length, next: locked[0] ? locked[0].unlock : 0 };
+    state.clipInfo = { open: clips.filter((c) => !c.aurora).length - locked.length, all: clips.filter((c) => !c.aurora).length, next: locked[0] ? locked[0].unlock : 0 };
     const seen = store.get('unlockSeen') || [];
     const fresh = clips.filter((c) => c.unlock && c.unlock <= lv && !seen.includes(c.id));
     if (!fresh.length) return;

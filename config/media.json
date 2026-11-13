@@ -1,27 +1,17 @@
 {
  "clips": [
   {
-   "id": "crew12",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Crew_12_Launches_from_Cape_Canaveral_Space_Force_Station_%28998193%29.webm",
+   "id": "build-artemis",
+   "url": "https://images-assets.nasa.gov/video/KSC-20251205-MH-FJM01-0001-Artemis_II_Stacking_Timelapse-M18000/KSC-20251205-MH-FJM01-0001-Artemis_II_Stacking_Timelapse-M18000~large.mp4",
    "sheet": false,
-   "start": 11,
-   "len": 9,
-   "x": 0.5
+   "fit": 42
   },
   {
-   "id": "roman",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Nancy_Grace_Roman_Space_Telescope_High_Speed_Footage_%28KSC-20260830-MH-CSH01-0001-Roman_Space_Telescope_Launch_High_Speed_Footage%29.webm",
+   "id": "aurora",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Alaskan_Aurora_Time_Lapse_%28SVS15077%29.webm",
    "sheet": false,
-   "start": 25,
-   "len": 10,
-   "x": 0.3
-  },
-  {
-   "id": "x47",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/First_Catapult_Launch_Of_The_X-47B_Unmanned_Combat_Air_System_%28UCAS%29_Demonstrator.ogv",
-   "sheet": false,
-   "start": 30,
-   "len": 8,
+   "start": 2,
+   "len": 14,
    "x": 0.5
   }
  ],

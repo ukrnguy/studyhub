@@ -1,11 +1,127 @@
 {
   "_source": "Bear Tracks, View My Classes, week of 2027-01-04, read 2026-11-10. Units and syllabi not known yet.",
-  "courses": ["EN PH 131", "MATH 101", "MATH 102", "ENGL 199", "CHEM 105", "ENGG 160"],
+  "courses": [
+    "EN PH 131",
+    "MATH 101",
+    "MATH 102",
+    "ENGL 199",
+    "CHEM 105",
+    "ENGG 160"
+  ],
   "week": {
-    "Mon": [["09:00", "EN PH 131 Lecture", "CCIS L2-200"], ["10:00", "MATH 101 Lecture", "ETLC E1-013"], ["12:00", "MATH 102 Lecture", "T L-12"], ["16:00", "MATH 101 Laboratory", "CAB 369"]],
-    "Tue": [["08:00", "ENGL 199 Lecture", "T 1-105"], ["09:30", "CHEM 105 Lecture", "CCIS 1-440"], ["12:30", "ENGG 160 Lecture", "CCIS 1-140"], ["13:00", "ENGG 160 Laboratory", "CCIS 1-140"]],
-    "Wed": [["09:00", "EN PH 131 Lecture", "CCIS L2-200"], ["10:00", "MATH 101 Lecture", "ETLC E1-013"], ["12:00", "MATH 102 Lecture", "T L-12"], ["13:00", "EN PH 131 Seminar", "ETLC E1-013"], ["14:00", "EN PH 131 Laboratory", "CCIS L2-203"]],
-    "Thu": [["08:00", "ENGL 199 Lecture", "T 1-105"], ["09:30", "CHEM 105 Lecture", "CCIS 1-440"]],
-    "Fri": [["09:00", "EN PH 131 Lecture", "CCIS L2-200"], ["10:00", "MATH 101 Lecture", "ETLC E1-013"], ["12:00", "MATH 102 Lecture", "T L-12"], ["16:00", "MATH 102 Laboratory", "CAB 281"]]
-  }
+    "Mon": [
+      [
+        "09:00",
+        "EN PH 131 Lecture",
+        "CCIS L2-200"
+      ],
+      [
+        "10:00",
+        "MATH 101 Lecture",
+        "ETLC E1-013"
+      ],
+      [
+        "12:00",
+        "MATH 102 Lecture",
+        "T L-12"
+      ],
+      [
+        "16:00",
+        "MATH 101 Laboratory",
+        "CAB 369"
+      ]
+    ],
+    "Tue": [
+      [
+        "08:00",
+        "ENGL 199 Lecture",
+        "T 1-105"
+      ],
+      [
+        "09:30",
+        "CHEM 105 Lecture",
+        "CCIS 1-440"
+      ],
+      [
+        "12:30",
+        "ENGG 160 Lecture",
+        "CCIS 1-140"
+      ],
+      [
+        "13:00",
+        "ENGG 160 Laboratory",
+        "CCIS 1-140"
+      ]
+    ],
+    "Wed": [
+      [
+        "09:00",
+        "EN PH 131 Lecture",
+        "CCIS L2-200"
+      ],
+      [
+        "10:00",
+        "MATH 101 Lecture",
+        "ETLC E1-013"
+      ],
+      [
+        "12:00",
+        "MATH 102 Lecture",
+        "T L-12"
+      ],
+      [
+        "13:00",
+        "EN PH 131 Seminar",
+        "ETLC E1-013"
+      ],
+      [
+        "14:00",
+        "EN PH 131 Laboratory",
+        "CCIS L2-203"
+      ]
+    ],
+    "Thu": [
+      [
+        "08:00",
+        "ENGL 199 Lecture",
+        "T 1-105"
+      ],
+      [
+        "09:30",
+        "CHEM 105 Lecture",
+        "CCIS 1-440"
+      ]
+    ],
+    "Fri": [
+      [
+        "09:00",
+        "EN PH 131 Lecture",
+        "CCIS L2-200"
+      ],
+      [
+        "10:00",
+        "MATH 101 Lecture",
+        "ETLC E1-013"
+      ],
+      [
+        "12:00",
+        "MATH 102 Lecture",
+        "T L-12"
+      ],
+      [
+        "16:00",
+        "MATH 102 Laboratory",
+        "CAB 281"
+      ]
+    ]
+  },
+  "units": {
+    "EN PH 131": 4.3,
+    "MATH 101": 3.5,
+    "MATH 102": 3.5,
+    "CHEM 105": 3.8,
+    "ENGL 199": 3.0,
+    "ENGG 160": 2.0
+  },
+  "_units_source": "U of A calendar engineering units as shown on the Faculty of Engineering program visualizers (sites.ualberta.ca/~dnobes/Eng_Programs), read 2026-11-13. ENGG 160 is credit/no-credit and excluded from GPA and placement. Grade weights wait for the January syllabi."
 }

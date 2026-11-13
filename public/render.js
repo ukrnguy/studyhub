@@ -23,6 +23,10 @@ function line(i, done) {
   return `<li class="k-${esc(i.kind)}"><span class="t">${esc(i.time)}</span><span class="b">${dot(i.title)}<span>${title}${sub}</span></span>${action}</li>`;
 }
 
+const sameErr = (x, y) => { const p = String(x || '').replace(/…$/, '').trim(), q = String(y || '').replace(/…$/, '').trim(); return !!p && !!q && (p.startsWith(q) || q.startsWith(p)); };
+const isDismissed = (state, id, err) => { const d = ((state.controls || {}).dismissed || {})[id]; return !!d && sameErr(d.err, err); };
+const dismissBtn = (id, err) => `<button class="act ghosty" data-act="dismiss" data-id="${esc(id)}" data-err="${esc(String(err).slice(0, 200))}">Not an issue</button>`;
+
 // One row of a day: time, rail dot, title, and a Done button for work you can finish.
 const minsOf = (i) => (i.at && i.end ? Math.max(10, Math.round((i.end - i.at) / 60000)) : 30);
 const startBtn = (i, min, label = 'Start timer') => `<button class="act start" data-act="focus" data-id="${esc(i.id)}" data-min="${min || minsOf(i)}" data-title="${esc(i.title)}" data-course="${esc(courseOf(i.title) || '')}">${label}</button>`;
@@ -71,15 +75,20 @@ function claudeLink(i) {
 function tlRow(i, done) {
   const over = i.id && (done.includes(i.id) || done.reviewed[i.id] > 0);
   const c = COLORS[courseOf(i.title)] || 'var(--muted)';
+  // A logged error he marked "Not an issue" is hidden at once; the next sync removes it from the plan.
+  const errText = /^Logged error: /.test(i.sub || '') ? i.sub.replace(/^Logged error: /, '') : '';
+  const gone = errText && i.id && done.dismissed[i.id] && sameErr(done.dismissed[i.id].err, errText);
+  if (gone) i = { ...i, sub: 'Closed notes, 40 min' };
   return `<li class="tl k-${esc(i.kind)}${over ? ' over' : ''}" style="--c:${c}">
     <span class="t">${esc(String(i.time || '').replace('due ', '').split(/[–-]/)[0])}</span><span class="rail"><i></i></span>
-    <span class="b"><b>${esc(i.title)}</b>${i.kind === 'task' ? '<span class="sub">Due</span>' : i.sub || i.where ? `<span class="sub">${esc(i.sub || i.where)}</span>` : ''}${(i.kind === 'block' || i.kind === 'review') && i.id && !over ? startBtn(i) : ''}${i.kind === 'review' && !over ? claudeLink(i) : ''}</span>
+    <span class="b"><b>${esc(i.title)}</b>${i.kind === 'task' ? '<span class="sub">Due</span>' : i.sub || i.where ? `<span class="sub">${esc(i.sub || i.where)}</span>` : ''}${(i.kind === 'block' || i.kind === 'review') && i.id && !over ? startBtn(i) : ''}${i.kind === 'review' && !over ? claudeLink(i) : ''}${errText && !gone && !over ? dismissBtn(i.id, errText) : ''}</span>
     ${(i.kind === 'task' || i.kind === 'block' || i.kind === 'review') && i.id && !over ? btn('done', i.id, 'Done') : ''}</li>`;
 }
 
 function agentDone(state) {
   const list = [...((state.controls && state.controls.doneTasks) || [])];
   list.reviewed = (state.controls && state.controls.reviewed) || {};
+  list.dismissed = (state.controls && state.controls.dismissed) || {};
   return list;
 }
 function visibleSuggestions(state) {
@@ -106,7 +115,7 @@ export function notices(state) {
 export function noticesHtml(state) {
   const list = notices(state);
   if (!list.length) return '<p class="empty">Nothing yet.<br>Alerts and agent reports will collect here.</p>';
-  const label = { grade: 'Grade', morning: 'Plan', due: 'Due', agent: 'Agent', err: 'Problem', test: 'Test', claude: 'Study', timer: 'Timer' };
+  const label = { grade: 'Grade', morning: 'Plan', due: 'Due', agent: 'Agent', err: 'Problem', test: 'Test', claude: 'Study', timer: 'Timer', aurora: 'Sky' };
   return list.map((n) => {
     return `<details class="note k-${esc(n.kind)}"><summary><span class="tag">${label[n.kind] || 'Note'}</span><b>${esc(n.title)}</b><span class="sub">${esc(when(new Date(n.at).toISOString()))}${n.body ? ` · ${esc(n.body)}` : ''}</span><span class="more"></span></summary>
       <p class="pre">${esc(n.detail)}</p></details>`;
@@ -211,7 +220,7 @@ export function finalsHtml(state) {
   const done = agentDone(state);
   const mock = (state.controls || {}).mock || {};
   return list.map((f) => {
-    const map = (f.map || []).map((m) => (done.reviewed[m.id] > 0 ? { ...m, state: 'ready', err: '' } : m));
+    const map = (f.map || []).map((m) => (done.reviewed[m.id] > 0 ? { ...m, state: 'ready', err: '' } : m.state === 'error' && isDismissed(state, m.id, m.err) ? { ...m, state: m.last ? 'ready' : 'never', err: '' } : m));
     const ready = map.filter((m) => m.state === 'ready').length, todo = map.length - ready;
     const next = map.find((m) => m.id === f.next && m.state !== 'ready') || map.find((m) => m.state === 'error') || map.find((m) => m.state === 'never');
     const every = todo ? Math.max(1, Math.floor(Math.max(1, f.left - 2) / todo)) : 0;
@@ -224,7 +233,7 @@ export function finalsHtml(state) {
       <div class="rbar"><span style="width:${map.length ? Math.round((ready / map.length) * 100) : 0}%"></span></div>
       <p class="rline"><b>${ready} of ${map.length}</b> topics ready. ${esc(pace)}</p>
       ${next ? `<div class="pick"><span class="bar"></span><span class="nb"><span class="k">${next.state === 'error' ? 'Do next: it has an open error' : 'Do next: never reviewed'}</span><b>${esc(next.t)}</b>${next.err ? `<span class="sub">${esc(next.err)}</span>` : ''}</span>${startBtn(item(next), 40, 'Start')}</div>` : ''}
-      <ul class="tmap">${map.map((m) => `<li class="s-${m.state}"><i></i><span><b>${esc(m.t)}</b><span class="sub">${m.state === 'error' ? esc(m.err) : m.state === 'ready' ? 'Reviewed' : `Never reviewed${m.taught ? `, taught ${esc(m.taught)}` : ''}`}</span></span>${m.state === 'ready' ? '' : btn('done', m.id, 'Reviewed')}</li>`).join('')}</ul>
+      <ul class="tmap">${map.map((m) => `<li class="s-${m.state}"><i></i><span><b>${esc(m.t)}</b><span class="sub">${m.state === 'error' ? esc(m.err) : m.state === 'ready' ? 'Reviewed' : `Never reviewed${m.taught ? `, taught ${esc(m.taught)}` : ''}`}</span></span><span class="two-btn">${m.state === 'error' ? dismissBtn(m.id, m.err) : ''}${m.state === 'ready' ? '' : btn('done', m.id, 'Reviewed')}</span></li>`).join('')}</ul>
       <div class="mockrow"><span><b>${n}</b> timed past exam${n === 1 ? '' : 's'} done</span>${btn('mock', f.code, 'Log one')}</div>
     </section>`;
   }).join('');
@@ -373,7 +382,7 @@ const views = {
       <div class="gkey"><span><b>${esc(sch)}</b> scholarship</span><span><b>${esc(goal)}</b> co-op placement</span></div>
       <p class="muted">${esc(d.gpaNote || '')}</p>
       <details class="mini"><summary>What the targets mean</summary><p class="muted">${esc(t.placement || '')}</p><p class="muted">${esc(t.scholarship || '')}</p>
-        ${Array.isArray(d.winter) ? `<p class="muted">Winter 2027: ${esc(d.winter.join(', '))}. Added to the GPA once their grade weights are published.</p>` : ''}</details></section>`;
+        ${Array.isArray(d.winter) ? `<p class="muted">Winter 2027: ${esc(d.winter.map((w) => `${w}${(d.winterUnits || {})[w] ? ` (${d.winterUnits[w]} units${w === 'ENGG 160' ? ', credit only' : ''})` : ''}`).join(', '))}. Their marks join the GPA once the January syllabi give the grade weights. Placement then uses your best 8 of the 10 graded courses.</p>` : ''}</details></section>`;
     const spark = (c) => {
       const m = (c.marks || []).slice(-24);
       if (m.length < 3) return '';

@@ -72,7 +72,7 @@ onAuthStateChanged(auth, (user) => {
   state.email = user.email || '';
   ui.enter('Vlad');
   unsubs.push(onSnapshot(doc(db, 'controls', 'state'), (snap) => { state.controls = snap.exists() ? snap.data() : {}; state.gotControls = true; render(); }, () => {}));
-  for (const key of ['grades', 'agents', 'week', 'suggestions', 'patterns', 'status', 'alerts', 'sessions', 'quiz']) {
+  for (const key of ['grades', 'agents', 'week', 'suggestions', 'patterns', 'status', 'alerts', 'sessions', 'quiz', 'aurora']) {
     unsubs.push(onSnapshot(doc(db, 'hub', key), (snap) => { state.data[key] = snap.exists() ? snap.data() : null; render(); },
       (err) => { if (err.code === 'permission-denied') state.denied = true; render(); }));
   }
@@ -124,6 +124,7 @@ async function act(b) {
     else if (b.dataset.act === 'done') await setDoc(ref, { doneTasks: arrayUnion(id) }, { merge: true });
     if (b.dataset.act === 'done') await setDoc(ref, { doneAt: { [id]: Date.now() } }, { merge: true });
     if (b.dataset.act === 'rest') await setDoc(ref, { rest: { [id]: !b.dataset.on } }, { merge: true });
+    if (b.dataset.act === 'dismiss') { await setDoc(ref, { dismissed: { [id]: { at: Date.now(), err: b.dataset.err || '' } } }, { merge: true }); banner('Cleared. It stays cleared unless a new error is logged for that topic.'); }
     if (b.dataset.act === 'mock') { await setDoc(ref, { mock: { [id]: arrayUnion(Date.now()) } }, { merge: true }); b.disabled = false; banner('Logged one timed past exam for ' + id + '.'); }
     if (b.dataset.act === 'snooze') await setDoc(ref, { snoozed: { [id]: Date.now() + 7 * 86400e3 } }, { merge: true });
   } catch (err) {

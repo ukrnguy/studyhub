@@ -20,6 +20,14 @@ for (const c of list) {
       const n = 12, step = Math.max(1, (c.sheetTo || dur) / n);
       run('ffmpeg', ['-v', 'error', '-y', '-i', src, '-vf', `fps=1/${step},scale=320:-2,drawtext=text='%{pts\\:hms}':x=6:y=6:fontsize=20:fontcolor=white:box=1:boxcolor=black@0.6,tile=4x3`, '-frames:v', '1', '-q:v', '5', `media-out/sheet-${c.id}.jpg`]);
     }
+    // Build film: the whole source squeezed to c.fit seconds, a keyframe every half second so it can be scrubbed.
+    if (c.fit) {
+      const from = c.from || 0, span = (c.to || dur) - from;
+      run('ffmpeg', ['-v', 'error', '-y', '-ss', String(from), '-t', String(span), '-i', src, '-an', '-vf', `setpts=PTS*${(c.fit / span).toFixed(5)},crop=iw:'min(ih,iw*9/16)',scale='min(960,iw)':-2,fps=24`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-g', '12',
+        '-pix_fmt', 'yuv420p', '-movflags', '+faststart', `media-out/${c.id}.mp4`]);
+      run('ffmpeg', ['-v', 'error', '-y', '-sseof', '-0.5', '-i', `media-out/${c.id}.mp4`, '-frames:v', '1', '-q:v', '5', `media-out/${c.id}.jpg`]);
+      run('ffmpeg', ['-v', 'error', '-y', '-i', `media-out/${c.id}.mp4`, '-vf', `fps=12/${c.fit},scale=320:-2,tile=4x3`, '-frames:v', '1', '-q:v', '5', `media-out/cut-${c.id}.jpg`]);
+    }
     if (c.start != null) {
       const x = c.x == null ? 0.5 : c.x;
       const vf = `${c.pre ? c.pre + ',' : ''}crop='min(iw,ih*3/4)':ih:'(iw-min(iw,ih*3/4))*${x}':0,scale=-2:${c.h || 960},fps=24${c.vf ? ',' + c.vf : ''}`;

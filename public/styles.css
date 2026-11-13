@@ -513,3 +513,5 @@ body.film #hello.go { animation: card 4s cubic-bezier(.3, 0, .2, 1) both; } body
 body.film #intro::before { animation: none; }
 @keyframes card { 0% { opacity: 0; filter: blur(12px); transform: translateY(16px) scale(1.04); } 16% { opacity: 1; filter: blur(0); transform: none; } 86% { opacity: 1; filter: blur(0); transform: none; } 100% { opacity: 0; filter: blur(8px); transform: translateY(-10px); } }
 .sec .act[data-open="film"] { margin: .7rem .5rem 0 0; }
+.act.ghosty { display: inline-block; margin: .45rem 0 0 .4rem; padding: .28rem .7rem; font-size: .78rem; border-radius: 99px; background: none; border: 1px dashed var(--line); color: var(--muted); }
+.tmap .two-btn { display: flex; flex-direction: column; gap: .3rem; align-items: flex-end; } .tmap .act.ghosty { margin: 0; }

@@ -93,7 +93,7 @@ async function syncCanvas(manual) {
   const gpa = termGpa(courses, cfg);
   const before = ((await db.doc('hub/grades').get()).data() || {}).courses || [];
   await db.doc('hub/grades').set({
-    updatedAt: stamp, target: cfg.target, targets: cfg.targets, winter: JSON.parse(fs.readFileSync('config/winter2027.json', 'utf8')).courses, termGpa: gpa.gpa, gpaNote: gpa.note, scaleNote: cfg.scaleNote, courses,
+    updatedAt: stamp, target: cfg.target, targets: cfg.targets, winter: JSON.parse(fs.readFileSync('config/winter2027.json', 'utf8')).courses, winterUnits: JSON.parse(fs.readFileSync('config/winter2027.json', 'utf8')).units || {}, termGpa: gpa.gpa, gpaNote: gpa.note, scaleNote: cfg.scaleNote, courses,
   });
   const gradedNow = [];
   for (const [id, shell] of Object.entries(shells)) for (const g of shell.groups) for (const a of g.assignments || []) {
@@ -270,6 +270,11 @@ async function syncTodoist(controls) {
   }
   const addReviewed = Object.fromEntries(Object.entries(reviewedNow).filter(([k, v]) => (controls.reviewed || {})[k] !== v));
   if (Object.keys(addReviewed).length) await db.doc('controls/state').set({ reviewed: addReviewed }, { merge: true });
+  // "Not an issue": an error he dismissed in the app stays cleared for as long as its text does not change.
+  const same = (x, y) => { const p = String(x).replace(/…$/, '').trim(), q = String(y).replace(/…$/, '').trim(); return p && q && (p.startsWith(q) || q.startsWith(p)); };
+  const dismissedNow = (k, text) => { const d = (controls.dismissed || {})[k]; return d && same(d.err, text); };
+  for (const k of Object.keys(sessionErrors)) if (dismissedNow(k, sessionErrors[k].err)) delete sessionErrors[k];
+  for (const t of topics) if (t.error && dismissedNow(topicKey(t.course, t.topic), t.error)) t.error = '';
   for (const t of topics) { const e = sessionErrors[topicKey(t.course, t.topic)]; if (e && !(e.soft && t.error && !/^fixed/i.test(t.error))) t.error = e.err; }
   console.log(`sessions: ${sessions.length} logged, ${sessions.filter((x) => x.key).length} matched to a topic`);
   return { tasks, runs, paused, topics, reviewed: Object.fromEntries(Object.entries(reviewedNow).filter(([k]) => !sessionErrors[k])) };
@@ -444,6 +449,25 @@ if (MODE === 'full' || manualKey !== (prev.manualSeen || '{}')) {
 const tdResult = await step('todoist', () => syncTodoist(controls));
 await step('agents', () => writeAgents(tdResult ? tdResult.runs : {}, tdResult ? tdResult.paused : []));
 await step('week', () => writeWeek(tdResult ? tdResult.tasks : [], tdResult ? tdResult.topics : [], tdResult ? tdResult.reviewed : null));
+// Aurora: NOAA's planetary Kp forecast for tonight's dark hours in Edmonton. Kp 5 or more is worth looking up for.
+await step('aurora', async () => {
+  const r = await fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json');
+  if (!r.ok) throw new Error(`SWPC HTTP ${r.status}`);
+  const rows = (await r.json()).map((x) => (Array.isArray(x) ? { t: x[0], kp: x[1] } : { t: x.time_tag, kp: x.kp })).map((x) => ({ at: Date.parse(String(x.t).replace(' ', 'T') + (/Z$/.test(x.t) ? '' : 'Z')), kp: Number(x.kp) })).filter((x) => x.at && !isNaN(x.kp));
+  const local = now.getTime() - 6 * 3600e3, hour = new Date(local).getUTCHours();
+  const dayStart = Math.floor(local / 86400e3) * 86400e3 + 6 * 3600e3 - (hour < 6 ? 86400e3 : 0);
+  const from = dayStart + 18 * 3600e3, to = dayStart + 30 * 3600e3;
+  const tonight = rows.filter((x) => x.at + 3 * 3600e3 > Math.max(from, now.getTime() - 3 * 3600e3) && x.at < to).sort((x, y) => y.kp - x.kp)[0];
+  const night = new Date(dayStart - 6 * 3600e3).toISOString().slice(0, 10);
+  await db.doc('hub/aurora').set({ updatedAt: stamp, night, kp: tonight ? tonight.kp : 0, at: tonight ? tonight.at : 0, until: to });
+  if (tonight && tonight.kp >= 5 && hour >= 16 && prev.auroraNight !== night) {
+    const when = new Intl.DateTimeFormat('en-CA', { timeZone: 'Etc/GMT+6', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(tonight.at));
+    alerts.push({ tag: 'aurora', title: 'Aurora likely tonight', body: `Kp ${tonight.kp.toFixed(1)} forecast around ${when}. Look north if the sky is clear.`, detail: `NOAA forecasts a planetary Kp index of ${tonight.kp.toFixed(1)} around ${when} tonight.\nIn Edmonton, Kp 5 usually means aurora visible to the north, and Kp 6 or more can put it overhead.\n\nIt needs a dark, clear sky away from street lights. This is a forecast, not a promise: it does not account for cloud.` });
+    nextState.auroraNight = night;
+  }
+  console.log(`aurora: Kp ${tonight ? tonight.kp : 'n/a'} tonight`);
+});
+
 // A timer left running: one push when it is 30 minutes past its planned time, then one more every 2 hours.
 {
   const f = controls.focusNow;
