@@ -152,6 +152,20 @@ function leverage(courses) {
   });
 }
 
+// This week's build: finished blocks since Monday against those still planned through Sunday.
+export function buildProgress(state, now) {
+  const c = state.controls || {}, w = state.data.week || {};
+  const local = new Date(now - 6 * 3600e3), dow = (local.getUTCDay() + 6) % 7;
+  const monday = Math.floor((now - 6 * 3600e3) / 86400e3) * 86400e3 + 6 * 3600e3 - dow * 86400e3;
+  const ids = new Set();
+  for (const [k, ms] of [...Object.entries(c.doneAt || {}), ...Object.entries(c.reviewed || {})]) if (ms >= monday) ids.add(k);
+  let extra = 0;
+  for (const s of ((state.data.sessions || {}).items || [])) if (!s.mistake && s.at >= monday && !(s.key && ids.has(s.key))) extra += 1;
+  const left = (w.days || []).slice(0, 7 - dow).flatMap((d) => d.items).filter((i) => (i.kind === 'block' || i.kind === 'review') && i.id && !ids.has(i.id) && !((c.doneTasks || []).includes(i.id))).length;
+  const done = ids.size + extra;
+  return { done, left, p: done + left ? done / (done + left) : 0, week: new Date(monday - 6 * 3600e3).toISOString().slice(0, 10) };
+}
+
 // The longest run of days ever reached: what unlocks footage. Never goes down, so an unlocked clip stays unlocked.
 export function recordStreak(state, now) {
   const c = state.controls || {};
@@ -317,6 +331,10 @@ const views = {
       }).join('');
       html += `<section class="sec"><div class="head"><h3>${showTomorrow ? 'Tomorrow' : 'Today'}</h3><button class="link" data-go="week">Open the week</button></div>
         ${rows ? `<ul class="timeline-v">${rows}</ul>` : '<p class="muted pad">Nothing scheduled.</p>'}</section>`;
+      const bp = buildProgress(state, now);
+      html += `<section class="sec build"><div class="head"><h3>This week's build</h3><span>Artemis II, stacked at Kennedy Space Center</span></div>
+        <div class="bfilm" id="bslot" data-p="${bp.p}"><span class="bpct">${Math.round(bp.p * 100)}%</span></div>
+        <p class="muted">${bp.p >= 1 ? 'Stacked. Every block this week is done. This rocket flew around the Moon in April 2026.' : `${bp.done} of ${bp.done + bp.left} blocks this week. Each finished block stacks more of the real rocket, filmed over 12 months. A full week completes it.`}</p></section>`;
       html += `<section class="sec have"><div class="head"><h3>I have</h3><span>Pick a time, get one thing to do</span></div>
         <div class="chips">${[15, 30, 45, 60, 90].map((m) => `<button class="chip${state.have === m ? ' on' : ''}" data-have="${m}">${m} min</button>`).join('')}</div>
         ${state.have ? pickFor(state.have, state, done) : ''}</section>`;

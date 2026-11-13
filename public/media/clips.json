@@ -176,6 +176,17 @@
    "page": "https://commons.wikimedia.org/wiki/File:First_Catapult_Launch_Of_The_X-47B_Unmanned_Combat_Air_System_(UCAS)_Demonstrator.ogv",
    "unlock": 14,
    "wide": true
+  },
+  {
+   "id": "aurora",
+   "title": "Aurora over Alaska",
+   "where": "Time-lapse, Alaska",
+   "fact": "Charged particles from the Sun hit oxygen about 100 km up and make it glow green. Tonight's forecast says the same may be visible from Edmonton.",
+   "credit": "NASA's Scientific Visualization Studio",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Alaskan_Aurora_Time_Lapse_(SVS15077).webm",
+   "aurora": true,
+   "wide": true
   }
  ]
 }

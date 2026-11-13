@@ -515,3 +515,8 @@ body.film #intro::before { animation: none; }
 .sec .act[data-open="film"] { margin: .7rem .5rem 0 0; }
 .act.ghosty { display: inline-block; margin: .45rem 0 0 .4rem; padding: .28rem .7rem; font-size: .78rem; border-radius: 99px; background: none; border: 1px dashed var(--line); color: var(--muted); }
 .tmap .two-btn { display: flex; flex-direction: column; gap: .3rem; align-items: flex-end; } .tmap .act.ghosty { margin: 0; }
+/* Build film */
+.bfilm { position: relative; margin: .9rem 0 .6rem; border-radius: 18px; overflow: hidden; aspect-ratio: 16 / 9; background: #0e0c0a; }
+.bfilm video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bfilm .bpct { position: absolute; left: .8rem; bottom: .6rem; font: 700 1.9rem var(--display); color: #fff7ea; text-shadow: 0 2px 14px rgba(0, 0, 0, .7); font-variant-numeric: tabular-nums; }
+.bfilm::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--p, 0) * 100%); background: var(--lamp); }

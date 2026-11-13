@@ -1,5 +1,5 @@
 // Everything the screen does that is not sign-in or the database: footage, sky and weather, tabs, motion.
-import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, project, gpaOf, focusStats, recordStreak } from './render.js';
+import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, project, gpaOf, focusStats, recordStreak, buildProgress } from './render.js';
 import { scene, phaseOf } from './scene.js';
 
 const $ = (id) => document.getElementById(id);
@@ -154,6 +154,33 @@ export function mount(state, hooks) {
 
   // ---------- arriving: five seconds of the day's footage and a greeting, then the app slides in ----------
   let introTimer = 0;
+  // The build film: one real time-lapse whose playhead is this week's progress. The same video element is moved
+  // back into the page after every render, so it never restarts.
+  let bvid = null, bTarget = 0;
+  function placeBuild() {
+    const slot = $('bslot'); if (!slot || saver) return;
+    if (!bvid) {
+      bvid = document.createElement('video');
+      Object.assign(bvid, { muted: true, playsInline: true, preload: 'auto', src: '/media/build-artemis.mp4' });
+      bvid.setAttribute('playsinline', ''); bvid.setAttribute('aria-label', 'Time-lapse of the Artemis II rocket being stacked');
+      bvid.addEventListener('timeupdate', () => { if (bvid.currentTime >= bTarget) bvid.pause(); });
+      bvid.addEventListener('loadedmetadata', () => seekBuild(true));
+    }
+    if (bvid.parentNode !== slot) slot.prepend(bvid);
+    if (bvid.readyState >= 1) seekBuild(false);
+  }
+  function seekBuild(first) {
+    const slot = $('bslot'); if (!slot || !bvid.duration) return;
+    const p = Number(slot.dataset.p) || 0, wk = buildProgress(state, state.now).week;
+    const saved = store.get('buildP') || {};
+    const from = saved.week === wk ? Math.min(saved.p, p) : 0;
+    bTarget = Math.max(0.05, p * (bvid.duration - 0.1));
+    if (first) bvid.currentTime = Math.max(0.05, from * (bvid.duration - 0.1));
+    if (calm || bTarget < bvid.currentTime) bvid.currentTime = bTarget;
+    else if (bTarget - bvid.currentTime > 0.15 && state.gotControls) bvid.play().catch(() => { bvid.currentTime = bTarget; });
+    if (state.gotControls) store.set('buildP', { week: wk, p });
+  }
+
   // The week film: five cards over full-screen footage, about 20 seconds. Plays itself on Sundays, or from the button.
   let filmRun = null, pendingFilm = false;
   function filmCards() {
@@ -382,6 +409,7 @@ export function mount(state, hooks) {
       : `<h2 class="tabname">${TABS[state.tab]}</h2>` + renderTab(state.tab, state);
     if (state.denied) $('hero-body').innerHTML = '<h1 class="lede">Wrong account.</h1>';
     checkUnlocks();
+    placeBuild();
     if (pendingFilm && state.data.week && state.gotControls) { pendingFilm = false; setTimeout(playFilm, 300); }
     $('synced').textContent = 'Synced ' + lastSync(state.tab, state);
     const nh = panel === 'finals' ? finalsHtml(state) : panel === 'stats' ? statsHtml(state) : noticesHtml(state);
