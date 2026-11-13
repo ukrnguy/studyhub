@@ -1,18 +1,36 @@
 {
  "clips": [
   {
-   "id": "build-artemis",
+   "id": "m-stack",
    "url": "https://images-assets.nasa.gov/video/KSC-20251205-MH-FJM01-0001-Artemis_II_Stacking_Timelapse-M18000/KSC-20251205-MH-FJM01-0001-Artemis_II_Stacking_Timelapse-M18000~large.mp4",
    "sheet": false,
-   "fit": 42
+   "from": 28,
+   "to": 42,
+   "fit": 14
   },
   {
-   "id": "aurora",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Alaskan_Aurora_Time_Lapse_%28SVS15077%29.webm",
+   "id": "m-rollout",
+   "url": "https://images-assets.nasa.gov/video/KSC-20260320-MH-JBS01-0001-Artemis_II_Rollout_Timelapse_Arrival_at_LC_39B-M19827/KSC-20260320-MH-JBS01-0001-Artemis_II_Rollout_Timelapse_Arrival_at_LC_39B-M19827~large.mp4",
    "sheet": false,
-   "start": 2,
-   "len": 14,
-   "x": 0.5
+   "from": 8,
+   "to": 90,
+   "fit": 14
+  },
+  {
+   "id": "m-launch",
+   "url": "https://images-assets.nasa.gov/video/Causeway%20Main%20Launch%20dust%20removal/Causeway%20Main%20Launch%20dust%20removal~large.mp4",
+   "sheet": false,
+   "from": 30,
+   "to": 48,
+   "fit": 18
+  },
+  {
+   "id": "m-moon",
+   "url": "https://images-assets.nasa.gov/video/ARTEMIS%20II%20Mission%20Recap_ANB_V3/ARTEMIS%20II%20Mission%20Recap_ANB_V3~large.mp4",
+   "sheet": false,
+   "from": 84,
+   "to": 104,
+   "fit": 20
   }
  ],
  "sources": [
