@@ -1,6 +1,6 @@
 // Everything the screen does that is not sign-in or the database: footage, sky and weather, tabs, motion.
 import { collection, rollDrop, missionOf, premiere } from './rewards.js';
-import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, project, gpaOf, focusStats, recordStreak, buildProgress } from './render.js';
+import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress } from './render.js';
 import { scene, phaseOf } from './scene.js';
 
 const $ = (id) => document.getElementById(id);
@@ -201,6 +201,21 @@ export function mount(state, hooks) {
       if (add.length && hooks.saveDrop) hooks.saveDrop(add);
       setTimeout(() => stageShow(n), 700);
     }
+  }
+
+  // A full week: every committed item done earns one new clip, guaranteed, once per week.
+  function checkWeek() {
+    if (!state.gotControls || !clips.length || saver) return;
+    const cm = commitOf(state); if (!cm || !cm.total || cm.n < cm.total) return;
+    const log = (state.controls || {}).dropLog || [];
+    if (log.some((d) => d.k === 'week' && d.id === cm.week) || store.get('weekBonus') === cm.week) return;
+    store.set('weekBonus', cm.week);
+    const col = collection(state, clips, recordStreak(state, Date.now()));
+    const pick = col.locked[Math.floor(Math.random() * col.locked.length)];
+    const add = [{ k: 'week', id: cm.week, at: Date.now() }];
+    if (pick) add.push({ k: 'clip', id: pick.id, crafted: 1, at: Date.now() });
+    if (hooks.saveDrop) hooks.saveDrop(add);
+    setTimeout(() => pick ? cinema({ clip: pick.id, kicker: 'Every item this week, done', title: pick.title, sub: pick.fact || pick.where }) : banner('Week complete. Every committed item is done.'), 900);
   }
 
   // ---------- supply drops: earned by finished work, opened by a tap, one reward each ----------
@@ -419,6 +434,7 @@ export function mount(state, hooks) {
     if (replay) return stageShow(Number(replay.dataset.stage));
     if (t.closest('[data-drop]')) return openDrop();
     if (t.closest('[data-coll]')) { state.collAll = true; return render(); }
+    if (t.closest('[data-todos]')) { state.todoAll = true; return render(); }
     const play = t.closest('[data-play]');
     if (play) { const c = clips.find((x) => x.id === play.dataset.play) || {}; return cinema({ clip: c.id, kicker: c.where, title: c.title, sub: c.fact }); }
     const link = t.closest('[data-go]');
@@ -494,6 +510,7 @@ export function mount(state, hooks) {
     if (state.denied) $('hero-body').innerHTML = '<h1 class="lede">Wrong account.</h1>';
     checkUnlocks();
     checkStage();
+    checkWeek();
     if (pendingFilm && state.data.week && state.gotControls) {
       pendingFilm = false;
       const pr = premiere(focusStats(state, Date.now()));

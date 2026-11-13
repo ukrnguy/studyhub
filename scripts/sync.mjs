@@ -303,7 +303,7 @@ async function writeWeek(tasks, topics, reviewedNow) {
   const r = await fetch(process.env.CALENDAR_ICS_URL);
   if (!r.ok) throw new Error(`Calendar HTTP ${r.status}`);
   const expander = new IcalExpander({ ics: await r.text(), maxIterations: 5000 });
-  const { events, occurrences } = expander.between(new Date(now.getTime() - 12 * 3600e3), new Date(now.getTime() + 10 * 86400e3));
+  const { events, occurrences } = expander.between(new Date(now.getTime() - 12 * 3600e3), new Date(now.getTime() + 46 * 86400e3));
   const calItems = [
     ...events.map((e) => ({ start: e.startDate.toJSDate(), end: e.endDate.toJSDate(), title: e.summary, allDay: e.startDate.isDate, where: e.location || '' })),
     ...occurrences.map((o) => ({ start: o.startDate.toJSDate(), end: o.endDate.toJSDate(), title: o.item.summary, allDay: o.startDate.isDate, where: o.item.location || '' })),
@@ -319,7 +319,48 @@ async function writeWeek(tasks, topics, reviewedNow) {
     paceSeen = Math.max(paceSeen, e.s);
   }
   nextState.pace = pace; nextState.paceSeen = paceSeen;
-  const week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace });
+  // Minutes logged per to-do: by task id when the run carries one, else by title (parts of one task share it).
+  const logged = {};
+  const base = (x) => String(x || '').replace(/ \(part \d+ of \d+\)$/, '').slice(0, 60).toLowerCase();
+  for (const e of (Array.isArray(controls.focusLog) ? controls.focusLog : [])) {
+    if (!e || !(e.m > 0)) continue;
+    const t = tasks.find((x) => x.id === e.i) || tasks.find((x) => base(x.content) === base(e.t));
+    if (t) logged[t.id] = (logged[t.id] || 0) + Math.min(e.m, Math.max((e.p || 25) * 1.5, (e.p || 25) + 30));
+  }
+  // The week's commitment: locked once per week (Mon to Sun). Sunday from 07:00 locks the coming week.
+  const local = new Date(now.getTime() - 6 * 3600e3), dow = (local.getUTCDay() + 6) % 7;
+  const mondayKey = (offset) => new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() - dow + offset)).toISOString().slice(0, 10);
+  const thisMon = mondayKey(0), nextMon = mondayKey(7);
+  let commit = prev.commit && prev.commit.week === thisMon ? prev.commit : (prev.nextCommit && prev.nextCommit.week === thisMon ? prev.nextCommit : null);
+  let nextCommit = prev.nextCommit && prev.nextCommit.week === nextMon ? prev.nextCommit : null;
+  const lockFrom = (plan, from, to) => {
+    const items = [], seen = new Set();
+    for (const d of plan.days.filter((x) => x.key >= from && x.key <= to)) for (const i of d.items) {
+      if (!i.id || i.recap || !(i.kind === 'block' || i.kind === 'review')) continue;
+      const kind = i.kind === 'review' ? 'review' : 'task', id = i.id;
+      if (seen.has(id)) continue; seen.add(id);
+      items.push({ id, kind, title: i.kind === 'review' ? `Review block: ${(i.title.match(/Review: ([A-Z]+ \d{3})/) || [])[1] || 'mixed'}` : String(i.title).replace(/ \(part \d+ of \d+\)$/, '') });
+    }
+    return items;
+  };
+  const sunday = (mon) => new Date(Date.parse(mon + 'T12:00:00Z') + 6 * 86400e3).toISOString().slice(0, 10);
+  let week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit });
+  if (!commit) { commit = { week: thisMon, end: sunday(thisMon), lockedAt: now.getTime(), items: lockFrom(week, week.days[0].key, sunday(thisMon)) }; }
+  if (dow === 6 && local.getUTCHours() >= 7 && !nextCommit) nextCommit = { week: nextMon, end: sunday(nextMon), lockedAt: now.getTime(), items: lockFrom(week, nextMon, sunday(nextMon)) };
+  week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit });
+  // Done: a committed to-do no longer open in Todoist, or a committed review reviewed after the lock.
+  const open = new Set(tasks.map((t) => t.id)), rv = reviewedNow || controls.reviewed || {};
+  // Reviews are counted, not matched by topic: the planner may swap which topic a review block covers.
+  const mark = (c) => {
+    if (!c) return c;
+    const from = Date.parse(c.week + 'T06:00:00Z');
+    let n = Object.values(rv).filter((ms) => ms >= from && ms < from + 7 * 86400e3).length;
+    return { ...c, items: c.items.map((x) => ({ ...x, done: x.kind === 'task' ? !open.has(x.id) : n-- > 0 })) };
+  };
+  commit = mark(commit); nextCommit = mark(nextCommit);
+  nextState.commit = commit; nextState.nextCommit = nextCommit;
+  week.commit = commit; week.nextCommit = nextCommit;
+  console.log(`commit: week ${commit.week}, ${commit.items.filter((x) => x.done).length} of ${commit.items.length} done${nextCommit ? `; next week locked, ${nextCommit.items.length} items` : ''}; horizon ${week.days.length} days, ${week.todos.length} to-dos, ${week.days.flatMap((d) => d.items).filter((i) => i.recap).length} recaps`);
   // How many blocks each day was given, so the app can tell a rest day from a skipped one.
   const planned = { ...(prev.planned || {}) };
   const todayKey = week.days && week.days[0] ? week.days[0].key : null;

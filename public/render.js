@@ -105,6 +105,16 @@ function agentDone(state) {
   for (const e of ((state.controls && state.controls.focusLog) || [])) { if (!e || !e.m) continue; for (const k of [e.i && 'i:' + e.i, e.t && 't:' + e.t].filter(Boolean)) list.timed[k] = (list.timed[k] || 0) + runMin(e); }
   return list;
 }
+// The week's commitment, with what was finished in the app since the last sync.
+export function commitOf(state, which = 'commit') {
+  const c = (state.data.week || {})[which];
+  if (!c || !Array.isArray(c.items)) return null;
+  const k = state.controls || {}, doneIds = new Set([...(k.doneTasks || []), ...Object.keys(k.doneAt || {})]);
+  const from = Date.parse(c.week + 'T06:00:00Z');
+  let n = Object.values(k.reviewed || {}).filter((ms) => ms >= from && ms < from + 7 * 86400e3).length;
+  const items = c.items.map((x) => ({ ...x, done: x.kind === 'task' ? x.done || doneIds.has(x.id) : n-- > 0 || x.done }));
+  return { ...c, items, n: items.filter((x) => x.done).length, total: items.length };
+}
 export function ideaOfDay(state) {
   const list = visibleSuggestions(state);
   if (!list.length) return null;
@@ -359,7 +369,8 @@ export function heroOf(tab, state) {
     return `${hello}<p class="studied"><b>${tm2 ? esc(hm(tm2)) : '0 min'}</b> studied today</p><h1 class="lede exam" style="--c:${COLORS[exam.code] || '#f0b45a'}">${esc(head)}</h1><p class="under">${esc(lede)}${after ? ` ${after} more final${after === 1 ? '' : 's'} after it.` : ''}</p>${card}`;
   }
   const tm = todayMin(state, now);
-  const studied = `<p class="studied"><b>${tm ? esc(hm(tm)) : '0 min'}</b> studied today</p>`;
+  const cm = commitOf(state);
+  const studied = `<p class="studied"><b>${tm ? esc(hm(tm)) : '0 min'}</b> studied today${cm && cm.total ? `<span class="wk"><b>${cm.n}</b> of ${cm.total} this week</span>` : ''}</p>`;
   return `${hello}<h1 class="lede">${esc(lede)}</h1>${studied}${card}`;
 }
 
@@ -520,6 +531,24 @@ const views = {
     const alertList = (title, list) => `<div class="card alert"><h2>${title}</h2><ul class="list">${list.map((t) => line({ kind: 'task', time: t.due.slice(5), title: t.title, id: t.id }, done)).join('')}</ul></div>`;
     let top = '';
     const w = d;
+    const cm = commitOf(state), nx = commitOf(state, 'nextCommit');
+    const dayOf = (k) => new Date(k + 'T12:00:00Z').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    if (cm) top += `<section class="sec commit"><div class="head"><h3>This week's commitment</h3><span>${esc(dayOf(cm.week))} to ${esc(dayOf(cm.end))}</span></div>
+      <div class="rbar"><span style="width:${cm.total ? Math.round((cm.n / cm.total) * 100) : 0}%"></span></div>
+      <p class="rline"><b>${cm.n} of ${cm.total}</b> done. ${cm.n >= cm.total && cm.total ? 'Week complete. The bonus clip is yours.' : 'Finish every item by Sunday night for a guaranteed new clip.'}</p>
+      <ul class="clist">${cm.items.map((x) => `<li class="${x.done ? 'ok' : ''}"><i></i><span>${esc(x.title)}</span></li>`).join('')}</ul>
+      ${nx ? `<details class="mini"><summary>Next week is locked: ${nx.total} items</summary><ul class="clist">${nx.items.map((x) => `<li><i></i><span>${esc(x.title)}</span></li>`).join('')}</ul></details>` : '<p class="muted">Sunday at 07:00 the plan for the coming week is locked. The hourly planner can move blocks in time, but committed items stay in the week.</p>'}</section>`;
+    const todos = (d.todos || []).filter((t) => !(done.includes(t.id)));
+    if (todos.length) {
+      const k = state.controls || {}, mine = {};
+      for (const e of (k.focusLog || [])) if (e && e.i && e.m > 0) mine[e.i] = (mine[e.i] || 0) + e.m;
+      top += `<section class="sec todos"><div class="head"><h3>All to-dos</h3><span>${todos.length} open · work ahead on any</span></div>
+        <ul class="tlist${state.todoAll ? ' all' : ''}">${todos.map((t) => { const lg = Math.max(t.logged || 0, mine[t.id] || 0), left = Math.max(15, Math.round((t.est - lg) / 5) * 5);
+          return `<li style="--c:${COLORS[courseOf(t.title)] || 'var(--muted)'}"><span class="tt"><b>${esc(t.title)}</b><span class="sub">${t.due ? `Due ${esc(dayOf(t.due))}` : 'No due date'} · ${lg ? `${esc(hm(lg))} logged of about ${esc(hm(t.est))}` : `about ${esc(hm(t.est))}`}</span></span>
+          <span class="two-btn">${startBtn({ id: t.id, title: t.title }, left)}${btn('done', t.id, 'Done')}</span></li>`; }).join('')}</ul>
+        ${todos.length > 6 && !state.todoAll ? `<button class="link" data-todos="all">Show all ${todos.length}</button>` : ''}
+        <p class="muted">Time logged here counts for supply drops and the mission, and comes off that to-do's later blocks in the plan.</p></section>`;
+    }
     if (w && Array.isArray(w.finals) && w.finals.length) {
       const first = w.finals[0].daysLeft;
       const span = Math.max(1, w.finals[w.finals.length - 1].daysLeft - first);

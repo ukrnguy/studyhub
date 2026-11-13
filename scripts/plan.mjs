@@ -44,6 +44,7 @@ const EXAM = /\b(exam|midterm|final)\b/i;
 const NOT_WORK = /\b(survey|pick up|return|register|sign up|see |attend|pickup)\b/i;
 const REVIEW_EVENT = /(mixed set|warm-up|review|study block|retrieval)/i;
 const COURSE = /\b(ENGG ?130|ENGG ?100|MATH ?100|PHYS ?130|CHEM ?103|ENCMP ?100)\b/i;
+const LECTURE = /^(ENGG ?130|MATH ?100|PHYS ?130|CHEM ?103|ENCMP ?100) LEC\b/i;
 
 export function estimateMinutes(title) {
   if (/ENGG ?100/i.test(title)) return 30;
@@ -56,8 +57,10 @@ export function estimateMinutes(title) {
 
 export const topicKey = (code, topic) => 'rv-' + `${code}-${topic}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [], reviewed = {}, pace = {} }) {
-  const HORIZON = 12;
+export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [], reviewed = {}, pace = {}, logged = {}, commit = null }) {
+  // Plan to the end of term: every dated to-do up to the last final gets its time, not just the next 12 days.
+  const lastExam = exams.map((e) => e.date).sort().pop();
+  const HORIZON = Math.min(45, Math.max(12, lastExam ? Math.round((Date.parse(lastExam + 'T12:00:00Z') - now.getTime()) / 86400e3) + 2 : 12));
   const days = [];
   for (let i = 0; i < HORIZON; i++) {
     const key = dayKey(new Date(now.getTime() + i * 86400e3));
@@ -109,6 +112,21 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
 
   const today = days[0].key;
   const unplaced = [];
+  // Lecture recaps: 15 minutes after each lecture, same day, writing down from memory what was taught.
+  for (const it of calItems) {
+    const m = String(it.title || '').match(LECTURE);
+    if (!m || it.allDay) continue;
+    const d = byKey[dayKey(it.start)]; if (!d || it.end.getTime() < now.getTime() - 3 * 3600e3) continue;
+    const code = m[1].toUpperCase().replace(/ ?(\d)/, ' $1');
+    const id = `lr-${code.replace(' ', '').toLowerCase()}-${d.key}`;
+    if (d.items.some((i) => i.id === id)) continue;
+    const slot = allocate(d, hmNum(it.end.getTime()), 21 * 60 + 30, 15, it.end.getTime(), 30);
+    if (!slot) continue;
+    d.items.push({ kind: 'block', recap: true, sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Recap: ${code} lecture`, sub: '15 min, closed notes: write what was taught, then check against the slides', id, end: slot[1].getTime() });
+  }
+  // The week's commitment: a committed to-do must be planned by the end of that week, whatever its due date.
+  const commitIds = new Set(((commit && commit.items) || []).filter((x) => x.kind === 'task').map((x) => x.id));
+  const commitEnd = commit && commit.end ? days.findIndex((d) => d.key === commit.end) : -1;
   const work = tasks
     .filter((t) => t.due && !EXAM.test(t.content) && !NOT_WORK.test(t.content))
     .map((t) => ({ id: t.id, title: t.content, due: String(t.due.date).slice(0, 10) }))
@@ -117,14 +135,18 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
 
   for (const t of work) {
     const dueIdx = days.findIndex((d) => d.key === t.due);
-    const lastIdx = Math.max(0, dueIdx - 1);
+    let lastIdx = Math.max(0, dueIdx - 1);
+    if (commitIds.has(t.id) && commitEnd >= 0) lastIdx = Math.min(lastIdx, commitEnd);
     const candidates = days.slice(0, lastIdx + 1);
     const dueDow = days[dueIdx].dow;
     const weekend = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(dueDow) ? candidates.filter((d) => d.dow === 'Sat' || d.dow === 'Sun') : [];
     // Padded estimate, split into parts of at most 90 minutes.
     // The padding per course is learned from his own timer: measured minutes against planned minutes.
     const code = (String(t.title).match(/\b(ENGG|PHYS|CHEM|MATH|ENCMP|EN PH|ENGL) ?\d{3}\b/) || [])[0];
-    const total = Math.ceil((estimateMinutes(t.title) * (pace[code] || PAD)) / 15) * 15;
+    // Minutes already logged on this to-do (working ahead) come off the estimate.
+    const left = estimateMinutes(t.title) * (pace[code] || PAD) - (logged[t.id] || 0);
+    if (left < 10) continue;
+    const total = Math.max(15, Math.ceil(left / 15) * 15);
     const parts = Math.ceil(total / MAX_BLOCK);
     const dur = Math.ceil(total / parts / 15) * 15;
     const urgent = dueIdx <= 2;
@@ -216,6 +238,11 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
   return {
     days: days.map((d) => ({ key: d.key, label: d.label, weekend: d.dow === 'Sat' || d.dow === 'Sun', freeAfter: d.lastEnd ? hm(new Date(d.lastEnd)) : '', plannedMin: d.planned, items: d.items.sort((a, b) => a.sort - b.sort).map(({ sort, ...rest }) => ({ ...rest, at: sort })) })),
     overdue, unplaced,
+    // Every open to-do with its estimate and logged minutes, for the All to-dos list.
+    todos: tasks.filter((t) => !EXAM.test(t.content) && !NOT_WORK.test(t.content)).map((t) => {
+      const code = (String(t.content).match(/\b(ENGG|PHYS|CHEM|MATH|ENCMP|EN PH|ENGL) ?\d{3}\b/) || [])[0];
+      return { id: t.id, title: t.content, due: t.due ? String(t.due.date).slice(0, 10) : '', est: Math.ceil((estimateMinutes(t.content) * (pace[code] || PAD)) / 5) * 5, logged: logged[t.id] || 0 };
+    }).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')),
     planned: work.length - unplaced.length,
     finals: exams.map((e) => {
       const mine = topics.filter((t) => t.course === e.code);
