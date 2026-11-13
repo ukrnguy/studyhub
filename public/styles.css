@@ -615,3 +615,6 @@ body.film #intro::before { animation: none; }
 .commit .rbar { height: 6px; border-radius: 3px; background: var(--line); margin: .8rem 0 .5rem; overflow: hidden; } .commit .rbar span { display: block; height: 100%; background: var(--good); border-radius: 3px; }
 .commit .rline { margin: 0; font-size: .92rem; }
 .tlist:not(.all) > :nth-child(n+7) { display: none; }
+/* Clean pass: row buttons sit on one line. */
+.tl .b > .act, .tl .b > a.act { display: inline-flex; margin: .45rem .35rem 0 0; }
+.tl .b > .act + br { display: none; }

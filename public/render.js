@@ -154,6 +154,7 @@ export function settingsHtml(state) {
     <ul class="comp2">${list.map((a) => { const paused = want[a.id] ? !!want[a.id].paused : a.paused; const pending = want[a.id] && !!want[a.id].paused !== a.paused;
       return `<li><span>${esc(a.name)}<span class="sub">${paused ? 'Paused' : a.status === 'ok' ? 'Running' : esc(a.status)} · last run ${esc(when(a.lastRun))}${pending ? ' · change applies at the next sync' : ''}</span></span>${a.controllable ? btn('pause', a.id, paused ? 'Resume' : 'Pause', `data-paused="${paused ? '1' : ''}"`) : ''}</li>`; }).join('')}</ul>
     ${state.canAlert ? '<button class="primary wide" id="alerts">Turn on alerts</button>' : ''}
+    ${(() => { const d = state.data.week || {}; return Array.isArray(d.rulesList) ? `<details class="mini"><summary>Planner rules and sources</summary><ul class="rules">${d.rulesList.map((r) => `<li><b>${esc(r.rule)}</b><span class="sub">${esc(r.why)} ${esc(r.evidence)} evidence${r.sourceUrl ? ` · <a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">${esc(r.sourceTitle)}</a>` : ''}</span></li>`).join('')}</ul></details>` : ''; })()}
     <button class="act" id="signout">Sign out</button></details></section>`;
 }
 
@@ -282,11 +283,10 @@ export function statsHtml(state) {
   const topHour = Math.max(1, ...byHour);
   const bestHour = byHour.indexOf(Math.max(...byHour));
   return `<div class="stats3 big"><div><b>${Math.round(total / 6) / 10}</b><span>hours measured</span></div><div><b>${days.length}</b><span>days with work done</span></div><div><b>${best}</b><span>longest run of days</span></div></div>
-    <section class="exam"><div class="head"><h3>Last 12 weeks</h3><span>Darker means more minutes</span></div><div class="heat">${cells.join('')}</div>
+    <section class="exam"><div class="head"><h3>Last 12 weeks</h3><span></span></div><div class="heat">${cells.join('')}</div>
       ${bigDay ? `<p class="muted">Biggest day: ${esc(bigDay[0])}, ${h(bigDay[1])}.</p>` : ''}</section>
-    <section class="exam"><div class="head"><h3>Time against GPA weight</h3><span>Share of your time vs share of your units</span></div>
-      <ul class="shares">${courses.map((x) => { const t = Math.round(((byCourse[x.code] || 0) / mins) * 100), u = Math.round((x.units / units) * 100); return `<li style="--c:${COLORS[x.code] || '#8b94a3'}"><b>${esc(x.code)}</b><span class="two"><i style="width:${t}%"></i><em style="width:${u}%"></em></span><span class="sub">${t}% of time · ${u}% of units</span></li>`; }).join('')}</ul>
-      <p class="muted">Solid bar: your measured time. Thin bar: what the course weighs in your GPA.</p></section>
+    <section class="exam"><div class="head"><h3>Time against GPA weight</h3><span>Solid: your time · thin: GPA weight</span></div>
+      <ul class="shares">${courses.map((x) => { const t = Math.round(((byCourse[x.code] || 0) / mins) * 100), u = Math.round((x.units / units) * 100); return `<li style="--c:${COLORS[x.code] || '#8b94a3'}"><b>${esc(x.code)}</b><span class="two"><i style="width:${t}%"></i><em style="width:${u}%"></em></span><span class="sub">${t}% of time · ${u}% of units</span></li>`; }).join('')}</ul></section>
     <section class="exam"><div class="head"><h3>Your estimates</h3><span>Real minutes against planned</span></div>
       ${Object.keys(est).length ? `<ul class="comp2">${Object.entries(est).map(([k, v]) => { const r = v.a / v.p; return `<li><span>${esc(k)}<span class="sub">${v.n} finished block${v.n === 1 ? '' : 's'} · ${v.a} min real, ${v.p} planned</span></span><b>${r > 1.1 ? `${Math.round((r - 1) * 100)}% over` : r < 0.9 ? `${Math.round((1 - r) * 100)}% under` : 'on plan'}</b></li>`; }).join('')}</ul>` : '<p class="muted">Appears after your first block finished with the timer.</p>'}</section>
     <section class="exam"><div class="head"><h3>When you work</h3><span>${Math.max(...byHour) ? `Most at ${String(bestHour).padStart(2, '0')}:00` : ''}</span></div>
@@ -417,7 +417,7 @@ const views = {
           ? `<section class="sec"><button class="drop ready" data-drop="open"><span class="crate" aria-hidden="true"></span><span><b>${col.pending === 1 ? 'Supply drop ready' : `${col.pending} supply drops ready`}</b><span class="sub">Tap to open</span></span></button></section>`
           : `<section class="sec"><div class="drop"><span class="crate sealed" aria-hidden="true"></span><span><b>Next supply drop</b><span class="sub">${col.today >= DROP_CAP ? `All ${DROP_CAP} earned today. More tomorrow.` : 'Finish a timed block of 30 min or more (75% of its plan), or a clean warm-up.'}</span></span></div></section>`;
       }
-      html += `<section class="sec have"><div class="head"><h3>I have</h3><span>Pick a time, get one thing to do</span></div>
+      html += `<section class="sec have"><div class="head"><h3>I have</h3><span></span></div>
         <div class="chips">${[15, 30, 45, 60, 90].map((m) => `<button class="chip${state.have === m ? ' on' : ''}" data-have="${m}">${m} min</button>`).join('')}</div>
         ${state.have ? pickFor(state.have, state, done) : ''}</section>`;
     }
@@ -448,22 +448,19 @@ const views = {
       const line = m.map((x, i) => `${i ? 'L' : 'M'}${px(i).toFixed(1)},${py(x.p).toFixed(1)}`).join(' ');
       const last = m[m.length - 1];
       return `<svg class="spark" viewBox="0 0 320 54" role="img" aria-label="Your last ${m.length} marks in ${esc(c.code)}, oldest to newest. Latest: ${esc(last.p)}%">
-        <path class="area" d="${line} L316,50 L4,50 Z"/><path class="ln" d="${line}"/><circle cx="${px(m.length - 1).toFixed(1)}" cy="${py(last.p).toFixed(1)}" r="3.5"/></svg>
-        <p class="muted cap">Your last ${m.length} marks, oldest to newest. Latest: ${esc(last.n)}, ${esc(last.p)}%.</p>`;
+        <path class="area" d="${line} L316,50 L4,50 Z"/><path class="ln" d="${line}"/><circle cx="${px(m.length - 1).toFixed(1)}" cy="${py(last.p).toFixed(1)}" r="3.5"/></svg>`;
     };
     const lev = leverage(d.courses);
     const ups = lev.filter((l) => l.up).sort((x, y) => y.up.gain / y.up.cost - x.up.gain / x.up.cost);
     const tight = [...lev].sort((x, y) => x.keep.room - y.keep.room)[0];
     const pct0 = (v) => `${Math.max(0, Math.round(v))}%`;
-    const payoff = lev.length ? `<section class="sec pay"><div class="head"><h3>Where an hour pays most</h3><span>From weights, units and cutoffs</span></div>
+    const payoff = lev.length ? `<section class="sec pay"><div class="head"><h3>Where an hour pays most</h3><span></span></div>
       <p class="payline">${ups[0] ? `Best return: <b>${esc(ups[0].c.code)}</b>. ${pct0(ups[0].up.need)} on what is left lifts it to ${esc(ups[0].up.g)}, worth +${ups[0].up.gain.toFixed(2)} GPA.` : 'No course is within reach of the next letter on what is left.'}${tight ? ` Least room to slip: <b>${esc(tight.c.code)}</b>, which drops a letter below ${pct0(tight.keep.need)} on what is left.` : ''}</p>
       <ul class="lev">${lev.map((l) => `<li style="--c:${COLORS[l.c.code] || '#8b94a3'}"><span class="lc"><b>${esc(l.c.code)}</b><span class="sub">${esc(l.rest)}% of the course left · you average ${pct0(l.c.current)}${l.c.curved ? ' · estimate' : ''}</span></span>
         <span class="lv"><b>${l.up ? `${pct0(l.up.need)} → ${esc(l.up.g)}` : '4.0 already'}</b><span class="sub">${l.up ? `+${l.up.gain.toFixed(2)} GPA` : 'no GPA to gain above this'}</span></span>
         <span class="lv"><b>${pct0(l.keep.need)} keeps ${esc(l.base.grade)}</b><span class="sub">${l.keep.room >= 0 ? `${Math.round(l.keep.room)} points of room` : 'already below your average'}</span></span></li>`).join('')}</ul>
-      <p class="muted">Each figure is the average you need on everything not yet graded in that course.</p>
       <div class="head whead"><h3>What if</h3><span>Term GPA <b id="what-gpa" class="${has && d.termGpa >= goal ? 'good' : 'bad'}">${has ? d.termGpa.toFixed(2) : '–'}</b></span></div>
-      ${lev.map((l) => `<div class="what" style="--c:${COLORS[l.c.code] || '#8b94a3'}"><span class="wc">${esc(l.c.code)}</span><input type="range" min="40" max="100" step="1" value="${Math.round(Math.min(100, Math.max(40, l.c.current)))}" data-what="${esc(l.c.code)}" aria-label="${esc(l.c.code)} average on remaining work"><span class="wv">${Math.round(l.c.current)}%</span><span class="wr">${l.base.final.toFixed(1)}% · ${esc(l.base.grade)}</span></div>`).join('')}
-      <p class="muted">Drag a slider to set your average on the rest of that course. The letter and the term GPA update as you move it.</p></section>` : '';
+      ${lev.map((l) => `<div class="what" style="--c:${COLORS[l.c.code] || '#8b94a3'}"><span class="wc">${esc(l.c.code)}</span><input type="range" min="40" max="100" step="1" value="${Math.round(Math.min(100, Math.max(40, l.c.current)))}" data-what="${esc(l.c.code)}" aria-label="${esc(l.c.code)} average on remaining work"><span class="wv">${Math.round(l.c.current)}%</span><span class="wr">${l.base.final.toFixed(1)}% · ${esc(l.base.grade)}</span></div>`).join('')}</section>` : '';
     const g = d;
     let top = '';
     if (g && Array.isArray(g.courses)) {
@@ -475,7 +472,7 @@ const views = {
             <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" class="track"/><circle cx="32" cy="32" r="25" class="arc" pathLength="100" stroke-dasharray="${Math.round(c.current || 0)} 100" style="--v:${Math.round(c.current || 0)}" transform="rotate(-90 32 32)"/>
             <text x="32" y="36" text-anchor="middle"${c.current == null ? '' : ` data-count="${Math.round(c.current)}"`}>${c.current == null ? '–' : Math.round(c.current)}</text></svg>
             <span class="code">${esc(c.code.replace(' ', ' '))}</span><span class="sub">${c.current == null ? 'no marks' : top ? `${esc(top.grade)}: ${esc(top.final)}` : ''}</span></div>`;
-        }).join('')}</div><p class="muted">Under each ring: the mark you need on what is left for that grade.</p></section>`;
+        }).join('')}</div></section>`;
     }
 
     return top + gauge + payoff + d.courses.map((c) => {
@@ -499,7 +496,7 @@ const views = {
         <a class="act claude bank" href="https://claude.ai/new?q=${encodeURIComponent(`Mistake bank for StudyHub. Course: ${c.code}. I am attaching a photo of returned work that has ALREADY been marked. For each place I lost marks, name the topic and the exact error in one sentence, and explain the idea I got wrong. Do not redo or rewrite the work. Then log each mistake to StudyHub.`)}" target="_blank" rel="noopener">Log a returned test or quiz</a>
         ${extra ? `<details class="mini"><summary>Final exam, class averages, grade scale</summary>${extra}</details>` : ''}
       </section>`;
-    }).join('') + `<p class="muted pad">${esc(d.scaleNote || '')}</p>`;
+    }).join('');
   },
 
   week(state) {
@@ -535,9 +532,9 @@ const views = {
     const dayOf = (k) => new Date(k + 'T12:00:00Z').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' });
     if (cm) top += `<section class="sec commit"><div class="head"><h3>This week's commitment</h3><span>${esc(dayOf(cm.week))} to ${esc(dayOf(cm.end))}</span></div>
       <div class="rbar"><span style="width:${cm.total ? Math.round((cm.n / cm.total) * 100) : 0}%"></span></div>
-      <p class="rline"><b>${cm.n} of ${cm.total}</b> done. ${cm.n >= cm.total && cm.total ? 'Week complete. The bonus clip is yours.' : 'Finish every item by Sunday night for a guaranteed new clip.'}</p>
+      <p class="rline"><b>${cm.n} of ${cm.total}</b> done. ${cm.n >= cm.total && cm.total ? 'Week complete.' : 'All done by Sunday: a new clip.'}</p>
       <ul class="clist">${cm.items.map((x) => `<li class="${x.done ? 'ok' : ''}"><i></i><span>${esc(x.title)}</span></li>`).join('')}</ul>
-      ${nx ? `<details class="mini"><summary>Next week is locked: ${nx.total} items</summary><ul class="clist">${nx.items.map((x) => `<li><i></i><span>${esc(x.title)}</span></li>`).join('')}</ul></details>` : '<p class="muted">Sunday at 07:00 the plan for the coming week is locked. The hourly planner can move blocks in time, but committed items stay in the week.</p>'}</section>`;
+      ${nx ? `<details class="mini"><summary>Next week is locked: ${nx.total} items</summary><ul class="clist">${nx.items.map((x) => `<li><i></i><span>${esc(x.title)}</span></li>`).join('')}</ul></details>` : ''}</section>`;
     const todos = (d.todos || []).filter((t) => !(done.includes(t.id)));
     if (todos.length) {
       const k = state.controls || {}, mine = {};
@@ -546,8 +543,7 @@ const views = {
         <ul class="tlist${state.todoAll ? ' all' : ''}">${todos.map((t) => { const lg = Math.max(t.logged || 0, mine[t.id] || 0), left = Math.max(15, Math.round((t.est - lg) / 5) * 5);
           return `<li style="--c:${COLORS[courseOf(t.title)] || 'var(--muted)'}"><span class="tt"><b>${esc(t.title)}</b><span class="sub">${t.due ? `Due ${esc(dayOf(t.due))}` : 'No due date'} · ${lg ? `${esc(hm(lg))} logged of about ${esc(hm(t.est))}` : `about ${esc(hm(t.est))}`}</span></span>
           <span class="two-btn">${startBtn({ id: t.id, title: t.title }, left)}${btn('done', t.id, 'Done')}</span></li>`; }).join('')}</ul>
-        ${todos.length > 6 && !state.todoAll ? `<button class="link" data-todos="all">Show all ${todos.length}</button>` : ''}
-        <p class="muted">Time logged here counts for supply drops and the mission, and comes off that to-do's later blocks in the plan.</p></section>`;
+        ${todos.length > 6 && !state.todoAll ? `<button class="link" data-todos="all">Show all ${todos.length}</button>` : ''}</section>`;
     }
     if (w && Array.isArray(w.finals) && w.finals.length) {
       const first = w.finals[0].daysLeft;
@@ -563,8 +559,6 @@ const views = {
       + (unplaced.length ? alertList('No free slot before the deadline', unplaced) : '')
       + d.days.slice(0, 7).map((x, n) => dayCard(x, n)).join('')
       + (d.days.length > 7 ? `<details class="fold"><summary>Later: ${esc(d.days[7].label)} to ${esc(d.days[d.days.length - 1].label)}</summary>${d.days.slice(7).map((x) => dayCard(x, 9)).join('')}</details>` : '')
-      + (st.planCalendarId ? `<details class="fold"><summary>Show these blocks in Google Calendar</summary><div class="card"><p class="small">In Google Calendar: Other calendars → + → Subscribe to calendar, then paste this ID:</p><p class="pre mono">${esc(st.planCalendarId)}</p></div></details>` : '')
-      + (Array.isArray(d.rulesList) ? `<details class="fold"><summary>Why this plan: ${d.rulesList.length} rules and their sources</summary><div class="card"><ul class="rules">${d.rulesList.map((r) => `<li><b>${esc(r.rule)}</b><span class="sub">${esc(r.why)} ${esc(r.evidence)} evidence${r.sourceUrl ? ` · <a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">${esc(r.sourceTitle)}</a>` : ''}</span></li>`).join('')}</ul></div></details>` : '')
       ;
   },
 
@@ -573,19 +567,17 @@ const views = {
     const p = state.data.patterns;
     let html = '';
     const bp = buildProgress(state, now), ms = bp.mission;
-    html += `<section class="sec mission"><div class="head"><h3>${esc(bp.month)} mission: ${esc(ms.name)}</h3><span>${esc(bp.done)} of ${esc(bp.total)} h</span></div>
+    html += `<section class="sec mission"><div class="head"><h3>${esc(ms.name)}</h3><span>${esc(bp.done)} of ${esc(bp.total)} h · NASA footage</span></div>
       <div class="stg">${ms.stages.map((x, i) => `<button class="st ${i < bp.stage ? 'won' : i === bp.stage ? 'next' : 'dark'}"${i < bp.stage ? ` data-stage="${i + 1}"` : ''} style="--still:url(/media/${esc(x.clip)}.jpg)">
         <b>${i + 1}. ${esc(x.n)}</b><span>${i < bp.stage ? 'Play again' : i === bp.stage ? `${esc(bp.toNext)} h to go` : `${(i + 1) * 25}%`}</span></button>`).join('')}</div>
-      <div class="bs-bar big"><i style="width:${(bp.p * 100).toFixed(1)}%"></i>${[25, 50, 75].map((x) => `<s style="left:${x}%" class="${bp.p * 100 >= x ? 'hit' : ''}"></s>`).join('')}</div>
-      <p class="muted">The target is the hours your plan schedules this month. Only timed study and logged Claude sessions count; one run counts at most 1.5× its plan, one day at most 5 h. Each stage plays full screen when you reach it. Footage: ${esc(ms.credit)}.</p></section>`;
+      <div class="bs-bar big"><i style="width:${(bp.p * 100).toFixed(1)}%"></i>${[25, 50, 75].map((x) => `<s style="left:${x}%" class="${bp.p * 100 >= x ? 'hit' : ''}"></s>`).join('')}</div></section>`;
     if (state.clips) {
       const col = collection(state, state.clips, recordStreak(state, now));
       const mine = state.clips.filter((x) => col.owned.has(x.id));
       html += `<section class="sec"><div class="head"><h3>Collection</h3><span>${mine.length} clips · ${col.shards} of 3 shards</span></div>
         ${col.pending ? `<button class="act" data-drop="open">Open ${col.pending === 1 ? 'your supply drop' : `${col.pending} supply drops`}</button>` : ''}
         <div class="coll${state.collAll ? ' all' : ''}">${mine.map((x) => `<button class="cc" data-play="${esc(x.id)}" style="--still:url(/media/${esc(x.id)}.jpg)"><span>${esc(x.title)}</span></button>`).join('')}${col.locked.map(() => '<span class="cc locked"><span>Locked</span></span>').join('')}</div>
-        ${mine.length + col.locked.length > 6 && !state.collAll ? `<button class="link" data-coll="all">Show all ${mine.length + col.locked.length}</button>` : ''}
-        <p class="muted">Supply drops come from finished work: a timed block of 30 min or more at 75% of its plan, a warm-up with every answer right, or an unaided Claude session of 30 min. Up to ${DROP_CAP} a day. Most hold a still or a fact; about a quarter hold a shard (three make a new clip); about 1 in 20 holds a new clip.</p></section>`;
+        ${mine.length + col.locked.length > 6 && !state.collAll ? `<button class="link" data-coll="all">Show all ${mine.length + col.locked.length}</button>` : ''}</section>`;
     }
     const week7 = Date.now() - 7 * 86400e3;
     const c = state.controls || {};
@@ -598,25 +590,28 @@ const views = {
       ${fs.cracked ? `<p class="crack">Streak cracked: yesterday had no finished block. ${fs.todayDone ? 'One more block today repairs it.' : 'Two finished blocks today repair it.'}</p>` : ''}
       <div class="stats3"><div><b data-count="${fs.streak}">${fs.streak}</b><span>day streak</span></div><div><b data-count="${hours}">${hours}</b><span>hours, last 7 days</span></div><div><b data-count="${finished}">${finished}</b><span>finished</span></div></div>
       <div class="days7">${fs.days.map((d, n) => `<span class="${d.done ? 'hit' : d.rest ? 'rest' : ''}${n === 6 ? ' now' : ''}"><i style="height:${d.rest ? 0 : Math.max(d.done ? 12 : 0, Math.round((d.min / top) * 100))}%"></i><em>${d.rest ? 'rest' : esc(d.label)}</em></span>`).join('')}</div>
-      <p class="muted">A day counts when you finish at least one planned block or log a Claude study session. A rest day keeps the streak. A missed day can be repaired once a week with two finished blocks the next day; otherwise the streak resets. Bars show timer minutes.</p>
-      <p class="muted">Sunday film: ${pr.ok ? 'earned this week.' : `${pr.n} of 7 days so far; 5 earn it.`}</p>
-      <p class="muted">Timer: press Start whenever you work on a planned block, then Finished. The app saves how long it really took and plans that course with your real pace.${Object.keys(fs.pace).length ? ` Learned so far: ${Object.entries(fs.pace).map(([k, v]) => `${esc(k)} ×${esc(v)}`).join(', ')}.` : ''}</p>
-      ${state.clipInfo ? `<p class="muted">Footage: ${state.clipInfo.open} of ${state.clipInfo.all} clips in your collection. New ones come from supply drops.</p>` : ''}
+      <p class="muted">Sunday film: ${pr.ok ? 'earned' : `${pr.n} of 5 days`}</p>
       <button class="act" data-act="rest" data-id="${fs.today}" data-on="${fs.restToday ? '1' : ''}">${fs.restToday ? 'Undo rest day' : 'Make today a rest day'}</button></section>`;
     const fin = ((state.data.week || {}).finals || []).filter((f) => (f.map || []).length);
     if (fin.length) {
       const done = agentDone(state);
-      html += `<section class="sec"><div class="head"><h3>Mastery</h3><span>Grey, bronze, silver, gold</span></div>
-        ${fin.map((f) => `<div class="mrow"><b>${esc(f.code)}</b><div class="chips2">${f.map.map((m0) => { const m = done.reviewed[m0.id] > 0 && m0.state !== 'ready' ? { ...m0, state: 'ready' } : m0; const lv = mastery(state, m); return `<span class="mc ${lv}" title="${esc(m.t)}">${esc(m.t)}</span>`; }).join('')}</div></div>`).join('')}
-        <p class="muted">Bronze: reviewed. Silver: one clean check (a warm-up with every answer right, or an unaided Claude session). Gold: two, on different days. Red: an open error.</p></section>`;
+      html += `<section class="sec"><div class="head"><h3>Mastery</h3><span></span></div>
+        ${fin.map((f) => `<div class="mrow"><b>${esc(f.code)}</b><div class="chips2">${f.map.map((m0) => { const m = done.reviewed[m0.id] > 0 && m0.state !== 'ready' ? { ...m0, state: 'ready' } : m0; const lv = mastery(state, m); return `<span class="mc ${lv}" title="${esc(m.t)}">${esc(m.t)}</span>`; }).join('')}</div></div>`).join('')}</section>`;
     }
-    html += `<section class="sec"><div class="head"><h3>Stats</h3><span>Everything measured so far</span></div></section>` + statsHtml(state);
+    html += `<section class="sec"><div class="head"><h3>Stats</h3><span></span></div></section>` + statsHtml(state);
     const pat = (p && p.overall ? `<details class="fold"><summary>Hand-in timing: ${esc(p.overall.late)} late of ${esc(p.overall.count)}</summary><div class="card">
 
         <p class="muted">Median ${esc(p.overall.medianMarginH)} h before the deadline · ${esc(p.lateNight || 0)} sent between midnight and 5 am</p>
         <ul class="comp">${(p.byCourse || []).map((c) => `<li><span>${esc(c.course)}<span class="sub">${esc(c.late)} late · ${esc(c.lastHour)} in the last hour · ${esc(c.count)} total</span></span>
           <span class="cbar bad"><span style="width:${c.count ? Math.round(((c.late + c.lastHour) / c.count) * 100) : 0}%"></span></span><b>${esc(c.medianMarginH)} h</b></li>`).join('')}</ul>
       </div></details>` : '');
+    html += `<details class="fold"><summary>How it works</summary><div class="card"><ul class="rules">
+      <li><b>Streak</b><span class="sub">A day counts with one finished block or a logged Claude session. Rest days keep it. A missed day is repaired by two finished blocks the next day, once a week.</span></li>
+      <li><b>Supply drops</b><span class="sub">A timed block of 30 min or more at 75% of its plan, a warm-up with every answer right, or an unaided Claude session of 30 min. Up to ${DROP_CAP} a day. Three shards make a new clip.</span></li>
+      <li><b>Mission</b><span class="sub">The month's target is the hours your plan schedules. Timed study and Claude sessions count; a run at most 1.5× its plan, a day at most 5 h.</span></li>
+      <li><b>Week</b><span class="sub">Sunday 07:00 locks the coming week. Every item done earns a new clip. The Sunday film plays when 5 of 7 days counted.</span></li>
+      <li><b>Mastery</b><span class="sub">Bronze: reviewed. Silver: one clean check. Gold: two, on different days. Red: an open error.</span></li>
+    </ul></div></details>`;
     return html + pat;
   },
 };

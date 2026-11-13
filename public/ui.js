@@ -373,7 +373,7 @@ export function mount(state, hooks) {
     }
     $('focus-check').hidden = !asking;
     $('focus').classList.toggle('asking', asking);
-    $('focus-sub').textContent = over > 0 ? `Planned ${f.planned} min. ${over} min over so far.` : `Planned ${f.planned} min. The clock counts what it really takes.`;
+    $('focus-sub').textContent = over > 0 ? `Planned ${f.planned} min. ${over} min over so far.` : `Planned ${f.planned} min`;
   }
   function startFocus(f) {
     store.set('focus', f);

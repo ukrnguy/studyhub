@@ -122,7 +122,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     if (d.items.some((i) => i.id === id)) continue;
     const slot = allocate(d, hmNum(it.end.getTime()), 21 * 60 + 30, 15, it.end.getTime(), 30);
     if (!slot) continue;
-    d.items.push({ kind: 'block', recap: true, sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Recap: ${code} lecture`, sub: '15 min, closed notes: write what was taught, then check against the slides', id, end: slot[1].getTime() });
+    d.items.push({ kind: 'block', recap: true, sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Recap: ${code} lecture`, sub: 'From memory, then check the slides', id, end: slot[1].getTime() });
   }
   // The week's commitment: a committed to-do must be planned by the end of that week, whatever its due date.
   const commitIds = new Set(((commit && commit.items) || []).filter((x) => x.kind === 'task').map((x) => x.id));
@@ -166,7 +166,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
       }
       if (!slot) break;
       placed++;
-      slot.day.items.push({ kind: 'block', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: parts > 1 ? `${t.title} (part ${part} of ${parts})` : t.title, sub: `Due ${days[dueIdx].label} · ${rule}`, id: t.id, dayLabel: slot.day.label, end: slot[1].getTime() });
+      slot.day.items.push({ kind: 'block', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: parts > 1 ? `${t.title} (part ${part} of ${parts})` : t.title, sub: `Due ${days[dueIdx].label}`, rule, id: t.id, dayLabel: slot.day.label, end: slot[1].getTime() });
     }
     if (placed < parts) unplaced.push({ id: t.id, title: t.title, due: t.due });
   }
@@ -209,8 +209,8 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     const code = finalsNear.length && (reviews % 2 === 0 || !ranked.length) ? finalsNear[0].code : ranked[reviews % ranked.length];
     const t = pickTopic(code);
     d.items.push(t
-      ? { kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${code} · ${t.topic}`, sub: openError(t) ? `Logged error: ${t.error}` : lastMs(t) ? 'Closed notes, 40 min' : 'Not reviewed yet · closed notes, 40 min', id: topicKey(code, t.topic), end: slot[1].getTime() }
-      : { kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${code}`, sub: 'Mixed problems from earlier weeks, closed notes, 40 min', end: slot[1].getTime() });
+      ? { kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${code} · ${t.topic}`, sub: openError(t) ? `Logged error: ${t.error}` : lastMs(t) ? 'Closed notes' : 'First review · closed notes', id: topicKey(code, t.topic), end: slot[1].getTime() }
+      : { kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${code}`, sub: 'Mixed problems · closed notes', end: slot[1].getTime() });
     reviews++;
   }
 
@@ -272,7 +272,7 @@ export function buildSuggestions({ grades, patterns, week, sources }) {
   }
 
   const veryLate = (patterns.lateItems || []).filter((l) => l.minutesLate > 24 * 60);
-  const nextWeek = week.days.flatMap((d) => d.items.filter((i) => i.kind === 'block' && /weekend/.test(i.sub || '')));
+  const nextWeek = week.days.flatMap((d) => d.items.filter((i) => i.kind === 'block' && /weekend/.test(i.rule || '')));
   if (veryLate.length || nextWeek.length) {
     const first = nextWeek[0];
     add('ifthen', first
