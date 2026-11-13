@@ -36,7 +36,7 @@ export function focusStats(state, now) {
   const minBy = {}, doneBy = {};
   for (const e of log) { minBy[key(e.s)] = (minBy[key(e.s)] || 0) + e.m; if (e.f) doneBy[key(e.s)] = (doneBy[key(e.s)] || 0) + 1; }
   for (const ms of [...Object.values(c.doneAt || {}), ...Object.values(c.reviewed || {})]) if (ms > 0) doneBy[key(ms)] = (doneBy[key(ms)] || 0) + 1;
-  for (const se of ((state.data.sessions || {}).items || [])) { doneBy[key(se.at)] = (doneBy[key(se.at)] || 0) + 1; minBy[key(se.at)] = (minBy[key(se.at)] || 0) + (se.min || 0); }
+  for (const se of ((state.data.sessions || {}).items || []).filter((x) => !x.mistake)) { doneBy[key(se.at)] = (doneBy[key(se.at)] || 0) + 1; minBy[key(se.at)] = (minBy[key(se.at)] || 0) + (se.min || 0); }
   const planned = (state.data.week && state.data.week.plannedByDay) || {};
   const isRest = (k) => !!(c.rest || {})[k] || planned[k] === 0;
   const today = key(now);
@@ -96,7 +96,9 @@ export function notices(state) {
   const out = [];
   for (const a of ((state.data.alerts || {}).items || [])) out.push({ at: a.at, kind: /^agent/.test(a.tag) ? 'err' : a.tag, title: a.title, body: a.body, detail: a.detail || a.body });
   for (const g of ((state.data.agents || {}).agents || [])) if (g.lastRun && g.latest && !g.paused) out.push({ at: Date.parse(g.lastRun) || 0, kind: g.status === 'ok' ? 'agent' : 'err', title: g.name, body: String(g.latest).split('\n')[0].slice(0, 110), detail: g.latest });
-  for (const se of ((state.data.sessions || {}).items || [])) out.push({ at: se.at, kind: 'claude', title: `Claude session: ${se.course} · ${se.topic}`, body: `${se.min} min · ${se.err ? 'error logged' : se.unaided ? 'done unaided' : 'needed help'}`,
+  for (const se of ((state.data.sessions || {}).items || []).filter((x) => x.mistake)) out.push({ at: se.at, kind: 'err', title: `Mistake logged: ${se.course} · ${se.topic}`, body: se.src || 'returned work',
+    detail: [`From: ${se.src || 'returned work'}.`, `Error: ${se.err}`, '', se.matched ? `"${se.matched}" is flagged and gets a review block soon. Its warm-up questions will target this.` : 'This topic is not in your topic list yet, so it did not change the plan.'].join('\n') });
+  for (const se of ((state.data.sessions || {}).items || []).filter((x) => !x.mistake)) out.push({ at: se.at, kind: 'claude', title: `Claude session: ${se.course} · ${se.topic}`, body: `${se.min} min · ${se.err ? 'error logged' : se.unaided ? 'done unaided' : 'needed help'}`,
     detail: [`${se.course}, ${se.topic}. ${se.min} minutes.`, se.unaided ? 'At the end you could do it without help.' : 'At the end you still needed help.', se.err ? `Error logged: ${se.err}` : 'No error logged.', '',
       se.matched ? (se.err ? `"${se.matched}" is open again and gets a review block soon.` : se.unaided ? `"${se.matched}" counts as reviewed today.` : `"${se.matched}" stays as it was.`) : 'This topic is not in your topic list yet, so it did not change the plan.'].join('\n') });
   return out.filter((n) => n.at).sort((x, y) => y.at - x.at).slice(0, 30);
@@ -352,6 +354,7 @@ const views = {
         }).join('')}</ul>
         ${Array.isArray(c.needed) && c.needed.length ? `<p class="label">Needed on ${esc(c.neededOn)}</p><div class="need">${c.needed.map((n) => `<span><b>${esc(n.grade)}</b>${esc(n.final)}</span>`).join('')}</div>` : ''}
         ${c.gate ? `<p class="warn small">${esc(c.gate)}</p>` : ''}
+        <a class="act claude bank" href="https://claude.ai/new?q=${encodeURIComponent(`Mistake bank for StudyHub. Course: ${c.code}. I am attaching a photo of returned work that has ALREADY been marked. For each place I lost marks, name the topic and the exact error in one sentence, and explain the idea I got wrong. Do not redo or rewrite the work. Then log each mistake to StudyHub.`)}" target="_blank" rel="noopener">Log a returned test or quiz</a>
         ${extra ? `<details class="mini"><summary>Final exam, class averages, grade scale</summary>${extra}</details>` : ''}
       </section>`;
     }).join('') + `<p class="muted pad">${esc(d.scaleNote || '')}</p>`;

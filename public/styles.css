@@ -478,3 +478,17 @@ body.inbox { overflow: hidden; } body.inbox #inbox { opacity: 1; transform: none
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) { [data-tab="grades"] main > .pay { grid-column: 1 / -1; max-width: 760px; } }
 .act.claude { display: inline-block; margin: .45rem 0 0 .4rem; padding: .28rem .7rem; font-size: .78rem; border-radius: 99px; text-decoration: none; color: var(--text); border: 1px solid var(--line); background: var(--panel); }
 .note.k-claude .tag { color: var(--lamp); }
+/* Warm-up questions */
+#quiz { position: fixed; inset: 0; z-index: 6; overflow-y: auto; display: flex; flex-direction: column; justify-content: flex-end; padding: calc(env(safe-area-inset-top) + 2rem) 1.4rem calc(env(safe-area-inset-bottom) + 1.8rem); color: #fff7ea;
+  background: linear-gradient(rgba(10, 8, 6, .45), rgba(10, 8, 6, .82) 35%, rgba(10, 8, 6, .94)); opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+body.quiz { overflow: hidden; } body.quiz #quiz { opacity: 1; pointer-events: auto; }
+body.quiz .sheet { transform: translateY(110vh); } body.quiz nav { transform: translateY(180%); } body.quiz #hero-body, body.quiz .clip, body.quiz .topline { opacity: 0; pointer-events: none; }
+body.quiz #stage > #film { height: 100%; -webkit-mask-image: none; mask-image: none; }
+#quiz-top { font-size: .84rem; opacity: .8; } #quiz-q { font-size: clamp(1.45rem, 6vw, 2rem); line-height: 1.18; font-weight: 650; letter-spacing: -.015em; margin: .4rem 0 1.1rem; max-width: 24ch; text-wrap: balance; }
+#quiz-opts { display: grid; gap: .55rem; }
+.opt { text-align: left; padding: .85rem 1rem; border-radius: 16px; font-size: .98rem; line-height: 1.3; color: #fff7ea; background: rgba(255, 244, 225, .1); border: 1px solid rgba(255, 244, 225, .2); transition: background-color .25s, border-color .25s, transform .15s; }
+.opt:active { transform: scale(.98); } .opt:disabled { opacity: .55; } .opt.right { opacity: 1; background: rgba(167, 192, 139, .28); border-color: #a7c08b; } .opt.wrong { opacity: 1; background: rgba(224, 128, 109, .26); border-color: #e0806d; }
+#quiz-exp { min-height: 3.2rem; margin-top: .9rem; font-size: .93rem; line-height: 1.4; max-width: 44ch; } #quiz-exp.ok { color: #cfe3b8; } #quiz-exp.no { color: #f3c2b6; }
+#quiz .peek-actions { margin-top: .6rem; }
+.act.bank { margin: .9rem 0 0; }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) { #quiz { padding: 3rem max(2.2rem, calc(50vw - 380px)); } }

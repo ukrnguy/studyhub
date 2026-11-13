@@ -31,7 +31,7 @@ export function greeting(name, now, lastVisit) {
 
 export function mount(state, hooks) {
   // The page shell and the scripts must be the same version. If the shell is older, fetch it again once.
-  if (!$('bell') || !$('inbox') || !$('focus')) { try { if (!sessionStorage.getItem('reshell')) { sessionStorage.setItem('reshell', '1'); location.reload(); } } catch { /* carry on */ } }
+  if (!$('bell') || !$('inbox') || !$('focus') || !$('quiz')) { try { if (!sessionStorage.getItem('reshell2')) { sessionStorage.setItem('reshell2', '1'); location.reload(); } } catch { /* carry on */ } }
 
   let weather = store.get('wx');
   let clips = [];
@@ -159,6 +159,43 @@ export function mount(state, hooks) {
   }
   $('intro').addEventListener('click', endIntro);
 
+  // ---------- warm-up: up to three multiple-choice questions before a review block. No retries, nothing piles up. ----------
+  let quizRun = null;
+  function quizFor(id) {
+    if (!$('quiz') || !id) return [];
+    const seen = (state.controls || {}).quiz || {};
+    return (((state.data.quiz || {}).items) || []).filter((q) => q.k === id && !(seen[q.id] && Date.now() - seen[q.id].at < 7 * 86400e3)).slice(0, 3);
+  }
+  function startQuiz(qs, then) { quizRun = { qs, i: 0, res: {}, then }; $('quiz').hidden = false; document.body.classList.add('quiz'); scrollTo(0, 0); paintQuiz(); }
+  function paintQuiz() {
+    const q = quizRun.qs[quizRun.i];
+    quizRun.answered = false;
+    $('quiz-top').textContent = `Warm-up ${quizRun.i + 1} of ${quizRun.qs.length} · ${q.course}`;
+    $('quiz-q').textContent = q.q;
+    const box = $('quiz-opts'); box.textContent = '';
+    q.o.forEach((text, n) => { const b = document.createElement('button'); b.className = 'opt'; b.dataset.opt = n; b.textContent = text; box.appendChild(b); });
+    $('quiz-exp').textContent = ''; $('quiz-exp').className = '';
+    $('quiz-next').hidden = true; $('quiz-skip').hidden = false;
+  }
+  function answerQuiz(n) {
+    if (!quizRun || quizRun.answered) return;
+    const q = quizRun.qs[quizRun.i], ok = n === q.c;
+    quizRun.answered = true;
+    quizRun.res[q.id] = { at: Date.now(), ok, k: q.k, q: q.q.slice(0, 90) };
+    $('quiz-opts').querySelectorAll('.opt').forEach((b, i) => { b.disabled = true; if (i === q.c) b.classList.add('right'); else if (i === n) b.classList.add('wrong'); });
+    $('quiz-exp').textContent = (ok ? 'Right. ' : 'Not that one. ') + q.e;
+    $('quiz-exp').className = ok ? 'ok' : 'no';
+    $('quiz-next').textContent = quizRun.i + 1 >= quizRun.qs.length ? 'Start the block' : 'Next';
+    $('quiz-next').hidden = false; $('quiz-skip').hidden = true;
+    if (navigator.vibrate) navigator.vibrate(ok ? 12 : [30, 60, 30]);
+  }
+  function endQuiz() {
+    const run = quizRun; quizRun = null;
+    document.body.classList.remove('quiz'); setTimeout(() => { if (!quizRun) $('quiz').hidden = true; }, 450);
+    if (run && Object.keys(run.res).length) hooks.saveQuiz(run.res);
+    if (run) run.then();
+  }
+
   // ---------- focus timer: full-screen footage, a countdown, and the minutes logged as evidence ----------
   let focusTick = 0, wake = null;
   function paintFocus() {
@@ -213,10 +250,19 @@ export function mount(state, hooks) {
     if (chip) { state.have = state.have === Number(chip.dataset.have) ? 0 : Number(chip.dataset.have); return render(); }
     if (t.closest('#focus-done')) return endFocus(true);
     if (t.closest('#focus-stop')) return endFocus(false);
+    const opt = t.closest('[data-opt]');
+    if (opt) return answerQuiz(Number(opt.dataset.opt));
+    if (t.closest('#quiz-next')) { quizRun.i += 1; return quizRun.i >= quizRun.qs.length ? endQuiz() : paintQuiz(); }
+    if (t.closest('#quiz-skip')) return endQuiz();
     const b = t.closest('button.act');
     if (!b) return;
     if (b.dataset.act === 'focus') document.body.classList.remove('inbox');
-    if (b.dataset.act === 'focus') return startFocus({ id: b.dataset.id, title: b.dataset.title, course: b.dataset.course, planned: Number(b.dataset.min) || 25, start: Date.now() });
+    if (b.dataset.act === 'focus') {
+      const d = { id: b.dataset.id, title: b.dataset.title, course: b.dataset.course, planned: Number(b.dataset.min) || 25 };
+      const go = () => startFocus({ ...d, start: Date.now() });
+      const qs = quizFor(d.id);
+      return qs.length ? startQuiz(qs, go) : go();
+    }
     if (b.dataset.act !== 'done' || calm) return hooks.act(b);
     // Finishing something: a tick and a short buzz, then it is saved and the row settles as done.
     const row = b.closest('.tl, .next, li');

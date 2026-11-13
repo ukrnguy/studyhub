@@ -173,6 +173,13 @@ async function syncTodoist(controls) {
       const [head, ...rest] = String(c.content || '').split('\n');
       // Claude study sessions: "SESSION|<ISO time>|<COURSE>|<TOPIC>|<minutes>|<unaided yes/no>", then the error or "-".
       const sm = head.match(/^SESSION\|([^|]+)\|([^|]+)\|([^|]+)\|\s*(\d+)\s*\|\s*(yes|no)/i);
+      // Mistake bank: "MISTAKE|<ISO time>|<COURSE>|<TOPIC>|<where it came from>", then the error.
+      const mm = head.match(/^MISTAKE\|([^|]+)\|([^|]+)\|([^|]+)\|([^|]*)/i);
+      if (mm && !isNaN(new Date(mm[1]))) {
+        const err = rest.join(' ').trim();
+        if (err && err !== '-') sessions.push({ at: new Date(mm[1]).getTime(), course: mm[2].trim().toUpperCase(), topic: mm[3].trim().slice(0, 80), min: 0, unaided: false, err: err.slice(0, 200), mistake: true, src: mm[4].trim().slice(0, 60) });
+        continue;
+      }
       if (sm && !isNaN(new Date(sm[1]))) {
         const err = rest.join(' ').trim();
         sessions.push({ at: new Date(sm[1]).getTime(), course: sm[2].trim().toUpperCase(), topic: sm[3].trim().slice(0, 80), min: Number(sm[4]), unaided: /yes/i.test(sm[5]), err: err === '-' ? '' : err.slice(0, 200) });
@@ -205,6 +212,24 @@ async function syncTodoist(controls) {
     if (f.length < 5 || !/^[A-Z]+ \d+$/.test(f[0])) continue;
     topics.push({ course: f[0], topic: f[1], taught: f[2], last: /^\d{4}-\d\d-\d\d$/.test(f[3]) ? f[3] : null, error: f[4] === '-' ? '' : f.slice(4).join(', ') });
   }
+  // Warm-up questions: "COURSE | TOPIC | QUESTION | A | B | C | D | LETTER | EXPLANATION" per line. Only for topics already taught and reviewed.
+  const wordsOf = (x) => String(x).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 2);
+  const quizTask = tasks.find((t) => t.content === 'StudyHub Quiz (do not complete)');
+  const quiz = [];
+  for (const line of String((quizTask && quizTask.description) || '').split('\n').slice(1)) {
+    const f = line.split('|').map((x) => x.trim());
+    const c = 'ABCD'.indexOf(String(f[7] || '').toUpperCase());
+    if (f.length < 9 || c < 0 || !f[2]) continue;
+    const want = topicKey(f[0], f[1]);
+    let t = topics.find((x) => topicKey(x.course, x.topic) === want);
+    if (!t) { const sw = new Set(wordsOf(f[1])); t = topics.filter((x) => x.course === f[0]).find((x) => { const tw = wordsOf(x.topic); return tw.filter((w) => sw.has(w)).length / Math.max(1, Math.min(sw.size, tw.length)) >= 0.7; }); }
+    const k = t ? topicKey(t.course, t.topic) : null;
+    if (!t || !(t.last || t.error || (controls.reviewed || {})[k] > 0)) continue;
+    let h = 0; for (const ch of f[2]) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    quiz.push({ id: `${k}-q${h.toString(36)}`, k, course: t.course, q: f[2], o: f.slice(3, 7), c, e: f.slice(8).join(', ') });
+  }
+  await db.doc('hub/quiz').set({ updatedAt: stamp, items: quiz });
+  console.log(`quiz: ${quiz.length} questions`);
   // Timed work goes to a Todoist note so the Sunday check-in can copy it into the Topic Ledger.
   const timing = tasks.find((t) => /^StudyHub Timings/.test(t.content));
   const timed = (Array.isArray(controls.focusLog) ? controls.focusLog : []).filter((e) => e && e.m > 0 && e.s).slice(-80);
@@ -239,9 +264,13 @@ async function syncTodoist(controls) {
     if (se.err) { if (!(reviewedNow[se.key] > se.at)) sessionErrors[se.key] = { err: se.err, at: se.at }; }
     else if (se.unaided && !(reviewedNow[se.key] >= se.at)) { reviewedNow[se.key] = se.at; delete sessionErrors[se.key]; }
   }
+  // A missed warm-up question flags its topic until the next review of it.
+  for (const r of Object.values(controls.quiz || {})) {
+    if (r && r.ok === false && r.k && !(reviewedNow[r.k] > r.at) && !sessionErrors[r.k]) sessionErrors[r.k] = { err: `Missed a warm-up question: ${String(r.q || '').slice(0, 90)}`, at: r.at, soft: true };
+  }
   const addReviewed = Object.fromEntries(Object.entries(reviewedNow).filter(([k, v]) => (controls.reviewed || {})[k] !== v));
   if (Object.keys(addReviewed).length) await db.doc('controls/state').set({ reviewed: addReviewed }, { merge: true });
-  for (const t of topics) { const e = sessionErrors[topicKey(t.course, t.topic)]; if (e) t.error = e.err; }
+  for (const t of topics) { const e = sessionErrors[topicKey(t.course, t.topic)]; if (e && !(e.soft && t.error && !/^fixed/i.test(t.error))) t.error = e.err; }
   console.log(`sessions: ${sessions.length} logged, ${sessions.filter((x) => x.key).length} matched to a topic`);
   return { tasks, runs, paused, topics, reviewed: Object.fromEntries(Object.entries(reviewedNow).filter(([k]) => !sessionErrors[k])) };
 }

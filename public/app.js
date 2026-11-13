@@ -72,7 +72,7 @@ onAuthStateChanged(auth, (user) => {
   state.email = user.email || '';
   ui.enter('Vlad');
   unsubs.push(onSnapshot(doc(db, 'controls', 'state'), (snap) => { state.controls = snap.exists() ? snap.data() : {}; render(); }, () => {}));
-  for (const key of ['grades', 'agents', 'week', 'suggestions', 'patterns', 'status', 'alerts', 'sessions']) {
+  for (const key of ['grades', 'agents', 'week', 'suggestions', 'patterns', 'status', 'alerts', 'sessions', 'quiz']) {
     unsubs.push(onSnapshot(doc(db, 'hub', key), (snap) => { state.data[key] = snap.exists() ? snap.data() : null; render(); },
       (err) => { if (err.code === 'permission-denied') state.denied = true; render(); }));
   }
@@ -144,6 +144,10 @@ async function logFocus(entry, doneId) {
   } catch (err) { banner('Could not save: ' + (err.code || 'error')); }
 }
 
-const ui = mount(state, { act, logFocus, enableAlerts, signOut: () => signOut(auth) });
+async function saveQuiz(res) {
+  try { await setDoc(doc(db, 'controls', 'state'), { quiz: res }, { merge: true }); } catch (err) { banner('Could not save: ' + (err.code || 'error')); }
+}
+
+const ui = mount(state, { act, logFocus, saveQuiz, enableAlerts, signOut: () => signOut(auth) });
 function render() { ui.render(); }
 function banner(text) { ui.banner(text); }
