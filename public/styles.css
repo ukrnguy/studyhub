@@ -505,3 +505,11 @@ body.quiz #stage > #film { height: 100%; -webkit-mask-image: none; mask-image: n
 .shares .two { display: grid; gap: 3px; } .shares .two i { height: 9px; border-radius: 5px; background: var(--c); min-width: 2px; } .shares .two em { height: 3px; border-radius: 3px; background: var(--muted); }
 .hours { display: grid; grid-template-columns: repeat(18, 1fr); gap: 3px; height: 96px; margin-top: .9rem; }
 .hours span { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: .25rem; } .hours i { width: 100%; min-height: 2px; border-radius: 4px; background: var(--lamp); } .hours em { font-style: normal; font-size: .66rem; color: var(--muted); height: .9rem; }
+/* Week film */
+body.film #hello, body.film #intro-clip { animation: none; opacity: 0; }
+body.film #intro-clip { display: block; position: relative; font-size: 1.05rem; max-width: 26ch; margin: .8rem auto 0; opacity: 0; text-shadow: 0 2px 20px rgba(0, 0, 0, .7); }
+body.film #hello { font-size: clamp(3rem, 14vw, 5rem); font-weight: 700; letter-spacing: -.04em; max-width: 9ch; font-variant-numeric: tabular-nums; }
+body.film #hello.go { animation: card 4s cubic-bezier(.3, 0, .2, 1) both; } body.film #intro-clip.go { animation: card 4s .25s cubic-bezier(.3, 0, .2, 1) both; }
+body.film #intro::before { animation: none; }
+@keyframes card { 0% { opacity: 0; filter: blur(12px); transform: translateY(16px) scale(1.04); } 16% { opacity: 1; filter: blur(0); transform: none; } 86% { opacity: 1; filter: blur(0); transform: none; } 100% { opacity: 0; filter: blur(8px); transform: translateY(-10px); } }
+.sec .act[data-open="film"] { margin: .7rem .5rem 0 0; }

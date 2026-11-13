@@ -71,7 +71,7 @@ onAuthStateChanged(auth, (user) => {
   }
   state.email = user.email || '';
   ui.enter('Vlad');
-  unsubs.push(onSnapshot(doc(db, 'controls', 'state'), (snap) => { state.controls = snap.exists() ? snap.data() : {}; render(); }, () => {}));
+  unsubs.push(onSnapshot(doc(db, 'controls', 'state'), (snap) => { state.controls = snap.exists() ? snap.data() : {}; state.gotControls = true; render(); }, () => {}));
   for (const key of ['grades', 'agents', 'week', 'suggestions', 'patterns', 'status', 'alerts', 'sessions', 'quiz']) {
     unsubs.push(onSnapshot(doc(db, 'hub', key), (snap) => { state.data[key] = snap.exists() ? snap.data() : null; render(); },
       (err) => { if (err.code === 'permission-denied') state.denied = true; render(); }));

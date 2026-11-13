@@ -1,5 +1,5 @@
 // Everything the screen does that is not sign-in or the database: footage, sky and weather, tabs, motion.
-import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, project, gpaOf } from './render.js';
+import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, project, gpaOf, focusStats, recordStreak } from './render.js';
 import { scene, phaseOf } from './scene.js';
 
 const $ = (id) => document.getElementById(id);
@@ -85,7 +85,20 @@ export function mount(state, hooks) {
   }
 
   // ---------- footage ----------
-  const pool = () => clips;
+  // Some clips are locked until the longest streak reaches their number of days.
+  const level = () => recordStreak(state, Date.now());
+  const pool = () => { const lv = level(); return clips.filter((c) => !(c.unlock > lv)); };
+  function checkUnlocks() {
+    if (!clips.length || !state.gotControls) return;
+    const lv = level(), locked = clips.filter((c) => c.unlock > lv).sort((x, y) => x.unlock - y.unlock);
+    state.clipInfo = { open: clips.length - locked.length, all: clips.length, next: locked[0] ? locked[0].unlock : 0 };
+    const seen = store.get('unlockSeen') || [];
+    const fresh = clips.filter((c) => c.unlock && c.unlock <= lv && !seen.includes(c.id));
+    if (!fresh.length) return;
+    store.set('unlockSeen', [...seen, ...fresh.map((c) => c.id)]);
+    if (store.get('unlockInit')) { const c = fresh[fresh.length - 1]; clipAt = pool().indexOf(c); store.set('clip', clipAt); film.dataset.id = ''; pickClip(false); banner(`New footage unlocked at a ${c.unlock}-day streak: ${c.title}.`); }
+    store.set('unlockInit', 1);
+  }
   function pickClip(advance) {
     const list = pool();
     if (!list.length) return;
@@ -136,6 +149,36 @@ export function mount(state, hooks) {
 
   // ---------- arriving: five seconds of the day's footage and a greeting, then the app slides in ----------
   let introTimer = 0;
+  // The week film: five cards over full-screen footage, about 20 seconds. Plays itself on Sundays, or from the button.
+  let filmRun = null, pendingFilm = false;
+  function filmCards() {
+    const now = Date.now(), fs = focusStats(state, now), w = state.data.week || {};
+    const key = new Date(now - 6 * 3600e3).toISOString().slice(0, 10);
+    const hours = Math.round(fs.weekMin / 6) / 10, daysDone = fs.days.filter((d) => d.done).length;
+    const exam = (w.finals || []).map((f) => ({ ...f, left: Math.round((Date.parse(f.date) - Date.parse(key)) / 86400e3) })).filter((f) => f.left >= 0).sort((x, y) => x.left - y.left)[0];
+    const next = (w.days || []).slice(0, 7), plan = Math.round(next.reduce((t, d) => t + (d.plannedMin || 0), 0) / 6) / 10, due = next.flatMap((d) => d.items).filter((i) => i.kind === 'task').length;
+    const best = [...fs.days].sort((x, y) => y.min - x.min)[0];
+    return [
+      ['Your week.', new Date(now).toLocaleDateString('en-CA', { timeZone: 'Etc/GMT+6', month: 'long', day: 'numeric' })],
+      [`${hours} hours`, hours ? `on the clock${best && best.min ? `. Biggest day: ${best.min} min.` : '.'}` : 'on the clock. The timer starts counting when you do.'],
+      [`${daysDone} of 7 days`, `with a block finished. Streak: ${fs.streak}.`],
+      exam ? [`${exam.left} days`, `to the ${exam.code} final.`] : null,
+      [`${plan} hours`, `planned for the next 7 days${due ? `, ${due} due` : ''}.`],
+    ].filter(Boolean);
+  }
+  function filmCard() {
+    const [big, small] = filmRun.cards[filmRun.i];
+    for (const [id, text] of [['hello', big], ['intro-clip', small]]) { const el = $(id); el.textContent = text; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
+    clearTimeout(filmRun.t); filmRun.t = setTimeout(filmNext, 4000);
+  }
+  function filmNext() { if (!filmRun) return; filmRun.i += 1; if (filmRun.i >= filmRun.cards.length) { clearTimeout(filmRun.t); filmRun = null; document.body.classList.remove('film'); return endIntro(); } filmCard(); }
+  function playFilm() {
+    filmRun = { cards: filmCards(), i: 0, t: 0 };
+    document.body.classList.remove('inbox');
+    $('intro').hidden = false; document.body.classList.add('intro', 'film'); scrollTo(0, 0);
+    filmCard();
+  }
+
   function endIntro() {
     clearTimeout(introTimer);
     if (!document.body.classList.contains('intro')) return;
@@ -150,6 +193,9 @@ export function mount(state, hooks) {
     state.hello = greeting(name, (state.debug && state.debug.now) || now, last);
     store.set('seenAt', now);
     const force = state.debug && state.debug.intro;
+    // Sundays: the week film replaces the greeting, once.
+    const dkey = new Date(now - 6 * 3600e3).toISOString().slice(0, 10);
+    if (!calm && !store.get('focus') && new Date(now - 6 * 3600e3).getUTCDay() === 0 && store.get('filmDay') !== dkey) { store.set('filmDay', dkey); pendingFilm = true; return; }
     if (calm || store.get('focus') || (!force && now - last < 20 * 60e3)) return;
     $('hello').textContent = state.hello;
     $('intro').hidden = false;
@@ -157,7 +203,7 @@ export function mount(state, hooks) {
     scrollTo(0, 0);
     introTimer = setTimeout(endIntro, 5000);
   }
-  $('intro').addEventListener('click', endIntro);
+  $('intro').addEventListener('click', () => (filmRun ? filmNext() : endIntro()));
 
   // ---------- warm-up: up to three multiple-choice questions before a review block. No retries, nothing piles up. ----------
   let quizRun = null;
@@ -256,6 +302,7 @@ export function mount(state, hooks) {
     if (t.closest('#bell')) { store.set('inboxSeen', Date.now()); return openPanel('notes'); }
     if (t.closest('[data-open="finals"]')) return openPanel('finals');
     if (t.closest('[data-open="stats"]')) return openPanel('stats');
+    if (t.closest('[data-open="film"]')) return playFilm();
     if (t.closest('#inbox-close')) { document.body.classList.remove('inbox'); setTimeout(() => { if (!document.body.classList.contains('inbox')) $('inbox').hidden = true; }, 400); return; }
     if (t.closest('#clip')) return peek(true);
     if (t.closest('#peek-close')) return peek(false);
@@ -329,6 +376,8 @@ export function mount(state, hooks) {
       ? `<p class="empty">Signed in as ${String(state.email || 'another account').replace(/[<>&]/g, '')}.<br>StudyHub only opens for the owner account.</p><button class="primary wide" data-switch>Switch account</button>`
       : `<h2 class="tabname">${TABS[state.tab]}</h2>` + renderTab(state.tab, state);
     if (state.denied) $('hero-body').innerHTML = '<h1 class="lede">Wrong account.</h1>';
+    checkUnlocks();
+    if (pendingFilm && state.data.week && state.gotControls) { pendingFilm = false; setTimeout(playFilm, 300); }
     $('synced').textContent = 'Synced ' + lastSync(state.tab, state);
     const nh = panel === 'finals' ? finalsHtml(state) : panel === 'stats' ? statsHtml(state) : noticesHtml(state);
     if (nh !== lastNotes) { lastNotes = nh; $('inbox-list').innerHTML = nh; $('inbox-title').textContent = panel === 'finals' ? 'Finals' : panel === 'stats' ? 'Stats' : 'Notifications'; }

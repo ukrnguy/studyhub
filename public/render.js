@@ -143,6 +143,19 @@ function leverage(courses) {
   });
 }
 
+// The longest run of days ever reached: what unlocks footage. Never goes down, so an unlocked clip stays unlocked.
+export function recordStreak(state, now) {
+  const c = state.controls || {};
+  const key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
+  const days = new Set();
+  for (const e of (c.focusLog || [])) if (e && e.f && e.s) days.add(key(e.s));
+  for (const ms of [...Object.values(c.doneAt || {}), ...Object.values(c.reviewed || {})]) if (ms > 0) days.add(key(ms));
+  for (const s of ((state.data.sessions || {}).items || [])) if (!s.mistake) days.add(key(s.at));
+  let best = 0, run = 0, prev = 0;
+  for (const k of [...days].sort()) { const t = Date.parse(k); run = t - prev === 86400e3 ? run + 1 : 1; prev = t; best = Math.max(best, run); }
+  return Math.max(best, focusStats(state, now).streak, Number(c.recordStreak) || 0);
+}
+
 // Stats: everything measured so far. Timer runs, finished blocks and Claude sessions.
 export function statsHtml(state) {
   const c = state.controls || {}, now = state.now || Date.now();
@@ -337,7 +350,9 @@ const views = {
       <div class="days7">${fs.days.map((d, n) => `<span class="${d.done ? 'hit' : d.rest ? 'rest' : ''}${n === 6 ? ' now' : ''}"><i style="height:${d.rest ? 0 : Math.max(d.done ? 12 : 0, Math.round((d.min / top) * 100))}%"></i><em>${d.rest ? 'rest' : esc(d.label)}</em></span>`).join('')}</div>
       <p class="muted">A day counts when you finish at least one planned block or log a Claude study session. A rest day keeps the streak. A day with blocks and none finished resets it to zero. Bars show timer minutes.</p>
       <p class="muted">Timer: press Start whenever you work on a planned block, then Finished. The app saves how long it really took and plans that course with your real pace.${Object.keys(fs.pace).length ? ` Learned so far: ${Object.entries(fs.pace).map(([k, v]) => `${esc(k)} ×${esc(v)}`).join(', ')}.` : ''}</p>
+      ${state.clipInfo ? `<p class="muted">Footage: ${state.clipInfo.open} of ${state.clipInfo.all} clips unlocked.${state.clipInfo.next ? ` Next one at a ${state.clipInfo.next}-day streak.` : ''}</p>` : ''}
       <button class="act" data-open="stats">Open stats</button>
+      <button class="act" data-open="film">Play the week film</button>
       <button class="act" data-act="rest" data-id="${fs.today}" data-on="${fs.restToday ? '1' : ''}">${fs.restToday ? 'Undo rest day' : 'Make today a rest day'}</button>
       ${a && Array.isArray(a.agents) ? `<div class="pills">${a.agents.map((x) => `<span class="pill ${x.paused ? 'off' : x.status === 'ok' ? 'ok' : 'err'}">${esc(x.name.replace(/^(Daily|Weekly Sunday) /, ''))}</span>`).join('')}</div>` : ''}</section>`;
     if (state.canAlert) html += `<button class="primary wide" id="alerts">Turn on alerts</button>`;
