@@ -1,5 +1,8 @@
 // Pure view code: takes state, returns HTML strings. No network, so it can be tested with mock data.
-export const TABS = { home: 'Today', grades: 'Grades', week: 'Week', agents: 'Agents', suggestions: 'Ideas' };
+export const TABS = { home: 'Today', week: 'Plan', grades: 'Grades', progress: 'Progress' };
+
+// The month's build film: four stages, each a quarter of the month's blocks.
+export const STAGES = ['Booster segments stacked', 'Core stage lifted in', 'Core stage joined to the boosters', 'Orion on top. Ready to roll out.'];
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = (v) => (v == null ? '–' : esc(v) + '%');
@@ -91,6 +94,13 @@ function agentDone(state) {
   list.dismissed = (state.controls && state.controls.dismissed) || {};
   return list;
 }
+export function ideaOfDay(state) {
+  const list = visibleSuggestions(state);
+  if (!list.length) return null;
+  const day = Math.floor(((state.now || Date.now()) - 6 * 3600e3) / 86400e3);
+  const d = state.ideaDay && state.ideaDay.day === day ? state.ideaDay : { day, skip: 0, gone: false };
+  return { s: list[(day + d.skip) % list.length], gone: d.gone, more: list.length > 1 };
+}
 function visibleSuggestions(state) {
   const d = state.data.suggestions;
   const snoozed = (state.controls && state.controls.snoozed) || {};
@@ -112,6 +122,20 @@ export function notices(state) {
       se.matched ? (se.err ? `"${se.matched}" is open again and gets a review block soon.` : se.unaided ? `"${se.matched}" counts as reviewed today.` : `"${se.matched}" stays as it was.`) : 'This topic is not in your topic list yet, so it did not change the plan.'].join('\n') });
   return out.filter((n) => n.at).sort((x, y) => y.at - x.at).slice(0, 30);
 }
+// Bottom of the bell panel: one line on the agents, their pause switches, alerts and sign-out.
+export function settingsHtml(state) {
+  const d = state.data.agents, want = (state.controls && state.controls.agents) || {};
+  const list = (d && d.agents) || [];
+  const bad = list.filter((a) => !(want[a.id] ? want[a.id].paused : a.paused) && a.status !== 'ok');
+  const line1 = !list.length ? 'No agent runs recorded yet.' : bad.length ? `${bad.map((a) => `${a.name}: ${a.status}, last run ${when(a.lastRun)}`).join('. ')}.` : 'All agents ran normally.';
+  return `<section class="settings"><h3>Agents</h3><p class="${bad.length ? 'warn' : 'muted'}">${esc(line1)}</p>
+    <details class="mini"><summary>Agents and settings</summary>
+    <ul class="comp2">${list.map((a) => { const paused = want[a.id] ? !!want[a.id].paused : a.paused; const pending = want[a.id] && !!want[a.id].paused !== a.paused;
+      return `<li><span>${esc(a.name)}<span class="sub">${paused ? 'Paused' : a.status === 'ok' ? 'Running' : esc(a.status)} · last run ${esc(when(a.lastRun))}${pending ? ' · change applies at the next sync' : ''}</span></span>${a.controllable ? btn('pause', a.id, paused ? 'Resume' : 'Pause', `data-paused="${paused ? '1' : ''}"`) : ''}</li>`; }).join('')}</ul>
+    ${state.canAlert ? '<button class="primary wide" id="alerts">Turn on alerts</button>' : ''}
+    <button class="act" id="signout">Sign out</button></details></section>`;
+}
+
 export function noticesHtml(state) {
   const list = notices(state);
   if (!list.length) return '<p class="empty">Nothing yet.<br>Alerts and agent reports will collect here.</p>';
@@ -266,13 +290,10 @@ export function heroOf(tab, state) {
     const h = Math.round(min / 6) / 10;
     return mega(String(h), String(h), 'h', 'of planned work in the next 7 days.');
   }
-  if (tab === 'agents') {
-    const list = (a && a.agents) || [];
-    const on = list.filter((x) => !x.paused).length;
-    return mega(String(on), String(on), `of ${list.length}`, 'agents running. The rest are paused.');
+  if (tab === 'progress') {
+    const fs = focusStats(state, now), bp = buildProgress(state, now);
+    return mega(String(fs.streak), String(fs.streak), fs.streak === 1 ? 'day' : 'days', `Streak. ${bp.month}'s build at ${Math.round(bp.p * 100)}%.`);
   }
-  if (tab === 'suggestions') { const n = visibleSuggestions(state).length; return mega(String(n), String(n), n === 1 ? 'idea' : 'ideas', 'Each from your own data, with a source.'); }
-
   if (!w || !Array.isArray(w.days) || !w.days.length) return '<h1 class="lede">StudyHub</h1>';
   const done = agentDone(state);
   const isDone = (i) => i.id && (done.includes(i.id) || done.reviewed[i.id] > 0);
@@ -333,58 +354,22 @@ const views = {
       }).join('');
       html += `<section class="sec"><div class="head"><h3>${showTomorrow ? 'Tomorrow' : 'Today'}</h3><button class="link" data-go="week">Open the week</button></div>
         ${rows ? `<ul class="timeline-v">${rows}</ul>` : '<p class="muted pad">Nothing scheduled.</p>'}</section>`;
-      const bp = buildProgress(state, now);
-      html += `<section class="sec build"><div class="head"><h3>${esc(bp.month)}'s build</h3><span>Artemis II, stacked at Kennedy Space Center</span></div>
-        <div class="bfilm" id="bslot" data-p="${bp.p}"><span class="bpct">${Math.round(bp.p * 100)}%</span></div>
-        <p class="muted">${bp.p >= 1 ? 'Stacked. The month is done. This rocket flew around the Moon in April 2026.' : `${bp.done} of about ${bp.total} blocks this month. Each finished block stacks more of the real rocket. A full month completes it.`}</p></section>`;
+      const id = ideaOfDay(state);
+      if (id) html += id.gone
+        ? `<section class="sec idea1 gone"><p class="muted">That was today's idea.${id.more ? ' <button class="link" data-idea="next">Next idea</button>' : ''}</p></section>`
+        : `<section class="sec idea1"><div class="head"><h3>Today's idea</h3>${id.more ? '<button class="link" data-idea="next">Next idea</button>' : ''}</div>
+        <h2>${esc(id.s.action)}</h2><p class="muted">${esc(id.s.data)}</p>
+        <details class="mini"><summary>${esc(id.s.evidence)} evidence · source</summary><p class="muted">${esc(id.s.evidenceNote || '')}</p><a href="${esc(id.s.sourceUrl)}" target="_blank" rel="noopener">${esc(id.s.sourceTitle || 'Source')}</a></details>
+        <button class="act" data-idea="got" data-act="snooze" data-days="3650" data-id="${esc(id.s.id)}">Got it</button></section>`;
+      const bp = buildProgress(state, now), stage = Math.min(4, Math.floor(bp.p * 4 + 1e-9));
+      html += `<section class="sec"><button class="bstrip" data-go="progress" aria-label="${esc(bp.month)}'s build, ${Math.round(bp.p * 100)} percent. Opens Progress.">
+        <span class="bs-t"><b>${esc(bp.month)}'s build</b><span>${stage ? `Stage ${stage} of 4: ${esc(STAGES[stage - 1])}` : 'Stage 1 at 25%'}</span><em>${Math.round(bp.p * 100)}%</em></span>
+        <span class="bs-bar"><i style="width:${(bp.p * 100).toFixed(1)}%"></i>${[25, 50, 75].map((x) => `<s style="left:${x}%" class="${bp.p * 100 >= x ? 'hit' : ''}"></s>`).join('')}</span></button></section>`;
       html += `<section class="sec have"><div class="head"><h3>I have</h3><span>Pick a time, get one thing to do</span></div>
         <div class="chips">${[15, 30, 45, 60, 90].map((m) => `<button class="chip${state.have === m ? ' on' : ''}" data-have="${m}">${m} min</button>`).join('')}</div>
         ${state.have ? pickFor(state.have, state, done) : ''}</section>`;
     }
 
-    if (g && Array.isArray(g.courses)) {
-      const has = typeof g.termGpa === 'number';
-      html += `<section class="sec"><div class="head"><h3>Courses</h3><span>${has ? `Projected GPA ${g.termGpa.toFixed(2)}, target ${esc(g.target)}` : `Target ${esc(g.target)}`}</span></div>
-        <div class="rings">${g.courses.map((c) => {
-          const top = (c.needed || [])[0];
-          return `<button class="ring" data-go="grades" style="--c:${COLORS[c.code] || '#a89a88'}">
-            <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" class="track"/><circle cx="32" cy="32" r="25" class="arc" pathLength="100" stroke-dasharray="${Math.round(c.current || 0)} 100" style="--v:${Math.round(c.current || 0)}" transform="rotate(-90 32 32)"/>
-            <text x="32" y="36" text-anchor="middle"${c.current == null ? '' : ` data-count="${Math.round(c.current)}"`}>${c.current == null ? '–' : Math.round(c.current)}</text></svg>
-            <span class="code">${esc(c.code.replace(' ', ' '))}</span><span class="sub">${c.current == null ? 'no marks' : top ? `${esc(top.grade)}: ${esc(top.final)}` : ''}</span></button>`;
-        }).join('')}</div><p class="muted">Under each ring: the mark you need on what is left for that grade.</p></section>`;
-    }
-
-    if (w && Array.isArray(w.finals) && w.finals.length) {
-      const first = w.finals[0].daysLeft;
-      const span = Math.max(1, w.finals[w.finals.length - 1].daysLeft - first);
-      const pos = (f) => 4 + ((f.daysLeft - first) / span) * 92;
-      const day = (f, long) => new Date(f.date + 'T12:00:00Z').toLocaleDateString('en-CA', long ? { month: 'short', day: 'numeric', timeZone: 'UTC' } : { day: 'numeric', timeZone: 'UTC' });
-      html += `<section class="sec"><div class="head"><h3>Finals</h3><span>First in ${esc(first)} days</span></div>
-        <div class="timeline">${w.finals.map((f, i) => `<i style="left:${pos(f)}%;--c:${COLORS[f.code] || '#a89a88'}"></i><span style="left:${pos(f)}%">${esc(day(f, i === 0))}</span>`).join('')}</div>
-        <p class="muted">${w.finals.map((f) => f.topics ? `${esc(f.code)}: ${esc(f.never)} of ${esc(f.topics)} topics not reviewed` : '').filter(Boolean).slice(0, 2).join('. ')}</p><button class="act" data-open="finals">Open finals mode</button></section>`;
-    }
-
-    const s = visibleSuggestions(state)[0];
-    if (s) html += `<section class="sec"><div class="head"><h3>One idea</h3><button class="link" data-go="suggestions">All ideas</button></div>
-      <div class="card idea" style="margin-top:.7rem"><h2>${esc(s.action)}</h2><p class="muted">${esc(s.data)}</p></div></section>`;
-
-    const week7 = Date.now() - 7 * 86400e3;
-    const c = state.controls || {};
-    const finished = Object.values(c.reviewed || {}).filter((ms) => ms > week7).length + (c.doneLog || []).filter((ms) => ms > week7).length + (c.doneTasks || []).length;
-    const fs = focusStats(state, now);
-    const top = Math.max(60, ...fs.days.map((d) => d.min));
-    const hours = Math.round(fs.weekMin / 6) / 10;
-    html += `<section class="sec"><div class="head"><h3>Streak and focus</h3><span>Last 7 days</span></div>
-      <div class="stats3"><div><b data-count="${fs.streak}">${fs.streak}</b><span>day streak</span></div><div><b data-count="${hours}">${hours}</b><span>hours, last 7 days</span></div><div><b data-count="${finished}">${finished}</b><span>finished</span></div></div>
-      <div class="days7">${fs.days.map((d, n) => `<span class="${d.done ? 'hit' : d.rest ? 'rest' : ''}${n === 6 ? ' now' : ''}"><i style="height:${d.rest ? 0 : Math.max(d.done ? 12 : 0, Math.round((d.min / top) * 100))}%"></i><em>${d.rest ? 'rest' : esc(d.label)}</em></span>`).join('')}</div>
-      <p class="muted">A day counts when you finish at least one planned block or log a Claude study session. A rest day keeps the streak. A day with blocks and none finished resets it to zero. Bars show timer minutes.</p>
-      <p class="muted">Timer: press Start whenever you work on a planned block, then Finished. The app saves how long it really took and plans that course with your real pace.${Object.keys(fs.pace).length ? ` Learned so far: ${Object.entries(fs.pace).map(([k, v]) => `${esc(k)} ×${esc(v)}`).join(', ')}.` : ''}</p>
-      ${state.clipInfo ? `<p class="muted">Footage: ${state.clipInfo.open} of ${state.clipInfo.all} clips unlocked.${state.clipInfo.next ? ` Next one at a ${state.clipInfo.next}-day streak.` : ''}</p>` : ''}
-      <button class="act" data-open="stats">Open stats</button>
-      <button class="act" data-open="film">Play the week film</button>
-      <button class="act" data-act="rest" data-id="${fs.today}" data-on="${fs.restToday ? '1' : ''}">${fs.restToday ? 'Undo rest day' : 'Make today a rest day'}</button>
-      ${a && Array.isArray(a.agents) ? `<div class="pills">${a.agents.map((x) => `<span class="pill ${x.paused ? 'off' : x.status === 'ok' ? 'ok' : 'err'}">${esc(x.name.replace(/^(Daily|Weekly Sunday) /, ''))}</span>`).join('')}</div>` : ''}</section>`;
-    if (state.canAlert) html += `<button class="primary wide" id="alerts">Turn on alerts</button>`;
     return html;
   },
 
@@ -427,7 +412,21 @@ const views = {
       <div class="head whead"><h3>What if</h3><span>Term GPA <b id="what-gpa" class="${has && d.termGpa >= goal ? 'good' : 'bad'}">${has ? d.termGpa.toFixed(2) : '–'}</b></span></div>
       ${lev.map((l) => `<div class="what" style="--c:${COLORS[l.c.code] || '#8b94a3'}"><span class="wc">${esc(l.c.code)}</span><input type="range" min="40" max="100" step="1" value="${Math.round(Math.min(100, Math.max(40, l.c.current)))}" data-what="${esc(l.c.code)}" aria-label="${esc(l.c.code)} average on remaining work"><span class="wv">${Math.round(l.c.current)}%</span><span class="wr">${l.base.final.toFixed(1)}% · ${esc(l.base.grade)}</span></div>`).join('')}
       <p class="muted">Drag a slider to set your average on the rest of that course. The letter and the term GPA update as you move it.</p></section>` : '';
-    return gauge + payoff + d.courses.map((c) => {
+    const g = d;
+    let top = '';
+    if (g && Array.isArray(g.courses)) {
+      const has = typeof g.termGpa === 'number';
+      top += `<section class="sec"><div class="head"><h3>Courses</h3><span>${has ? `Projected GPA ${g.termGpa.toFixed(2)}, target ${esc(g.target)}` : `Target ${esc(g.target)}`}</span></div>
+        <div class="rings">${g.courses.map((c) => {
+          const top = (c.needed || [])[0];
+          return `<div class="ring" style="--c:${COLORS[c.code] || '#a89a88'}">
+            <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" class="track"/><circle cx="32" cy="32" r="25" class="arc" pathLength="100" stroke-dasharray="${Math.round(c.current || 0)} 100" style="--v:${Math.round(c.current || 0)}" transform="rotate(-90 32 32)"/>
+            <text x="32" y="36" text-anchor="middle"${c.current == null ? '' : ` data-count="${Math.round(c.current)}"`}>${c.current == null ? '–' : Math.round(c.current)}</text></svg>
+            <span class="code">${esc(c.code.replace(' ', ' '))}</span><span class="sub">${c.current == null ? 'no marks' : top ? `${esc(top.grade)}: ${esc(top.final)}` : ''}</span></div>`;
+        }).join('')}</div><p class="muted">Under each ring: the mark you need on what is left for that grade.</p></section>`;
+    }
+
+    return top + gauge + payoff + d.courses.map((c) => {
       const extra = [(c.classNotes || []).map((n) => `<p class="small note">Class average, ${esc(n.date)}: ${esc(n.text)}</p>`).join(''),
         c.final ? `<p class="small">Final: ${esc(c.final.date)} at ${esc(c.final.start)}, ${esc(c.final.hours)} h, ${esc(c.final.place)}</p>` : '',
         c.scaleSource ? `<p class="muted">${esc(c.scaleSource)}</p>` : ''].join('');
@@ -478,57 +477,65 @@ const views = {
         ${(day.items || []).length ? `<ul class="timeline-v">${day.items.map((i) => tlRow(i, done)).join('')}</ul>` : '<p class="muted quiet">Nothing scheduled</p>'}
       </section>`;
     const alertList = (title, list) => `<div class="card alert"><h2>${title}</h2><ul class="list">${list.map((t) => line({ kind: 'task', time: t.due.slice(5), title: t.title, id: t.id }, done)).join('')}</ul></div>`;
-    return profile + (overdue.length ? alertList(`Overdue, ${overdue.length}`, overdue) : '')
+    let top = '';
+    const w = d;
+    if (w && Array.isArray(w.finals) && w.finals.length) {
+      const first = w.finals[0].daysLeft;
+      const span = Math.max(1, w.finals[w.finals.length - 1].daysLeft - first);
+      const pos = (f) => 4 + ((f.daysLeft - first) / span) * 92;
+      const day = (f, long) => new Date(f.date + 'T12:00:00Z').toLocaleDateString('en-CA', long ? { month: 'short', day: 'numeric', timeZone: 'UTC' } : { day: 'numeric', timeZone: 'UTC' });
+      top += `<section class="sec"><div class="head"><h3>Finals</h3><span>First in ${esc(first)} days</span></div>
+        <div class="timeline">${w.finals.map((f, i) => `<i style="left:${pos(f)}%;--c:${COLORS[f.code] || '#a89a88'}"></i><span style="left:${pos(f)}%">${esc(day(f, i === 0))}</span>`).join('')}</div>
+        <p class="muted">${w.finals.map((f) => f.topics ? `${esc(f.code)}: ${esc(f.never)} of ${esc(f.topics)} topics not reviewed` : '').filter(Boolean).slice(0, 2).join('. ')}</p><button class="act" data-open="finals">Open finals mode</button></section>`;
+    }
+
+    return top + profile + (overdue.length ? alertList(`Overdue, ${overdue.length}`, overdue) : '')
       + (unplaced.length ? alertList('No free slot before the deadline', unplaced) : '')
       + d.days.slice(0, 7).map((x, n) => dayCard(x, n)).join('')
       + (d.days.length > 7 ? `<details class="fold"><summary>Later: ${esc(d.days[7].label)} to ${esc(d.days[d.days.length - 1].label)}</summary>${d.days.slice(7).map((x) => dayCard(x, 9)).join('')}</details>` : '')
       + (st.planCalendarId ? `<details class="fold"><summary>Show these blocks in Google Calendar</summary><div class="card"><p class="small">In Google Calendar: Other calendars → + → Subscribe to calendar, then paste this ID:</p><p class="pre mono">${esc(st.planCalendarId)}</p></div></details>` : '')
       + (Array.isArray(d.rulesList) ? `<details class="fold"><summary>Why this plan: ${d.rulesList.length} rules and their sources</summary><div class="card"><ul class="rules">${d.rulesList.map((r) => `<li><b>${esc(r.rule)}</b><span class="sub">${esc(r.why)} ${esc(r.evidence)} evidence${r.sourceUrl ? ` · <a href="${esc(r.sourceUrl)}" target="_blank" rel="noopener">${esc(r.sourceTitle)}</a>` : ''}</span></li>`).join('')}</ul></div></details>` : '')
-      + (p && p.overall ? `<details class="fold"><summary>Hand-in timing: ${esc(p.overall.late)} late of ${esc(p.overall.count)}</summary><div class="card">
+      ;
+  },
+
+  progress(state) {
+    const now = state.now || Date.now();
+    const p = state.data.patterns;
+    let html = '';
+    const bp = buildProgress(state, now), stage = Math.min(4, Math.floor(bp.p * 4 + 1e-9));
+    html += `<section class="sec build"><div class="head"><h3>${esc(bp.month)}'s build</h3><span>Artemis II, Kennedy Space Center</span></div>
+      <div class="bfilm" id="bslot" data-p="${bp.p}"><span class="bpct">${Math.round(bp.p * 100)}%</span></div>
+      <ol class="stages">${STAGES.map((n, i) => `<li class="${i < stage ? 'hit' : i === stage ? 'now' : ''}"><b>${(i + 1) * 25}%</b>${esc(n)}</li>`).join('')}</ol>
+      <p class="muted">${bp.done} of about ${bp.total} blocks this month. Each finished block stacks more of the real rocket; every 25% is a stage, shown full screen when you reach it. Footage: NASA, public domain.</p>
+      ${stage ? `<button class="act" data-stage="${stage}">Replay stage ${stage}</button>` : ''}</section>`;
+    const week7 = Date.now() - 7 * 86400e3;
+    const c = state.controls || {};
+    const finished = Object.values(c.reviewed || {}).filter((ms) => ms > week7).length + (c.doneLog || []).filter((ms) => ms > week7).length + (c.doneTasks || []).length;
+    const fs = focusStats(state, now);
+    const top = Math.max(60, ...fs.days.map((d) => d.min));
+    const hours = Math.round(fs.weekMin / 6) / 10;
+    html += `<section class="sec"><div class="head"><h3>Streak and focus</h3><span>Last 7 days</span></div>
+      <div class="stats3"><div><b data-count="${fs.streak}">${fs.streak}</b><span>day streak</span></div><div><b data-count="${hours}">${hours}</b><span>hours, last 7 days</span></div><div><b data-count="${finished}">${finished}</b><span>finished</span></div></div>
+      <div class="days7">${fs.days.map((d, n) => `<span class="${d.done ? 'hit' : d.rest ? 'rest' : ''}${n === 6 ? ' now' : ''}"><i style="height:${d.rest ? 0 : Math.max(d.done ? 12 : 0, Math.round((d.min / top) * 100))}%"></i><em>${d.rest ? 'rest' : esc(d.label)}</em></span>`).join('')}</div>
+      <p class="muted">A day counts when you finish at least one planned block or log a Claude study session. A rest day keeps the streak. A day with blocks and none finished resets it to zero. Bars show timer minutes.</p>
+      <p class="muted">Timer: press Start whenever you work on a planned block, then Finished. The app saves how long it really took and plans that course with your real pace.${Object.keys(fs.pace).length ? ` Learned so far: ${Object.entries(fs.pace).map(([k, v]) => `${esc(k)} ×${esc(v)}`).join(', ')}.` : ''}</p>
+      ${state.clipInfo ? `<p class="muted">Footage: ${state.clipInfo.open} of ${state.clipInfo.all} clips unlocked.${state.clipInfo.next ? ` Next one at a ${state.clipInfo.next}-day streak.` : ''}</p>` : ''}
+      <button class="act" data-open="film">Play the week film</button>
+      <button class="act" data-act="rest" data-id="${fs.today}" data-on="${fs.restToday ? '1' : ''}">${fs.restToday ? 'Undo rest day' : 'Make today a rest day'}</button></section>`;
+    html += `<section class="sec"><div class="head"><h3>Stats</h3><span>Everything measured so far</span></div></section>` + statsHtml(state);
+    const pat = (p && p.overall ? `<details class="fold"><summary>Hand-in timing: ${esc(p.overall.late)} late of ${esc(p.overall.count)}</summary><div class="card">
+
         <p class="muted">Median ${esc(p.overall.medianMarginH)} h before the deadline · ${esc(p.lateNight || 0)} sent between midnight and 5 am</p>
         <ul class="comp">${(p.byCourse || []).map((c) => `<li><span>${esc(c.course)}<span class="sub">${esc(c.late)} late · ${esc(c.lastHour)} in the last hour · ${esc(c.count)} total</span></span>
           <span class="cbar bad"><span style="width:${c.count ? Math.round(((c.late + c.lastHour) / c.count) * 100) : 0}%"></span></span><b>${esc(c.medianMarginH)} h</b></li>`).join('')}</ul>
       </div></details>` : '');
-  },
-
-  agents(state) {
-    const d = state.data.agents;
-    if (!d || !Array.isArray(d.agents) || !d.agents.length) return empty('agent runs');
-    const want = (state.controls && state.controls.agents) || {};
-    return d.agents.map((a) => {
-      const paused = want[a.id] ? !!want[a.id].paused : a.paused;
-      const pending = want[a.id] && !!want[a.id].paused !== a.paused;
-      const tone2 = paused ? 'off' : a.status === 'ok' ? 'ok' : 'err';
-      return `<section class="sec agent ${tone2}">
-        <div class="chead"><h2><i class="status"></i>${esc(a.name)}</h2>${a.controllable ? btn('pause', a.id, paused ? 'Resume' : 'Pause', `data-paused="${paused ? '1' : ''}"`) : ''}</div>
-        <p class="muted">${paused ? 'Paused' : a.status === 'ok' ? 'Running' : esc(a.status)} · last run ${esc(when(a.lastRun))}${a.nextRun && !paused ? ` · next ${esc(when(a.nextRun))}` : ''}</p>
-        ${a.latest ? `<p class="pre said">${esc(a.latest)}</p>` : ''}
-        ${pending ? '<p class="muted">Change saved. It takes effect at the next hourly sync.</p>' : ''}
-      </section>`;
-    }).join('');
-  },
-
-  suggestions(state) {
-    const items = visibleSuggestions(state);
-    if (!items.length) return empty('suggestions');
-    const level = (e) => (/strong/i.test(e) ? 3 : /moderate/i.test(e) ? 2 : 1);
-    const card = (s) => `
-      <div class="card idea">
-        <h2>${esc(s.action)}</h2>
-        <p class="why"><b>Your data:</b> ${esc(s.data)}</p>
-        <details class="mini"><summary><span class="meter m${level(s.evidence)}" aria-hidden="true"><i></i><i></i><i></i></span>${esc(s.evidence)} evidence · source</summary><p class="muted">${esc(s.evidenceNote || '')}</p><a href="${esc(s.sourceUrl)}" target="_blank" rel="noopener">${esc(s.sourceTitle || 'Source')}</a></details>
-        ${btn('snooze', s.id, 'Snooze 7 days')}
-      </div>`;
-    return ['Learning', 'Productivity', 'Recovery'].map((g) => {
-      const mine = items.filter((s) => (s.group || 'Learning') === g);
-      return mine.length ? `<p class="label group">${g}</p>${mine.map(card).join('')}` : '';
-    }).join('');
+    return html + pat;
   },
 };
 
-export function renderTab(tab, state) { return views[tab](state); }
+export function renderTab(tab, state) { return (views[tab] || views.home)(state); }
 export function lastSync(tab, state) {
-  const key = tab === 'home' ? 'grades' : tab;
+  const key = tab === 'home' || tab === 'progress' ? 'grades' : tab;
   const d = state.data[key];
   return when(d && d.updatedAt);
 }

@@ -1,5 +1,5 @@
 // Everything the screen does that is not sign-in or the database: footage, sky and weather, tabs, motion.
-import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, project, gpaOf, focusStats, recordStreak, buildProgress } from './render.js';
+import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, STAGES, project, gpaOf, focusStats, recordStreak, buildProgress } from './render.js';
 import { scene, phaseOf } from './scene.js';
 
 const $ = (id) => document.getElementById(id);
@@ -30,8 +30,9 @@ export function greeting(name, now, lastVisit) {
 }
 
 export function mount(state, hooks) {
+  state.ideaDay = store.get('ideaDay');
   // The page shell and the scripts must be the same version. If the shell is older, fetch it again once.
-  if (!$('bell') || !$('inbox') || !$('focus') || !$('quiz') || !$('focus-check')) { try { if (!sessionStorage.getItem('reshell3')) { sessionStorage.setItem('reshell3', '1'); location.reload(); } } catch { /* carry on */ } }
+  if (!$('bell') || !$('inbox') || !$('focus') || !$('quiz') || !$('focus-check') || !document.querySelector('nav [data-tab="progress"]')) { try { if (!sessionStorage.getItem('reshell4')) { sessionStorage.setItem('reshell4', '1'); location.reload(); } } catch { /* carry on */ } }
 
   let weather = store.get('wx');
   let clips = [];
@@ -181,6 +182,49 @@ export function mount(state, hooks) {
     if (state.gotControls) store.set('buildP', { week: wk, p });
   }
 
+  // Stages: every 25% of the month's blocks, the stretch of footage for that stage plays full screen once.
+  let stageEl = null, stageT = 0;
+  function closeStage() {
+    if (!stageEl) return; clearTimeout(stageT);
+    stageEl.classList.remove('on'); stageEl.querySelector('video').pause();
+    setTimeout(() => { if (!stageEl.classList.contains('on')) stageEl.hidden = true; }, 900);
+  }
+  function stageShow(n) {
+    if (!n || n > 4) return;
+    if (!stageEl) {
+      stageEl = document.createElement('div'); stageEl.id = 'stageshow'; stageEl.hidden = true;
+      stageEl.innerHTML = '<video muted playsinline preload="auto" src="/media/build-artemis.mp4" aria-hidden="true"></video><div class="ss-t"><p class="ss-k"></p><h2></h2><p class="ss-s"></p></div><button class="ss-x">Close</button>';
+      document.body.appendChild(stageEl);
+      stageEl.addEventListener('click', closeStage);
+    }
+    const v = stageEl.querySelector('video'), bp = buildProgress(state, state.now || Date.now());
+    stageEl.querySelector('.ss-k').textContent = `${bp.month}'s build`;
+    stageEl.querySelector('h2').textContent = n === 4 ? 'Rocket complete.' : `Stage ${n} of 4`;
+    stageEl.querySelector('.ss-s').textContent = STAGES[n - 1];
+    stageEl.hidden = false; void stageEl.offsetWidth; stageEl.classList.add('on');
+    if (navigator.vibrate) navigator.vibrate([20, 80, 20]);
+    let end = 0;
+    const run = () => {
+      const D = v.duration - 0.1; end = (n / 4) * D;
+      v.currentTime = calm ? end : Math.max(0.05, ((n - 1) / 4) * D);
+      if (calm) { stageT = setTimeout(closeStage, 4000); return; }
+      v.play().catch(() => { v.currentTime = end; stageT = setTimeout(closeStage, 4000); });
+    };
+    v.ontimeupdate = () => { if (end && v.currentTime >= end) { v.pause(); v.ontimeupdate = null; stageT = setTimeout(closeStage, 2600); } };
+    if (v.readyState >= 1) run(); else v.addEventListener('loadedmetadata', run, { once: true });
+    clearTimeout(stageT); stageT = setTimeout(closeStage, 20000);
+  }
+  function checkStage() {
+    if (!state.gotControls || !state.data.week || saver) return;
+    if (document.body.classList.contains('intro') || store.get('focus')) return;
+    const bp = buildProgress(state, state.now || Date.now()), n = Math.min(4, Math.floor(bp.p * 4 + 1e-9));
+    const saved = store.get('buildStage');
+    if (!saved) return store.set('buildStage', { month: bp.week, n });
+    const was = saved.month === bp.week ? saved.n : 0;
+    if (n !== was) store.set('buildStage', { month: bp.week, n });
+    if (n > was) setTimeout(() => stageShow(n), 700);
+  }
+
   // The week film: five cards over full-screen footage, about 20 seconds. Plays itself on Sundays, or from the button.
   let filmRun = null, pendingFilm = false;
   function filmCards() {
@@ -322,6 +366,7 @@ export function mount(state, hooks) {
 
   // ---------- tabs and controls ----------
   function go(tab) {
+    if (!TABS[tab]) tab = 'home';
     if (tab === state.tab) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
     document.documentElement.dataset.nav = tab === 'home' ? 'to-home' : state.tab === 'home' ? 'from-home' : 'between';
     const swap = () => { state.tab = tab; render(); scrollTo(0, 0); };
@@ -340,6 +385,15 @@ export function mount(state, hooks) {
     if (t.closest('#peek-close')) return peek(false);
     if (t.closest('#peek-next')) return pickClip(true);
     if (t.closest('#signout') || t.closest('[data-switch]')) return hooks.signOut();
+    const idea = t.closest('[data-idea]');
+    if (idea) {
+      const day = Math.floor(((state.now || Date.now()) - 6 * 3600e3) / 86400e3);
+      const d = state.ideaDay && state.ideaDay.day === day ? state.ideaDay : { day, skip: 0, gone: false };
+      if (idea.dataset.idea === 'next') { d.skip += 1; d.gone = false; } else { d.gone = true; hooks.act(idea); }
+      state.ideaDay = d; store.set('ideaDay', d); return render();
+    }
+    const replay = t.closest('[data-stage]');
+    if (replay) return stageShow(Number(replay.dataset.stage));
     const link = t.closest('[data-go]');
     if (link) return go(link.dataset.go);
     if (t.id === 'alerts') return hooks.enableAlerts(t);
@@ -410,9 +464,10 @@ export function mount(state, hooks) {
     if (state.denied) $('hero-body').innerHTML = '<h1 class="lede">Wrong account.</h1>';
     checkUnlocks();
     placeBuild();
+    checkStage();
     if (pendingFilm && state.data.week && state.gotControls) { pendingFilm = false; setTimeout(playFilm, 300); }
     $('synced').textContent = 'Synced ' + lastSync(state.tab, state);
-    const nh = panel === 'finals' ? finalsHtml(state) : panel === 'stats' ? statsHtml(state) : noticesHtml(state);
+    const nh = panel === 'finals' ? finalsHtml(state) : panel === 'stats' ? statsHtml(state) : noticesHtml(state) + settingsHtml(state);
     if (nh !== lastNotes) { lastNotes = nh; $('inbox-list').innerHTML = nh; $('inbox-title').textContent = panel === 'finals' ? 'Finals' : panel === 'stats' ? 'Stats' : 'Notifications'; }
     const newest = (notices(state)[0] || {}).at || 0;
     $('bell').querySelector('i').hidden = !(newest > Number(store.get('inboxSeen') || 0));

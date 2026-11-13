@@ -126,7 +126,7 @@ async function act(b) {
     if (b.dataset.act === 'rest') await setDoc(ref, { rest: { [id]: !b.dataset.on } }, { merge: true });
     if (b.dataset.act === 'dismiss') { await setDoc(ref, { dismissed: { [id]: { at: Date.now(), err: b.dataset.err || '' } } }, { merge: true }); banner('Cleared. It stays cleared unless a new error is logged for that topic.'); }
     if (b.dataset.act === 'mock') { await setDoc(ref, { mock: { [id]: arrayUnion(Date.now()) } }, { merge: true }); b.disabled = false; banner('Logged one timed past exam for ' + id + '.'); }
-    if (b.dataset.act === 'snooze') await setDoc(ref, { snoozed: { [id]: Date.now() + 7 * 86400e3 } }, { merge: true });
+    if (b.dataset.act === 'snooze') await setDoc(ref, { snoozed: { [id]: Date.now() + (Number(b.dataset.days) || 7) * 86400e3 } }, { merge: true });
   } catch (err) {
     b.disabled = false;
     banner('Could not save: ' + (err.code || 'error'));
