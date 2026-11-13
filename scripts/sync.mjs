@@ -326,7 +326,12 @@ async function writeWeek(tasks, topics, reviewedNow) {
   if (todayKey) planned[todayKey] = Math.max(planned[todayKey] || 0, week.days[0].items.filter((i) => i.kind === 'block' || i.kind === 'review').length);
   for (const k of Object.keys(planned).sort().slice(0, -60)) delete planned[k];
   nextState.planned = planned;
-  await db.doc('hub/week').set({ updatedAt: stamp, ...week, pace, plannedByDay: planned });
+  // Planned minutes per day, kept the same way: the month's mission target is the plan's own hours.
+  const plannedMin = { ...(prev.plannedMin || {}) };
+  if (todayKey) plannedMin[todayKey] = Math.max(plannedMin[todayKey] || 0, week.days[0].plannedMin || 0);
+  for (const k of Object.keys(plannedMin).sort().slice(0, -60)) delete plannedMin[k];
+  nextState.plannedMin = plannedMin;
+  await db.doc('hub/week').set({ updatedAt: stamp, ...week, pace, plannedByDay: planned, plannedMinByDay: plannedMin });
   const items = buildSuggestions({ grades, patterns, week, sources: suggestionSources });
   await db.doc('hub/suggestions').set({ updatedAt: stamp, items });
 

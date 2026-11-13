@@ -2,7 +2,7 @@
 export const TABS = { home: 'Today', week: 'Plan', grades: 'Grades', progress: 'Progress' };
 
 // The month's build film: four stages, each a quarter of the month's blocks.
-export const STAGES = ['Booster segments stacked', 'Core stage lifted in', 'Core stage joined to the boosters', 'Orion on top. Ready to roll out.'];
+import { missionOf, collection, premiere, mastery, DROP_CAP } from './rewards.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = (v) => (v == null ? '–' : esc(v) + '%');
@@ -48,12 +48,21 @@ export function focusStats(state, now) {
   const isRest = (k) => !!(c.rest || {})[k] || planned[k] === 0;
   const today = key(now);
   const days = Array.from({ length: 7 }, (_, n) => { const ms = now - (6 - n) * 86400e3, k = key(ms); return { k, min: minBy[k] || 0, done: doneBy[k] || 0, rest: isRest(k) && !doneBy[k], label: new Date(ms - 6 * 3600e3).toLocaleDateString('en-CA', { timeZone: 'UTC', weekday: 'narrow' }) }; });
-  let streak = 0;
+  // Streak with repair: a missed day is forgiven when the day after it has two finished blocks, once a week.
+  // Yesterday missed and today not yet at two: the streak shows as cracked, not zero.
+  let streak = 0, lastRepair = -99, cracked = false;
   for (let n = 0; n < 400; n++) {
     const k = key(now - n * 86400e3);
-    if (doneBy[k]) streak += 1; else if (isRest(k) || n === 0) continue; else break;
+    if (doneBy[k]) { streak += 1; continue; }
+    if (isRest(k) || n === 0) continue;
+    const after = doneBy[key(now - (n - 1) * 86400e3)] || 0;
+    if (n - lastRepair >= 7 || lastRepair < 0) {
+      if (after >= 2) { lastRepair = n; continue; }
+      if (n === 1 && !isRest(today)) { cracked = true; lastRepair = n; continue; }
+    }
+    break;
   }
-  return { days, streak, today, restToday: !!(c.rest || {})[today], weekMin: days.reduce((t, d) => t + d.min, 0), pace: (state.data.week && state.data.week.pace) || {} };
+  return { days, streak, cracked, todayDone: doneBy[today] || 0, today, restToday: !!(c.rest || {})[today], weekMin: days.reduce((t, d) => t + d.min, 0), pace: (state.data.week && state.data.week.pace) || {} };
 }
 
 // "I have N minutes": the one thing to do now. First unfinished planned item that fits, otherwise the start of the next block.
@@ -182,7 +191,6 @@ function leverage(courses) {
 // Monthly build: hours studied on the timer or in logged Claude sessions, since the 1st (or since a reset).
 // Tapping Done earns nothing. Each run counts at most 1.5x its plan (or plan + 30 min), each day at most 5 h,
 // so a forgotten timer cannot fill it. Target: 55 h a month, scaled down when the build starts mid-month.
-export const BUILD_HOURS = 55;
 export function runMin(e) { const p = e.p || 25; return Math.min(e.m || 0, Math.max(p * 1.5, p + 30)); }
 export function buildProgress(state, now) {
   const c = state.controls || {};
@@ -193,9 +201,17 @@ export function buildProgress(state, now) {
   for (const e of (c.focusLog || [])) if (e && e.s >= start) byDay[key(e.s)] = (byDay[key(e.s)] || 0) + runMin(e);
   for (const s of ((state.data.sessions || {}).items || [])) if (!s.mistake && s.at >= start) byDay[key(s.at)] = (byDay[key(s.at)] || 0) + Math.min(s.min || 0, 120);
   const mins = Object.values(byDay).reduce((t, v) => t + Math.min(v, 300), 0);
-  const target = Math.max(600, Math.round(BUILD_HOURS * 60 * (m1 - start) / (m1 - m0)));
+  // Target: the plan's own minutes for every day from the start to month end. Past days from the stored log,
+  // the coming days from the plan, the rest at the average of the known days.
+  const w = state.data.week || {}, known = { ...(w.plannedMinByDay || {}) };
+  for (const d of (w.days || [])) if (d.key && known[d.key] == null) known[d.key] = d.plannedMin || 0;
+  const vals = Object.values(known).map(Number).filter((v) => v >= 0), avg = vals.length ? vals.reduce((a, v) => a + v, 0) / vals.length : 120;
+  let target = 0;
+  for (let t = start; t < m1; t += 86400e3) { const k = key(t); target += known[k] != null ? Number(known[k]) : avg; }
+  target = Math.max(600, Math.round(target));
   const h = (v) => Math.round(v / 6) / 10;
-  return { done: h(mins), total: h(target), p: Math.min(1, mins / target), week: `${y}-${String(m + 1).padStart(2, '0')}@${start}`, month: local.toLocaleDateString('en-CA', { month: 'long', timeZone: 'UTC' }) };
+  const ms = missionOf(now);
+  return { mission: ms, stage: Math.min(4, Math.floor(Math.min(1, mins / target) * 4 + 1e-9)), toNext: Math.max(0, h(Math.ceil(Math.min(1, mins / target) * 4 + 1e-9) / 4 * target - mins)), done: h(mins), total: h(target), p: Math.min(1, mins / target), week: `${y}-${String(m + 1).padStart(2, '0')}@${start}`, month: local.toLocaleDateString('en-CA', { month: 'long', timeZone: 'UTC' }) };
 }
 
 // Minutes studied today (timer runs and Claude sessions), and minutes logged per planned block.
@@ -380,10 +396,16 @@ const views = {
         <h2>${esc(id.s.action)}</h2><p class="muted">${esc(id.s.data)}</p>
         <details class="mini"><summary>${esc(id.s.evidence)} evidence · source</summary><p class="muted">${esc(id.s.evidenceNote || '')}</p><a href="${esc(id.s.sourceUrl)}" target="_blank" rel="noopener">${esc(id.s.sourceTitle || 'Source')}</a></details>
         <button class="act" data-idea="got" data-act="snooze" data-days="3650" data-id="${esc(id.s.id)}">Got it</button></section>`;
-      const bp = buildProgress(state, now), stage = Math.min(4, Math.floor(bp.p * 4 + 1e-9));
-      html += `<section class="sec"><button class="bstrip" data-go="progress" aria-label="${esc(bp.month)}'s build, ${Math.round(bp.p * 100)} percent. Opens Progress.">
-        <span class="bs-t"><b>${esc(bp.month)}'s build</b><span>${stage ? `Stage ${stage} of 4: ${esc(STAGES[stage - 1])}` : 'Stage 1 at 25%'}</span><em>${esc(bp.done)} of ${esc(bp.total)} h</em></span>
+      const bp = buildProgress(state, now), ms = bp.mission, nx = ms.stages[Math.min(3, bp.stage)];
+      html += `<section class="sec"><button class="bstrip" data-go="progress" style="--still:url(/media/${esc(nx.clip)}.jpg)" aria-label="${esc(ms.name)}, ${Math.round(bp.p * 100)} percent. Opens Progress.">
+        <span class="bs-t"><b>${esc(ms.name)}</b><span>${bp.stage >= 4 ? 'Mission complete.' : `Next: ${esc(nx.n)}, ${esc(bp.toNext)} h away`}</span><em>${esc(bp.done)} of ${esc(bp.total)} h</em></span>
         <span class="bs-bar"><i style="width:${(bp.p * 100).toFixed(1)}%"></i>${[25, 50, 75].map((x) => `<s style="left:${x}%" class="${bp.p * 100 >= x ? 'hit' : ''}"></s>`).join('')}</span></button></section>`;
+      if (state.clips) {
+        const col = collection(state, state.clips, recordStreak(state, now));
+        html += col.pending
+          ? `<section class="sec"><button class="drop ready" data-drop="open"><span class="crate" aria-hidden="true"></span><span><b>${col.pending === 1 ? 'Supply drop ready' : `${col.pending} supply drops ready`}</b><span class="sub">Tap to open</span></span></button></section>`
+          : `<section class="sec"><div class="drop"><span class="crate sealed" aria-hidden="true"></span><span><b>Next supply drop</b><span class="sub">${col.today >= DROP_CAP ? `All ${DROP_CAP} earned today. More tomorrow.` : 'Finish a timed block of 30 min or more (75% of its plan), or a clean warm-up.'}</span></span></div></section>`;
+      }
       html += `<section class="sec have"><div class="head"><h3>I have</h3><span>Pick a time, get one thing to do</span></div>
         <div class="chips">${[15, 30, 45, 60, 90].map((m) => `<button class="chip${state.have === m ? ' on' : ''}" data-have="${m}">${m} min</button>`).join('')}</div>
         ${state.have ? pickFor(state.have, state, done) : ''}</section>`;
@@ -521,25 +543,44 @@ const views = {
     const now = state.now || Date.now();
     const p = state.data.patterns;
     let html = '';
-    const bp = buildProgress(state, now), stage = Math.min(4, Math.floor(bp.p * 4 + 1e-9));
-    html += `<section class="sec build"><div class="head"><h3>${esc(bp.month)}'s build</h3><span>Artemis II, Kennedy Space Center</span></div>
-      <div class="bfilm" id="bslot" data-p="${bp.p}"><span class="bpct">${Math.round(bp.p * 100)}%</span></div>
-      <ol class="stages">${STAGES.map((n, i) => `<li class="${i < stage ? 'hit' : i === stage ? 'now' : ''}"><b>${(i + 1) * 25}%</b>${esc(n)}</li>`).join('')}</ol>
-      <p class="muted">${esc(bp.done)} of ${esc(bp.total)} hours this month. Only timed study and logged Claude sessions build it; a tap on Done adds nothing. One run counts at most 1.5× its plan and one day at most 5 h. Every 25% is a stage, shown full screen. Footage: NASA, public domain.</p>
-      ${stage ? `<button class="act" data-stage="${stage}">Replay stage ${stage}</button>` : ''}</section>`;
+    const bp = buildProgress(state, now), ms = bp.mission;
+    html += `<section class="sec mission"><div class="head"><h3>${esc(bp.month)} mission: ${esc(ms.name)}</h3><span>${esc(bp.done)} of ${esc(bp.total)} h</span></div>
+      <div class="stg">${ms.stages.map((x, i) => `<button class="st ${i < bp.stage ? 'won' : i === bp.stage ? 'next' : 'dark'}"${i < bp.stage ? ` data-stage="${i + 1}"` : ''} style="--still:url(/media/${esc(x.clip)}.jpg)">
+        <b>${i + 1}. ${esc(x.n)}</b><span>${i < bp.stage ? 'Play again' : i === bp.stage ? `${esc(bp.toNext)} h to go` : `${(i + 1) * 25}%`}</span></button>`).join('')}</div>
+      <div class="bs-bar big"><i style="width:${(bp.p * 100).toFixed(1)}%"></i>${[25, 50, 75].map((x) => `<s style="left:${x}%" class="${bp.p * 100 >= x ? 'hit' : ''}"></s>`).join('')}</div>
+      <p class="muted">The target is the hours your plan schedules this month. Only timed study and logged Claude sessions count; one run counts at most 1.5× its plan, one day at most 5 h. Each stage plays full screen when you reach it. Footage: ${esc(ms.credit)}.</p></section>`;
+    if (state.clips) {
+      const col = collection(state, state.clips, recordStreak(state, now));
+      const mine = state.clips.filter((x) => col.owned.has(x.id));
+      html += `<section class="sec"><div class="head"><h3>Collection</h3><span>${mine.length} clips · ${col.shards} of 3 shards</span></div>
+        ${col.pending ? `<button class="act" data-drop="open">Open ${col.pending === 1 ? 'your supply drop' : `${col.pending} supply drops`}</button>` : ''}
+        <div class="coll${state.collAll ? ' all' : ''}">${mine.map((x) => `<button class="cc" data-play="${esc(x.id)}" style="--still:url(/media/${esc(x.id)}.jpg)"><span>${esc(x.title)}</span></button>`).join('')}${col.locked.map(() => '<span class="cc locked"><span>Locked</span></span>').join('')}</div>
+        ${mine.length + col.locked.length > 6 && !state.collAll ? `<button class="link" data-coll="all">Show all ${mine.length + col.locked.length}</button>` : ''}
+        <p class="muted">Supply drops come from finished work: a timed block of 30 min or more at 75% of its plan, a warm-up with every answer right, or an unaided Claude session of 30 min. Up to ${DROP_CAP} a day. Most hold a still or a fact; about a quarter hold a shard (three make a new clip); about 1 in 20 holds a new clip.</p></section>`;
+    }
     const week7 = Date.now() - 7 * 86400e3;
     const c = state.controls || {};
     const finished = Object.values(c.reviewed || {}).filter((ms) => ms > week7).length + (c.doneLog || []).filter((ms) => ms > week7).length + (c.doneTasks || []).length;
     const fs = focusStats(state, now);
     const top = Math.max(60, ...fs.days.map((d) => d.min));
     const hours = Math.round(fs.weekMin / 6) / 10;
+    const pr = premiere(fs);
     html += `<section class="sec"><div class="head"><h3>Streak and focus</h3><span>Last 7 days</span></div>
+      ${fs.cracked ? `<p class="crack">Streak cracked: yesterday had no finished block. ${fs.todayDone ? 'One more block today repairs it.' : 'Two finished blocks today repair it.'}</p>` : ''}
       <div class="stats3"><div><b data-count="${fs.streak}">${fs.streak}</b><span>day streak</span></div><div><b data-count="${hours}">${hours}</b><span>hours, last 7 days</span></div><div><b data-count="${finished}">${finished}</b><span>finished</span></div></div>
       <div class="days7">${fs.days.map((d, n) => `<span class="${d.done ? 'hit' : d.rest ? 'rest' : ''}${n === 6 ? ' now' : ''}"><i style="height:${d.rest ? 0 : Math.max(d.done ? 12 : 0, Math.round((d.min / top) * 100))}%"></i><em>${d.rest ? 'rest' : esc(d.label)}</em></span>`).join('')}</div>
-      <p class="muted">A day counts when you finish at least one planned block or log a Claude study session. A rest day keeps the streak. A day with blocks and none finished resets it to zero. Bars show timer minutes.</p>
+      <p class="muted">A day counts when you finish at least one planned block or log a Claude study session. A rest day keeps the streak. A missed day can be repaired once a week with two finished blocks the next day; otherwise the streak resets. Bars show timer minutes.</p>
+      <p class="muted">Sunday film: ${pr.ok ? 'earned this week.' : `${pr.n} of 7 days so far; 5 earn it.`}</p>
       <p class="muted">Timer: press Start whenever you work on a planned block, then Finished. The app saves how long it really took and plans that course with your real pace.${Object.keys(fs.pace).length ? ` Learned so far: ${Object.entries(fs.pace).map(([k, v]) => `${esc(k)} ×${esc(v)}`).join(', ')}.` : ''}</p>
-      ${state.clipInfo ? `<p class="muted">Footage: ${state.clipInfo.open} of ${state.clipInfo.all} clips unlocked.${state.clipInfo.next ? ` Next one at a ${state.clipInfo.next}-day streak.` : ''}</p>` : ''}
+      ${state.clipInfo ? `<p class="muted">Footage: ${state.clipInfo.open} of ${state.clipInfo.all} clips in your collection. New ones come from supply drops.</p>` : ''}
       <button class="act" data-act="rest" data-id="${fs.today}" data-on="${fs.restToday ? '1' : ''}">${fs.restToday ? 'Undo rest day' : 'Make today a rest day'}</button></section>`;
+    const fin = ((state.data.week || {}).finals || []).filter((f) => (f.map || []).length);
+    if (fin.length) {
+      const done = agentDone(state);
+      html += `<section class="sec"><div class="head"><h3>Mastery</h3><span>Grey, bronze, silver, gold</span></div>
+        ${fin.map((f) => `<div class="mrow"><b>${esc(f.code)}</b><div class="chips2">${f.map.map((m0) => { const m = done.reviewed[m0.id] > 0 && m0.state !== 'ready' ? { ...m0, state: 'ready' } : m0; const lv = mastery(state, m); return `<span class="mc ${lv}" title="${esc(m.t)}">${esc(m.t)}</span>`; }).join('')}</div></div>`).join('')}
+        <p class="muted">Bronze: reviewed. Silver: one clean check (a warm-up with every answer right, or an unaided Claude session). Gold: two, on different days. Red: an open error.</p></section>`;
+    }
     html += `<section class="sec"><div class="head"><h3>Stats</h3><span>Everything measured so far</span></div></section>` + statsHtml(state);
     const pat = (p && p.overall ? `<details class="fold"><summary>Hand-in timing: ${esc(p.overall.late)} late of ${esc(p.overall.count)}</summary><div class="card">
 

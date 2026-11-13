@@ -1,5 +1,6 @@
 // Everything the screen does that is not sign-in or the database: footage, sky and weather, tabs, motion.
-import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, STAGES, project, gpaOf, focusStats, recordStreak, buildProgress } from './render.js';
+import { collection, rollDrop, missionOf, premiere } from './rewards.js';
+import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, project, gpaOf, focusStats, recordStreak, buildProgress } from './render.js';
 import { scene, phaseOf } from './scene.js';
 
 const $ = (id) => document.getElementById(id);
@@ -93,17 +94,13 @@ export function mount(state, hooks) {
   const level = () => recordStreak(state, Date.now());
   // Aurora night: NOAA forecasts Kp 5 or more for tonight and it is dark. Then the aurora clip takes over.
   const auroraOn = () => { const a = state.data.aurora, ph = document.documentElement.dataset.phase; return !!(state.debug && state.debug.aurora) || !!(a && a.kp >= 5 && Date.now() < a.until && Date.now() > a.until - 14 * 3600e3 && (ph === 'night' || ph === 'dusk')); };
-  const pool = () => { const lv = level(), au = clips.filter((c) => c.aurora); return auroraOn() && au.length ? au : clips.filter((c) => !c.aurora && !(c.unlock > lv)); };
+  // Footage on screen: clips he owns. Locked ones come from supply drops; mission stages from the month's mission.
+  const owned = () => collection(state, clips, level()).owned;
+  const pool = () => { const au = clips.filter((c) => c.aurora); if (auroraOn() && au.length) return au; const o = owned(); return clips.filter((c) => !c.aurora && !c.stage && o.has(c.id)); };
   function checkUnlocks() {
     if (!clips.length || !state.gotControls) return;
-    const lv = level(), locked = clips.filter((c) => c.unlock > lv).sort((x, y) => x.unlock - y.unlock);
-    state.clipInfo = { open: clips.filter((c) => !c.aurora).length - locked.length, all: clips.filter((c) => !c.aurora).length, next: locked[0] ? locked[0].unlock : 0 };
-    const seen = store.get('unlockSeen') || [];
-    const fresh = clips.filter((c) => c.unlock && c.unlock <= lv && !seen.includes(c.id));
-    if (!fresh.length) return;
-    store.set('unlockSeen', [...seen, ...fresh.map((c) => c.id)]);
-    if (store.get('unlockInit')) { const c = fresh[fresh.length - 1]; clipAt = pool().indexOf(c); store.set('clip', clipAt); film.dataset.id = ''; pickClip(false); banner(`New footage unlocked at a ${c.unlock}-day streak: ${c.title}.`); }
-    store.set('unlockInit', 1);
+    const o = owned(), all = clips.filter((c) => !c.aurora && !c.stage);
+    state.clipInfo = { open: all.filter((c) => o.has(c.id)).length, all: all.length, next: 0 };
   }
   function pickClip(advance) {
     const list = pool();
@@ -136,7 +133,7 @@ export function mount(state, hooks) {
   let failed = 0;
   film.addEventListener('error', () => { if (film.getAttribute('src') && failed++ < 3) { film.dataset.id = ''; pickClip(true); } });
   film.addEventListener('playing', () => { failed = 0; });
-  fetch('/media/clips.json').then((r) => r.json()).then((j) => { clips = j.clips || []; pickClip(false); }).catch(() => {});
+  fetch('/media/clips.json').then((r) => r.json()).then((j) => { clips = j.clips || []; state.clips = clips; pickClip(false); render(); }).catch(() => {});
   if (!store.get('clipDay') || store.get('clipDay') !== new Date().toDateString()) { clipAt += 1; store.set('clip', clipAt); store.set('clipDay', new Date().toDateString()); }
   // Stop decoding video when it cannot be seen.
   document.addEventListener('visibilitychange', () => { if (document.hidden) film.pause(); else if (film.src && scrollY < innerHeight) film.play().catch(() => {}); });
@@ -155,74 +152,75 @@ export function mount(state, hooks) {
 
   // ---------- arriving: five seconds of the day's footage and a greeting, then the app slides in ----------
   let introTimer = 0;
-  // The build film: one real time-lapse whose playhead is this week's progress. The same video element is moved
-  // back into the page after every render, so it never restarts.
-  let bvid = null, bTarget = 0;
-  function placeBuild() {
-    const slot = $('bslot'); if (!slot || saver) return;
-    if (!bvid) {
-      bvid = document.createElement('video');
-      Object.assign(bvid, { muted: true, playsInline: true, preload: 'auto', src: '/media/build-artemis.mp4' });
-      bvid.setAttribute('playsinline', ''); bvid.setAttribute('aria-label', 'Time-lapse of the Artemis II rocket being stacked');
-      bvid.addEventListener('timeupdate', () => { if (bvid.currentTime >= bTarget) bvid.pause(); });
-      bvid.addEventListener('loadedmetadata', () => seekBuild(true));
+  // ---------- cinema: one full-screen player for mission stages, new clips and collection replays ----------
+  let cineEl = null, cineT = 0, cineDone = null;
+  function closeCine() {
+    if (!cineEl) return; clearTimeout(cineT);
+    cineEl.classList.remove('on'); cineEl.querySelector('video').pause();
+    const then = cineDone; cineDone = null;
+    setTimeout(() => { if (!cineEl.classList.contains('on')) cineEl.hidden = true; if (then) then(); }, 900);
+  }
+  function cinema({ clip, still, kicker, title, sub, video = true, hold = 0, then = null }) {
+    if (!cineEl) {
+      cineEl = document.createElement('div'); cineEl.id = 'stageshow'; cineEl.hidden = true;
+      cineEl.innerHTML = '<video muted playsinline preload="auto" aria-hidden="true"></video><div class="ss-t"><p class="ss-k"></p><h2></h2><p class="ss-s"></p></div><button class="ss-x">Close</button>';
+      document.body.appendChild(cineEl);
+      cineEl.addEventListener('click', closeCine);
     }
-    if (bvid.parentNode !== slot) slot.prepend(bvid);
-    if (bvid.readyState >= 1) seekBuild(false);
-  }
-  function seekBuild(first) {
-    const slot = $('bslot'); if (!slot || !bvid.duration) return;
-    const p = Number(slot.dataset.p) || 0, wk = buildProgress(state, state.now).week;
-    const saved = store.get('buildP') || {};
-    const from = saved.week === wk ? Math.min(saved.p, p) : 0;
-    bTarget = Math.max(0.05, p * (bvid.duration - 0.1));
-    if (first) bvid.currentTime = Math.max(0.05, from * (bvid.duration - 0.1));
-    if (calm || bTarget < bvid.currentTime) bvid.currentTime = bTarget;
-    else if (bTarget - bvid.currentTime > 0.15 && state.gotControls) bvid.play().catch(() => { bvid.currentTime = bTarget; });
-    if (state.gotControls) store.set('buildP', { week: wk, p });
-  }
-
-  // Stages: every 25% of the month's blocks, the stretch of footage for that stage plays full screen once.
-  let stageEl = null, stageT = 0;
-  function closeStage() {
-    if (!stageEl) return; clearTimeout(stageT);
-    stageEl.classList.remove('on'); stageEl.querySelector('video').pause();
-    setTimeout(() => { if (!stageEl.classList.contains('on')) stageEl.hidden = true; }, 900);
+    const v = cineEl.querySelector('video');
+    cineEl.querySelector('.ss-k').textContent = kicker || '';
+    cineEl.querySelector('h2').textContent = title || '';
+    cineEl.querySelector('.ss-s').textContent = sub || '';
+    cineDone = then;
+    v.poster = `/media/${still || clip}.jpg`;
+    if (video && clip && !saver) { v.src = `/media/${clip}.mp4`; v.currentTime = 0; } else { v.removeAttribute('src'); v.load(); }
+    cineEl.hidden = false; void cineEl.offsetWidth; cineEl.classList.add('on');
+    clearTimeout(cineT);
+    if (video && clip && !saver && !calm) {
+      v.onended = () => { cineT = setTimeout(closeCine, 1800); };
+      v.play().catch(() => { cineT = setTimeout(closeCine, 5000); });
+      cineT = setTimeout(closeCine, 40000);
+    } else cineT = setTimeout(closeCine, hold || 5000);
   }
   function stageShow(n) {
-    if (!n || n > 4) return;
-    if (!stageEl) {
-      stageEl = document.createElement('div'); stageEl.id = 'stageshow'; stageEl.hidden = true;
-      stageEl.innerHTML = '<video muted playsinline preload="auto" src="/media/build-artemis.mp4" aria-hidden="true"></video><div class="ss-t"><p class="ss-k"></p><h2></h2><p class="ss-s"></p></div><button class="ss-x">Close</button>';
-      document.body.appendChild(stageEl);
-      stageEl.addEventListener('click', closeStage);
-    }
-    const v = stageEl.querySelector('video'), bp = buildProgress(state, state.now || Date.now());
-    stageEl.querySelector('.ss-k').textContent = `${bp.month}'s build`;
-    stageEl.querySelector('h2').textContent = n === 4 ? 'Rocket complete.' : `Stage ${n} of 4`;
-    stageEl.querySelector('.ss-s').textContent = STAGES[n - 1];
-    stageEl.hidden = false; void stageEl.offsetWidth; stageEl.classList.add('on');
+    const ms = missionOf(state.now || Date.now()), x = ms.stages[n - 1]; if (!x) return;
     if (navigator.vibrate) navigator.vibrate([20, 80, 20]);
-    let end = 0;
-    const run = () => {
-      const D = v.duration - 0.1; end = (n / 4) * D;
-      v.currentTime = calm ? end : Math.max(0.05, ((n - 1) / 4) * D);
-      if (calm) { stageT = setTimeout(closeStage, 4000); return; }
-      v.play().catch(() => { v.currentTime = end; stageT = setTimeout(closeStage, 4000); });
-    };
-    v.ontimeupdate = () => { if (end && v.currentTime >= end) { v.pause(); v.ontimeupdate = null; stageT = setTimeout(closeStage, 2600); } };
-    if (v.readyState >= 1) run(); else v.addEventListener('loadedmetadata', run, { once: true });
-    clearTimeout(stageT); stageT = setTimeout(closeStage, 20000);
+    cinema({ clip: x.clip, kicker: ms.name, title: n === 4 ? 'Mission complete.' : `Stage ${n} of 4: ${x.n}`, sub: x.s });
   }
   function checkStage() {
-    if (!state.gotControls || !state.data.week || saver) return;
+    if (!state.gotControls || !state.data.week) return;
     if (document.body.classList.contains('intro') || store.get('focus')) return;
-    const bp = buildProgress(state, state.now || Date.now()), n = Math.min(4, Math.floor(bp.p * 4 + 1e-9));
+    const bp = buildProgress(state, state.now || Date.now()), n = bp.stage;
     const saved = store.get('buildStage');
     if (!saved) return store.set('buildStage', { month: bp.week, n });
     const was = saved.month === bp.week ? saved.n : 0;
     if (n !== was) store.set('buildStage', { month: bp.week, n });
-    if (n > was) setTimeout(() => stageShow(n), 700);
+    if (n > was) {
+      const ms = bp.mission, owned = new Set(((state.controls || {}).dropLog || []).filter((d) => d.k === 'stage').map((d) => d.id));
+      const add = ms.stages.slice(0, n).filter((x) => !owned.has(x.clip)).map((x) => ({ k: 'stage', id: x.clip, at: Date.now() }));
+      if (add.length && hooks.saveDrop) hooks.saveDrop(add);
+      setTimeout(() => stageShow(n), 700);
+    }
+  }
+
+  // ---------- supply drops: earned by finished work, opened by a tap, one reward each ----------
+  let opening = false;
+  function openDrop() {
+    if (opening || !clips.length) return;
+    const col = collection(state, clips, recordStreak(state, state.now || Date.now()));
+    if (!col.pending) return;
+    opening = true;
+    const got = rollDrop(state, clips, recordStreak(state, state.now || Date.now())).map((d) => ({ ...d, at: Date.now() }));
+    if (hooks.saveDrop) hooks.saveDrop(got);
+    const main = got.find((d) => d.k === 'clip') || got[0];
+    const ms = missionOf(state.now || Date.now()), bp = buildProgress(state, state.now || Date.now());
+    const nx = ms.stages[Math.min(3, bp.stage)], byId = (id) => clips.find((x) => x.id === id) || {};
+    if (navigator.vibrate) navigator.vibrate([15, 40, 25]);
+    const done = () => { opening = false; render(); };
+    if (main.k === 'clip') { const c = byId(main.id); return cinema({ clip: main.id, kicker: main.crafted ? 'Three shards: new footage' : 'Supply drop: new footage', title: c.title, sub: c.fact || c.where, then: done }); }
+    if (main.k === 'shard') return cinema({ clip: nx.clip, video: false, hold: 3800, kicker: 'Supply drop', title: 'A shard', sub: `${Math.min(3, col.shards + 1)} of 3. Three make a new clip.`, then: done });
+    if (main.k === 'fact') { const c = byId(main.id); return cinema({ clip: main.id, video: false, hold: 6500, kicker: `Supply drop · ${c.title}`, title: c.where || c.title, sub: c.fact, then: done }); }
+    return cinema({ clip: nx.clip, video: false, hold: 4500, kicker: 'Supply drop · a look ahead', title: `${ms.name}: ${nx.n}`, sub: bp.stage >= 4 ? 'Mission complete.' : `${bp.toNext} h of study away.`, then: done });
   }
 
   // The week film: five cards over full-screen footage, about 20 seconds. A reward: plays itself on Sunday only, no button.
@@ -247,9 +245,22 @@ export function mount(state, hooks) {
     for (const [id, text] of [['hello', big], ['intro-clip', small]]) { const el = $(id); el.textContent = text; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
     clearTimeout(filmRun.t); filmRun.t = setTimeout(filmNext, 4000);
   }
-  function filmNext() { if (!filmRun) return; filmRun.i += 1; if (filmRun.i >= filmRun.cards.length) { clearTimeout(filmRun.t); filmRun = null; document.body.classList.remove('film'); return endIntro(); } filmCard(); }
+  function filmNext() {
+    if (!filmRun) return; filmRun.i += 1;
+    if (filmRun.i >= filmRun.cards.length) {
+      const prize = filmRun.prize; clearTimeout(filmRun.t); filmRun = null; document.body.classList.remove('film'); endIntro();
+      // The premiere ends on the best footage earned this week, full screen.
+      if (prize) setTimeout(() => cinema({ clip: prize.id, kicker: 'Earned this week', title: prize.title, sub: prize.fact || prize.where }), 600);
+      return;
+    }
+    filmCard();
+  }
   function playFilm() {
-    filmRun = { cards: filmCards(), i: 0, t: 0 };
+    const week = Date.now() - 7 * 86400e3, log = ((state.controls || {}).dropLog || []).filter((d) => d.at > week && (d.k === 'clip' || d.k === 'stage'));
+    const pick = log.find((d) => d.k === 'stage') ? log.filter((d) => d.k === 'stage').pop() : log.pop();
+    const prize = pick ? (clips.find((x) => x.id === pick.id) || { id: pick.id, title: 'Mission stage' }) : null;
+    const cards = filmCards(); if (prize) cards.push(['And this week you earned', prize.title]);
+    filmRun = { cards, i: 0, t: 0, prize };
     document.body.classList.remove('inbox');
     $('intro').hidden = false; document.body.classList.add('intro', 'film'); scrollTo(0, 0);
     filmCard();
@@ -406,6 +417,10 @@ export function mount(state, hooks) {
     }
     const replay = t.closest('[data-stage]');
     if (replay) return stageShow(Number(replay.dataset.stage));
+    if (t.closest('[data-drop]')) return openDrop();
+    if (t.closest('[data-coll]')) { state.collAll = true; return render(); }
+    const play = t.closest('[data-play]');
+    if (play) { const c = clips.find((x) => x.id === play.dataset.play) || {}; return cinema({ clip: c.id, kicker: c.where, title: c.title, sub: c.fact }); }
     const link = t.closest('[data-go]');
     if (link) return go(link.dataset.go);
     if (t.id === 'alerts') return hooks.enableAlerts(t);
@@ -478,9 +493,12 @@ export function mount(state, hooks) {
       : `<h2 class="tabname">${TABS[state.tab]}</h2>` + renderTab(state.tab, state);
     if (state.denied) $('hero-body').innerHTML = '<h1 class="lede">Wrong account.</h1>';
     checkUnlocks();
-    placeBuild();
     checkStage();
-    if (pendingFilm && state.data.week && state.gotControls) { pendingFilm = false; setTimeout(playFilm, 300); }
+    if (pendingFilm && state.data.week && state.gotControls) {
+      pendingFilm = false;
+      const pr = premiere(focusStats(state, Date.now()));
+      if (pr.ok) setTimeout(playFilm, 300); else setTimeout(() => banner(`No Sunday film this week: ${pr.n} of 7 days counted. Five earn it.`), 900);
+    }
     $('synced').textContent = 'Synced ' + lastSync(state.tab, state);
     const nh = panel === 'finals' ? finalsHtml(state) : panel === 'stats' ? statsHtml(state) : noticesHtml(state) + settingsHtml(state);
     if (nh !== lastNotes) { lastNotes = nh; $('inbox-list').innerHTML = nh; $('inbox-title').textContent = panel === 'finals' ? 'Finals' : panel === 'stats' ? 'Stats' : 'Notifications'; }
