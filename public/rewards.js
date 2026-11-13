@@ -47,7 +47,7 @@ export function earnings(state) {
 export function collection(state, clips, record = 0) {
   const c = state.controls || {}, log = Array.isArray(c.dropLog) ? c.dropLog : [];
   const owned = new Set(clips.filter((x) => !x.aurora && !x.unlock && !x.stage).map((x) => x.id));
-  for (const x of clips) if (x.unlock && x.unlock <= 3 && record >= 3) owned.add(x.id); // already earned under the old streak rule
+  if (record >= 3 && clips.some((x) => x.id === 'crew12')) owned.add('crew12'); // the one clip already earned under the old 3-day streak rule
   let shards = 0;
   for (const d of log) { if (d.k === 'clip' && d.id) owned.add(d.id); if (d.k === 'shard') shards += 1; if (d.k === 'craft') shards -= 3; if (d.k === 'stage' && d.id) owned.add(d.id); }
   const locked = clips.filter((x) => x.unlock && !owned.has(x.id));
