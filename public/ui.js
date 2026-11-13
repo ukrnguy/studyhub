@@ -1,5 +1,5 @@
 // Everything the screen does that is not sign-in or the database: footage, sky and weather, tabs, motion.
-import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, project, gpaOf } from './render.js';
+import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, project, gpaOf } from './render.js';
 import { scene, phaseOf } from './scene.js';
 
 const $ = (id) => document.getElementById(id);
@@ -31,7 +31,7 @@ export function greeting(name, now, lastVisit) {
 
 export function mount(state, hooks) {
   // The page shell and the scripts must be the same version. If the shell is older, fetch it again once.
-  if (!$('bell') || !$('inbox') || !$('focus') || !$('quiz')) { try { if (!sessionStorage.getItem('reshell2')) { sessionStorage.setItem('reshell2', '1'); location.reload(); } } catch { /* carry on */ } }
+  if (!$('bell') || !$('inbox') || !$('focus') || !$('quiz') || !$('focus-check')) { try { if (!sessionStorage.getItem('reshell3')) { sessionStorage.setItem('reshell3', '1'); location.reload(); } } catch { /* carry on */ } }
 
   let weather = store.get('wx');
   let clips = [];
@@ -209,22 +209,34 @@ export function mount(state, hooks) {
     const h = Math.floor(sec / 3600), mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0'), ss = String(sec % 60).padStart(2, '0');
     $('focus-time').textContent = h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
     const over = Math.floor(sec / 60) - f.planned;
+    // Forgotten timer: well past the planned time, ask once, then again every 30 minutes.
+    const due = f.check || f.start + Math.max(f.planned + 15, f.planned * 1.5) * 60e3;
+    const asking = Date.now() >= due;
+    if (asking && $('focus-check').hidden) {
+      $('focus-no').textContent = `No, I finished at about ${f.planned} min`;
+      if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
+      if (document.hidden && navigator.serviceWorker && window.Notification && Notification.permission === 'granted') navigator.serviceWorker.ready.then((r) => r.showNotification('Still working on that task?', { body: `${f.title} has been running for ${Math.floor(sec / 60)} min.`, tag: 'timer', icon: '/icons/app-192.png' })).catch(() => {});
+    }
+    $('focus-check').hidden = !asking;
+    $('focus').classList.toggle('asking', asking);
     $('focus-sub').textContent = over > 0 ? `Planned ${f.planned} min. ${over} min over so far.` : `Planned ${f.planned} min. The clock counts what it really takes.`;
   }
   function startFocus(f) {
     store.set('focus', f);
+    hooks.focusNow(f);
     $('focus-title').textContent = f.title;
     $('focus').hidden = false; document.body.classList.add('focus'); scrollTo(0, 0);
     paintFocus(); clearInterval(focusTick); focusTick = setInterval(paintFocus, 1000);
     if (navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { wake = w; }).catch(() => {});
   }
-  function endFocus(finished) {
+  function endFocus(finished, minutes) {
     const f = store.get('focus'); clearInterval(focusTick); store.set('focus', null);
+    hooks.focusNow(null);
     if (wake) { wake.release().catch(() => {}); wake = null; }
     document.body.classList.remove('focus'); setTimeout(() => { $('focus').hidden = true; }, 500);
     if (!f) return;
     // Every run is saved, rounded up to the minute, so even a short one counts and Finished always marks the block done.
-    const m = Math.min(300, Math.max(1, Math.ceil((Date.now() - f.start) / 60000)));
+    const m = minutes || Math.min(300, Math.max(1, Math.ceil((Date.now() - f.start) / 60000)));
     hooks.logFocus({ s: f.start, m, p: f.planned || 0, c: f.course || '', t: String(f.title || '').slice(0, 60), f: finished ? 1 : 0 }, finished ? f.id : null);
     if (finished && navigator.vibrate) navigator.vibrate(14);
   }
@@ -243,6 +255,7 @@ export function mount(state, hooks) {
     const openPanel = (mode) => { panel = mode; lastNotes = ''; $('inbox').hidden = false; $('inbox').scrollTop = 0; document.body.classList.add('inbox'); render(); };
     if (t.closest('#bell')) { store.set('inboxSeen', Date.now()); return openPanel('notes'); }
     if (t.closest('[data-open="finals"]')) return openPanel('finals');
+    if (t.closest('[data-open="stats"]')) return openPanel('stats');
     if (t.closest('#inbox-close')) { document.body.classList.remove('inbox'); setTimeout(() => { if (!document.body.classList.contains('inbox')) $('inbox').hidden = true; }, 400); return; }
     if (t.closest('#clip')) return peek(true);
     if (t.closest('#peek-close')) return peek(false);
@@ -253,6 +266,8 @@ export function mount(state, hooks) {
     if (t.id === 'alerts') return hooks.enableAlerts(t);
     const chip = t.closest('[data-have]');
     if (chip) { state.have = state.have === Number(chip.dataset.have) ? 0 : Number(chip.dataset.have); return render(); }
+    if (t.closest('#focus-yes')) { const f = store.get('focus'); if (f) { f.check = Date.now() + 30 * 60e3; store.set('focus', f); hooks.focusNow(f); paintFocus(); } return; }
+    if (t.closest('#focus-no')) { const f = store.get('focus'); return endFocus(true, f ? Math.max(1, f.planned) : 0); }
     if (t.closest('#focus-done')) return endFocus(true);
     if (t.closest('#focus-stop')) return endFocus(false);
     const opt = t.closest('[data-opt]');
@@ -315,8 +330,8 @@ export function mount(state, hooks) {
       : `<h2 class="tabname">${TABS[state.tab]}</h2>` + renderTab(state.tab, state);
     if (state.denied) $('hero-body').innerHTML = '<h1 class="lede">Wrong account.</h1>';
     $('synced').textContent = 'Synced ' + lastSync(state.tab, state);
-    const nh = panel === 'finals' ? finalsHtml(state) : noticesHtml(state);
-    if (nh !== lastNotes) { lastNotes = nh; $('inbox-list').innerHTML = nh; $('inbox-title').textContent = panel === 'finals' ? 'Finals' : 'Notifications'; }
+    const nh = panel === 'finals' ? finalsHtml(state) : panel === 'stats' ? statsHtml(state) : noticesHtml(state);
+    if (nh !== lastNotes) { lastNotes = nh; $('inbox-list').innerHTML = nh; $('inbox-title').textContent = panel === 'finals' ? 'Finals' : panel === 'stats' ? 'Stats' : 'Notifications'; }
     const newest = (notices(state)[0] || {}).at || 0;
     $('bell').querySelector('i').hidden = !(newest > Number(store.get('inboxSeen') || 0));
     const status = state.data.status;
@@ -337,6 +352,6 @@ export function mount(state, hooks) {
   addEventListener('offline', render);
   setInterval(() => { if (!document.hidden) { loadWeather(); render(); } }, 5 * 60e3);
   loadWeather();
-  { const f = store.get('focus'); if (f && Date.now() - f.start < 6 * 3600e3) setTimeout(() => startFocus(f), 0); else if (f) store.set('focus', null); }
+  { const f = store.get('focus'); if (f) setTimeout(() => startFocus(f), 0); }
   return { render, banner, enter };
 }

@@ -106,7 +106,7 @@ export function notices(state) {
 export function noticesHtml(state) {
   const list = notices(state);
   if (!list.length) return '<p class="empty">Nothing yet.<br>Alerts and agent reports will collect here.</p>';
-  const label = { grade: 'Grade', morning: 'Plan', due: 'Due', agent: 'Agent', err: 'Problem', test: 'Test', claude: 'Study' };
+  const label = { grade: 'Grade', morning: 'Plan', due: 'Due', agent: 'Agent', err: 'Problem', test: 'Test', claude: 'Study', timer: 'Timer' };
   return list.map((n) => {
     return `<details class="note k-${esc(n.kind)}"><summary><span class="tag">${label[n.kind] || 'Note'}</span><b>${esc(n.title)}</b><span class="sub">${esc(when(new Date(n.at).toISOString()))}${n.body ? ` · ${esc(n.body)}` : ''}</span><span class="more"></span></summary>
       <p class="pre">${esc(n.detail)}</p></details>`;
@@ -141,6 +141,52 @@ function leverage(courses) {
     return { c, base, rest, up: up && upNeed <= 100 ? { g: up.g, need: upNeed, gain: (c.units * (up.p - base.points)) / units, cost: upNeed - c.current } : null,
       keep: { need: Math.max(0, keepNeed), room: c.current - keepNeed } };
   });
+}
+
+// Stats: everything measured so far. Timer runs, finished blocks and Claude sessions.
+export function statsHtml(state) {
+  const c = state.controls || {}, now = state.now || Date.now();
+  const key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
+  const log = (c.focusLog || []).filter((e) => e && e.s && e.m > 0);
+  const sess = ((state.data.sessions || {}).items || []).filter((x) => !x.mistake);
+  const minBy = {}, doneBy = {}, byCourse = {}, byHour = Array(24).fill(0), est = {};
+  for (const e of log) {
+    minBy[key(e.s)] = (minBy[key(e.s)] || 0) + e.m; if (e.f) doneBy[key(e.s)] = 1;
+    if (e.c) byCourse[e.c] = (byCourse[e.c] || 0) + e.m;
+    byHour[new Date(e.s - 6 * 3600e3).getUTCHours()] += e.m;
+    if (e.f && e.p > 0 && e.c) { (est[e.c] ||= { a: 0, p: 0, n: 0 }); est[e.c].a += e.m; est[e.c].p += e.p; est[e.c].n += 1; }
+  }
+  for (const s of sess) { minBy[key(s.at)] = (minBy[key(s.at)] || 0) + (s.min || 0); doneBy[key(s.at)] = 1; if (s.course) byCourse[s.course] = (byCourse[s.course] || 0) + (s.min || 0); byHour[new Date(s.at - 6 * 3600e3).getUTCHours()] += s.min || 0; }
+  for (const ms of [...Object.values(c.doneAt || {}), ...Object.values(c.reviewed || {})]) if (ms > 0) doneBy[key(ms)] = 1;
+  const total = Object.values(minBy).reduce((t, m) => t + m, 0);
+  if (!total && !Object.keys(doneBy).length) return '<p class="empty">Nothing measured yet.<br>Start a timer on a block and the numbers build from there.</p>';
+  // Heatmap: 12 weeks ending this week, Monday at the top.
+  const dow = (new Date(now - 6 * 3600e3).getUTCDay() + 6) % 7;
+  const cells = [];
+  for (let w = 11; w >= 0; w--) for (let d = 0; d < 7; d++) {
+    const ms = now - (w * 7 + (dow - d)) * 86400e3, k = key(ms), m = minBy[k] || 0;
+    cells.push(ms > now ? '<i class="f"></i>' : `<i class="l${m >= 180 ? 4 : m >= 90 ? 3 : m >= 30 ? 2 : m > 0 || doneBy[k] ? 1 : 0}" title="${k}: ${m} min"></i>`);
+  }
+  // Records.
+  const days = Object.keys(doneBy).sort();
+  let best = 0, run = 0, prev = 0;
+  for (const k of days) { const t = Date.parse(k); run = t - prev === 86400e3 ? run + 1 : 1; prev = t; best = Math.max(best, run); }
+  const bigDay = Object.entries(minBy).sort((x, y) => y[1] - x[1])[0];
+  const h = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`);
+  const courses = ((state.data.grades || {}).courses || []).filter((x) => x.units);
+  const units = courses.reduce((t, x) => t + x.units, 0) || 1, mins = Object.values(byCourse).reduce((t, m) => t + m, 0) || 1;
+  const topHour = Math.max(1, ...byHour);
+  const bestHour = byHour.indexOf(Math.max(...byHour));
+  return `<div class="stats3 big"><div><b>${Math.round(total / 6) / 10}</b><span>hours measured</span></div><div><b>${days.length}</b><span>days with work done</span></div><div><b>${best}</b><span>longest run of days</span></div></div>
+    <section class="exam"><div class="head"><h3>Last 12 weeks</h3><span>Darker means more minutes</span></div><div class="heat">${cells.join('')}</div>
+      ${bigDay ? `<p class="muted">Biggest day: ${esc(bigDay[0])}, ${h(bigDay[1])}.</p>` : ''}</section>
+    <section class="exam"><div class="head"><h3>Time against GPA weight</h3><span>Share of your time vs share of your units</span></div>
+      <ul class="shares">${courses.map((x) => { const t = Math.round(((byCourse[x.code] || 0) / mins) * 100), u = Math.round((x.units / units) * 100); return `<li style="--c:${COLORS[x.code] || '#8b94a3'}"><b>${esc(x.code)}</b><span class="two"><i style="width:${t}%"></i><em style="width:${u}%"></em></span><span class="sub">${t}% of time · ${u}% of units</span></li>`; }).join('')}</ul>
+      <p class="muted">Solid bar: your measured time. Thin bar: what the course weighs in your GPA.</p></section>
+    <section class="exam"><div class="head"><h3>Your estimates</h3><span>Real minutes against planned</span></div>
+      ${Object.keys(est).length ? `<ul class="comp2">${Object.entries(est).map(([k, v]) => { const r = v.a / v.p; return `<li><span>${esc(k)}<span class="sub">${v.n} finished block${v.n === 1 ? '' : 's'} · ${v.a} min real, ${v.p} planned</span></span><b>${r > 1.1 ? `${Math.round((r - 1) * 100)}% over` : r < 0.9 ? `${Math.round((1 - r) * 100)}% under` : 'on plan'}</b></li>`; }).join('')}</ul>` : '<p class="muted">Appears after your first block finished with the timer.</p>'}</section>
+    <section class="exam"><div class="head"><h3>When you work</h3><span>${Math.max(...byHour) ? `Most at ${String(bestHour).padStart(2, '0')}:00` : ''}</span></div>
+      <div class="hours">${byHour.slice(6, 24).map((m, i) => `<span><i style="height:${Math.round((m / topHour) * 100)}%"></i><em>${(i + 6) % 3 === 0 ? i + 6 : ''}</em></span>`).join('')}</div></section>`;
 }
 
 // Finals mode: for each exam, how many topics are ready, the pace needed, the one topic to do next, and the full map.
@@ -291,6 +337,7 @@ const views = {
       <div class="days7">${fs.days.map((d, n) => `<span class="${d.done ? 'hit' : d.rest ? 'rest' : ''}${n === 6 ? ' now' : ''}"><i style="height:${d.rest ? 0 : Math.max(d.done ? 12 : 0, Math.round((d.min / top) * 100))}%"></i><em>${d.rest ? 'rest' : esc(d.label)}</em></span>`).join('')}</div>
       <p class="muted">A day counts when you finish at least one planned block or log a Claude study session. A rest day keeps the streak. A day with blocks and none finished resets it to zero. Bars show timer minutes.</p>
       <p class="muted">Timer: press Start whenever you work on a planned block, then Finished. The app saves how long it really took and plans that course with your real pace.${Object.keys(fs.pace).length ? ` Learned so far: ${Object.entries(fs.pace).map(([k, v]) => `${esc(k)} ×${esc(v)}`).join(', ')}.` : ''}</p>
+      <button class="act" data-open="stats">Open stats</button>
       <button class="act" data-act="rest" data-id="${fs.today}" data-on="${fs.restToday ? '1' : ''}">${fs.restToday ? 'Undo rest day' : 'Make today a rest day'}</button>
       ${a && Array.isArray(a.agents) ? `<div class="pills">${a.agents.map((x) => `<span class="pill ${x.paused ? 'off' : x.status === 'ok' ? 'ok' : 'err'}">${esc(x.name.replace(/^(Daily|Weekly Sunday) /, ''))}</span>`).join('')}</div>` : ''}</section>`;
     if (state.canAlert) html += `<button class="primary wide" id="alerts">Turn on alerts</button>`;

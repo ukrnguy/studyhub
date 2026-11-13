@@ -444,6 +444,18 @@ if (MODE === 'full' || manualKey !== (prev.manualSeen || '{}')) {
 const tdResult = await step('todoist', () => syncTodoist(controls));
 await step('agents', () => writeAgents(tdResult ? tdResult.runs : {}, tdResult ? tdResult.paused : []));
 await step('week', () => writeWeek(tdResult ? tdResult.tasks : [], tdResult ? tdResult.topics : [], tdResult ? tdResult.reviewed : null));
+// A timer left running: one push when it is 30 minutes past its planned time, then one more every 2 hours.
+{
+  const f = controls.focusNow;
+  if (f && f.start) {
+    const ran = Math.round((now.getTime() - f.start) / 60000);
+    const last = prev.timerNudge && prev.timerNudge.start === f.start ? prev.timerNudge.at : 0;
+    if (ran >= (f.planned || 0) + 30 && now.getTime() >= (f.check || 0) && now.getTime() - last >= 110 * 60e3) {
+      alerts.push({ tag: 'timer', title: 'Still working on that task?', body: `${f.title} has been on the timer for ${Math.floor(ran / 60)} h ${ran % 60} min.`, detail: `Timer started for: ${f.title}\nPlanned: ${f.planned} min. Running: ${ran} min.\n\nOpen the app and answer the question on the timer screen. "No, I finished at about ${f.planned} min" saves the planned time and marks the block done, so the forgotten minutes do not distort your stats or the planner.` });
+      nextState.timerNudge = { start: f.start, at: now.getTime() };
+    }
+  }
+}
 await step('alerts', () => sendAlerts(tdResult ? tdResult.runs : {}));
 await internal.set(nextState);
 await db.doc('hub/status').set({ updatedAt: stamp, mode: MODE, errors, planCalendarId: nextState.planCalendarId || '', planNote });
