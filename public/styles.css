@@ -552,3 +552,16 @@ body.film #intro::before { animation: none; }
 #stageshow .ss-x { position: absolute; z-index: 1; top: calc(env(safe-area-inset-top) + 1rem); right: 1rem; background: rgba(255, 255, 255, .14); color: #fff; border: 0; border-radius: 999px; padding: .45rem .9rem; font: inherit; font-size: .85rem; }
 @media (prefers-reduced-motion: reduce) { #stageshow, #stageshow .ss-t { transition: none; } }
 @media (min-width: 900px) { #stageshow .ss-t { padding-left: 4rem; padding-bottom: 4rem; } }
+
+/* Timer: logged time on each block, today's total, pause and time away. */
+.timed { display: inline-block; margin: .3rem 0 .1rem; padding: .16rem .55rem; border-radius: 999px; font-size: .74rem; font-weight: 650; background: color-mix(in srgb, var(--lamp) 22%, transparent); color: var(--lamp); }
+.timed.fin { background: color-mix(in srgb, var(--good) 22%, transparent); color: var(--good); }
+[data-tab="home"] .timed { background: rgba(240, 180, 90, .2); color: #ffd28a; } [data-tab="home"] .timed.fin { background: rgba(167, 192, 139, .2); color: #cfe3b6; }
+.studied { margin: .5rem 0 0; font-size: .95rem; color: #f4ecdf; opacity: .9; } .studied b { font: 650 1.25rem var(--display); color: #ffd28a; margin-right: .15rem; }
+.bs-t em { font-size: 1.05rem; }
+.pausebtn { align-self: flex-start; margin: 0 0 .8rem; padding: .5rem 1.1rem; }
+#focus.paused #focus-time { opacity: .45; animation: breathe 2.4s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .2; } }
+#focus-away { margin: 0 0 1rem; padding: 1rem; border-radius: 20px; background: rgba(143, 179, 201, .18); border: 1px solid rgba(143, 179, 201, .5); text-shadow: none; }
+#focus-away p { font-weight: 600; font-size: 1.05rem; margin: 0; } #focus-away .peek-actions { margin-top: .7rem; } #focus-away button { font-size: .86rem; padding: .7rem .5rem; }
+@media (prefers-reduced-motion: reduce) { #focus.paused #focus-time { animation: none; } }

@@ -84,7 +84,7 @@ function tlRow(i, done) {
   if (gone) i = { ...i, sub: 'Closed notes, 40 min' };
   return `<li class="tl k-${esc(i.kind)}${over ? ' over' : ''}" style="--c:${c}">
     <span class="t">${esc(String(i.time || '').replace('due ', '').split(/[–-]/)[0])}</span><span class="rail"><i></i></span>
-    <span class="b"><b>${esc(i.title)}</b>${i.kind === 'task' ? '<span class="sub">Due</span>' : i.sub || i.where ? `<span class="sub">${esc(i.sub || i.where)}</span>` : ''}${(i.kind === 'block' || i.kind === 'review') && i.id && !over ? startBtn(i) : ''}${i.kind === 'review' && !over ? claudeLink(i) : ''}${errText && !gone && !over ? dismissBtn(i.id, errText) : ''}</span>
+    <span class="b"><b>${esc(i.title)}</b>${(() => { const t = done.timed && (done.timed['t:' + String(i.title || '').slice(0, 60)]); return t ? `<span class="timed${over ? ' fin' : ''}">${over ? 'Done in' : 'Logged'} ${esc(hm(t))}</span>` : ''; })()}${i.kind === 'task' ? '<span class="sub">Due</span>' : i.sub || i.where ? `<span class="sub">${esc(i.sub || i.where)}</span>` : ''}${(i.kind === 'block' || i.kind === 'review') && i.id && !over ? startBtn(i) : ''}${i.kind === 'review' && !over ? claudeLink(i) : ''}${errText && !gone && !over ? dismissBtn(i.id, errText) : ''}</span>
     ${(i.kind === 'task' || i.kind === 'block' || i.kind === 'review') && i.id && !over ? btn('done', i.id, 'Done') : ''}</li>`;
 }
 
@@ -92,6 +92,8 @@ function agentDone(state) {
   const list = [...((state.controls && state.controls.doneTasks) || [])];
   list.reviewed = (state.controls && state.controls.reviewed) || {};
   list.dismissed = (state.controls && state.controls.dismissed) || {};
+  list.timed = {};
+  for (const e of ((state.controls && state.controls.focusLog) || [])) { if (!e || !e.m) continue; for (const k of [e.i && 'i:' + e.i, e.t && 't:' + e.t].filter(Boolean)) list.timed[k] = (list.timed[k] || 0) + runMin(e); }
   return list;
 }
 export function ideaOfDay(state) {
@@ -177,20 +179,34 @@ function leverage(courses) {
 }
 
 // This week's build: finished blocks since Monday against those still planned through Sunday.
+// Monthly build: hours studied on the timer or in logged Claude sessions, since the 1st (or since a reset).
+// Tapping Done earns nothing. Each run counts at most 1.5x its plan (or plan + 30 min), each day at most 5 h,
+// so a forgotten timer cannot fill it. Target: 55 h a month, scaled down when the build starts mid-month.
+export const BUILD_HOURS = 55;
+export function runMin(e) { const p = e.p || 25; return Math.min(e.m || 0, Math.max(p * 1.5, p + 30)); }
 export function buildProgress(state, now) {
-  // Monthly: blocks finished since the 1st, against the month's expected total (average planned per day x days in the month).
-  const c = state.controls || {}, w = state.data.week || {};
+  const c = state.controls || {};
   const local = new Date(now - 6 * 3600e3), y = local.getUTCFullYear(), m = local.getUTCMonth();
-  const start = Date.UTC(y, m, 1) + 6 * 3600e3, dim = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
-  const ids = new Set();
-  for (const [k, ms] of [...Object.entries(c.doneAt || {}), ...Object.entries(c.reviewed || {})]) if (ms >= start) ids.add(k);
-  let extra = 0;
-  for (const s of ((state.data.sessions || {}).items || [])) if (!s.mistake && s.at >= start && !(s.key && ids.has(s.key))) extra += 1;
-  const per = Object.values(w.plannedByDay || {}).slice(-30).map(Number).filter((n) => n >= 0);
-  const avg = per.length >= 3 ? per.reduce((a, n) => a + n, 0) / per.length : 2;
-  const done = ids.size + extra, total = Math.max(done, Math.round(avg * dim), 1);
-  return { done, total, left: total - done, p: Math.min(1, done / total), week: `${y}-${String(m + 1).padStart(2, '0')}`, month: local.toLocaleDateString('en-CA', { month: 'long', timeZone: 'UTC' }) };
+  const m0 = Date.UTC(y, m, 1) + 6 * 3600e3, m1 = Date.UTC(y, m + 1, 1) + 6 * 3600e3;
+  const start = Math.max(m0, Number(c.buildReset) || 0);
+  const key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10), byDay = {};
+  for (const e of (c.focusLog || [])) if (e && e.s >= start) byDay[key(e.s)] = (byDay[key(e.s)] || 0) + runMin(e);
+  for (const s of ((state.data.sessions || {}).items || [])) if (!s.mistake && s.at >= start) byDay[key(s.at)] = (byDay[key(s.at)] || 0) + Math.min(s.min || 0, 120);
+  const mins = Object.values(byDay).reduce((t, v) => t + Math.min(v, 300), 0);
+  const target = Math.max(600, Math.round(BUILD_HOURS * 60 * (m1 - start) / (m1 - m0)));
+  const h = (v) => Math.round(v / 6) / 10;
+  return { done: h(mins), total: h(target), p: Math.min(1, mins / target), week: `${y}-${String(m + 1).padStart(2, '0')}@${start}`, month: local.toLocaleDateString('en-CA', { month: 'long', timeZone: 'UTC' }) };
 }
+
+// Minutes studied today (timer runs and Claude sessions), and minutes logged per planned block.
+export function todayMin(state, now) {
+  const key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10), k = key(now);
+  let t = 0;
+  for (const e of ((state.controls || {}).focusLog || [])) if (e && e.s && key(e.s) === k) t += runMin(e);
+  for (const s of ((state.data.sessions || {}).items || [])) if (!s.mistake && key(s.at) === k) t += s.min || 0;
+  return t;
+}
+const hm = (m) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`);
 
 // The longest run of days ever reached: what unlocks footage. Never goes down, so an unlocked clip stays unlocked.
 export function recordStreak(state, now) {
@@ -292,7 +308,7 @@ export function heroOf(tab, state) {
   }
   if (tab === 'progress') {
     const fs = focusStats(state, now), bp = buildProgress(state, now);
-    return mega(String(fs.streak), String(fs.streak), fs.streak === 1 ? 'day' : 'days', `Streak. ${bp.month}'s build at ${Math.round(bp.p * 100)}%.`);
+    return mega(String(fs.streak), String(fs.streak), fs.streak === 1 ? 'day' : 'days', `Streak. ${bp.month}'s build: ${bp.done} of ${bp.total} h.`);
   }
   if (!w || !Array.isArray(w.days) || !w.days.length) return '<h1 class="lede">StudyHub</h1>';
   const done = agentDone(state);
@@ -323,9 +339,12 @@ export function heroOf(tab, state) {
     const at = exam.start ? ` at ${exam.start}` : '';
     const head = exam.left === 0 ? `${exam.code} final today${at}.` : exam.left === 1 ? `${exam.code} final tomorrow${at}.` : `${exam.left} days to the ${exam.code} final.`;
     const after = ahead.length - 1;
-    return `${hello}<h1 class="lede exam" style="--c:${COLORS[exam.code] || '#f0b45a'}">${esc(head)}</h1><p class="under">${esc(lede)}${after ? ` ${after} more final${after === 1 ? '' : 's'} after it.` : ''}</p>${card}`;
+    const tm2 = todayMin(state, now);
+    return `${hello}<p class="studied"><b>${tm2 ? esc(hm(tm2)) : '0 min'}</b> studied today</p><h1 class="lede exam" style="--c:${COLORS[exam.code] || '#f0b45a'}">${esc(head)}</h1><p class="under">${esc(lede)}${after ? ` ${after} more final${after === 1 ? '' : 's'} after it.` : ''}</p>${card}`;
   }
-  return `${hello}<h1 class="lede">${esc(lede)}</h1>${card}`;
+  const tm = todayMin(state, now);
+  const studied = `<p class="studied"><b>${tm ? esc(hm(tm)) : '0 min'}</b> studied today</p>`;
+  return `${hello}<h1 class="lede">${esc(lede)}</h1>${studied}${card}`;
 }
 
 const views = {
@@ -363,7 +382,7 @@ const views = {
         <button class="act" data-idea="got" data-act="snooze" data-days="3650" data-id="${esc(id.s.id)}">Got it</button></section>`;
       const bp = buildProgress(state, now), stage = Math.min(4, Math.floor(bp.p * 4 + 1e-9));
       html += `<section class="sec"><button class="bstrip" data-go="progress" aria-label="${esc(bp.month)}'s build, ${Math.round(bp.p * 100)} percent. Opens Progress.">
-        <span class="bs-t"><b>${esc(bp.month)}'s build</b><span>${stage ? `Stage ${stage} of 4: ${esc(STAGES[stage - 1])}` : 'Stage 1 at 25%'}</span><em>${Math.round(bp.p * 100)}%</em></span>
+        <span class="bs-t"><b>${esc(bp.month)}'s build</b><span>${stage ? `Stage ${stage} of 4: ${esc(STAGES[stage - 1])}` : 'Stage 1 at 25%'}</span><em>${esc(bp.done)} of ${esc(bp.total)} h</em></span>
         <span class="bs-bar"><i style="width:${(bp.p * 100).toFixed(1)}%"></i>${[25, 50, 75].map((x) => `<s style="left:${x}%" class="${bp.p * 100 >= x ? 'hit' : ''}"></s>`).join('')}</span></button></section>`;
       html += `<section class="sec have"><div class="head"><h3>I have</h3><span>Pick a time, get one thing to do</span></div>
         <div class="chips">${[15, 30, 45, 60, 90].map((m) => `<button class="chip${state.have === m ? ' on' : ''}" data-have="${m}">${m} min</button>`).join('')}</div>
@@ -506,7 +525,7 @@ const views = {
     html += `<section class="sec build"><div class="head"><h3>${esc(bp.month)}'s build</h3><span>Artemis II, Kennedy Space Center</span></div>
       <div class="bfilm" id="bslot" data-p="${bp.p}"><span class="bpct">${Math.round(bp.p * 100)}%</span></div>
       <ol class="stages">${STAGES.map((n, i) => `<li class="${i < stage ? 'hit' : i === stage ? 'now' : ''}"><b>${(i + 1) * 25}%</b>${esc(n)}</li>`).join('')}</ol>
-      <p class="muted">${bp.done} of about ${bp.total} blocks this month. Each finished block stacks more of the real rocket; every 25% is a stage, shown full screen when you reach it. Footage: NASA, public domain.</p>
+      <p class="muted">${esc(bp.done)} of ${esc(bp.total)} hours this month. Only timed study and logged Claude sessions build it; a tap on Done adds nothing. One run counts at most 1.5× its plan and one day at most 5 h. Every 25% is a stage, shown full screen. Footage: NASA, public domain.</p>
       ${stage ? `<button class="act" data-stage="${stage}">Replay stage ${stage}</button>` : ''}</section>`;
     const week7 = Date.now() - 7 * 86400e3;
     const c = state.controls || {};
