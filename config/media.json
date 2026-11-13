@@ -429,36 +429,20 @@
  ],
  "probe": [
   {
-   "id": "r1",
-   "url": "https://images-assets.nasa.gov/video/KSC-20260320-MH-JBS01-0001-Artemis_II_Rollout_Timelapse_Outside_VAB-M19827/KSC-20260320-MH-JBS01-0001-Artemis_II_Rollout_Timelapse_Outside_VAB-M19827~large.mp4"
+   "id": "fd6",
+   "url": "https://images-assets.nasa.gov/video/jsc2026m000073_ArtemisIIFlightDay6Highlights_NoLowerThirds/jsc2026m000073_ArtemisIIFlightDay6Highlights_NoLowerThirds~large.mp4"
   },
   {
-   "id": "r2",
-   "url": "https://images-assets.nasa.gov/video/KSC-20260320-MH-JBS01-0001-Artemis_II_Rollout_Timelapse_Arrival_at_LC_39B-M19827/KSC-20260320-MH-JBS01-0001-Artemis_II_Rollout_Timelapse_Arrival_at_LC_39B-M19827~large.mp4"
+   "id": "recap",
+   "url": "https://images-assets.nasa.gov/video/ARTEMIS%20II%20Mission%20Recap_ANB_V3/ARTEMIS%20II%20Mission%20Recap_ANB_V3~large.mp4"
   },
   {
-   "id": "r3",
-   "url": "https://images-assets.nasa.gov/video/KSC-20260117-MH-DNS01-0001-Artemis_II_Rollout_Timelapse_LC_39_Press_Site-M18870/KSC-20260117-MH-DNS01-0001-Artemis_II_Rollout_Timelapse_LC_39_Press_Site-M18870~large.mp4"
+   "id": "cw",
+   "url": "https://images-assets.nasa.gov/video/Causeway%20Main%20Launch%20dust%20removal/Causeway%20Main%20Launch%20dust%20removal~large.mp4"
   },
   {
-   "id": "l1",
-   "url": "https://images-assets.nasa.gov/video/KSC-20260401-VP-MWC01-001-ARTEMISII-LAUNCH-HIGHLIGHTS-1080/KSC-20260401-VP-MWC01-001-ARTEMISII-LAUNCH-HIGHLIGHTS-1080~large.mp4"
-  },
-  {
-   "id": "l2",
-   "url": "https://images-assets.nasa.gov/video/Artemis%20II%20Launches%20Astronauts%20to%20the%20Moon%20(Official%20NASA%20Recap)/Artemis%20II%20Launches%20Astronauts%20to%20the%20Moon%20(Official%20NASA%20Recap)~large.mp4"
-  },
-  {
-   "id": "m1",
-   "url": "https://images-assets.nasa.gov/video/art002m1200970119/art002m1200970119~large.mp4"
-  },
-  {
-   "id": "m2",
-   "url": "https://images-assets.nasa.gov/video/art002m1010962338_A/art002m1010962338_A~medium.mp4"
-  },
-  {
-   "id": "m3",
-   "url": "https://images-assets.nasa.gov/video/Artemis_II_Flight_Day_1_NoLowerThirds/Artemis_II_Flight_Day_1_NoLowerThirds~large.mp4"
+   "id": "cwl",
+   "url": "https://images-assets.nasa.gov/video/KSC%20ART%20II%20Cause%20Way%20Launch%20low%20angle/KSC%20ART%20II%20Cause%20Way%20Launch%20low%20angle~large.mp4"
   }
  ],
  "clipsAll": [
