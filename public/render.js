@@ -539,7 +539,6 @@ const views = {
       <p class="muted">A day counts when you finish at least one planned block or log a Claude study session. A rest day keeps the streak. A day with blocks and none finished resets it to zero. Bars show timer minutes.</p>
       <p class="muted">Timer: press Start whenever you work on a planned block, then Finished. The app saves how long it really took and plans that course with your real pace.${Object.keys(fs.pace).length ? ` Learned so far: ${Object.entries(fs.pace).map(([k, v]) => `${esc(k)} ×${esc(v)}`).join(', ')}.` : ''}</p>
       ${state.clipInfo ? `<p class="muted">Footage: ${state.clipInfo.open} of ${state.clipInfo.all} clips unlocked.${state.clipInfo.next ? ` Next one at a ${state.clipInfo.next}-day streak.` : ''}</p>` : ''}
-      <button class="act" data-open="film">Play the week film</button>
       <button class="act" data-act="rest" data-id="${fs.today}" data-on="${fs.restToday ? '1' : ''}">${fs.restToday ? 'Undo rest day' : 'Make today a rest day'}</button></section>`;
     html += `<section class="sec"><div class="head"><h3>Stats</h3><span>Everything measured so far</span></div></section>` + statsHtml(state);
     const pat = (p && p.overall ? `<details class="fold"><summary>Hand-in timing: ${esc(p.overall.late)} late of ${esc(p.overall.count)}</summary><div class="card">

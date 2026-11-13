@@ -225,7 +225,7 @@ export function mount(state, hooks) {
     if (n > was) setTimeout(() => stageShow(n), 700);
   }
 
-  // The week film: five cards over full-screen footage, about 20 seconds. Plays itself on Sundays, or from the button.
+  // The week film: five cards over full-screen footage, about 20 seconds. A reward: plays itself on Sunday only, no button.
   let filmRun = null, pendingFilm = false;
   function filmCards() {
     const now = Date.now(), fs = focusStats(state, now), w = state.data.week || {};
