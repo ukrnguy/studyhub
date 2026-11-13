@@ -164,7 +164,12 @@ export function mount(state, hooks) {
   function quizFor(id) {
     if (!$('quiz') || !id) return [];
     const seen = (state.controls || {}).quiz || {};
-    return (((state.data.quiz || {}).items) || []).filter((q) => q.k === id && !(seen[q.id] && Date.now() - seen[q.id].at < 7 * 86400e3)).slice(0, 3);
+    const fresh = (((state.data.quiz || {}).items) || []).filter((q) => !(seen[q.id] && Date.now() - seen[q.id].at < 7 * 86400e3));
+    const own = fresh.filter((q) => q.k === id);
+    // No questions for this exact topic yet: warm up on other topics from the same course instead.
+    const code = (String(id).match(/^rv-([a-z]+-\d{3})/) || [])[1];
+    const same = code ? fresh.filter((q) => q.k !== id && q.course.toLowerCase().replace(' ', '-') === code) : [];
+    return [...own, ...same].slice(0, 3);
   }
   function startQuiz(qs, then) { quizRun = { qs, i: 0, res: {}, then }; $('quiz').hidden = false; document.body.classList.add('quiz'); scrollTo(0, 0); paintQuiz(); }
   function paintQuiz() {
