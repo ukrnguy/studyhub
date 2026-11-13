@@ -143,6 +143,39 @@
    "lic": "Public domain",
    "page": "https://images.nasa.gov/details/AFRC-2025-14544-X-59_First_Flight_4K_MEDIA_BROLL_v4_10-28-25YT",
    "wide": true
+  },
+  {
+   "id": "crew12",
+   "title": "Crew-12 lifts off at night",
+   "where": "Cape Canaveral Space Force Station, Florida, 2026",
+   "fact": "A Falcon 9 carrying four astronauts to the International Space Station. Its first stage burns for about two and a half minutes, then flies back to land.",
+   "credit": "U.S. Space Force, Gwendolyn Kurz",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Crew_12_Launches_from_Cape_Canaveral_Space_Force_Station_(998193).webm",
+   "unlock": 3,
+   "wide": true
+  },
+  {
+   "id": "roman",
+   "title": "Roman Space Telescope launch, high-speed camera",
+   "where": "Launch Complex 39A, Kennedy Space Center, 2026",
+   "fact": "Falcon Heavy leaving the pad, filmed at high frame rate. Roman has a mirror the size of Hubble's and a field of view about 100 times wider.",
+   "credit": "NASA Kennedy Space Center",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:Nancy_Grace_Roman_Space_Telescope_High_Speed_Footage_(KSC-20260830-MH-CSH01-0001-Roman_Space_Telescope_Launch_High_Speed_Footage).webm",
+   "unlock": 7,
+   "wide": true
+  },
+  {
+   "id": "x47",
+   "title": "X-47B, a tailless jet that flies itself",
+   "where": "Naval Air Station Patuxent River, Maryland",
+   "fact": "With no tail and no pilot, it is unstable by design and held steady by its flight computers. In 2013 it became the first unmanned aircraft to land on a carrier.",
+   "credit": "U.S. Navy",
+   "lic": "Public domain",
+   "page": "https://commons.wikimedia.org/wiki/File:First_Catapult_Launch_Of_The_X-47B_Unmanned_Combat_Air_System_(UCAS)_Demonstrator.ogv",
+   "unlock": 14,
+   "wide": true
   }
  ]
 }
