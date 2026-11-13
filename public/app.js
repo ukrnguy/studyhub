@@ -29,6 +29,16 @@ const state = { tab: 'home', data: {}, controls: {}, denied: false, canAlert: fa
 let unsubs = [];
 
 const swReady = 'serviceWorker' in navigator ? navigator.serviceWorker.register('/sw.js').catch(() => null) : Promise.resolve(null);
+// Updates reach an app left open in the background: check for a new version whenever it comes to the front,
+// and reload once when the new service worker takes over.
+if ('serviceWorker' in navigator) {
+  let reloading = false;
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloading && !document.body.classList.contains('focus')) { reloading = true; location.reload(); } });
+  const check = () => swReady.then((r) => r && r.update()).catch(() => {});
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  setInterval(check, 30 * 60e3);
+}
 const alertsPossible = () => 'Notification' in window && 'PushManager' in window && 'serviceWorker' in navigator;
 state.canAlert = alertsPossible() && Notification.permission === 'default';
 
