@@ -610,7 +610,7 @@ const views = {
       <li><b>Streak</b><span class="sub">A day counts with one finished block or a logged Claude session. Rest days keep it. A missed day is repaired by two finished blocks the next day, once a week.</span></li>
       <li><b>Supply drops</b><span class="sub">A timed block of 30 min or more at 75% of its plan, a warm-up with every answer right, or an unaided Claude session of 30 min. Up to ${DROP_CAP} a day. Three shards make a new clip.</span></li>
       <li><b>Mission</b><span class="sub">The month's target is the hours your plan schedules. Timed study and Claude sessions count; a run at most 1.5× its plan, a day at most 5 h.</span></li>
-      <li><b>Week</b><span class="sub">Sunday 07:00 locks the coming week. Every item done earns a new clip. The Sunday film plays when 5 of 7 days counted.</span></li>
+      <li><b>Week</b><span class="sub">Saturday to Friday. Friday 20:00 locks the coming week. Every item done earns a new clip. The Sunday film plays when 5 of 7 days counted.</span></li>
       <li><b>Mastery</b><span class="sub">Bronze: reviewed. Silver: one clean check. Gold: two, on different days. Red: an open error.</span></li>
     </ul></div></details>`;
     return html + pat;

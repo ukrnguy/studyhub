@@ -327,8 +327,9 @@ async function writeWeek(tasks, topics, reviewedNow) {
     const t = tasks.find((x) => x.id === e.i) || tasks.find((x) => base(x.content) === base(e.t));
     if (t) logged[t.id] = (logged[t.id] || 0) + Math.min(e.m, 180);
   }
-  // The week's commitment: locked once per week (Mon to Sun). Sunday from 07:00 locks the coming week.
-  const local = new Date(now.getTime() - 6 * 3600e3), dow = (local.getUTCDay() + 6) % 7;
+  // The week's commitment: Saturday to Friday, so the weekend works ahead on the coming week.
+  // Friday from 20:00 locks the next one (the weekly check-in runs just before).
+  const local = new Date(now.getTime() - 6 * 3600e3), dow = (local.getUTCDay() + 1) % 7;
   const mondayKey = (offset) => new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() - dow + offset)).toISOString().slice(0, 10);
   const thisMon = mondayKey(0), nextMon = mondayKey(7);
   let commit = prev.commit && prev.commit.week === thisMon ? prev.commit : (prev.nextCommit && prev.nextCommit.week === thisMon ? prev.nextCommit : null);
@@ -343,10 +344,10 @@ async function writeWeek(tasks, topics, reviewedNow) {
     }
     return items;
   };
-  const sunday = (mon) => new Date(Date.parse(mon + 'T12:00:00Z') + 6 * 86400e3).toISOString().slice(0, 10);
+  const sunday = (start) => new Date(Date.parse(start + 'T12:00:00Z') + 6 * 86400e3).toISOString().slice(0, 10);
   let week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {} });
   if (!commit) { commit = { week: thisMon, end: sunday(thisMon), lockedAt: now.getTime(), items: lockFrom(week, week.days[0].key, sunday(thisMon)) }; }
-  if (dow === 6 && local.getUTCHours() >= 7 && !nextCommit) nextCommit = { week: nextMon, end: sunday(nextMon), lockedAt: now.getTime(), items: lockFrom(week, nextMon, sunday(nextMon)) };
+  if (dow === 6 && local.getUTCHours() >= 20 && !nextCommit) nextCommit = { week: nextMon, end: sunday(nextMon), lockedAt: now.getTime(), items: lockFrom(week, nextMon, sunday(nextMon)) };
   week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {} });
   // Done: a committed to-do no longer open in Todoist, or a committed review reviewed after the lock.
   const open = new Set(tasks.map((t) => t.id)), rv = reviewedNow || controls.reviewed || {};
