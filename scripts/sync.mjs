@@ -351,8 +351,11 @@ async function writeWeek(tasks, topics, reviewedNow) {
   // Done: a committed to-do no longer open in Todoist, or a committed review reviewed after the lock.
   const open = new Set(tasks.map((t) => t.id)), rv = reviewedNow || controls.reviewed || {};
   // Reviews are counted, not matched by topic: the planner may swap which topic a review block covers.
+  const opensOf = (id) => (controls.opensOn || {})[id] || (String((tasks.find((t) => t.id === id) || {}).description || '').match(/Opens:\s*(\d{4}-\d{2}-\d{2})/) || [])[1] || '';
   const mark = (c) => {
     if (!c) return c;
+    // Work that only opens after the week ends drops out of that week's commitment.
+    c = { ...c, items: c.items.filter((x) => !(x.kind === 'task' && opensOf(x.id) > c.end)) };
     const from = Date.parse(c.week + 'T06:00:00Z');
     let n = Object.values(rv).filter((ms) => ms >= from && ms < from + 7 * 86400e3).length;
     return { ...c, items: c.items.map((x) => ({ ...x, done: x.kind === 'task' ? !open.has(x.id) : n-- > 0 })) };

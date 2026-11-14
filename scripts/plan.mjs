@@ -136,7 +136,9 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
   for (const t of work) {
     const dueIdx = days.findIndex((d) => d.key === t.due);
     let lastIdx = Math.max(0, dueIdx - 1);
-    if (commitIds.has(t.id) && commitEnd >= 0) lastIdx = Math.min(lastIdx, commitEnd);
+    const opensAt = opens[t.id] || (String(t.description || '').match(/Opens:\s*(\d{4}-\d{2}-\d{2})/) || [])[1] || '';
+    // A committed to-do stays inside its week, unless it only opens after that week ends.
+    if (commitIds.has(t.id) && commitEnd >= 0 && !(opensAt && opensAt > commit.end)) lastIdx = Math.min(lastIdx, commitEnd);
     // Work that is not open yet (a lab version released later): nothing before its opening day. The date comes from
     // the app's "Not open yet" button or an "Opens: YYYY-MM-DD" line the Canvas scan writes into the task.
     const opensOn = opens[t.id] || (String(t.description || '').match(/Opens:\s*(\d{4}-\d{2}-\d{2})/) || [])[1] || '';
