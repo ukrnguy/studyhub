@@ -435,6 +435,17 @@ export function mount(state, hooks) {
     if (t.closest('[data-drop]')) return openDrop();
     if (t.closest('[data-coll]')) { state.collAll = true; return render(); }
     if (t.closest('[data-todos]')) { state.todoAll = true; return render(); }
+    const op = t.closest('[data-opens]');
+    if (op) {
+      // Ask for the opening date with the phone's own date picker.
+      const inp = document.createElement('input'); inp.type = 'date'; inp.style.cssText = 'position:fixed;opacity:0;left:50%;top:50%;';
+      inp.min = new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10);
+      document.body.appendChild(inp);
+      inp.addEventListener('change', () => { hooks.act({ dataset: { act: 'opens', id: op.dataset.opens, date: inp.value }, set disabled(v) {} }); inp.remove(); });
+      inp.addEventListener('blur', () => setTimeout(() => inp.remove(), 500));
+      try { inp.showPicker(); } catch { inp.focus(); inp.click(); }
+      return;
+    }
     const play = t.closest('[data-play]');
     if (play) { const c = clips.find((x) => x.id === play.dataset.play) || {}; return cinema({ clip: c.id, kicker: c.where, title: c.title, sub: c.fact }); }
     const link = t.closest('[data-go]');

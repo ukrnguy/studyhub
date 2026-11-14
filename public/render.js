@@ -93,7 +93,7 @@ function tlRow(i, done) {
   if (gone) i = { ...i, sub: 'Closed notes, 40 min' };
   return `<li class="tl k-${esc(i.kind)}${over ? ' over' : ''}" style="--c:${c}">
     <span class="t">${esc(String(i.time || '').replace('due ', '').split(/[–-]/)[0])}</span><span class="rail"><i></i></span>
-    <span class="b"><b>${esc(i.title)}</b>${(() => { const t = done.timed && (done.timed['t:' + String(i.title || '').slice(0, 60)]); return t ? `<span class="timed${over ? ' fin' : ''}">${over ? 'Done in' : 'Logged'} ${esc(hm(t))}</span>` : ''; })()}${i.kind === 'task' ? '<span class="sub">Due</span>' : i.sub || i.where ? `<span class="sub">${esc(i.sub || i.where)}</span>` : ''}${(i.kind === 'block' || i.kind === 'review') && i.id && !over ? startBtn(i) : ''}${i.kind === 'review' && !over ? claudeLink(i) : ''}${errText && !gone && !over ? dismissBtn(i.id, errText) : ''}</span>
+    <span class="b"><b>${esc(i.title)}</b>${(() => { const t = done.timed && (done.timed['t:' + String(i.title || '').slice(0, 60)]); return t ? `<span class="timed${over ? ' fin' : ''}">${over ? 'Done in' : 'Logged'} ${esc(hm(t))}</span>` : ''; })()}${i.kind === 'task' ? '<span class="sub">Due</span>' : i.sub || i.where ? `<span class="sub">${esc(i.sub || i.where)}</span>` : ''}${(i.kind === 'block' || i.kind === 'review') && i.id && !over ? startBtn(i) : ''}${i.kind === 'block' && i.id && !i.recap && !String(i.id).startsWith('rv-') && !over ? `<button class="act ghost" data-opens="${esc(i.id)}">Not open yet</button>` : ''}${i.kind === 'review' && !over ? claudeLink(i) : ''}${errText && !gone && !over ? dismissBtn(i.id, errText) : ''}</span>
     ${(i.kind === 'task' || i.kind === 'block' || i.kind === 'review') && i.id && !over ? btn('done', i.id, 'Done') : ''}</li>`;
 }
 
@@ -202,7 +202,7 @@ function leverage(courses) {
 // Monthly build: hours studied on the timer or in logged Claude sessions, since the 1st (or since a reset).
 // Tapping Done earns nothing. Each run counts at most 1.5x its plan (or plan + 30 min), each day at most 5 h,
 // so a forgotten timer cannot fill it. Target: 55 h a month, scaled down when the build starts mid-month.
-export function runMin(e) { const p = e.p || 25; return Math.min(e.m || 0, Math.max(p * 1.5, p + 30)); }
+export function runMin(e) { return Math.min(e.m || 0, 180); }
 export function buildProgress(state, now) {
   const c = state.controls || {};
   const local = new Date(now - 6 * 3600e3), y = local.getUTCFullYear(), m = local.getUTCMonth();
@@ -536,13 +536,14 @@ const views = {
       <ul class="clist">${cm.items.map((x) => `<li class="${x.done ? 'ok' : ''}"><i></i><span>${esc(x.title)}</span></li>`).join('')}</ul>
       ${nx ? `<details class="mini"><summary>Next week is locked: ${nx.total} items</summary><ul class="clist">${nx.items.map((x) => `<li><i></i><span>${esc(x.title)}</span></li>`).join('')}</ul></details>` : ''}</section>`;
     const todos = (d.todos || []).filter((t) => !(done.includes(t.id)));
+    const todayKey = new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10);
     if (todos.length) {
       const k = state.controls || {}, mine = {};
       for (const e of (k.focusLog || [])) if (e && e.i && e.m > 0) mine[e.i] = (mine[e.i] || 0) + e.m;
       top += `<section class="sec todos"><div class="head"><h3>All to-dos</h3><span>${todos.length} open · work ahead on any</span></div>
         <ul class="tlist${state.todoAll ? ' all' : ''}">${todos.map((t) => { const lg = Math.max(t.logged || 0, mine[t.id] || 0), left = Math.max(15, Math.round((t.est - lg) / 5) * 5);
           return `<li style="--c:${COLORS[courseOf(t.title)] || 'var(--muted)'}"><span class="tt"><b>${esc(t.title)}</b><span class="sub">${t.due ? `Due ${esc(dayOf(t.due))}` : 'No due date'} · ${lg ? `${esc(hm(lg))} logged of about ${esc(hm(t.est))}` : `about ${esc(hm(t.est))}`}</span></span>
-          <span class="two-btn">${startBtn({ id: t.id, title: t.title }, left)}${btn('done', t.id, 'Done')}</span></li>`; }).join('')}</ul>
+          <span class="two-btn">${t.opens && t.opens > todayKey ? `<button class="act ghost" data-opens="${esc(t.id)}">Opens ${esc(dayOf(t.opens))}</button>` : `${startBtn({ id: t.id, title: t.title }, left)}<button class="act ghost" data-opens="${esc(t.id)}">Not open yet</button>`}${btn('done', t.id, 'Done')}</span></li>`; }).join('')}</ul>
         ${todos.length > 6 && !state.todoAll ? `<button class="link" data-todos="all">Show all ${todos.length}</button>` : ''}</section>`;
     }
     if (w && Array.isArray(w.finals) && w.finals.length) {

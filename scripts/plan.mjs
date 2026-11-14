@@ -57,7 +57,7 @@ export function estimateMinutes(title) {
 
 export const topicKey = (code, topic) => 'rv-' + `${code}-${topic}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [], reviewed = {}, pace = {}, logged = {}, commit = null }) {
+export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [], reviewed = {}, pace = {}, logged = {}, commit = null, opens = {} }) {
   // Plan to the end of term: every dated to-do up to the last final gets its time, not just the next 12 days.
   const lastExam = exams.map((e) => e.date).sort().pop();
   const HORIZON = Math.min(45, Math.max(12, lastExam ? Math.round((Date.parse(lastExam + 'T12:00:00Z') - now.getTime()) / 86400e3) + 2 : 12));
@@ -137,7 +137,10 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     const dueIdx = days.findIndex((d) => d.key === t.due);
     let lastIdx = Math.max(0, dueIdx - 1);
     if (commitIds.has(t.id) && commitEnd >= 0) lastIdx = Math.min(lastIdx, commitEnd);
-    const candidates = days.slice(0, lastIdx + 1);
+    // Work that is not open yet (a lab version released later): nothing before its opening day. The date comes from
+    // the app's "Not open yet" button or an "Opens: YYYY-MM-DD" line the Canvas scan writes into the task.
+    const opensOn = opens[t.id] || (String(t.description || '').match(/Opens:\s*(\d{4}-\d{2}-\d{2})/) || [])[1] || '';
+    const candidates = days.slice(0, lastIdx + 1).filter((d) => !opensOn || d.key >= opensOn);
     const dueDow = days[dueIdx].dow;
     const weekend = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(dueDow) ? candidates.filter((d) => d.dow === 'Sat' || d.dow === 'Sun') : [];
     // Padded estimate, split into parts of at most 90 minutes.
@@ -151,6 +154,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     const dur = Math.ceil(total / parts / 15) * 15;
     const urgent = dueIdx <= 2;
     let placed = 0;
+    const mine = [];
     for (let part = 1; part <= parts; part++) {
       let slot = null;
       let rule = '';
@@ -166,8 +170,11 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
       }
       if (!slot) break;
       placed++;
-      slot.day.items.push({ kind: 'block', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: parts > 1 ? `${t.title} (part ${part} of ${parts})` : t.title, sub: `Due ${days[dueIdx].label}`, rule, id: t.id, dayLabel: slot.day.label, end: slot[1].getTime() });
+      const it = { kind: 'block', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: t.title, sub: `Due ${days[dueIdx].label}`, rule, id: t.id, dayLabel: slot.day.label, end: slot[1].getTime() };
+      slot.day.items.push(it); mine.push(it);
     }
+    // Part numbers follow the calendar, so part 1 is always the earliest block.
+    mine.sort((a, b) => a.sort - b.sort).forEach((it, n) => { if (parts > 1) it.title = `${t.title} (part ${n + 1} of ${parts})`; });
     if (placed < parts) unplaced.push({ id: t.id, title: t.title, due: t.due });
   }
 
@@ -241,7 +248,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     // Every open to-do with its estimate and logged minutes, for the All to-dos list.
     todos: tasks.filter((t) => !EXAM.test(t.content) && !NOT_WORK.test(t.content)).map((t) => {
       const code = (String(t.content).match(/\b(ENGG|PHYS|CHEM|MATH|ENCMP|EN PH|ENGL) ?\d{3}\b/) || [])[0];
-      return { id: t.id, title: t.content, due: t.due ? String(t.due.date).slice(0, 10) : '', est: Math.ceil((estimateMinutes(t.content) * (pace[code] || PAD)) / 5) * 5, logged: logged[t.id] || 0 };
+      return { id: t.id, title: t.content, opens: opens[t.id] || (String(t.description || '').match(/Opens:\s*(\d{4}-\d{2}-\d{2})/) || [])[1] || '', due: t.due ? String(t.due.date).slice(0, 10) : '', est: Math.ceil((estimateMinutes(t.content) * (pace[code] || PAD)) / 5) * 5, logged: logged[t.id] || 0 };
     }).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')),
     planned: work.length - unplaced.length,
     finals: exams.map((e) => {
