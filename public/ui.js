@@ -238,7 +238,7 @@ export function mount(state, hooks) {
     return cinema({ clip: nx.clip, video: false, hold: 4500, kicker: 'Supply drop · a look ahead', title: `${ms.name}: ${nx.n}`, sub: bp.stage >= 4 ? 'Mission complete.' : `${bp.toNext} h of study away.`, then: done });
   }
 
-  // The week film: five cards over full-screen footage, about 20 seconds. A reward: plays itself on Sunday only, no button.
+  // The week film: five cards over full-screen footage, about 20 seconds. A reward: plays itself once when the week closes (Friday from 20:00, or Saturday if missed), no button.
   let filmRun = null, pendingFilm = false;
   function filmCards() {
     const now = Date.now(), fs = focusStats(state, now), w = state.data.week || {};
@@ -295,9 +295,11 @@ export function mount(state, hooks) {
     state.hello = greeting(name, (state.debug && state.debug.now) || now, last);
     store.set('seenAt', now);
     const force = state.debug && state.debug.intro;
-    // Sundays: the week film replaces the greeting, once.
-    const dkey = new Date(now - 6 * 3600e3).toISOString().slice(0, 10);
-    if (!calm && !store.get('focus') && new Date(now - 6 * 3600e3).getUTCDay() === 0 && store.get('filmDay') !== dkey) { store.set('filmDay', dkey); pendingFilm = true; return; }
+    // Week close (Friday from 20:00, or Saturday if missed): the week film replaces the greeting, once.
+    const loc = new Date(now - 6 * 3600e3), wd = loc.getUTCDay();
+    const closing = (wd === 5 && loc.getUTCHours() >= 20) || wd === 6;
+    const fkey = new Date(loc.getTime() - (wd === 6 ? 86400e3 : 0)).toISOString().slice(0, 10);
+    if (!calm && !store.get('focus') && closing && store.get('filmWeek') !== fkey) { store.set('filmWeek', fkey); pendingFilm = true; return; }
     if (calm || store.get('focus') || (!force && now - last < 20 * 60e3)) return;
     $('hello').textContent = state.hello;
     $('intro').hidden = false;
@@ -525,7 +527,7 @@ export function mount(state, hooks) {
     if (pendingFilm && state.data.week && state.gotControls) {
       pendingFilm = false;
       const pr = premiere(focusStats(state, Date.now()));
-      if (pr.ok) setTimeout(playFilm, 300); else setTimeout(() => banner(`No Sunday film this week: ${pr.n} of 7 days counted. Five earn it.`), 900);
+      if (pr.ok) setTimeout(playFilm, 300); else setTimeout(() => banner(`No week film this time: ${pr.n} of 7 days counted. Five earn it.`), 900);
     }
     $('synced').textContent = 'Synced ' + lastSync(state.tab, state);
     const nh = panel === 'finals' ? finalsHtml(state) : panel === 'stats' ? statsHtml(state) : noticesHtml(state) + settingsHtml(state);
