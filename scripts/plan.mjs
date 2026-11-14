@@ -129,7 +129,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
   const commitEnd = commit && commit.end ? days.findIndex((d) => d.key === commit.end) : -1;
   const work = tasks
     .filter((t) => t.due && !EXAM.test(t.content) && !NOT_WORK.test(t.content))
-    .map((t) => ({ id: t.id, title: t.content, due: String(t.due.date).slice(0, 10) }))
+    .map((t) => ({ id: t.id, title: t.content, description: t.description || '', due: String(t.due.date).slice(0, 10) }))
     .filter((t) => t.due >= today && byKey[t.due])
     .sort((a, b) => a.due.localeCompare(b.due));
 
