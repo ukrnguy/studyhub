@@ -34,9 +34,11 @@ export async function pullHealth(g, todayKey, days = 6) {
     g.get(`/hrv-service/hrv/daily/${s}/${e}`).catch(() => null),
     g.get('/activitylist-service/activities/search/activities', { start: 0, limit: 40, startDate: back(13), endDate: e }),
   ]);
+  // Local timestamps come as local wall time in ms: minutes past midnight.
+  const clock = (ms) => (typeof ms === 'number' && ms > 0 ? Math.round((ms % 86400000) / 60000) : null);
   const nights = (Array.isArray(sleep) ? sleep : [])
     .filter((n) => n && n.calendarDate && n.sleepTimeSeconds > 0)
-    .map((n) => ({ date: n.calendarDate, min: Math.round(n.sleepTimeSeconds / 60) }));
+    .map((n) => ({ date: n.calendarDate, min: Math.round(n.sleepTimeSeconds / 60), bed: clock(n.sleepStartTimestampLocal), wake: clock(n.sleepEndTimestampLocal) }));
   const bbPeak = {};
   for (const d of ((daily && daily.data) || [])) if (d && d.calendarDate && d.bodyBattery && d.bodyBattery.maxValue > 0) bbPeak[d.calendarDate] = d.bodyBattery.maxValue;
   const hrvStatus = {};
@@ -44,7 +46,7 @@ export async function pullHealth(g, todayKey, days = 6) {
   const gmt = (x) => Date.parse(String(x).replace(' ', 'T') + 'Z');
   const activities = (Array.isArray(acts) ? acts : [])
     .filter((a) => a && a.startTimeGMT && a.duration > 0)
-    .map((a) => { const start = gmt(a.startTimeGMT); return { start, end: start + Math.round((a.elapsedDuration || a.duration) * 1000), type: (a.activityType && a.activityType.typeKey) || '' }; })
+    .map((a) => { const start = gmt(a.startTimeGMT); return { start, end: start + Math.round((a.elapsedDuration || a.duration) * 1000), type: (a.activityType && a.activityType.typeKey) || '', km: a.distance > 0 ? Math.round(a.distance / 100) / 10 : 0 }; })
     .filter((a) => a.start > 0);
   return { nights, bbPeak, hrv: hrvStatus, activities };
 }

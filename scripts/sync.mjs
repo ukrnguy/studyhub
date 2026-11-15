@@ -6,7 +6,7 @@ import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 import { JWT } from 'google-auth-library';
-import { buildWeek, buildSuggestions, dayKey, localHour, topicKey } from './plan.mjs';
+import { buildWeek, buildSuggestions, buildHealthCard, dayKey, localHour, topicKey } from './plan.mjs';
 import IcalExpander from 'ical-expander';
 import cronParser from 'cron-parser';
 import { computeCourse, termGpa, submissionPatterns } from './grades.mjs';
@@ -414,6 +414,8 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
   for (const k of Object.keys(plannedMin).sort().slice(0, -60)) delete plannedMin[k];
   nextState.plannedMin = plannedMin;
   await db.doc('hub/week').set({ updatedAt: stamp, ...week, pace, plannedByDay: planned, plannedMinByDay: plannedMin });
+  // At-a-glance health for Today (owner-only like every hub doc).
+  if (health) await db.doc('hub/health').set({ updatedAt: stamp, at: health.at, ...buildHealthCard(health, week.days[0].key, week.days[0].items) });
   const items = buildSuggestions({ grades, patterns, week, sources: suggestionSources });
   await db.doc('hub/suggestions').set({ updatedAt: stamp, items });
 

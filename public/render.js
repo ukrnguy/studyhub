@@ -422,6 +422,28 @@ export function heroOf(tab, state) {
   return `${hello}<h1 class="lede">${esc(lede)}</h1>${studied}${hnote}${card}`;
 }
 
+
+// At a glance: last night, Body Battery, HRV, last workout, and one suggestion with its source.
+function healthCard(h, now) {
+  if (!h || !h.sleep) return '';
+  const hmn = (m) => `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`;
+  const dayOf = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10), today = dayOf(now);
+  const when = (ms) => { const d = Math.round((Date.parse(today) - Date.parse(dayOf(ms))) / 86400e3); return d <= 0 ? `today ${clock(ms)}` : d === 1 ? 'yesterday' : new Intl.DateTimeFormat('en-CA', { timeZone: 'Etc/GMT+6', weekday: 'long' }).format(new Date(ms)); };
+  const ago = Math.round((now - (h.at || 0)) / 3600e3);
+  const s = h.sleep, a = h.lastAct, t = h.tip;
+  const cell = (v, k, sub, warn) => `<div class="hs${warn ? ' warn' : ''}"><b>${esc(v)}</b><span>${esc(k)}</span>${sub ? `<em>${esc(sub)}</em>` : ''}</div>`;
+  const cells = [
+    cell(s.last != null ? hmn(s.last) : '–', 'Sleep last night', s.avg != null ? `${hmn(s.avg)} average · ${s.measured} nights` : 'not synced yet', s.last != null && s.last < 360),
+    cell(h.bb != null ? String(h.bb) : '–', 'Body Battery peak', h.bb == null ? 'not synced yet' : h.bb < 40 ? 'low' : '', h.bb != null && h.bb < 40),
+    cell(h.hrv || '–', 'HRV status', '', /^(low|poor)$/i.test(h.hrv || '')),
+    cell(a ? `${a.label} ${a.min} min` : '–', 'Last workout', a ? [when(a.start), a.km ? `${a.km} km` : '', h.week7 ? `${h.week7} this week` : ''].filter(Boolean).join(' · ') : 'none in 2 weeks', false),
+  ].join('');
+  return `<section class="sec hcard"><div class="head"><h3>Body</h3><span>Garmin${ago >= 3 ? ` · ${ago} h ago` : ''}</span></div>
+    <div class="hstats">${cells}</div>
+    ${t ? `<div class="htip"><h2>${esc(t.action)}</h2><p class="muted">${esc(t.data)}</p>
+      <details class="mini"><summary>${esc(t.evidence)} evidence · source</summary><p class="muted">${esc(t.evidenceNote || '')}</p><a href="${esc(t.sourceUrl)}" target="_blank" rel="noopener">${esc(t.sourceTitle)}</a></details></div>` : ''}</section>`;
+}
+
 const views = {
   home(state) {
     const g = state.data.grades;
@@ -448,6 +470,7 @@ const views = {
       }).join('');
       html += `<section class="sec"><div class="head"><h3>${showTomorrow ? 'Tomorrow' : 'Today'}</h3><button class="link" data-go="week">Open the week</button></div>
         ${rows ? `<ul class="timeline-v">${rows}</ul>` : '<p class="muted pad">Nothing scheduled.</p>'}</section>`;
+      html += healthCard(state.data.health, now);
       const id = ideaOfDay(state);
       if (id) html += id.gone
         ? `<section class="sec idea1 gone"><p class="muted">That was today's idea.${id.more ? ' <button class="link" data-idea="next">Next idea</button>' : ''}</p></section>`

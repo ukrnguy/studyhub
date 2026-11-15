@@ -462,3 +462,45 @@ export function buildSuggestions({ grades, patterns, week, sources }) {
   }
   return out;
 }
+
+// At-a-glance health for the Today tab, plus one suggestion. Each suggestion names its source.
+const HEALTH_TIPS = {
+  bedtime: { evidence: 'Strong', sourceTitle: 'Van Dongen et al. 2003, Sleep', sourceUrl: 'https://doi.org/10.1093/sleep/26.2.117', evidenceNote: 'Two weeks of 6 hours a night caused thinking deficits like up to 2 nights without sleep, and people did not notice them. 7 to 9 hours is the recommended range for ages 18 to 25 (Hirshkowitz et al. 2015).' },
+  caffeine: { evidence: 'Moderate', sourceTitle: 'Drake et al. 2013, J Clin Sleep Med', sourceUrl: 'https://doi.org/10.5664/jcsm.3170', evidenceNote: 'In 12 healthy sleepers, 400 mg of caffeine (2 to 3 coffees) taken 6 hours before bed still cut measured sleep by about an hour, and they did not notice. Small sample; a large dose.' },
+  easy: { evidence: 'Weak', sourceTitle: 'Manresa-Rocamora et al. 2021, IJERPH (meta-analysis)', sourceUrl: 'https://doi.org/10.3390/ijerph181910299', evidenceNote: 'Endurance athletes who eased off when morning HRV was low did slightly better than those on a fixed plan, with fewer bad responses; the fitness gain was small and not statistically significant.' },
+  steady: { evidence: 'Moderate', sourceTitle: 'Hirshkowitz et al. 2015, Sleep Health', sourceUrl: 'https://doi.org/10.1016/j.sleh.2014.12.010', evidenceNote: 'An expert panel reviewing 300+ studies recommends 7 to 9 hours for ages 18 to 25. Sleep across the weeks before a test tracks grades (Okano et al. 2019).' },
+};
+const clockStr = (m) => { const x = ((Math.round(m / 5) * 5) % 1440 + 1440) % 1440; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
+const median = (xs) => { const a = [...xs].sort((p, q) => p - q); return a.length ? a[Math.floor((a.length - 1) / 2)] : null; };
+const hmin = (m) => `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`;
+export function buildHealthCard(health, todayKey, todayItems = []) {
+  if (!health) return null;
+  const nights = (health.nights || []).filter((n) => n.date <= todayKey).sort((a, b) => b.date.localeCompare(a.date));
+  const recent = nights.slice(0, NIGHT_WINDOW), last = nights[0] && nights[0].date === todayKey ? nights[0] : null;
+  const avg = recent.length ? Math.round(recent.reduce((n, x) => n + x.min, 0) / recent.length) : null;
+  const flags = healthFlags(health, todayKey);
+  const wake = median(recent.map((n) => n.wake).filter((x) => x != null));
+  const bed = median(recent.map((n) => n.bed).filter((x) => x != null).map((x) => (x < 12 * 60 ? x + 1440 : x)));
+  const acts = (health.activities || []).filter((a) => a.end > a.start).sort((a, b) => b.start - a.start);
+  const lastAct = acts[0] ? { label: GARMIN_LABEL[acts[0].type] || 'Workout', start: acts[0].start, min: Math.round((acts[0].end - acts[0].start) / 60000), km: acts[0].km || 0 } : null;
+  const week7 = acts.filter((a) => a.start > Date.parse(todayKey + 'T06:00:00Z') - 6 * 86400e3).length;
+  const training = todayItems.find((i) => i.kind === 'event' && !i.garmin && !i.done && TRAINING.test(i.title));
+  let tip = null;
+  if (flags.debt && wake != null) {
+    const by = wake - 8 * 60;
+    tip = { id: 'bedtime', action: `In bed by ${clockStr(by)} tonight.`, data: `${flags.short} of your last ${flags.measured} nights were under 6 h (average ${hmin(avg)}). You usually wake around ${clockStr(wake)}, so ${clockStr(by)} gives 8 h.` };
+  } else if (flags.low && training) {
+    tip = { id: 'easy', action: `Keep today's ${training.title.split(/\s+[·-]\s+/)[0].toLowerCase()} easy, or make it a rest day.`, data: `${flags.lowBB ? `Body Battery peaked at ${flags.bb} this morning` : 'HRV status is low this morning'}, and you have ${training.title} at ${String(training.time).split('–')[0]}.` };
+  } else if (last && last.min < 7 * 60 && bed != null) {
+    tip = { id: 'caffeine', action: `No coffee or energy drinks after ${clockStr(bed - 6 * 60)} today.`, data: `Last night was ${hmin(last.min)}. You usually fall asleep around ${clockStr(bed)}; caffeine 6 h before that still costs sleep.` };
+  } else if (avg != null && recent.length >= 3 && avg >= 7 * 60) {
+    tip = { id: 'steady', action: 'Sleep is on track. Keep the 22:00 stop.', data: `${hmin(avg)} a night on average over your last ${recent.length} nights, inside the 7 to 9 h range for your age.` };
+  }
+  return {
+    sleep: { last: last ? last.min : null, avg, short: flags.short, measured: flags.measured },
+    bb: typeof flags.bb === 'number' ? flags.bb : null,
+    hrv: flags.hrv ? flags.hrv.charAt(0) + flags.hrv.slice(1).toLowerCase() : '',
+    lastAct, week7,
+    tip: tip ? { ...tip, ...HEALTH_TIPS[tip.id] } : null,
+  };
+}
