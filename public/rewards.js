@@ -82,6 +82,7 @@ export function premiere(fs) {
 export function mastery(state, m) {
   if (m.state === 'error') return 'red';
   if (m.state === 'never') return 'grey';
+  if (m.state === 'helped') return 'help'; // worked on with Claude's help, not yet done alone
   const c = state.controls || {}, days = new Set();
   const byDay = {};
   for (const q of Object.values(c.quiz || {})) if (q && q.k === m.id) { const k = key(q.at); byDay[k] = byDay[k] === undefined ? q.ok : byDay[k] && q.ok; }

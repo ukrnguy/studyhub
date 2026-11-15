@@ -484,6 +484,10 @@ export function mount(state, hooks) {
     if (t.closest('[data-drop]')) return openDrop();
     if (t.closest('[data-coll]')) { state.collAll = true; return render(); }
     if (t.closest('[data-todos]')) { state.todoAll = true; return render(); }
+    const pd = t.closest('[data-pday]');
+    if (pd) { state.planDay = pd.dataset.pday; state.gridPick = null; return render(); }
+    const gc = t.closest('[data-grid]');
+    if (gc) { const [day, n] = gc.dataset.grid.split(':'); const same = state.gridPick && state.gridPick.day === day && state.gridPick.n === Number(n); state.gridPick = same ? null : { day, n: Number(n) }; render(); if (!same) setTimeout(() => { const el = document.querySelector('.gsel'); if (el) el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' }); }, 60); return; }
     const op = t.closest('[data-opens]');
     if (op) {
       // Ask for the opening date with the phone's own date picker.

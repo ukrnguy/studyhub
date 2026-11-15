@@ -172,7 +172,8 @@ async function syncTodoist(controls) {
     for (const c of await tdAll(`/comments?task_id=${feed.id}`)) {
       const [head, ...rest] = String(c.content || '').split('\n');
       // Claude study sessions: "SESSION|<ISO time>|<COURSE>|<TOPIC>|<minutes>|<unaided yes/no>", then the error or "-".
-      const sm = head.match(/^SESSION\|([^|]+)\|([^|]+)\|([^|]+)\|\s*(\d+)\s*\|\s*(yes|no)/i);
+      // An optional 7th field says what kind of work it was: "study" (default) or "assignment" (graded work where AI help is allowed).
+      const sm = head.match(/^SESSION\|([^|]+)\|([^|]+)\|([^|]+)\|\s*(\d+)\s*\|\s*(yes|no)\s*(?:\|\s*([a-z]+))?/i);
       // Mistake bank: "MISTAKE|<ISO time>|<COURSE>|<TOPIC>|<where it came from>", then the error.
       const mm = head.match(/^MISTAKE\|([^|]+)\|([^|]+)\|([^|]+)\|([^|]*)/i);
       if (mm && !isNaN(new Date(mm[1]))) {
@@ -182,7 +183,7 @@ async function syncTodoist(controls) {
       }
       if (sm && !isNaN(new Date(sm[1]))) {
         const err = rest.join(' ').trim();
-        sessions.push({ at: new Date(sm[1]).getTime(), course: sm[2].trim().toUpperCase(), topic: sm[3].trim().slice(0, 80), min: Number(sm[4]), unaided: /yes/i.test(sm[5]), err: err === '-' ? '' : err.slice(0, 200) });
+        sessions.push({ at: new Date(sm[1]).getTime(), course: sm[2].trim().toUpperCase(), topic: sm[3].trim().slice(0, 80), min: Number(sm[4]), unaided: /yes/i.test(sm[5]), mode: /assign/i.test(sm[6] || '') ? 'assignment' : 'study', err: err === '-' ? '' : err.slice(0, 200) });
         continue;
       }
       const m = head.match(/^STUDYHUB\|([a-z-]+)\|([^|]+)\|([a-z]+)/i);
@@ -307,8 +308,12 @@ async function syncTodoist(controls) {
   for (const t of topics) if (t.error && dismissedNow(topicKey(t.course, t.topic), t.error)) t.error = '';
   for (const t of topics) { const e = sessionErrors[topicKey(t.course, t.topic)]; if (e && !(e.soft && t.error && !/^fixed/i.test(t.error))) t.error = e.err; }
   console.log(`sessions: ${sessions.length} logged, ${sessions.filter((x) => x.key).length} matched to a topic`);
+  // Worked on with Claude's help (an assignment, or a session not finished unaided): the topic was exercised, so its
+  // review moves back, but it still needs one done without help. Shown in the app as its own colour.
+  const practiced = {};
+  for (const se of sessions) if (se.key && !se.err && (!se.unaided || se.mode === 'assignment') && !(reviewedNow[se.key] >= se.at)) practiced[se.key] = Math.max(practiced[se.key] || 0, se.at);
   const lectureMiss = Object.fromEntries(Object.entries(sessionErrors).filter(([, e]) => e.lec).map(([k, e]) => [k, e.at]));
-  return { tasks, runs, paused, topics, checks, lectureMiss, reviewed: Object.fromEntries(Object.entries(reviewedNow).filter(([k]) => !sessionErrors[k])) };
+  return { tasks, runs, paused, topics, checks, lectureMiss, practiced, reviewed: Object.fromEntries(Object.entries(reviewedNow).filter(([k]) => !sessionErrors[k])) };
 }
 
 // ---------- Agents ----------
@@ -330,7 +335,7 @@ async function writeAgents(runs, paused) {
 }
 
 // ---------- Calendar + week plan + suggestions ----------
-async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = {}) {
+async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = {}, practiced = {}) {
   const r = await fetch(process.env.CALENDAR_ICS_URL);
   if (!r.ok) throw new Error(`Calendar HTTP ${r.status}`);
   const expander = new IcalExpander({ ics: await r.text(), maxIterations: 5000 });
@@ -376,10 +381,10 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
     return items;
   };
   const sunday = (start) => new Date(Date.parse(start + 'T12:00:00Z') + 6 * 86400e3).toISOString().slice(0, 10);
-  let week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss });
+  let week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, doneIds: Object.keys(controls.doneAt || {}) });
   if (!commit) { commit = { week: thisMon, end: sunday(thisMon), lockedAt: now.getTime(), items: lockFrom(week, week.days[0].key, sunday(thisMon)) }; }
   if (dow === 6 && local.getUTCHours() >= 20 && !nextCommit) nextCommit = { week: nextMon, end: sunday(nextMon), lockedAt: now.getTime(), items: lockFrom(week, nextMon, sunday(nextMon)) };
-  week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss });
+  week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, doneIds: Object.keys(controls.doneAt || {}) });
   // Done: a committed to-do no longer open in Todoist, or a committed review reviewed after the lock.
   const open = new Set(tasks.map((t) => t.id)), rv = reviewedNow || controls.reviewed || {};
   // Reviews are counted, not matched by topic: the planner may swap which topic a review block covers.
@@ -529,7 +534,7 @@ if (MODE === 'full' || manualKey !== (prev.manualSeen || '{}')) {
 }
 const tdResult = await step('todoist', () => syncTodoist(controls));
 await step('agents', () => writeAgents(tdResult ? tdResult.runs : {}, tdResult ? tdResult.paused : []));
-await step('week', () => writeWeek(tdResult ? tdResult.tasks : [], tdResult ? tdResult.topics : [], tdResult ? tdResult.reviewed : null, tdResult ? tdResult.checks : [], tdResult ? tdResult.lectureMiss : {}));
+await step('week', () => writeWeek(tdResult ? tdResult.tasks : [], tdResult ? tdResult.topics : [], tdResult ? tdResult.reviewed : null, tdResult ? tdResult.checks : [], tdResult ? tdResult.lectureMiss : {}, tdResult ? tdResult.practiced : {}));
 // Aurora: NOAA's planetary Kp forecast for tonight's dark hours in Edmonton. Kp 5 or more is worth looking up for.
 await step('aurora', async () => {
   const r = await fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json');

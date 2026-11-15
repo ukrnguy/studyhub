@@ -35,12 +35,20 @@ export const RULES = [
   { id: 'exercise', rule: 'When you train during the day, the review block goes about 30 minutes after it when that slot is free.', why: 'A single exercise session gives a small boost to thinking afterwards (g = 0.10 across 79 studies).', evidence: 'Weak', sourceTitle: 'Chang et al. 2012, Brain Research', sourceUrl: 'https://doi.org/10.1016/j.brainres.2012.02.068' },
   { id: 'lecture', rule: 'Each lecture gets a 10-minute check the same day: 3 multiple-choice questions on that lecture, a few hours after it, with the answer shown at once. A miss puts that topic in a review block the next day.', why: 'A test on the same day as the class raised exam scores by about 10%. Across 222 classroom studies, targeted questions beat "write down everything you remember", and feedback after each answer added to the gain.', evidence: 'Strong', sourceTitle: 'Yang et al. 2021, Psychological Bulletin; Lyle & Crawford 2011', sourceUrl: 'https://doi.org/10.1037/bul0000309' },
   { id: 'ceiling', rule: 'Inside 3 weeks of a final the cap rises to 3 hours on class days and 4 hours on days with no classes (plus one 40-minute review). It never goes past that.', why: 'People at the top of demanding fields sustain about 4 hours a day of full-concentration practice, in sessions of about 90 minutes; more hours came with lower quality, not more learning.', evidence: 'Moderate', sourceTitle: 'Ericsson, Krampe & Tesch-Romer 1993, Psychological Review', sourceUrl: 'https://doi.org/10.1037/0033-295X.100.3.363' },
+  { id: 'labs', rule: 'Study labs (MATH 100, ENGG 130) get up to 2 hours of prep, the lab assignment included, split over two of the three days before. Prelabs (PHYS 130, CHEM 103) get 30 minutes the day before. Extra homework is offered in "I have N minutes", never planned.', why: 'The same hours spread over two sessions are retained better than one session the night before.', evidence: 'Strong', sourceTitle: 'Cepeda et al. 2006, Psychological Bulletin', sourceUrl: 'https://doi.org/10.1037/0033-2909.132.3.354' },
+  { id: 'day', rule: 'Lunch and dinner are kept free (35 minutes, 20 on a tight day), 15 minutes are kept for the walk before and after each class, and a block of 25 minutes or more only goes in a free stretch of at least 45 minutes.', why: 'Your own setup: Lister is a 10 to 15 minute walk from class, and short gaps between classes are not usable for real work.', evidence: 'Your data', sourceTitle: 'Your answers, Nov 14', sourceUrl: '' },
   { id: 'limits', rule: 'Planned work is capped at 2.5 hours on weekdays (plus one 40-minute review) and 4 hours on weekend days. Evenings are used only when something is due within 2 days, and nothing ends after 22:00.', why: 'Switching off from work in free time goes with less exhaustion, better sleep and better performance (86 studies, 38,124 people; correlational). Sleep across the weeks before a test tracks grades.', evidence: 'Moderate', sourceTitle: 'Wendsche & Lohmann-Haislah 2017, Frontiers in Psychology', sourceUrl: 'https://doi.org/10.3389/fpsyg.2016.02072' },
   { id: 'progress', rule: 'The Today tab counts what you finished in the last 7 days.', why: 'In about 12,000 daily diary entries from 238 people, progress on meaningful work was the most common feature of the best days. Workplace study, not students.', evidence: 'Weak', sourceTitle: 'Amabile & Kramer 2011, Harvard Business Review', sourceUrl: 'https://hbr.org/2011/05/the-power-of-small-wins' },
 ];
 export const NOT_USED = 'Not used: self-set, evenly spaced deadlines. The 2002 study behind that advice failed to replicate in 2026.';
 const PAD = 1.25, MAX_BLOCK = 90, CAP_WEEKDAY = 150, CAP_WEEKEND = 240, CAP_STRETCH_CLASS = 180, CAP_STRETCH_FREE = 240, STRETCH_DAYS = 21;
 const CLASS = /\b(LEC|LAB|SEM)\b/;
+const WALK = 15, MIN_GAP = 45;
+// Lab preparation, per course: study labs get the assignment plus study over the days before; the others a prelab.
+const LAB_PREP = { 'MATH 100': { min: 120, kind: 'study' }, 'ENGG 130': { min: 120, kind: 'study' }, 'PHYS 130': { min: 30, kind: 'prelab' }, 'CHEM 103': { min: 30, kind: 'prelab' } };
+const LAB = /^(ENGG ?130|MATH ?100|PHYS ?130|CHEM ?103) LAB\b/i;
+// Meals: protected windows. Normal 35 minutes; 20 when the day is tight (he eats faster between labs).
+const MEALS = [{ n: 'Lunch', from: 11 * 60, to: 14 * 60 + 30, aim: 12 * 60 + 15 }, { n: 'Dinner', from: 17 * 60, to: 19 * 60 + 45, aim: 18 * 60 }];
 const TRAINING = /(train|run\b|ride|bike|cycling|gym|swim|workout|practice)/i;
 
 const EXAM = /\b(exam|midterm|final)\b/i;
@@ -60,7 +68,8 @@ export function estimateMinutes(title) {
 
 export const topicKey = (code, topic) => 'rv-' + `${code}-${topic}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [], reviewed = {}, pace = {}, logged = {}, commit = null, opens = {}, checks = [], lectureMiss = {} }) {
+export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [], reviewed = {}, pace = {}, logged = {}, commit = null, opens = {}, checks = [], lectureMiss = {}, practiced = {}, doneIds = [] }) {
+  const doneSet = new Set(doneIds);
   // Plan to the end of term: every dated to-do up to the last final gets its time, not just the next 12 days.
   const lastExam = exams.map((e) => e.date).sort().pop();
   const HORIZON = Math.min(45, Math.max(12, lastExam ? Math.round((Date.parse(lastExam + 'T12:00:00Z') - now.getTime()) / 86400e3) + 2 : 12));
@@ -68,7 +77,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
   for (let i = 0; i < HORIZON; i++) {
     const key = dayKey(new Date(now.getTime() + i * 86400e3));
     const date = zoned(key, 12 * 60);
-    days.push({ key, label: dayLabel(date), dow: weekday(date), busy: [], items: [], planned: 0, trainingEnd: 0, lastEnd: 0 });
+    days.push({ key, label: dayLabel(date), dow: weekday(date), busy: [], classes: [], items: [], planned: 0, trainingEnd: 0, lastEnd: 0 });
   }
   const byKey = Object.fromEntries(days.map((d) => [d.key, d]));
 
@@ -77,7 +86,10 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     const day = byKey[key];
     if (!day) continue;
     day.items.push({ kind: 'event', sort: it.allDay ? 0 : it.start.getTime(), time: it.allDay ? 'all day' : `${hm(it.start)}–${hm(it.end)}`, title: it.title, where: it.where || '' });
-    if (!it.allDay) day.busy.push([it.start.getTime() - 10 * 60e3, it.end.getTime() + 10 * 60e3]);
+    // Classes: 15 minutes each side for the walk (Lister to campus is 10-15 min). Other events: 10.
+    const walk = CLASS.test(it.title) ? WALK : 10;
+    if (!it.allDay) day.busy.push([it.start.getTime() - walk * 60e3, it.end.getTime() + walk * 60e3]);
+    if (!it.allDay && CLASS.test(it.title)) day.classes.push([it.start.getTime(), it.end.getTime()]);
     if (!it.allDay && TRAINING.test(it.title)) day.trainingEnd = Math.max(day.trainingEnd, it.end.getTime());
   }
 
@@ -108,8 +120,18 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     for (;;) {
       if (t + dur * 60e3 > end) return null;
       const clash = busy.find(([s, e]) => t < e && t + dur * 60e3 > s);
-      if (!clash) break;
-      t = Math.ceil(clash[1] / (15 * 60e3)) * 15 * 60e3;
+      if (clash) { t = Math.ceil(clash[1] / (15 * 60e3)) * 15 * 60e3; continue; }
+      // Real work needs a real gap: a block of 25 min or more only goes in a free stretch of at least 45 minutes.
+      if (dur >= 25) {
+        const prevEnd = Math.max(zoned(day.key, 0).getTime(), ...busy.filter(([, e]) => e <= t).map(([, e]) => e));
+        const nextStart = Math.min(end, ...busy.filter(([s]) => s >= t + dur * 60e3).map(([s]) => s));
+        if (nextStart - Math.max(prevEnd, zoned(day.key, fromMin).getTime()) < MIN_GAP * 60e3 && dur < MIN_GAP) {
+          const nb = busy.find(([s]) => s >= t + dur * 60e3);
+          if (!nb) return null;
+          t = Math.ceil(nb[1] / (15 * 60e3)) * 15 * 60e3; continue;
+        }
+      }
+      break;
     }
     day.busy.push([t - 15 * 60e3, t + dur * 60e3 + (dur >= 75 ? 20 : 15) * 60e3]);
     day.planned += dur;
@@ -119,6 +141,53 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
 
   const today = days[0].key;
   const unplaced = [];
+  // Meals first, so nothing is ever planned over lunch or dinner.
+  for (const d of days) {
+    for (const m of MEALS) {
+      const free = (s, len) => !d.busy.some(([a, b]) => s < b && s + len * 60e3 > a);
+      let pick = null;
+      for (const len of [35, 20]) {
+        const opts = [];
+        for (let x = m.from; x + len <= m.to; x += 5) { const s = zoned(d.key, x).getTime(); if (free(s, len)) opts.push([Math.abs(x - m.aim), s]); }
+        if (opts.length) { opts.sort((a, b) => a[0] - b[0]); pick = [opts[0][1], len]; break; }
+      }
+      if (!pick) continue;
+      const [s, len] = pick;
+      d.busy.push([s, s + len * 60e3]);
+      d.items.push({ kind: 'meal', sort: s, time: `${hm(new Date(s))}–${hm(new Date(s + len * 60e3))}`, title: m.n, end: s + len * 60e3, id: '' });
+    }
+  }
+  // Lab prep: study labs (MATH 100, ENGG 130) get up to 2 h in the 3 days before, split in two; prelabs 30 min the day before.
+  const extras = [];
+  for (const it of calItems) {
+    const m = String(it.title || '').match(LAB);
+    if (!m || it.allDay) continue;
+    const code = m[1].toUpperCase().replace(/ ?(\d)/, ' $1'), cfg = LAB_PREP[code];
+    const li = days.findIndex((d) => d.key === dayKey(it.start));
+    if (li < 0 || !cfg) continue;
+    const base = `lp-${code.replace(' ', '').toLowerCase()}-${days[li].key}`;
+    // Same-course assignments due by the lab count as part of the prep.
+    const assigned = tasks.filter((t) => t.due && new RegExp(code.replace(' ', ' ?'), 'i').test(t.content) && /assignment|homework/i.test(t.content) && String(t.due.date).slice(0, 10) <= days[li].key && String(t.due.date).slice(0, 10) >= (days[Math.max(0, li - 3)] || days[0]).key);
+    const total = Math.max(cfg.kind === 'study' ? 45 : 30, cfg.min - assigned.reduce((n, t) => n + estimateMinutes(t.content), 0));
+    const parts = cfg.kind === 'study' ? 2 : 1, dur = Math.ceil(total / parts / 15) * 15;
+    const pool = cfg.kind === 'study' ? days.slice(Math.max(0, li - 3), li).reverse() : days.slice(Math.max(0, li - 1), li);
+    if (li === 0 || !pool.length) continue;
+    const mine = [];
+    for (let part = 1; part <= parts; part++) {
+      const id = `${base}-${part}`;
+      if (doneSet.has(id)) continue;
+      let slot = null;
+      for (const d of pool.filter((x) => !mine.some((y) => y.day === x))) {
+        slot = allocate(d, 13 * 60, 21 * 60, dur) || allocate(d, 9 * 60, 22 * 60, dur, 0, 60);
+        if (slot) { mine.push({ day: d, slot, id }); break; }
+      }
+    }
+    mine.sort((a, b) => a.slot[0] - b.slot[0]).forEach((x, n) => x.day.items.push({ kind: 'block', lab: true, sort: x.slot[0].getTime(), time: `${hm(x.slot[0])}–${hm(x.slot[1])}`,
+      title: cfg.kind === 'study' ? `${code} lab prep${mine.length > 1 ? ` (part ${n + 1} of ${mine.length})` : ''}` : `${code} prelab`,
+      sub: `${cfg.kind === 'study' ? (assigned.length ? `Includes ${assigned[0].content.replace(/^[A-Z]+ \d{3}\s*[—:-]\s*/, '')}` : 'Lab assignment, then the lab topic') : 'Prep for the lab'} · lab ${days[li].label.split(',')[0]} ${hm(it.start)}`,
+      id: x.id, dayLabel: x.day.label, end: x.slot[1].getTime() }));
+    if (cfg.kind === 'study') extras.push({ id: `xp-${base.slice(3)}`, title: `Extra practice: ${code} homework`, sub: `Optional · before the ${days[li].label.split(',')[0]} lab`, min: 45, course: code, until: it.start.getTime() });
+  }
   // Lecture recaps: 15 minutes after each lecture, same day, writing down from memory what was taught.
   for (const it of calItems) {
     const m = String(it.title || '').match(LECTURE);
@@ -215,7 +284,8 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     .map((c) => c.code);
   // Topic choice for a review block: open errors first, then never reviewed, then longest ago.
   const used = new Set();
-  const lastMs = (t) => Math.max(t.last ? Date.parse(t.last + 'T12:00:00Z') : 0, reviewed[topicKey(t.course, t.topic)] || 0);
+  const lastMs = (t) => Math.max(t.last ? Date.parse(t.last + 'T12:00:00Z') : 0, reviewed[topicKey(t.course, t.topic)] || 0, practiced[topicKey(t.course, t.topic)] || 0);
+  const helped = (t) => { const p = practiced[topicKey(t.course, t.topic)] || 0; return p && p >= (reviewed[topicKey(t.course, t.topic)] || 0) && p >= (t.last ? Date.parse(t.last + 'T12:00:00Z') : 0) ? p : 0; };
   const openError = (t) => t.error && !/^fixed/i.test(t.error) && !(reviewed[topicKey(t.course, t.topic)] > 0);
   const pickTopic = (code) => {
     const exam = exams.find((e) => e.code === code);
@@ -253,7 +323,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     const code = finalsNear.length && (reviews % 2 === 0 || !ranked.length) ? finalsNear[0].code : ranked[reviews % ranked.length];
     const t = pickTopic(code);
     d.items.push(t
-      ? { kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${code} · ${t.topic}`, sub: openError(t) ? `Logged error: ${t.error}` : lastMs(t) ? 'Closed notes' : 'First review · closed notes', id: topicKey(code, t.topic), end: slot[1].getTime() }
+      ? { kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${code} · ${t.topic}`, sub: openError(t) ? `Logged error: ${t.error}` : helped(t) ? `Worked on with Claude ${dayLabel(new Date(helped(t))).replace(/^[A-Za-z]+, /, '')} · now without help` : lastMs(t) ? 'Closed notes' : 'First review · closed notes', id: topicKey(code, t.topic), end: slot[1].getTime() }
       : { kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${code}`, sub: 'Mixed problems · closed notes', end: slot[1].getTime() });
     reviews++;
   }
@@ -281,7 +351,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
 
   return {
     days: days.map((d) => ({ key: d.key, label: d.label, weekend: d.dow === 'Sat' || d.dow === 'Sun', freeAfter: d.lastEnd ? hm(new Date(d.lastEnd)) : '', plannedMin: d.planned, items: d.items.sort((a, b) => a.sort - b.sort).map(({ sort, ...rest }) => ({ ...rest, at: sort })) })),
-    overdue, unplaced,
+    overdue, unplaced, extras,
     // Every open to-do with its estimate and logged minutes, for the All to-dos list.
     todos: tasks.filter((t) => !EXAM.test(t.content) && !NOT_WORK.test(t.content)).map((t) => {
       const code = (String(t.content).match(/\b(ENGG|PHYS|CHEM|MATH|ENCMP|EN PH|ENGL) ?\d{3}\b/) || [])[0];
@@ -291,8 +361,8 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     finals: exams.map((e) => {
       const mine = topics.filter((t) => t.course === e.code);
       // Readiness map: a topic is ready once it has been reviewed and has no open error.
-      const map = mine.map((t) => ({ id: topicKey(t.course, t.topic), t: t.topic, taught: t.taught || '', state: openError(t) ? 'error' : lastMs(t) ? 'ready' : 'never', err: openError(t) ? String(t.error).slice(0, 120) : '', last: lastMs(t) || 0 }));
-      const order = { error: 0, never: 1, ready: 2 };
+      const map = mine.map((t) => ({ id: topicKey(t.course, t.topic), t: t.topic, taught: t.taught || '', state: openError(t) ? 'error' : helped(t) ? 'helped' : lastMs(t) ? 'ready' : 'never', err: openError(t) ? String(t.error).slice(0, 120) : '', last: lastMs(t) || 0 }));
+      const order = { error: 0, never: 1, helped: 2, ready: 3 };
       const next = [...map].sort((x, y) => order[x.state] - order[y.state] || x.last - y.last)[0] || null;
       return { ...e, daysLeft: daysTo(e.date), topics: mine.length, errors: mine.filter(openError).length, never: mine.filter((t) => !lastMs(t)).length, ready: map.filter((m) => m.state === 'ready').length, map, next: next && next.state !== 'ready' ? next.id : null };
     }).filter((e) => e.daysLeft >= 0).sort((a, b) => a.daysLeft - b.daysLeft),

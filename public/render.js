@@ -72,7 +72,10 @@ function pickFor(min, state, done) {
   if (!todo.length) return '<p class="muted">Nothing left in the plan for the next few days. Take the time off.</p>';
   const fit = todo.find((i) => minsOf(i) <= min + 5);
   const i = fit || todo[0];
-  return `<div class="pick" style="--c:${COLORS[courseOf(i.title)] || '#f0b45a'}"><span class="bar"></span><span class="nb"><span class="k">${fit ? `Fits in ${min} minutes` : `Does not fit whole. Do the first ${min} minutes.`}</span><b>${esc(i.title)}</b>${i.sub ? `<span class="sub">${esc(i.sub)}</span>` : ''}</span>${startBtn(i, fit ? minsOf(i) : min, 'Start')}</div>`;
+  // Optional extra practice before a study lab: offered here only, never planned.
+  const xp = ((w.extras || []).filter((x) => x.until > Date.now() && !done.includes(x.id)))[0];
+  const extra = xp && min >= 30 ? `<div class="pick opt" style="--c:${COLORS[xp.course] || '#f0b45a'}"><span class="bar"></span><span class="nb"><span class="k">Optional</span><b>${esc(xp.title)}</b><span class="sub">${esc(xp.sub)}</span></span>${startBtn({ id: xp.id, title: xp.title }, Math.min(min, xp.min), 'Start')}</div>` : '';
+  return `<div class="pick" style="--c:${COLORS[courseOf(i.title)] || '#f0b45a'}"><span class="bar"></span><span class="nb"><span class="k">${fit ? `Fits in ${min} minutes` : `Does not fit whole. Do the first ${min} minutes.`}</span><b>${esc(i.title)}</b>${i.sub ? `<span class="sub">${esc(i.sub)}</span>` : ''}</span>${startBtn(i, fit ? minsOf(i) : min, 'Start')}</div>` + extra;
 }
 
 // A review block opens a Claude study session already set up for that topic and its logged error.
@@ -95,6 +98,50 @@ function tlRow(i, done) {
     <span class="t">${esc(String(i.time || '').replace('due ', '').split(/[–-]/)[0])}</span><span class="rail"><i></i></span>
     <span class="b"><b>${esc(i.title)}</b>${(() => { const t = done.timed && (done.timed['t:' + String(i.title || '').slice(0, 60)]); return t ? `<span class="timed${over ? ' fin' : ''}">${over ? 'Done in' : 'Logged'} ${esc(hm(t))}</span>` : ''; })()}${i.kind === 'task' ? '<span class="sub">Due</span>' : i.sub || i.where ? `<span class="sub">${esc(i.sub || i.where)}</span>` : ''}${(i.kind === 'block' || i.kind === 'review') && i.id && !over ? startBtn(i) : ''}${i.kind === 'block' && i.id && !i.recap && !String(i.id).startsWith('rv-') && !over ? `<button class="act ghost" data-opens="${esc(i.id)}">Not open yet</button>` : ''}${i.kind === 'review' && !over ? claudeLink(i) : ''}${errText && !gone && !over ? dismissBtn(i.id, errText) : ''}</span>
     ${(i.kind === 'task' || i.kind === 'block' || i.kind === 'review') && i.id && !over ? btn('done', i.id, 'Done') : ''}</li>`;
+}
+
+// Day grid: a time axis with each item drawn at its real length, like a calendar day view. Classes are solid,
+// planned work is outlined in its course colour, meals are hatched, due times are pins. Tap a block for its actions.
+const toMin = (t) => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+function dayGrid(day, state, done, isToday) {
+  const PX = 1.15, rows = [];
+  for (const [n, i] of (day.items || []).entries()) {
+    const [a, b] = String(i.time || '').split(/[–-]/);
+    const s0 = toMin(a), e0 = toMin(b);
+    if (s0 == null) continue;
+    rows.push({ i, n, s: s0, e: e0 != null && e0 > s0 ? e0 : s0, pin: i.kind === 'task' || e0 == null });
+  }
+  const spans = rows.filter((r) => !r.pin);
+  const nowMin = isToday ? (() => { const d = new Date(Date.now() - 6 * 3600e3); return d.getUTCHours() * 60 + d.getUTCMinutes(); })() : null;
+  const lo = Math.min(8 * 60, ...rows.map((r) => r.s)) - 30, hi = Math.max(21 * 60, ...rows.map((r) => r.e)) + 30;
+  const h0 = Math.floor(lo / 60) * 60, h1 = Math.ceil(hi / 60) * 60, y = (m) => (m - h0) * PX;
+  // Overlaps share the width: greedy lanes inside each cluster of overlapping blocks.
+  spans.sort((p, q) => p.s - q.s || q.e - p.e);
+  let cluster = [], ends = [];
+  const flush = () => { const w = ends.length; for (const r of cluster) r.w = w; cluster = []; ends = []; };
+  for (const r of spans) {
+    if (cluster.length && r.s >= Math.max(...cluster.map((c) => c.e))) flush();
+    let lane = ends.findIndex((e) => e <= r.s); if (lane < 0) { lane = ends.length; ends.push(0); }
+    ends[lane] = r.e; r.lane = lane; cluster.push(r);
+  }
+  flush();
+  const pick = state.gridPick && state.gridPick.day === day.key ? state.gridPick.n : -1;
+  const hours = []; for (let h = h0; h <= h1; h += 60) hours.push(`<span class="gh" style="top:${y(h)}px">${String(h / 60).padStart(2, '0')}</span><i class="gl" style="top:${y(h)}px"></i>`);
+  const cell = (r) => {
+    const i = r.i, c = COLORS[courseOf(i.title)] || 'var(--muted)', over = i.id && (done.includes(i.id) || done.reviewed[i.id] > 0);
+    const h = Math.max(20, (r.e - r.s) * PX - 2), tall = h >= 44;
+    const kind = i.kind === 'event' ? (/\b(LEC|LAB|SEM)\b/.test(i.title) ? 'cls' : 'evt') : i.kind;
+    const label = String(i.title).replace(/^Review: /, '').replace(/^Recap: /, 'Recap ').replace(/^Check: /, 'Check ');
+    return `<button class="gb g-${esc(kind)}${over ? ' over' : ''}${r.n === pick ? ' on' : ''}" data-grid="${esc(day.key)}:${r.n}" style="--c:${c};top:${y(r.s)}px;height:${h}px;left:calc(${(r.lane / r.w) * 100}% + 1px);width:calc(${100 / r.w}% - 3px)">
+      <b>${esc(label)}</b>${tall ? `<span>${esc(i.time)}${i.kind === 'review' ? ' · review' : ''}</span>` : ''}</button>`;
+  };
+  const pins = rows.filter((r) => r.pin).map((r) => `<button class="gp${r.n === pick ? ' on' : ''}" data-grid="${esc(day.key)}:${r.n}" style="top:${y(r.s)}px;--c:${COLORS[courseOf(r.i.title)] || 'var(--lamp)'}"><span>Due ${esc(String(r.i.time).replace('due ', ''))} · ${esc(r.i.title)}</span></button>`).join('');
+  const nowLine = nowMin != null && nowMin > h0 && nowMin < h1 ? `<i class="gnow" style="top:${y(nowMin)}px"></i>` : '';
+  const allDay = (day.items || []).filter((i) => i.time === 'all day' || (i.kind === 'task' && i.time === 'due'));
+  const sel = pick >= 0 ? (day.items || [])[pick] : null;
+  return `${allDay.length ? `<ul class="gall">${allDay.map((i) => `<li style="--c:${COLORS[courseOf(i.title)] || 'var(--muted)'}">${i.kind === 'task' ? 'Due today · ' : ''}${esc(i.title)}</li>`).join('')}</ul>` : ''}
+    <div class="grid" style="height:${y(h1) + 4}px">${hours.join('')}<div class="gcol">${spans.map(cell).join('')}${pins}</div>${nowLine}</div>
+    ${sel ? `<ul class="timeline-v gsel">${tlRow(sel, done)}</ul>` : '<p class="muted ghint">Tap a block for its actions.</p>'}`;
 }
 
 function agentDone(state) {
@@ -304,7 +351,7 @@ export function finalsHtml(state) {
   return list.map((f) => {
     const map = (f.map || []).map((m) => (done.reviewed[m.id] > 0 ? { ...m, state: 'ready', err: '' } : m.state === 'error' && isDismissed(state, m.id, m.err) ? { ...m, state: m.last ? 'ready' : 'never', err: '' } : m));
     const ready = map.filter((m) => m.state === 'ready').length, todo = map.length - ready;
-    const next = map.find((m) => m.id === f.next && m.state !== 'ready') || map.find((m) => m.state === 'error') || map.find((m) => m.state === 'never');
+    const next = map.find((m) => m.id === f.next && m.state !== 'ready') || map.find((m) => m.state === 'error') || map.find((m) => m.state === 'never') || map.find((m) => m.state === 'helped');
     const every = todo ? Math.max(1, Math.floor(Math.max(1, f.left - 2) / todo)) : 0;
     const pace = !map.length ? 'No topics listed yet. They appear after the next Canvas scan.' : !todo ? 'Every topic has been reviewed. Move to timed past exams.' : f.left - 2 < todo ? `${todo} topic${todo === 1 ? '' : 's'} to go in ${f.left} days. That is more than one a day: start now.` : `${todo} topic${todo === 1 ? '' : 's'} to go: one every ${every} day${every === 1 ? '' : 's'} leaves the last two days for past exams.`;
     const n = (mock[f.code] || []).length;
@@ -314,8 +361,8 @@ export function finalsHtml(state) {
       <p class="muted">${esc(f.date)} at ${esc(f.start)}, ${esc(f.hours)} h, ${esc(f.place)}</p>
       <div class="rbar"><span style="width:${map.length ? Math.round((ready / map.length) * 100) : 0}%"></span></div>
       <p class="rline"><b>${ready} of ${map.length}</b> topics ready. ${esc(pace)}</p>
-      ${next ? `<div class="pick"><span class="bar"></span><span class="nb"><span class="k">${next.state === 'error' ? 'Do next: it has an open error' : 'Do next: never reviewed'}</span><b>${esc(next.t)}</b>${next.err ? `<span class="sub">${esc(next.err)}</span>` : ''}</span>${startBtn(item(next), 40, 'Start')}</div>` : ''}
-      <ul class="tmap">${map.map((m) => `<li class="s-${m.state}"><i></i><span><b>${esc(m.t)}</b><span class="sub">${m.state === 'error' ? esc(m.err) : m.state === 'ready' ? 'Reviewed' : `Never reviewed${m.taught ? `, taught ${esc(m.taught)}` : ''}`}</span></span><span class="two-btn">${m.state === 'error' ? dismissBtn(m.id, m.err) : ''}${m.state === 'ready' ? '' : btn('done', m.id, 'Reviewed')}</span></li>`).join('')}</ul>
+      ${next ? `<div class="pick"><span class="bar"></span><span class="nb"><span class="k">${next.state === 'error' ? 'Do next: it has an open error' : next.state === 'helped' ? 'Do next: worked on with Claude, now alone' : 'Do next: never reviewed'}</span><b>${esc(next.t)}</b>${next.err ? `<span class="sub">${esc(next.err)}</span>` : ''}</span>${startBtn(item(next), 40, 'Start')}</div>` : ''}
+      <ul class="tmap">${map.map((m) => `<li class="s-${m.state}"><i></i><span><b>${esc(m.t)}</b><span class="sub">${m.state === 'error' ? esc(m.err) : m.state === 'ready' ? 'Reviewed' : m.state === 'helped' ? 'Worked on with Claude · review it alone' : `Never reviewed${m.taught ? `, taught ${esc(m.taught)}` : ''}`}</span></span><span class="two-btn">${m.state === 'error' ? dismissBtn(m.id, m.err) : ''}${m.state === 'ready' ? '' : btn('done', m.id, 'Reviewed')}</span></li>`).join('')}</ul>
       <div class="mockrow"><span><b>${n}</b> timed past exam${n === 1 ? '' : 's'} done</span>${btn('mock', f.code, 'Log one')}</div>
     </section>`;
   }).join('');
@@ -507,7 +554,7 @@ const views = {
     const st = state.data.status || {};
     const overdue = (d.overdue || []).filter((t) => !done.includes(t.id));
     const unplaced = d.unplaced || [];
-    const hrs = (m) => (m ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : '');
+    const hrs = (m) => (!m ? '' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
     const wk = d.days.slice(0, 7);
     const topMin = Math.max(240, ...wk.map((x) => x.plannedMin || 0));
     const PX = (i) => 22 + i * (276 / 6), PY = (m) => 84 - ((m || 0) / topMin) * 62;
@@ -535,6 +582,7 @@ const views = {
       <p class="rline"><b>${cm.n} of ${cm.total}</b> done. ${cm.n >= cm.total && cm.total ? 'Week complete.' : 'All done by Friday: a new clip.'}</p>
       <ul class="clist">${cm.items.map((x) => `<li class="${x.done ? 'ok' : ''}"><i></i><span>${esc(x.title)}</span></li>`).join('')}</ul>
       ${nx ? `<details class="mini"><summary>Next week is locked: ${nx.total} items</summary><ul class="clist">${nx.items.map((x) => `<li><i></i><span>${esc(x.title)}</span></li>`).join('')}</ul></details>` : ''}</section>`;
+    top += '<!--grid-->';
     const todos = (d.todos || []).filter((t) => !(done.includes(t.id)));
     const todayKey = new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10);
     if (todos.length) {
@@ -556,9 +604,12 @@ const views = {
         <p class="muted">${w.finals.map((f) => f.topics ? `${esc(f.code)}: ${esc(f.never)} of ${esc(f.topics)} topics not reviewed` : '').filter(Boolean).slice(0, 2).join('. ')}</p><button class="act" data-open="finals">Open finals mode</button></section>`;
     }
 
-    return top + profile + (overdue.length ? alertList(`Overdue, ${overdue.length}`, overdue) : '')
+    const selKey = wk.some((x) => x.key === state.planDay) ? state.planDay : wk[0].key;
+    const sd = wk.find((x) => x.key === selKey), si = wk.indexOf(sd);
+    const strip = `<div class="dstrip">${wk.map((x, n) => `<button class="ds${x.key === selKey ? ' on' : ''}${x.weekend ? ' we' : ''}" data-pday="${esc(x.key)}"><span>${n === 0 ? 'Today' : esc(x.label.slice(0, 3))}</span><b>${esc(x.label.replace(/^[A-Za-z]+, [A-Za-z]+ /, ''))}</b><i style="--p:${Math.min(1, (x.plannedMin || 0) / 240)}"></i><em>${x.plannedMin ? esc(hrs(x.plannedMin)) : 'free'}</em></button>`).join('')}</div>`;
+    const grid = `<section class="sec planday"><div class="dhead"><h2>${si === 0 ? 'Today' : esc(sd.label)}</h2><span>${[sd.plannedMin ? hrs(sd.plannedMin) + ' planned' : '', sd.freeAfter ? `free after ${esc(sd.freeAfter)}` : ''].filter(Boolean).join(' · ')}</span></div>${dayGrid(sd, state, done, si === 0)}</section>`;
+    return top.replace('<!--grid-->', strip + grid) + (overdue.length ? alertList(`Overdue, ${overdue.length}`, overdue) : '')
       + (unplaced.length ? alertList('No free slot before the deadline', unplaced) : '')
-      + d.days.slice(0, 7).map((x, n) => dayCard(x, n)).join('')
       + (d.days.length > 7 ? `<details class="fold"><summary>Later: ${esc(d.days[7].label)} to ${esc(d.days[d.days.length - 1].label)}</summary>${d.days.slice(7).map((x) => dayCard(x, 9)).join('')}</details>` : '')
       ;
   },
