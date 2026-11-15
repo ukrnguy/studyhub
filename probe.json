@@ -1,0 +1,619 @@
+{
+ "ranAt": "2026-11-15T05:24:37.770Z",
+ "range": [
+  "2026-11-08",
+  "2026-11-14"
+ ],
+ "token": "ok",
+ "sleep": [
+  "len 7",
+  {
+   "id": "number",
+   "userProfilePK": "number",
+   "calendarDate": "string",
+   "sleepTimeSeconds": "number",
+   "napTimeSeconds": "number",
+   "sleepWindowConfirmed": "boolean",
+   "sleepWindowConfirmationType": "string",
+   "sleepStartTimestampGMT": "number",
+   "sleepEndTimestampGMT": "number",
+   "sleepStartTimestampLocal": "number",
+   "sleepEndTimestampLocal": "number",
+   "autoSleepStartTimestampGMT": "null",
+   "autoSleepEndTimestampGMT": "null",
+   "sleepQualityTypePK": "null",
+   "sleepResultTypePK": "null",
+   "unmeasurableSleepSeconds": "number",
+   "deepSleepSeconds": "number",
+   "lightSleepSeconds": "number",
+   "remSleepSeconds": "number",
+   "awakeSleepSeconds": "number",
+   "deviceRemCapable": "boolean",
+   "retro": "boolean",
+   "sleepFromDevice": "boolean",
+   "averageSpO2Value": "number",
+   "lowestSpO2Value": "number",
+   "highestSpO2Value": "number",
+   "averageSpO2HRSleep": "number",
+   "averageRespirationValue": "number",
+   "lowestRespirationValue": "number",
+   "highestRespirationValue": "number",
+   "awakeCount": "number",
+   "avgSleepStress": "number",
+   "ageGroup": "string",
+   "avgHeartRate": "number",
+   "sleepScoreFeedback": "string",
+   "sleepScoreInsight": "string",
+   "sleepScorePersonalizedInsight": "string",
+   "sleepScores": {
+    "totalDuration": {
+     "qualifierKey": "string",
+     "optimalStart": "number",
+     "optimalEnd": "number"
+    },
+    "stress": {
+     "qualifierKey": "string",
+     "optimalStart": "number",
+     "optimalEnd": "number"
+    },
+    "awakeCount": {
+     "qualifierKey": "string",
+     "optimalStart": "number",
+     "optimalEnd": "number"
+    },
+    "overall": {
+     "value": "number",
+     "qualifierKey": "string"
+    },
+    "remPercentage": {
+     "value": "number",
+     "qualifierKey": "string",
+     "optimalStart": "number",
+     "optimalEnd": "number",
+     "idealStartInSeconds": "number",
+     "idealEndInSeconds": "number"
+    },
+    "restlessness": {
+     "qualifierKey": "string",
+     "optimalStart": "number",
+     "optimalEnd": "number"
+    },
+    "lightPercentage": {
+     "value": "number",
+     "qualifierKey": "string",
+     "optimalStart": "number",
+     "optimalEnd": "number",
+     "idealStartInSeconds": "number",
+     "idealEndInSeconds": "number"
+    },
+    "deepPercentage": {
+     "value": "number",
+     "qualifierKey": "string",
+     "optimalStart": "number",
+     "optimalEnd": "number",
+     "idealStartInSeconds": "number",
+     "idealEndInSeconds": "number"
+    }
+   },
+   "sleepVersion": "number",
+   "sleepNeed": {
+    "userProfilePk": "number",
+    "calendarDate": "string",
+    "deviceId": "number",
+    "timestampGmt": "string",
+    "baseline": "number",
+    "actual": "number",
+    "feedback": "string",
+    "trainingFeedback": "string",
+    "sleepHistoryAdjustment": "string",
+    "hrvAdjustment": "string",
+    "napAdjustment": "string",
+    "displayedForTheDay": "boolean",
+    "recommendedBedtimeStartMins": "number",
+    "recommendedBedtimeEndMins": "number",
+    "preferredActivityTracker": "boolean"
+   },
+   "nextSleepNeed": {
+    "userProfilePk": "number",
+    "calendarDate": "string",
+    "deviceId": "number",
+    "timestampGmt": "string",
+    "baseline": "number",
+    "actual": "number",
+    "feedback": "string",
+    "trainingFeedback": "string",
+    "sleepHistoryAdjustment": "string",
+    "hrvAdjustment": "string",
+    "napAdjustment": "string",
+    "displayedForTheDay": "boolean",
+    "recommendedBedtimeStartMins": "number",
+    "recommendedBedtimeEndMins": "number",
+    "preferredActivityTracker": "boolean"
+   },
+   "breathingDisruptionSeverity": "string",
+   "sleepAlignment": {
+    "userId": "number",
+    "calendarDate": "string",
+    "deviceId": "number",
+    "isPreferredActivityTracker": "boolean",
+    "sleepNeedBaselineMins": "number",
+    "optimalSleepWindowStartMins": "number",
+    "optimalSleepWindowEndMins": "number",
+    "status": "string",
+    "optimalSleepWindowMidpointMins": "number",
+    "lastSleepMidpointMins": "number"
+   }
+  }
+ ],
+ "sleepDay": {
+  "id": "number",
+  "userProfilePK": "number",
+  "calendarDate": "string",
+  "sleepTimeSeconds": "number",
+  "napTimeSeconds": "number",
+  "sleepWindowConfirmed": "boolean",
+  "sleepWindowConfirmationType": "string",
+  "sleepStartTimestampGMT": "number",
+  "sleepEndTimestampGMT": "number",
+  "sleepStartTimestampLocal": "number",
+  "sleepEndTimestampLocal": "number",
+  "autoSleepStartTimestampGMT": "null",
+  "autoSleepEndTimestampGMT": "null",
+  "sleepQualityTypePK": "null",
+  "sleepResultTypePK": "null",
+  "unmeasurableSleepSeconds": "number",
+  "deepSleepSeconds": "number",
+  "lightSleepSeconds": "number",
+  "remSleepSeconds": "number",
+  "awakeSleepSeconds": "number",
+  "deviceRemCapable": "boolean",
+  "retro": "boolean",
+  "sleepFromDevice": "boolean",
+  "averageSpO2Value": "number",
+  "lowestSpO2Value": "number",
+  "highestSpO2Value": "number",
+  "averageSpO2HRSleep": "number",
+  "averageRespirationValue": "number",
+  "lowestRespirationValue": "number",
+  "highestRespirationValue": "number",
+  "awakeCount": "number",
+  "avgSleepStress": "number",
+  "ageGroup": "string",
+  "avgHeartRate": "number",
+  "sleepScoreFeedback": "string",
+  "sleepScoreInsight": "string",
+  "sleepScorePersonalizedInsight": "string",
+  "sleepScores": {
+   "totalDuration": {
+    "qualifierKey": "string",
+    "optimalStart": "number",
+    "optimalEnd": "number"
+   },
+   "stress": {
+    "qualifierKey": "string",
+    "optimalStart": "number",
+    "optimalEnd": "number"
+   },
+   "awakeCount": {
+    "qualifierKey": "string",
+    "optimalStart": "number",
+    "optimalEnd": "number"
+   },
+   "overall": {
+    "value": "number",
+    "qualifierKey": "string"
+   },
+   "remPercentage": {
+    "value": "number",
+    "qualifierKey": "string",
+    "optimalStart": "number",
+    "optimalEnd": "number",
+    "idealStartInSeconds": "number",
+    "idealEndInSeconds": "number"
+   },
+   "restlessness": {
+    "qualifierKey": "string",
+    "optimalStart": "number",
+    "optimalEnd": "number"
+   },
+   "lightPercentage": {
+    "value": "number",
+    "qualifierKey": "string",
+    "optimalStart": "number",
+    "optimalEnd": "number",
+    "idealStartInSeconds": "number",
+    "idealEndInSeconds": "number"
+   },
+   "deepPercentage": {
+    "value": "number",
+    "qualifierKey": "string",
+    "optimalStart": "number",
+    "optimalEnd": "number",
+    "idealStartInSeconds": "number",
+    "idealEndInSeconds": "number"
+   }
+  },
+  "sleepVersion": "number",
+  "sleepNeed": {
+   "userProfilePk": "number",
+   "calendarDate": "string",
+   "deviceId": "number",
+   "timestampGmt": "string",
+   "baseline": "number",
+   "actual": "number",
+   "feedback": "string",
+   "trainingFeedback": "string",
+   "sleepHistoryAdjustment": "string",
+   "hrvAdjustment": "string",
+   "napAdjustment": "string",
+   "displayedForTheDay": "boolean",
+   "recommendedBedtimeStartMins": "number",
+   "recommendedBedtimeEndMins": "number",
+   "preferredActivityTracker": "boolean"
+  },
+  "nextSleepNeed": {
+   "userProfilePk": "number",
+   "calendarDate": "string",
+   "deviceId": "number",
+   "timestampGmt": "string",
+   "baseline": "number",
+   "actual": "number",
+   "feedback": "string",
+   "trainingFeedback": "string",
+   "sleepHistoryAdjustment": "string",
+   "hrvAdjustment": "string",
+   "napAdjustment": "string",
+   "displayedForTheDay": "boolean",
+   "recommendedBedtimeStartMins": "number",
+   "recommendedBedtimeEndMins": "number",
+   "preferredActivityTracker": "boolean"
+  },
+  "sleepAlignment": {
+   "userId": "number",
+   "calendarDate": "string",
+   "deviceId": "number",
+   "isPreferredActivityTracker": "boolean",
+   "sleepNeedBaselineMins": "number",
+   "optimalSleepWindowStartMins": "number",
+   "optimalSleepWindowEndMins": "number",
+   "status": "string",
+   "optimalSleepWindowMidpointMins": "number",
+   "lastSleepMidpointMins": "number"
+  }
+ },
+ "bodyBattery": [
+  "len 7",
+  {
+   "date": "string",
+   "charged": "number",
+   "drained": "number",
+   "startTimestampGMT": "string",
+   "endTimestampGMT": "string",
+   "startTimestampLocal": "string",
+   "endTimestampLocal": "string",
+   "bodyBatteryValuesArray": [
+    "len 6",
+    [
+     "len 2",
+     "number"
+    ]
+   ],
+   "bodyBatteryValueDescriptorDTOList": [
+    "len 2",
+    {
+     "bodyBatteryValueDescriptorIndex": "number",
+     "bodyBatteryValueDescriptorKey": "string"
+    }
+   ],
+   "bodyBatteryDynamicFeedbackEvent": {
+    "eventTimestampGmt": "string",
+    "bodyBatteryLevel": "string",
+    "feedbackShortType": "string",
+    "feedbackLongType": "string"
+   },
+   "bodyBatteryActivityEvent": [
+    "len 2",
+    {
+     "eventType": "string",
+     "eventStartTimeGmt": "string",
+     "timezoneOffset": "number",
+     "durationInMilliseconds": "number",
+     "bodyBatteryImpact": "number",
+     "feedbackType": "string",
+     "shortFeedback": "string"
+    }
+   ],
+   "endOfDayBodyBatteryDynamicFeedbackEvent": {
+    "eventTimestampGmt": "string",
+    "bodyBatteryLevel": "string",
+    "feedbackShortType": "string",
+    "feedbackLongType": "string"
+   }
+  }
+ ],
+ "hrv": {
+  "hrvSummaries": [
+   "len 7",
+   {
+    "calendarDate": "string",
+    "weeklyAvg": "number",
+    "lastNightAvg": "number",
+    "lastNight5MinHigh": "number",
+    "baseline": {
+     "lowUpper": "number",
+     "balancedLow": "number",
+     "balancedUpper": "number",
+     "markerValue": "number"
+    },
+    "status": "string",
+    "feedbackPhrase": "string",
+    "createTimeStamp": "string"
+   }
+  ],
+  "userProfilePk": "number"
+ },
+ "daily": {
+  "data": [
+   "len 7",
+   {
+    "uuid": "string",
+    "userProfilePk": "number",
+    "calendarDate": "string",
+    "source": "string",
+    "includesWellnessData": "boolean",
+    "includesActivityData": "boolean",
+    "wellnessChronology": {
+     "startTimestampGmt": "string",
+     "startTimestampLocal": "string",
+     "endTimestampGmt": "string",
+     "endTimestampLocal": "string",
+     "totalDurationInMillis": "number"
+    },
+    "movement": {
+     "steps": {
+      "goal": "number",
+      "value": "number",
+      "distanceInMeters": "number"
+     },
+     "pushes": {},
+     "floorsAscended": {
+      "goal": "number",
+      "value": "number",
+      "distanceInMeters": "number"
+     },
+     "floorsDescended": {
+      "value": "number",
+      "distanceInMeters": "number"
+     }
+    },
+    "calories": {
+     "burnedResting": "number",
+     "burnedActive": "number",
+     "burnedTotal": "number"
+    },
+    "heartRate": {
+     "minValue": "number",
+     "maxValue": "number",
+     "restingValue": "number"
+    },
+    "intensityMinutes": {
+     "goal": "number",
+     "moderate": "number",
+     "vigorous": "number"
+    },
+    "stress": {
+     "avgLevel": "number",
+     "maxLevel": "number",
+     "restProportion": "number",
+     "activityProportion": "number",
+     "uncategorizedProportion": "number",
+     "lowStressProportion": "number",
+     "mediumStressProportion": "number",
+     "highStressProportion": "number",
+     "qualifier": "string",
+     "totalDurationInMillis": "number",
+     "restDurationInMillis": "number",
+     "activityDurationInMillis": "number",
+     "uncategorizedDurationInMillis": "number",
+     "lowStressDurationInMillis": "number",
+     "mediumStressDurationInMillis": "number",
+     "highStressDurationInMillis": "number"
+    },
+    "bodyBattery": {
+     "minValue": "number",
+     "maxValue": "number",
+     "chargedValue": "number",
+     "drainedValue": "number",
+     "latestValue": "number",
+     "featureVersion": "string",
+     "dynamicFeedbackEvent": {
+      "eventTimestampGmt": "string",
+      "bodyBatteryLevel": "string",
+      "feedbackShortType": "string",
+      "feedbackLongType": "string"
+     },
+     "endOfDayDynamicFeedbackEvent": {
+      "eventTimestampGmt": "string",
+      "bodyBatteryLevel": "string",
+      "feedbackShortType": "string",
+      "feedbackLongType": "string"
+     },
+     "activityEvents": [
+      "len 2",
+      {
+       "eventType": "string",
+       "eventStartTimeGmt": "string",
+       "eventStartTimeLocal": "string",
+       "bodyBatteryImpact": "number",
+       "feedbackType": "string",
+       "shortFeedback": "string",
+       "deviceId": "number",
+       "durationInMillis": "number"
+      }
+     ]
+    },
+    "hydration": {
+     "goalInMl": "number",
+     "goalInFractionalMl": "number",
+     "consumedInMl": "number",
+     "consumedInFractionalMl": "number"
+    },
+    "respiration": {
+     "avgValue": "number",
+     "maxValue": "number",
+     "minValue": "number",
+     "latestValue": "number",
+     "latestTimestampGmt": "string",
+     "algorithmVersion": "number"
+    },
+    "pulseOx": {
+     "avgValue": "number",
+     "minValue": "number",
+     "latestValue": "number",
+     "latestTimestampGmt": "string",
+     "latestTimestampLocal": "string",
+     "avgAltitudeInMeters": "number"
+    },
+    "jetLag": {}
+   }
+  ]
+ },
+ "activities": [
+  "len 5",
+  {
+   "activityId": "number",
+   "activityName": "string",
+   "startTimeLocal": "string",
+   "startTimeGMT": "string",
+   "activityType": {
+    "typeId": "number",
+    "typeKey": "string",
+    "parentTypeId": "number"
+   },
+   "eventType": {
+    "typeId": "number",
+    "typeKey": "string"
+   },
+   "isFavorite": "boolean",
+   "isPR": "boolean",
+   "isAutoCalcCalories": "boolean",
+   "isParent": "boolean",
+   "distance": "number",
+   "duration": "number",
+   "elapsedDuration": "number",
+   "movingDuration": "number",
+   "elevationGain": "number",
+   "elevationLoss": "number",
+   "averageSpeed": "number",
+   "maxSpeed": "number",
+   "startLatitude": "number",
+   "startLongitude": "number",
+   "hasImages": "boolean",
+   "ownerId": "number",
+   "ownerDisplayName": "string",
+   "ownerFullName": "string",
+   "ownerProfileImageUrlSmall": "string",
+   "ownerProfileImageUrlMedium": "string",
+   "ownerProfileImageUrlLarge": "string",
+   "calories": "number",
+   "bmrCalories": "number",
+   "averageHR": "number",
+   "maxHR": "number",
+   "averageRunningCadenceInStepsPerMinute": "number",
+   "maxRunningCadenceInStepsPerMinute": "number",
+   "steps": "number",
+   "privacy": {
+    "typeId": "number",
+    "typeKey": "string"
+   },
+   "hasVideo": "boolean",
+   "beginTimestamp": "number",
+   "sportTypeId": "number",
+   "avgPower": "number",
+   "maxPower": "number",
+   "aerobicTrainingEffect": "number",
+   "anaerobicTrainingEffect": "number",
+   "normPower": "number",
+   "avgVerticalOscillation": "number",
+   "avgGroundContactTime": "number",
+   "avgStrideLength": "number",
+   "avgVerticalRatio": "number",
+   "minElevation": "number",
+   "maxElevation": "number",
+   "avgElevation": "number",
+   "maxDoubleCadence": "number",
+   "isElevationCorrected": "boolean",
+   "isDecoDive": "boolean",
+   "summarizedDiveInfo": {
+    "summarizedDiveGases": [
+     "len 0"
+    ]
+   },
+   "maxVerticalSpeed": "number",
+   "manufacturer": "string",
+   "locationName": "string",
+   "lapCount": "number",
+   "endLatitude": "number",
+   "endLongitude": "number",
+   "waterEstimated": "number",
+   "trainingEffectLabel": "string",
+   "activityTrainingLoad": "number",
+   "minActivityLapDuration": "number",
+   "aerobicTrainingEffectMessage": "string",
+   "anaerobicTrainingEffectMessage": "string",
+   "splitSummaries": [
+    "len 4",
+    {
+     "noOfSplits": "number",
+     "totalAscent": "number",
+     "duration": "number",
+     "splitType": "string",
+     "maxElevationGain": "number",
+     "averageElevationGain": "number",
+     "maxDistance": "number",
+     "maxDistanceWithPrecision": "number",
+     "distance": "number",
+     "averageSpeed": "number",
+     "maxSpeed": "number",
+     "elevationLoss": "number",
+     "avgStepFrequency": "number"
+    }
+   ],
+   "isManualActivity": "boolean",
+   "moderateIntensityMinutes": "number",
+   "vigorousIntensityMinutes": "number",
+   "avgGradeAdjustedSpeed": "number",
+   "differenceBodyBattery": "number",
+   "fastestSplit_1000": "number",
+   "fastestSplit_1609": "number",
+   "hrTimeInZone_1": "number",
+   "hrTimeInZone_2": "number",
+   "hrTimeInZone_3": "number",
+   "hrTimeInZone_4": "number",
+   "hrTimeInZone_5": "number",
+   "powerTimeInZone_1": "number",
+   "powerTimeInZone_2": "number",
+   "powerTimeInZone_3": "number",
+   "powerTimeInZone_4": "number",
+   "powerTimeInZone_5": "number",
+   "endTimeGMT": "string",
+   "qualifyingDive": "boolean",
+   "activityUUID": "string",
+   "pr": "boolean",
+   "elevationCorrected": "boolean",
+   "autoCalcCalories": "boolean",
+   "decoDive": "boolean",
+   "favorite": "boolean",
+   "manualActivity": "boolean",
+   "parent": "boolean"
+  }
+ ],
+ "activityTypes": [
+  "running",
+  "strength_training"
+ ],
+ "readiness": 404,
+ "calendar": 404,
+ "schedule": 404,
+ "workouts": 404
+}
