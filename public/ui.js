@@ -1,5 +1,5 @@
 // Everything the screen does that is not sign-in or the database: footage, sky and weather, tabs, motion.
-import { collection, rollDrop, missionOf, premiere } from './rewards.js';
+import { collection, rollDrop, missionOf, premiere, DROP_CAP as DROP_LIMIT } from './rewards.js';
 import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress } from './render.js';
 import { scene, phaseOf } from './scene.js';
 
@@ -33,7 +33,7 @@ export function greeting(name, now, lastVisit) {
 export function mount(state, hooks) {
   state.ideaDay = store.get('ideaDay');
   // The page shell and the scripts must be the same version. If the shell is older, fetch it again once.
-  if (!$('bell') || !$('inbox') || !$('focus') || !$('quiz') || !$('focus-check') || !document.querySelector('nav [data-tab="progress"]') || !$('focus-pause')) { try { if (!sessionStorage.getItem('reshell5')) { sessionStorage.setItem('reshell5', '1'); location.reload(); } } catch { /* carry on */ } }
+  if (!$('bell') || !$('inbox') || !$('focus') || !$('quiz') || !$('focus-check') || !document.querySelector('nav [data-tab="progress"]') || !$('focus-pause') || !$('quiz-result')) { try { if (!sessionStorage.getItem('reshell6')) { sessionStorage.setItem('reshell6', '1'); location.reload(); } } catch { /* carry on */ } }
 
   let weather = store.get('wx');
   let clips = [];
@@ -314,41 +314,88 @@ export function mount(state, hooks) {
   function quizFor(id) {
     if (!$('quiz') || !id) return [];
     const seen = (state.controls || {}).quiz || {};
-    const fresh = (((state.data.quiz || {}).items) || []).filter((q) => !(seen[q.id] && Date.now() - seen[q.id].at < 7 * 86400e3));
+    const fresh = (((state.data.quiz || {}).items) || []).filter((q) => !q.lec && !(seen[q.id] && Date.now() - seen[q.id].at < 7 * 86400e3));
     const own = fresh.filter((q) => q.k === id);
     // No questions for this exact topic yet: warm up on other topics from the same course instead.
     const code = (String(id).match(/^rv-([a-z]+-\d{3})/) || [])[1];
     const same = code ? fresh.filter((q) => q.k !== id && q.course.toLowerCase().replace(' ', '-') === code) : [];
     return [...own, ...same].slice(0, 3);
   }
-  function startQuiz(qs, then) { quizRun = { qs, i: 0, res: {}, then }; $('quiz').hidden = false; document.body.classList.add('quiz'); scrollTo(0, 0); paintQuiz(); }
+  // A burst of sparks from a point: the reward for a right answer. Skipped under reduced motion.
+  function sparks(x, y, n = 14, spread = 90) {
+    const box = $('quiz-sparks'); if (!box || calm) return;
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement('i'), a = (Math.PI * 2 * i) / n + Math.random() * 0.5, d = spread * (0.55 + Math.random() * 0.75);
+      s.style.cssText = `left:${x}px;top:${y}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 20}px;--s:${0.6 + Math.random() * 0.9};--h:${Math.random() < 0.3 ? '#cfe3b8' : Math.random() < 0.5 ? '#ffd58a' : '#f0b45a'};animation-delay:${Math.random() * 60}ms`;
+      box.appendChild(s); setTimeout(() => s.remove(), 1100);
+    }
+  }
+  function startQuiz(qs, then, check = null) {
+    quizRun = { qs, i: 0, res: {}, then, check, streak: 0, marks: [] };
+    $('quiz-run').hidden = false; $('quiz-result').hidden = true; $('quiz-sparks').textContent = '';
+    $('quiz').hidden = false; document.body.classList.add('quiz'); scrollTo(0, 0); paintQuiz();
+  }
+  function paintPips() {
+    $('quiz-pips').innerHTML = quizRun.qs.map((_, n) => `<i class="${quizRun.marks[n] === true ? 'ok' : quizRun.marks[n] === false ? 'no' : n === quizRun.i ? 'now' : ''}"></i>`).join('');
+  }
   function paintQuiz() {
     const q = quizRun.qs[quizRun.i];
     quizRun.answered = false;
-    $('quiz-top').textContent = `Warm-up ${quizRun.i + 1} of ${quizRun.qs.length} · ${q.course}`;
-    $('quiz-q').textContent = q.q;
+    $('quiz-top').textContent = `${quizRun.check ? 'Lecture check' : 'Warm-up'} ${quizRun.i + 1} of ${quizRun.qs.length} · ${q.course}`;
+    $('quiz-combo').textContent = ''; $('quiz-combo').className = '';
+    const h = $('quiz-q'); h.textContent = q.q; h.classList.remove('in'); void h.offsetWidth; h.classList.add('in');
     const box = $('quiz-opts'); box.textContent = '';
-    q.o.forEach((text, n) => { const b = document.createElement('button'); b.className = 'opt'; b.dataset.opt = n; b.textContent = text; box.appendChild(b); });
+    q.o.forEach((text, n) => { const b = document.createElement('button'); b.className = 'opt'; b.dataset.opt = n; b.style.setProperty('--n', n); b.textContent = text; box.appendChild(b); });
     $('quiz-exp').textContent = ''; $('quiz-exp').className = '';
-    $('quiz-next').hidden = true; $('quiz-skip').hidden = false;
+    $('quiz-next').hidden = true; $('quiz-skip').hidden = false; $('quiz-skip').textContent = quizRun.check ? 'Not now' : 'Skip warm-up';
+    paintPips();
   }
   function answerQuiz(n) {
     if (!quizRun || quizRun.answered) return;
     const q = quizRun.qs[quizRun.i], ok = n === q.c;
     quizRun.answered = true;
-    quizRun.res[q.id] = { at: Date.now(), ok, k: q.k, q: q.q.slice(0, 90) };
-    $('quiz-opts').querySelectorAll('.opt').forEach((b, i) => { b.disabled = true; if (i === q.c) b.classList.add('right'); else if (i === n) b.classList.add('wrong'); });
-    $('quiz-exp').textContent = (ok ? 'Right. ' : 'Not that one. ') + q.e;
+    quizRun.marks[quizRun.i] = ok;
+    quizRun.streak = ok ? quizRun.streak + 1 : 0;
+    quizRun.res[q.id] = { at: Date.now(), ok, k: q.k, q: q.q.slice(0, 90), ...(q.lec ? { l: 1 } : {}) };
+    const opts = [...$('quiz-opts').querySelectorAll('.opt')];
+    opts.forEach((b, i) => { b.disabled = true; if (i === q.c) b.classList.add('right'); else if (i === n) b.classList.add('wrong'); });
+    if (ok) {
+      const r = opts[n].getBoundingClientRect(); opts[n].classList.add('pop');
+      sparks(r.left + r.width / 2, r.top + r.height / 2, 14 + 4 * Math.min(quizRun.streak, 3), 80 + 20 * Math.min(quizRun.streak, 3));
+      if (quizRun.streak >= 2) { const c = $('quiz-combo'); c.textContent = `${quizRun.streak} in a row`; c.className = 'go'; }
+    } else opts[n].classList.add('shake');
+    $('quiz-exp').textContent = (ok ? 'Right. ' : 'Not that one. ') + q.e + (!ok && q.lec && q.k ? ' Queued for a short review tomorrow.' : '');
     $('quiz-exp').className = ok ? 'ok' : 'no';
-    $('quiz-next').textContent = quizRun.i + 1 >= quizRun.qs.length ? 'Start the block' : 'Next';
+    const last = quizRun.i + 1 >= quizRun.qs.length;
+    $('quiz-next').textContent = last ? (quizRun.check ? 'See result' : 'Start the block') : 'Next';
     $('quiz-next').hidden = false; $('quiz-skip').hidden = true;
-    if (navigator.vibrate) navigator.vibrate(ok ? 12 : [30, 60, 30]);
+    paintPips();
+    if (navigator.vibrate) navigator.vibrate(ok ? (quizRun.streak >= 2 ? [10, 40, 18] : 12) : [30, 60, 30]);
+  }
+  // The end of a lecture check: the score ring draws, the number counts up, a clean run bursts and earns a drop.
+  function quizResult() {
+    const run = quizRun, total = run.qs.length, right = run.marks.filter((m) => m === true).length, clean = right === total;
+    const before = clips.length ? collection(state, clips, recordStreak(state, Date.now())).today : DROP_LIMIT;
+    if (Object.keys(run.res).length) hooks.saveQuiz(run.res, run.check); run.saved = true;
+    $('quiz-run').hidden = true; const box = $('quiz-result'); box.hidden = false; box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
+    box.classList.toggle('clean', clean);
+    const arc = $('quiz-arc'), len = 2 * Math.PI * 52; arc.style.strokeDasharray = len; arc.style.strokeDashoffset = len;
+    const score = $('quiz-score'); score.textContent = `0/${total}`;
+    requestAnimationFrame(() => requestAnimationFrame(() => { arc.style.strokeDashoffset = len * (1 - right / total); }));
+    for (let n = 1; n <= right; n++) setTimeout(() => { score.textContent = `${n}/${total}`; score.classList.remove('tick'); void score.offsetWidth; score.classList.add('tick'); if (navigator.vibrate) navigator.vibrate(8); }, calm ? 0 : 250 + (n * 700) / Math.max(1, right));
+    $('quiz-verdict').textContent = clean ? 'Clean. It stuck.' : right === 0 ? 'Now you know what to fix.' : right >= total - 1 ? 'Nearly all of it.' : 'Part of it stuck.';
+    const missed = run.qs.filter((q, n) => run.marks[n] === false), lines = [];
+    for (const t of [...new Set(missed.map((q) => q.topic || q.course))]) lines.push(`<li class="fix">Tomorrow: a short review of <b>${String(t).replace(/[<>&]/g, '')}</b></li>`);
+    if (clean && total >= 2) lines.push(before < DROP_LIMIT ? '<li class="won">Supply drop earned. Open it on Today.</li>' : '<li>Today\'s three drops are already earned.</li>');
+    lines.push('<li>Counts as a finished block for your streak.</li>');
+    $('quiz-lines').innerHTML = lines.join('');
+    if (clean) setTimeout(() => { const w = innerWidth, h = innerHeight; sparks(w / 2, h * 0.36, 36, 190); setTimeout(() => sparks(w * 0.25, h * 0.3, 18, 120), 180); setTimeout(() => sparks(w * 0.75, h * 0.3, 18, 120), 320); if (navigator.vibrate) navigator.vibrate([18, 50, 18, 50, 60]); }, calm ? 0 : 1000);
   }
   function endQuiz() {
     const run = quizRun; quizRun = null;
     document.body.classList.remove('quiz'); setTimeout(() => { if (!quizRun) $('quiz').hidden = true; }, 450);
-    if (run && Object.keys(run.res).length) hooks.saveQuiz(run.res);
-    if (run) run.then();
+    if (run && !run.saved && Object.keys(run.res).length) hooks.saveQuiz(run.res);
+    if (run && run.then) run.then();
   }
 
   // ---------- focus timer: full-screen footage, a countdown, and the minutes logged as evidence ----------
@@ -464,10 +511,18 @@ export function mount(state, hooks) {
     if (t.closest('#focus-stop')) return endFocus(false);
     const opt = t.closest('[data-opt]');
     if (opt) return answerQuiz(Number(opt.dataset.opt));
-    if (t.closest('#quiz-next')) { quizRun.i += 1; return quizRun.i >= quizRun.qs.length ? endQuiz() : paintQuiz(); }
+    if (t.closest('#quiz-next')) { quizRun.i += 1; return quizRun.i >= quizRun.qs.length ? (quizRun.check ? quizResult() : endQuiz()) : paintQuiz(); }
+    if (t.closest('#quiz-close')) return endQuiz();
     if (t.closest('#quiz-skip')) return endQuiz();
     const b = t.closest('button.act');
     if (!b) return;
+    if (b.dataset.act === 'check') {
+      const seen = (state.controls || {}).quiz || {};
+      const qs = (((state.data.quiz || {}).items) || []).filter((q) => q.lc === b.dataset.id && !seen[q.id]);
+      if (!qs.length) return banner('These questions are not on this device yet. Pull to refresh in a minute.');
+      document.body.classList.remove('inbox');
+      return startQuiz(qs, null, b.dataset.id);
+    }
     if (b.dataset.act === 'focus') document.body.classList.remove('inbox');
     if (b.dataset.act === 'focus') {
       const d = { id: b.dataset.id, title: b.dataset.title, course: b.dataset.course, planned: Number(b.dataset.min) || 25 };

@@ -49,11 +49,22 @@
       <div id="inbox-list"></div>
     </div>
     <div id="quiz" hidden>
-      <p id="quiz-top"></p>
-      <h2 id="quiz-q"></h2>
-      <div id="quiz-opts"></div>
-      <p id="quiz-exp"></p>
-      <div class="peek-actions"><button id="quiz-next" class="primary" hidden>Next</button><button id="quiz-skip" class="glass">Skip warm-up</button></div>
+      <div id="quiz-sparks" aria-hidden="true"></div>
+      <div id="quiz-run">
+        <div id="quiz-pips" aria-hidden="true"></div>
+        <p id="quiz-top"></p>
+        <p id="quiz-combo" aria-live="polite"></p>
+        <h2 id="quiz-q"></h2>
+        <div id="quiz-opts"></div>
+        <p id="quiz-exp"></p>
+        <div class="peek-actions"><button id="quiz-next" class="primary" hidden>Next</button><button id="quiz-skip" class="glass">Skip warm-up</button></div>
+      </div>
+      <div id="quiz-result" hidden>
+        <div class="qring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52"/><circle class="v" id="quiz-arc" cx="60" cy="60" r="52"/></svg><b id="quiz-score"></b></div>
+        <h2 id="quiz-verdict"></h2>
+        <ul id="quiz-lines"></ul>
+        <div class="peek-actions"><button id="quiz-close" class="primary">Done</button></div>
+      </div>
     </div>
     <div id="focus" hidden>
       <p id="focus-title"></p>

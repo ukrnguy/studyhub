@@ -228,7 +228,37 @@ async function syncTodoist(controls) {
     let h = 0; for (const ch of f[2]) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     quiz.push({ id: `${k}-q${h.toString(36)}`, k, course: t.course, q: f[2], o: f.slice(3, 7), c, e: f.slice(8).join(', ') });
   }
+  // Lecture checks: "DATE | COURSE | TOPIC | QUESTION | A | B | C | D | LETTER | EXPLANATION" per line, written by the Canvas
+  // scan from that day's slides. Kept for the lecture day and the two after it, then dropped so nothing piles up.
+  const lecTask = tasks.find((t) => t.content === 'StudyHub Lecture Check (do not complete)');
+  const dayOf = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
+  const todayK = dayOf(now.getTime()), oldest = dayOf(now.getTime() - 2 * 86400e3), checkMap = {};
+  for (const line of String((lecTask && lecTask.description) || '').split('\n').slice(1)) {
+    const f = line.split('|').map((x) => x.trim());
+    const c = 'ABCD'.indexOf(String(f[8] || '').toUpperCase());
+    if (f.length < 10 || c < 0 || !f[3] || !/^\d{4}-\d\d-\d\d$/.test(f[0]) || !/^[A-Z]+ \d+$/.test(f[1]) || /ENGG 100/.test(f[1])) continue;
+    if (f[0] < oldest || f[0] > todayK) continue;
+    const want = topicKey(f[1], f[2]);
+    let t = topics.find((x) => topicKey(x.course, x.topic) === want);
+    if (!t) { const sw = new Set(wordsOf(f[2])); t = topics.filter((x) => x.course === f[1]).find((x) => { const tw = wordsOf(x.topic); return tw.filter((w) => sw.has(w)).length / Math.max(1, Math.min(sw.size, tw.length)) >= 0.7; }); }
+    const lc = `lc-${f[1].replace(' ', '').toLowerCase()}-${f[0]}`;
+    let h = 0; for (const ch of f[3]) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const item = { id: `${lc}-q${h.toString(36)}`, k: t ? topicKey(t.course, t.topic) : null, lc, lec: f[0], course: f[1], topic: f[2].slice(0, 70), q: f[3], o: f.slice(4, 8), c, e: f.slice(9).join(', ') };
+    const ck = (checkMap[lc] ||= { id: lc, code: f[1], date: f[0], n: 0, ids: [] });
+    if (ck.n >= 4 || ck.ids.includes(item.id)) continue;
+    ck.n += 1; ck.ids.push(item.id); quiz.push(item);
+  }
+  const answered = controls.quiz || {}, doneAtNow = controls.doneAt || {};
+  const checks = Object.values(checkMap).map((ck) => ({ id: ck.id, code: ck.code, date: ck.date, n: ck.n, done: !!doneAtNow[ck.id] || ck.ids.every((id) => answered[id]) }));
+  // One alert when a lecture's questions first arrive.
+  const told = new Set(Array.isArray(prev.checksTold) ? prev.checksTold : []);
+  const fresh = checks.filter((ck) => !ck.done && ck.date === todayK && !told.has(ck.id));
+  if (fresh.length) {
+    alerts.push({ tag: 'check', title: fresh.length === 1 ? `Lecture check ready: ${fresh[0].code}` : `${fresh.length} lecture checks ready`, body: `${fresh.reduce((n, ck) => n + ck.n, 0)} questions on today's lecture${fresh.length === 1 ? '' : 's'}. About 10 minutes.`, detail: `Questions on today's ${fresh.map((ck) => ck.code).join(' and ')} lecture${fresh.length === 1 ? '' : 's'} are in the app, on today's plan.\n\nMultiple choice, the answer shows after each one, no retries. A miss puts that topic in a short review block tomorrow. Unanswered checks disappear after two days.` });
+    nextState.checksTold = [...told, ...fresh.map((ck) => ck.id)].slice(-60);
+  }
   await db.doc('hub/quiz').set({ updatedAt: stamp, items: quiz });
+  console.log(`checks: ${checks.length} lecture checks, ${checks.filter((ck) => ck.done).length} answered`);
   console.log(`quiz: ${quiz.length} questions`);
   // Timed work goes to a Todoist note so the Sunday check-in can copy it into the Topic Ledger.
   const timing = tasks.find((t) => /^StudyHub Timings/.test(t.content));
@@ -266,7 +296,7 @@ async function syncTodoist(controls) {
   }
   // A missed warm-up question flags its topic until the next review of it.
   for (const r of Object.values(controls.quiz || {})) {
-    if (r && r.ok === false && r.k && !(reviewedNow[r.k] > r.at) && !sessionErrors[r.k]) sessionErrors[r.k] = { err: `Missed a warm-up question: ${String(r.q || '').slice(0, 90)}`, at: r.at, soft: true };
+    if (r && r.ok === false && r.k && !(reviewedNow[r.k] > r.at) && !sessionErrors[r.k]) sessionErrors[r.k] = { err: `${r.l ? 'Missed after the lecture' : 'Missed a warm-up question'}: ${String(r.q || '').slice(0, 90)}`, at: r.at, soft: true, lec: !!r.l };
   }
   const addReviewed = Object.fromEntries(Object.entries(reviewedNow).filter(([k, v]) => (controls.reviewed || {})[k] !== v));
   if (Object.keys(addReviewed).length) await db.doc('controls/state').set({ reviewed: addReviewed }, { merge: true });
@@ -277,7 +307,8 @@ async function syncTodoist(controls) {
   for (const t of topics) if (t.error && dismissedNow(topicKey(t.course, t.topic), t.error)) t.error = '';
   for (const t of topics) { const e = sessionErrors[topicKey(t.course, t.topic)]; if (e && !(e.soft && t.error && !/^fixed/i.test(t.error))) t.error = e.err; }
   console.log(`sessions: ${sessions.length} logged, ${sessions.filter((x) => x.key).length} matched to a topic`);
-  return { tasks, runs, paused, topics, reviewed: Object.fromEntries(Object.entries(reviewedNow).filter(([k]) => !sessionErrors[k])) };
+  const lectureMiss = Object.fromEntries(Object.entries(sessionErrors).filter(([, e]) => e.lec).map(([k, e]) => [k, e.at]));
+  return { tasks, runs, paused, topics, checks, lectureMiss, reviewed: Object.fromEntries(Object.entries(reviewedNow).filter(([k]) => !sessionErrors[k])) };
 }
 
 // ---------- Agents ----------
@@ -299,7 +330,7 @@ async function writeAgents(runs, paused) {
 }
 
 // ---------- Calendar + week plan + suggestions ----------
-async function writeWeek(tasks, topics, reviewedNow) {
+async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = {}) {
   const r = await fetch(process.env.CALENDAR_ICS_URL);
   if (!r.ok) throw new Error(`Calendar HTTP ${r.status}`);
   const expander = new IcalExpander({ ics: await r.text(), maxIterations: 5000 });
@@ -345,10 +376,10 @@ async function writeWeek(tasks, topics, reviewedNow) {
     return items;
   };
   const sunday = (start) => new Date(Date.parse(start + 'T12:00:00Z') + 6 * 86400e3).toISOString().slice(0, 10);
-  let week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {} });
+  let week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss });
   if (!commit) { commit = { week: thisMon, end: sunday(thisMon), lockedAt: now.getTime(), items: lockFrom(week, week.days[0].key, sunday(thisMon)) }; }
   if (dow === 6 && local.getUTCHours() >= 20 && !nextCommit) nextCommit = { week: nextMon, end: sunday(nextMon), lockedAt: now.getTime(), items: lockFrom(week, nextMon, sunday(nextMon)) };
-  week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {} });
+  week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss });
   // Done: a committed to-do no longer open in Todoist, or a committed review reviewed after the lock.
   const open = new Set(tasks.map((t) => t.id)), rv = reviewedNow || controls.reviewed || {};
   // Reviews are counted, not matched by topic: the planner may swap which topic a review block covers.
@@ -498,7 +529,7 @@ if (MODE === 'full' || manualKey !== (prev.manualSeen || '{}')) {
 }
 const tdResult = await step('todoist', () => syncTodoist(controls));
 await step('agents', () => writeAgents(tdResult ? tdResult.runs : {}, tdResult ? tdResult.paused : []));
-await step('week', () => writeWeek(tdResult ? tdResult.tasks : [], tdResult ? tdResult.topics : [], tdResult ? tdResult.reviewed : null));
+await step('week', () => writeWeek(tdResult ? tdResult.tasks : [], tdResult ? tdResult.topics : [], tdResult ? tdResult.reviewed : null, tdResult ? tdResult.checks : [], tdResult ? tdResult.lectureMiss : {}));
 // Aurora: NOAA's planetary Kp forecast for tonight's dark hours in Edmonton. Kp 5 or more is worth looking up for.
 await step('aurora', async () => {
   const r = await fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json');

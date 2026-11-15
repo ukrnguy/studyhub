@@ -159,8 +159,9 @@ async function logFocus(entry, doneId) {
 async function saveDrop(list) {
   try { await setDoc(doc(db, 'controls', 'state'), { dropLog: arrayUnion(...list) }, { merge: true }); } catch (err) { banner('Could not save: ' + (err.code || 'error')); }
 }
-async function saveQuiz(res) {
-  try { await setDoc(doc(db, 'controls', 'state'), { quiz: res }, { merge: true }); } catch (err) { banner('Could not save: ' + (err.code || 'error')); }
+async function saveQuiz(res, checkId) {
+  // A finished lecture check also counts as a finished block (streak), without closing anything in Todoist.
+  try { await setDoc(doc(db, 'controls', 'state'), checkId ? { quiz: res, doneAt: { [checkId]: Date.now() } } : { quiz: res }, { merge: true }); } catch (err) { banner('Could not save: ' + (err.code || 'error')); }
 }
 
 // The running timer is mirrored to the database so the sync can send a "still working?" alert when the app is closed.

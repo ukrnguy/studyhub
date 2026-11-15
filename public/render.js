@@ -32,7 +32,7 @@ const dismissBtn = (id, err) => `<button class="act ghosty" data-act="dismiss" d
 
 // One row of a day: time, rail dot, title, and a Done button for work you can finish.
 const minsOf = (i) => (i.at && i.end ? Math.max(10, Math.round((i.end - i.at) / 60000)) : 30);
-const startBtn = (i, min, label = 'Start timer') => `<button class="act start" data-act="focus" data-id="${esc(i.id)}" data-min="${min || minsOf(i)}" data-title="${esc(i.title)}" data-course="${esc(courseOf(i.title) || '')}">${label}</button>`;
+const startBtn = (i, min, label = 'Start timer') => i.check || String(i.id || '').startsWith('lc-') ? `<button class="act start" data-act="check" data-id="${esc(i.id)}">Answer</button>` : `<button class="act start" data-act="focus" data-id="${esc(i.id)}" data-min="${min || minsOf(i)}" data-title="${esc(i.title)}" data-course="${esc(courseOf(i.title) || '')}">${label}</button>`;
 
 // Streak: a day counts when at least one planned block was finished, however long it took. A rest day (marked by him, or a
 // day the plan gave no blocks) keeps the streak. A day with blocks and nothing finished ends it.
@@ -98,7 +98,7 @@ function tlRow(i, done) {
 }
 
 function agentDone(state) {
-  const list = [...((state.controls && state.controls.doneTasks) || [])];
+  const list = [...((state.controls && state.controls.doneTasks) || []), ...Object.keys((state.controls && state.controls.doneAt) || {}).filter((k) => k.startsWith('lc-'))];
   list.reviewed = (state.controls && state.controls.reviewed) || {};
   list.dismissed = (state.controls && state.controls.dismissed) || {};
   list.timed = {};

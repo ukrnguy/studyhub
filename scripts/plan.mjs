@@ -33,11 +33,14 @@ export const RULES = [
   { id: 'padding', rule: 'Every time estimate is raised by 25%.', why: 'Students predicted 33.9 days for a thesis and took 55.5; only about 30% finished when they predicted.', evidence: 'Moderate', sourceTitle: 'Buehler, Griffin & Ross 1994, JPSP', sourceUrl: 'https://doi.org/10.1037/0022-3514.67.3.366' },
   { id: 'breaks', rule: 'Blocks are capped at 90 minutes with a 15-minute break after each (20 after a long one).', why: 'Meta-analysis of 22 samples: short breaks raise vigor (d = 0.36) and cut fatigue (d = 0.35); demanding work needs breaks longer than 10 minutes.', evidence: 'Moderate', sourceTitle: 'Albulescu et al. 2022, PLOS ONE', sourceUrl: 'https://doi.org/10.1371/journal.pone.0272460' },
   { id: 'exercise', rule: 'When you train during the day, the review block goes about 30 minutes after it when that slot is free.', why: 'A single exercise session gives a small boost to thinking afterwards (g = 0.10 across 79 studies).', evidence: 'Weak', sourceTitle: 'Chang et al. 2012, Brain Research', sourceUrl: 'https://doi.org/10.1016/j.brainres.2012.02.068' },
+  { id: 'lecture', rule: 'Each lecture gets a 10-minute check the same day: 3 multiple-choice questions on that lecture, a few hours after it, with the answer shown at once. A miss puts that topic in a review block the next day.', why: 'A test on the same day as the class raised exam scores by about 10%. Across 222 classroom studies, targeted questions beat "write down everything you remember", and feedback after each answer added to the gain.', evidence: 'Strong', sourceTitle: 'Yang et al. 2021, Psychological Bulletin; Lyle & Crawford 2011', sourceUrl: 'https://doi.org/10.1037/bul0000309' },
+  { id: 'ceiling', rule: 'Inside 3 weeks of a final the cap rises to 3 hours on class days and 4 hours on days with no classes (plus one 40-minute review). It never goes past that.', why: 'People at the top of demanding fields sustain about 4 hours a day of full-concentration practice, in sessions of about 90 minutes; more hours came with lower quality, not more learning.', evidence: 'Moderate', sourceTitle: 'Ericsson, Krampe & Tesch-Romer 1993, Psychological Review', sourceUrl: 'https://doi.org/10.1037/0033-295X.100.3.363' },
   { id: 'limits', rule: 'Planned work is capped at 2.5 hours on weekdays (plus one 40-minute review) and 4 hours on weekend days. Evenings are used only when something is due within 2 days, and nothing ends after 22:00.', why: 'Switching off from work in free time goes with less exhaustion, better sleep and better performance (86 studies, 38,124 people; correlational). Sleep across the weeks before a test tracks grades.', evidence: 'Moderate', sourceTitle: 'Wendsche & Lohmann-Haislah 2017, Frontiers in Psychology', sourceUrl: 'https://doi.org/10.3389/fpsyg.2016.02072' },
   { id: 'progress', rule: 'The Today tab counts what you finished in the last 7 days.', why: 'In about 12,000 daily diary entries from 238 people, progress on meaningful work was the most common feature of the best days. Workplace study, not students.', evidence: 'Weak', sourceTitle: 'Amabile & Kramer 2011, Harvard Business Review', sourceUrl: 'https://hbr.org/2011/05/the-power-of-small-wins' },
 ];
 export const NOT_USED = 'Not used: self-set, evenly spaced deadlines. The 2002 study behind that advice failed to replicate in 2026.';
-const PAD = 1.25, MAX_BLOCK = 90, CAP_WEEKDAY = 150, CAP_WEEKEND = 240;
+const PAD = 1.25, MAX_BLOCK = 90, CAP_WEEKDAY = 150, CAP_WEEKEND = 240, CAP_STRETCH_CLASS = 180, CAP_STRETCH_FREE = 240, STRETCH_DAYS = 21;
+const CLASS = /\b(LEC|LAB|SEM)\b/;
 const TRAINING = /(train|run\b|ride|bike|cycling|gym|swim|workout|practice)/i;
 
 const EXAM = /\b(exam|midterm|final)\b/i;
@@ -57,7 +60,7 @@ export function estimateMinutes(title) {
 
 export const topicKey = (code, topic) => 'rv-' + `${code}-${topic}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [], reviewed = {}, pace = {}, logged = {}, commit = null, opens = {} }) {
+export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [], reviewed = {}, pace = {}, logged = {}, commit = null, opens = {}, checks = [], lectureMiss = {} }) {
   // Plan to the end of term: every dated to-do up to the last final gets its time, not just the next 12 days.
   const lastExam = exams.map((e) => e.date).sort().pop();
   const HORIZON = Math.min(45, Math.max(12, lastExam ? Math.round((Date.parse(lastExam + 'T12:00:00Z') - now.getTime()) / 86400e3) + 2 : 12));
@@ -93,7 +96,11 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
 
   const allocate = (day, fromMin, toMin, dur, notBefore = 0, extraCap = 0) => {
     const weekendDay = day.dow === 'Sat' || day.dow === 'Sun';
-    if (day.planned + dur > (weekendDay ? CAP_WEEKEND : CAP_WEEKDAY) + extraCap) return null;
+    // The final stretch (3 weeks before any final still ahead of that day): 3 h on class days, 4 h on days with no classes.
+    const stretch = exams.some((e) => e.date >= day.key && (Date.parse(e.date) - Date.parse(day.key)) / 86400e3 <= STRETCH_DAYS);
+    const classDay = day.items.some((i) => i.kind === 'event' && CLASS.test(i.title));
+    const cap = stretch ? Math.max(classDay ? CAP_STRETCH_CLASS : CAP_STRETCH_FREE, weekendDay ? CAP_WEEKEND : CAP_WEEKDAY) : (weekendDay ? CAP_WEEKEND : CAP_WEEKDAY);
+    if (day.planned + dur > cap + extraCap) return null;
     let t = Math.max(zoned(day.key, fromMin).getTime(), now.getTime() + 30 * 60e3, notBefore);
     t = Math.ceil(t / (15 * 60e3)) * 15 * 60e3;
     const end = Math.min(zoned(day.key, toMin).getTime(), zoned(day.key, 22 * 60).getTime());
@@ -120,9 +127,23 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     const code = m[1].toUpperCase().replace(/ ?(\d)/, ' $1');
     const id = `lr-${code.replace(' ', '').toLowerCase()}-${d.key}`;
     if (d.items.some((i) => i.id === id)) continue;
+    // Questions on this lecture have arrived: a 10-minute check replaces the recap, at least two hours after class.
+    const ck = checks.find((c) => c.code === code && c.date === d.key);
+    if (ck) {
+      if (ck.done || d.items.some((i) => i.id === ck.id)) continue;
+      const cs = allocate(d, hmNum(it.end.getTime()), 21 * 60 + 30, 10, it.end.getTime() + 120 * 60e3, 30) || allocate(d, hmNum(it.end.getTime()), 22 * 60, 10, it.end.getTime(), 30);
+      if (cs) { ck.placed = true; d.items.push({ kind: 'block', recap: true, check: true, sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, title: `Check: ${code} lecture`, sub: `${ck.n} questions · about 10 min`, id: ck.id, end: cs[1].getTime() }); }
+      continue;
+    }
     const slot = allocate(d, hmNum(it.end.getTime()), 21 * 60 + 30, 15, it.end.getTime(), 30);
     if (!slot) continue;
     d.items.push({ kind: 'block', recap: true, sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Recap: ${code} lecture`, sub: 'From memory, then check the slides', id, end: slot[1].getTime() });
+  }
+  // Checks from the last two days still unanswered go on today; after that they are dropped, so nothing piles up.
+  for (const ck of checks) {
+    if (ck.done || ck.placed || ck.date > today) continue;
+    const cs = allocate(days[0], 8 * 60, 22 * 60, 10, 0, 30);
+    if (cs) days[0].items.push({ kind: 'block', recap: true, check: true, sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, title: `Check: ${ck.code} lecture`, sub: `${ck.n} questions · about 10 min${ck.date < today ? ' · from ' + dayLabel(zoned(ck.date, 720)) : ''}`, id: ck.id, end: cs[1].getTime() });
   }
   // The week's commitment: a committed to-do must be planned by the end of that week, whatever its due date.
   const commitIds = new Set(((commit && commit.items) || []).filter((x) => x.kind === 'task').map((x) => x.id));
@@ -204,6 +225,20 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     if (pool[0]) used.add(pool[0].topic);
     return pool[0] || null;
   };
+  // A missed lecture-check question: that topic gets a 25-minute review the day after the miss (today if that has passed).
+  for (const t of topics) {
+    const k = topicKey(t.course, t.topic), at = lectureMiss[k];
+    if (!at || !openError(t) || used.has(t.topic)) continue;
+    const from = Math.max(0, days.findIndex((d) => d.key > dayKey(new Date(at))));
+    for (const d of days.slice(from, from + 3)) {
+      if (d.items.some((i) => i.id === k)) break;
+      const slot = allocate(d, 13 * 60, 21 * 60 + 30, 25, 0, 40);
+      if (!slot) continue;
+      used.add(t.topic);
+      d.items.push({ kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${t.course} · ${t.topic}`, sub: `Logged error: ${t.error}`, id: k, end: slot[1].getTime() });
+      break;
+    }
+  }
   // Finals mode: inside three weeks of an exam, up to six review blocks a week, weekends included, every other one on the nearest exam.
   const finalsNear = exams.filter((e) => daysTo(e.date) >= 0 && daysTo(e.date) <= 21 && topics.some((t) => t.course === e.code)).sort((x, y) => x.date.localeCompare(y.date));
   const maxReviews = finalsNear.length ? 6 : 3;
