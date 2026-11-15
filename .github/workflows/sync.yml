@@ -36,3 +36,4 @@ jobs:
           CANVAS_TOKEN: ${{ secrets.CANVAS_TOKEN }}
           TODOIST_TOKEN: ${{ secrets.TODOIST_TOKEN }}
           CALENDAR_ICS_URL: ${{ secrets.CALENDAR_ICS_URL }}
+          GARMIN_API_KEY: ${{ secrets.GARMIN_API_KEY }}

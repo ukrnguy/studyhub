@@ -10,6 +10,7 @@ import { buildWeek, buildSuggestions, dayKey, localHour, topicKey } from './plan
 import IcalExpander from 'ical-expander';
 import cronParser from 'cron-parser';
 import { computeCourse, termGpa, submissionPatterns } from './grades.mjs';
+import { garminClient, pullHealth } from './garmin.mjs';
 
 const TZ = 'Etc/GMT+6';
 const MODE = process.env.SYNC_MODE || 'full';           // 'full' includes Canvas, 'light' skips it
@@ -381,10 +382,10 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
     return items;
   };
   const sunday = (start) => new Date(Date.parse(start + 'T12:00:00Z') + 6 * 86400e3).toISOString().slice(0, 10);
-  let week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, doneIds: Object.keys(controls.doneAt || {}) });
+  let week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, doneIds: Object.keys(controls.doneAt || {}), health });
   if (!commit) { commit = { week: thisMon, end: sunday(thisMon), lockedAt: now.getTime(), items: lockFrom(week, week.days[0].key, sunday(thisMon)) }; }
   if (dow === 6 && local.getUTCHours() >= 20 && !nextCommit) nextCommit = { week: nextMon, end: sunday(nextMon), lockedAt: now.getTime(), items: lockFrom(week, nextMon, sunday(nextMon)) };
-  week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, doneIds: Object.keys(controls.doneAt || {}) });
+  week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, doneIds: Object.keys(controls.doneAt || {}), health });
   // Done: a committed to-do no longer open in Todoist, or a committed review reviewed after the lock.
   const open = new Set(tasks.map((t) => t.id)), rv = reviewedNow || controls.reviewed || {};
   // Reviews are counted, not matched by topic: the planner may swap which topic a review block covers.
@@ -534,6 +535,22 @@ if (MODE === 'full' || manualKey !== (prev.manualSeen || '{}')) {
 }
 const tdResult = await step('todoist', () => syncTodoist(controls));
 await step('agents', () => writeAgents(tdResult ? tdResult.runs : {}, tdResult ? tdResult.paused : []));
+// Garmin (Personal API): at most once an hour. A failure never fails the sync; the last good pull is reused
+// for up to a day, and an expired or revoked key raises one alert a day.
+let health = prev.health && now.getTime() - (prev.health.at || 0) < 86400e3 ? prev.health : null, healthNote = '';
+if (process.env.GARMIN_API_KEY && (!prev.health || now.getTime() - (prev.health.at || 0) >= 55 * 60e3)) {
+  try {
+    health = { ...(await pullHealth(await garminClient(), dayKey(now))), at: now.getTime() };
+    nextState.health = health;
+    console.log(`garmin: ${health.nights.length} nights, ${Object.keys(health.bbPeak).length} days of Body Battery, ${health.activities.length} activities`);
+  } catch (err) {
+    healthNote = err.message; console.log(`garmin: ${err.message}`);
+    if ((err.status === 401 || err.status === 403) && prev.garminAlertDay !== dayKey(now)) {
+      alerts.push({ tag: 'garmin', title: 'Garmin key needs renewing', body: 'StudyHub could not sign in to Garmin, so sleep and workouts are not being used.', detail: `${err.message}\n\nThe Personal API key has probably expired or been deleted. Create a new one at connect.garmin.com/app/settings/personalApiToken and replace the GARMIN_API_KEY secret in the studyhub repo (Settings, Secrets and variables, Actions).` });
+      nextState.garminAlertDay = dayKey(now);
+    }
+  }
+}
 await step('week', () => writeWeek(tdResult ? tdResult.tasks : [], tdResult ? tdResult.topics : [], tdResult ? tdResult.reviewed : null, tdResult ? tdResult.checks : [], tdResult ? tdResult.lectureMiss : {}, tdResult ? tdResult.practiced : {}));
 // Aurora: NOAA's planetary Kp forecast for tonight's dark hours in Edmonton. Kp 5 or more is worth looking up for.
 await step('aurora', async () => {
@@ -568,6 +585,6 @@ await step('aurora', async () => {
 }
 await step('alerts', () => sendAlerts(tdResult ? tdResult.runs : {}));
 await internal.set(nextState);
-await db.doc('hub/status').set({ updatedAt: stamp, mode: MODE, errors, planCalendarId: nextState.planCalendarId || '', planNote });
+await db.doc('hub/status').set({ updatedAt: stamp, mode: MODE, errors, planCalendarId: nextState.planCalendarId || '', planNote, garmin: health ? { at: health.at, note: healthNote } : { at: 0, note: healthNote || (process.env.GARMIN_API_KEY ? '' : 'no key') } });
 console.log(`done: mode=${MODE}, errors=${errors.length}`);
 if (errors.length) process.exit(1);

@@ -689,3 +689,6 @@ body.film #intro::before { animation: none; }
 .pick.opt { margin-top: .5rem; opacity: .92; } .pick.opt .k { color: var(--muted); }
 .mc.help { border-color: #7fa6d6; color: #b4cff0; background: rgba(127, 166, 214, .16); } :root[data-theme="day"] .mc.help { color: #3d6799; }
 .tmap li.s-helped i { background: #7fa6d6; }
+
+/* Garmin health note under the day sentence */
+.under.hnote { font-size: .85rem; max-width: 36ch; opacity: .85; margin-top: .35rem; }

@@ -38,6 +38,8 @@ export const RULES = [
   { id: 'labs', rule: 'Study labs (MATH 100, ENGG 130) get up to 2 hours of prep, the lab assignment included, split over two of the three days before. Prelabs (PHYS 130, CHEM 103) get 30 minutes the day before. Extra homework is offered in "I have N minutes", never planned.', why: 'The same hours spread over two sessions are retained better than one session the night before.', evidence: 'Strong', sourceTitle: 'Cepeda et al. 2006, Psychological Bulletin', sourceUrl: 'https://doi.org/10.1037/0033-2909.132.3.354' },
   { id: 'day', rule: 'Lunch and dinner are kept free (35 minutes, 20 on a tight day), 15 minutes are kept for the walk before and after each class, and a block of 25 minutes or more only goes in a free stretch of at least 45 minutes.', why: 'Your own setup: Lister is a 10 to 15 minute walk from class, and short gaps between classes are not usable for real work.', evidence: 'Your data', sourceTitle: 'Your answers, Nov 14', sourceUrl: '' },
   { id: 'limits', rule: 'Planned work is capped at 2.5 hours on weekdays (plus one 40-minute review) and 4 hours on weekend days. Evenings are used only when something is due within 2 days, and nothing ends after 22:00.', why: 'Switching off from work in free time goes with less exhaustion, better sleep and better performance (86 studies, 38,124 people; correlational). Sleep across the weeks before a test tracks grades.', evidence: 'Moderate', sourceTitle: 'Wendsche & Lohmann-Haislah 2017, Frontiers in Psychology', sourceUrl: 'https://doi.org/10.3389/fpsyg.2016.02072' },
+  { id: 'sleep', rule: 'When your Garmin shows 3 of the last 5 nights under 6 hours of sleep, optional work today and tomorrow is cut by 25%. Work due within 2 days and lab prep are never cut.', why: 'Sleeping 6 hours or less for two weeks caused thinking deficits like up to 2 nights with no sleep at all, and people did not notice it in themselves. The 3-of-5 nights and 25% are judgment calls.', evidence: 'Strong', sourceTitle: 'Van Dongen et al. 2003, Sleep', sourceUrl: 'https://doi.org/10.1093/sleep/26.2.117' },
+  { id: 'recovery', rule: 'On a low-recovery morning (Body Battery peak under 40, or HRV status low), work not due within 2 days moves to a later day when there is room; reviews stay. Nothing is cut.', why: 'Body Battery and HRV status are Garmin\'s own estimates and are not shown to predict study performance, so they only reorder the plan, never shrink it.', evidence: 'Weak', sourceTitle: 'Garmin Body Battery and HRV status (Garmin\'s own estimates)', sourceUrl: '' },
   { id: 'progress', rule: 'The Today tab counts what you finished in the last 7 days.', why: 'In about 12,000 daily diary entries from 238 people, progress on meaningful work was the most common feature of the best days. Workplace study, not students.', evidence: 'Weak', sourceTitle: 'Amabile & Kramer 2011, Harvard Business Review', sourceUrl: 'https://hbr.org/2011/05/the-power-of-small-wins' },
 ];
 export const NOT_USED = 'Not used: self-set, evenly spaced deadlines. The 2002 study behind that advice failed to replicate in 2026.';
@@ -50,6 +52,19 @@ const LAB = /^(ENGG ?130|MATH ?100|PHYS ?130|CHEM ?103) LAB\b/i;
 // Meals: protected windows. Normal 35 minutes; 20 when the day is tight (he eats faster between labs).
 const MEALS = [{ n: 'Lunch', from: 11 * 60, to: 14 * 60 + 30, aim: 12 * 60 + 15 }, { n: 'Dinner', from: 17 * 60, to: 19 * 60 + 45, aim: 18 * 60 }];
 const TRAINING = /(train|run\b|ride|bike|cycling|gym|swim|workout|practice)/i;
+// Health (Garmin Personal API): sleep-debt trim and low-recovery reordering.
+const SHORT_NIGHT = 360, SHORT_NIGHTS = 3, NIGHT_WINDOW = 5, TRIM = 0.75, LOW_BB = 40;
+const GARMIN_LABEL = { running: 'Run', trail_running: 'Trail run', treadmill_running: 'Treadmill run', cycling: 'Ride', road_biking: 'Ride', mountain_biking: 'MTB ride', gravel_cycling: 'Gravel ride', indoor_cycling: 'Indoor ride', virtual_ride: 'Indoor ride', strength_training: 'Strength', lap_swimming: 'Swim', walking: 'Walk', hiking: 'Hike' };
+
+// health = { nights: [{ date, min }], bbPeak: { [date]: n }, hrv: { [date]: status }, activities: [{ start, end, type }] }
+export function healthFlags(health, todayKey) {
+  if (!health) return { debt: false, low: false, short: 0, measured: 0 };
+  const recent = (health.nights || []).filter((n) => n.date <= todayKey).sort((a, b) => b.date.localeCompare(a.date)).slice(0, NIGHT_WINDOW);
+  const short = recent.filter((n) => n.min > 0 && n.min < SHORT_NIGHT).length;
+  const bb = (health.bbPeak || {})[todayKey], hrv = String((health.hrv || {})[todayKey] || '');
+  const lowBB = typeof bb === 'number' && bb > 0 && bb < LOW_BB, lowHrv = /^(LOW|POOR)$/i.test(hrv);
+  return { debt: short >= SHORT_NIGHTS, low: lowBB || lowHrv, short, measured: recent.length, bb, hrv, lowBB, lowHrv };
+}
 
 const EXAM = /\b(exam|midterm|final)\b/i;
 const NOT_WORK = /\b(survey|pick up|return|register|sign up|see |attend|pickup)\b/i;
@@ -68,7 +83,7 @@ export function estimateMinutes(title) {
 
 export const topicKey = (code, topic) => 'rv-' + `${code}-${topic}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [], reviewed = {}, pace = {}, logged = {}, commit = null, opens = {}, checks = [], lectureMiss = {}, practiced = {}, doneIds = [] }) {
+export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [], reviewed = {}, pace = {}, logged = {}, commit = null, opens = {}, checks = [], lectureMiss = {}, practiced = {}, doneIds = [], health = null }) {
   const doneSet = new Set(doneIds);
   // Plan to the end of term: every dated to-do up to the last final gets its time, not just the next 12 days.
   const lastExam = exams.map((e) => e.date).sort().pop();
@@ -92,6 +107,23 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     if (!it.allDay && CLASS.test(it.title)) day.classes.push([it.start.getTime(), it.end.getTime()]);
     if (!it.allDay && TRAINING.test(it.title)) day.trainingEnd = Math.max(day.trainingEnd, it.end.getTime());
   }
+  // Workouts recorded on the Garmin: shown on their day, they count as training for the review-after-exercise rule.
+  // A planned calendar workout that overlaps one is marked done instead of drawn twice.
+  for (const a of (health && health.activities) || []) {
+    const day = byKey[dayKey(new Date(a.start))];
+    if (!day || !(a.end > a.start)) continue;
+    const label = GARMIN_LABEL[a.type] || 'Workout', mins = Math.round((a.end - a.start) / 60000);
+    const twin = day.items.find((i) => i.kind === 'event' && TRAINING.test(i.title) && !i.garmin && i.sort < a.end + 90 * 60e3 && i.sort > a.start - 3 * 3600e3);
+    if (twin) { twin.done = true; twin.sub = `Done on Garmin · ${label}, ${mins} min`; }
+    else day.items.push({ kind: 'event', garmin: true, done: true, sort: a.start, time: `${hm(new Date(a.start))}–${hm(new Date(a.end))}`, title: `${label} · ${mins} min`, sub: 'Recorded on Garmin', where: '' });
+    if (a.end > now.getTime() - 86400e3) day.busy.push([a.start, a.end + 30 * 60e3]);
+    if (label !== 'Walk') day.trainingEnd = Math.max(day.trainingEnd, a.end);
+  }
+  // Sleep debt trims the next two days' optional work; a low-recovery morning reorders today.
+  const flags = healthFlags(health, days[0].key);
+  if (flags.debt) for (const d of days.slice(0, 2)) d.trim = TRIM;
+  if (flags.debt) days[0].health = `Short sleep on ${flags.short} of the last ${flags.measured} nights: optional work today and tomorrow is cut by 25%. Deadlines and lab prep stay.`;
+  if (flags.low) days[0].health = [days[0].health, `${flags.lowBB ? `Body Battery peaked at ${flags.bb} this morning` : 'HRV status is low this morning'}: work not due within 2 days moves later, reviews stay.`].filter(Boolean).join(' ');
 
   const todayKey = days[0].key;
   const daysTo = (date) => Math.round((zoned(date, 720) - zoned(todayKey, 720)) / 86400e3);
@@ -106,13 +138,13 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
       day.items.push({ kind: 'exam', sort: start.getTime(), time: `${hm(start)}–${hm(end)}`, title: `${e.code} final exam`, where: e.place });
   }
 
-  const allocate = (day, fromMin, toMin, dur, notBefore = 0, extraCap = 0) => {
+  const allocate = (day, fromMin, toMin, dur, notBefore = 0, extraCap = 0, firm = false) => {
     const weekendDay = day.dow === 'Sat' || day.dow === 'Sun';
     // The final stretch (3 weeks before any final still ahead of that day): 3 h on class days, 4 h on days with no classes.
     const stretch = exams.some((e) => e.date >= day.key && (Date.parse(e.date) - Date.parse(day.key)) / 86400e3 <= STRETCH_DAYS);
     const classDay = day.items.some((i) => i.kind === 'event' && CLASS.test(i.title));
     const cap = stretch ? Math.max(classDay ? CAP_STRETCH_CLASS : CAP_STRETCH_FREE, weekendDay ? CAP_WEEKEND : CAP_WEEKDAY) : (weekendDay ? CAP_WEEKEND : CAP_WEEKDAY);
-    if (day.planned + dur > cap + extraCap) return null;
+    if (day.planned + dur > Math.round(cap * (firm ? 1 : (day.trim || 1))) + extraCap) return null;
     let t = Math.max(zoned(day.key, fromMin).getTime(), now.getTime() + 30 * 60e3, notBefore);
     t = Math.ceil(t / (15 * 60e3)) * 15 * 60e3;
     const end = Math.min(zoned(day.key, toMin).getTime(), zoned(day.key, 22 * 60).getTime());
@@ -178,7 +210,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
       if (doneSet.has(id)) continue;
       let slot = null;
       for (const d of pool.filter((x) => !mine.some((y) => y.day === x))) {
-        slot = allocate(d, 13 * 60, 21 * 60, dur) || allocate(d, 9 * 60, 22 * 60, dur, 0, 60);
+        slot = allocate(d, 13 * 60, 21 * 60, dur, 0, 0, true) || allocate(d, 9 * 60, 22 * 60, dur, 0, 60, true);
         if (slot) { mine.push({ day: d, slot, id }); break; }
       }
     }
@@ -232,9 +264,12 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     // Work that is not open yet (a lab version released later): nothing before its opening day. The date comes from
     // the app's "Not open yet" button or an "Opens: YYYY-MM-DD" line the Canvas scan writes into the task.
     const opensOn = opens[t.id] || (String(t.description || '').match(/Opens:\s*(\d{4}-\d{2}-\d{2})/) || [])[1] || '';
-    const candidates = days.slice(0, lastIdx + 1).filter((d) => !opensOn || d.key >= opensOn);
+    const urgent = dueIdx <= 2;
+    // Low recovery: today goes last among the days this to-do may use, unless it is due within 2 days.
+    const later = (list) => (flags.low && !urgent && list.length > 1 && list[0] === days[0] ? [...list.slice(1), list[0]] : list);
+    const candidates = later(days.slice(0, lastIdx + 1).filter((d) => !opensOn || d.key >= opensOn));
     const dueDow = days[dueIdx].dow;
-    const weekend = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(dueDow) ? candidates.filter((d) => d.dow === 'Sat' || d.dow === 'Sun') : [];
+    const weekend = later(['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(dueDow) ? candidates.filter((d) => d.dow === 'Sat' || d.dow === 'Sun').sort((a, b) => a.key.localeCompare(b.key)) : []);
     // Padded estimate, split into parts of at most 90 minutes.
     // The padding per course is learned from his own timer: measured minutes against planned minutes.
     const code = (String(t.title).match(/\b(ENGG|PHYS|CHEM|MATH|ENCMP|EN PH|ENGL) ?\d{3}\b/) || [])[0];
@@ -244,20 +279,19 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     const total = Math.max(15, Math.ceil(left / 15) * 15);
     const parts = Math.ceil(total / MAX_BLOCK);
     const dur = Math.ceil(total / parts / 15) * 15;
-    const urgent = dueIdx <= 2;
     let placed = 0;
     const mine = [];
     for (let part = 1; part <= parts; part++) {
       let slot = null;
       let rule = '';
-      for (const d of weekend) { slot = allocate(d, 10 * 60, 18 * 60, dur); if (slot) { slot.day = d; rule = 'weekend, ahead of the week'; break; } }
+      for (const d of weekend) { slot = allocate(d, 10 * 60, 18 * 60, dur, 0, 0, urgent); if (slot) { slot.day = d; rule = 'weekend, ahead of the week'; break; } }
       if (!slot) for (const d of candidates) {
-        slot = allocate(d, 13 * 60, 18 * 60, dur) || (urgent ? allocate(d, 18 * 60 + 30, 22 * 60, dur) : null);
+        slot = allocate(d, 13 * 60, 18 * 60, dur, 0, 0, urgent) || (urgent ? allocate(d, 18 * 60 + 30, 22 * 60, dur, 0, 0, true) : null);
         if (slot) { slot.day = d; rule = d.key === t.due ? 'due today' : 'at least a day before it is due'; break; }
       }
       // A deadline beats the daily cap: last resort is any free slot before the due day, evenings included.
       if (!slot) for (const d of [...candidates].reverse()) {
-        slot = allocate(d, 10 * 60, 22 * 60, dur, 0, 600);
+        slot = allocate(d, 10 * 60, 22 * 60, dur, 0, 600, true);
         if (slot) { slot.day = d; rule = 'over your daily cap, no other room'; break; }
       }
       if (!slot) break;
@@ -350,7 +384,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     .sort((a, b) => a.due.localeCompare(b.due));
 
   return {
-    days: days.map((d) => ({ key: d.key, label: d.label, weekend: d.dow === 'Sat' || d.dow === 'Sun', freeAfter: d.lastEnd ? hm(new Date(d.lastEnd)) : '', plannedMin: d.planned, items: d.items.sort((a, b) => a.sort - b.sort).map(({ sort, ...rest }) => ({ ...rest, at: sort })) })),
+    days: days.map((d) => ({ key: d.key, label: d.label, weekend: d.dow === 'Sat' || d.dow === 'Sun', freeAfter: d.lastEnd ? hm(new Date(d.lastEnd)) : '', plannedMin: d.planned, health: d.health || '', trimmed: !!d.trim, items: d.items.sort((a, b) => a.sort - b.sort).map(({ sort, ...rest }) => ({ ...rest, at: sort })) })),
     overdue, unplaced, extras,
     // Every open to-do with its estimate and logged minutes, for the All to-dos list.
     todos: tasks.filter((t) => !EXAM.test(t.content) && !NOT_WORK.test(t.content)).map((t) => {

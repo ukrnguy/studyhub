@@ -413,12 +413,13 @@ export function heroOf(tab, state) {
     const head = exam.left === 0 ? `${exam.code} final today${at}.` : exam.left === 1 ? `${exam.code} final tomorrow${at}.` : `${exam.left} days to the ${exam.code} final.`;
     const after = ahead.length - 1;
     const tm2 = todayMin(state, now);
-    return `${hello}<p class="studied"><b>${tm2 ? esc(hm(tm2)) : '0 min'}</b> studied today</p><h1 class="lede exam" style="--c:${COLORS[exam.code] || '#f0b45a'}">${esc(head)}</h1><p class="under">${esc(lede)}${after ? ` ${after} more final${after === 1 ? '' : 's'} after it.` : ''}</p>${card}`;
+    return `${hello}<p class="studied"><b>${tm2 ? esc(hm(tm2)) : '0 min'}</b> studied today</p><h1 class="lede exam" style="--c:${COLORS[exam.code] || '#f0b45a'}">${esc(head)}</h1><p class="under">${esc(lede)}${after ? ` ${after} more final${after === 1 ? '' : 's'} after it.` : ''}</p>${today.health ? `<p class="under hnote">${esc(today.health)}</p>` : ''}${card}`;
   }
   const tm = todayMin(state, now);
   const cm = commitOf(state);
+  const hnote = today.health ? `<p class="under hnote">${esc(today.health)}</p>` : '';
   const studied = `<p class="studied"><b>${tm ? esc(hm(tm)) : '0 min'}</b> studied today${cm && cm.total ? `<span class="wk"><b>${cm.n}</b> of ${cm.total} this week</span>` : ''}</p>`;
-  return `${hello}<h1 class="lede">${esc(lede)}</h1>${studied}${card}`;
+  return `${hello}<h1 class="lede">${esc(lede)}</h1>${studied}${hnote}${card}`;
 }
 
 const views = {
