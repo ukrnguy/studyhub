@@ -702,3 +702,6 @@ body.film #intro::before { animation: none; }
 .hs.warn b { color: var(--warn); }
 .htip { margin-top: .8rem; padding-left: .8rem; border-left: 2px solid var(--lamp); }
 .htip h2 { margin: 0 0 .3rem; font-size: 1.05rem; }
+.hyou { margin-top: .6rem; } .hyou summary { font-size: .85rem; } .hyou ul { margin: .4rem 0; padding-left: 1.1rem; font-size: .85rem; } .hyou li { margin: .25rem 0; }
+.hheads { font-size: .8rem; margin-top: .5rem; }
+.tl.warn .sub { color: var(--warn); }

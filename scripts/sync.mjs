@@ -6,7 +6,8 @@ import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 import { JWT } from 'google-auth-library';
-import { buildWeek, buildSuggestions, buildHealthCard, dayKey, localHour, topicKey } from './plan.mjs';
+import { buildWeek, buildSuggestions, buildHealthCard, bedtimePlan, dayKey, localHour, topicKey } from './plan.mjs';
+import { personalInsights } from './insights.mjs';
 import IcalExpander from 'ical-expander';
 import cronParser from 'cron-parser';
 import { computeCourse, termGpa, submissionPatterns } from './grades.mjs';
@@ -415,7 +416,26 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
   nextState.plannedMin = plannedMin;
   await db.doc('hub/week').set({ updatedAt: stamp, ...week, pace, plannedByDay: planned, plannedMinByDay: plannedMin });
   // At-a-glance health for Today (owner-only like every hub doc).
-  if (health) await db.doc('hub/health').set({ updatedAt: stamp, at: health.at, ...buildHealthCard(health, week.days[0].key, week.days[0].items) });
+  const insight = personalInsights(nextState.healthLog || {}, controls.focusLog || [], controls.quiz || {});
+  if (health) await db.doc('hub/health').set({ updatedAt: stamp, at: health.at, ...buildHealthCard(health, week.days[0].key, week.days[0].items, { exams, warnings: week.trainingWarnings || [], insight }) });
+  console.log(`insights: ${insight.ready ? insight.lines.length + ' lines' : 'collecting'}; training warnings: ${(week.trainingWarnings || []).length}`);
+  // Heads-up once per workout that lands badly before a final (within the next 3 days).
+  const seen = { ...(prev.warnSeen || {}) };
+  for (const w of (week.trainingWarnings || []).filter((x) => x.day <= week.days[Math.min(3, week.days.length - 1)].key && !seen[x.key])) {
+    alerts.push({ tag: 'train-warn', title: `Heads-up: ${w.title}`, body: w.text, detail: `${w.label}, ${w.time}: ${w.title}\n\n${w.text}\n\nThis is a suggestion only. The planner does not move or block workouts you put in your calendar.` });
+    seen[w.key] = now.getTime();
+  }
+  for (const k of Object.keys(seen)) if (now.getTime() - seen[k] > 21 * 86400e3) delete seen[k];
+  nextState.warnSeen = seen;
+  // Bedtime push, once an evening between 21:00 and 22:00: after 3 of 5 short nights, or before a final.
+  if (localHour(now) === 21 && prev.bedDay !== dayKey(now)) {
+    const bt = bedtimePlan(health, week.days[0].key, exams);
+    if (bt) {
+      alerts.push({ tag: 'bedtime', title: `In bed by ${bt.by} tonight`, body: bt.fin ? `${bt.fin.code} final tomorrow at ${bt.fin.start}. Up by ${bt.wake}, so ${bt.by} gives 8 h.` : `${bt.short} of your last ${bt.measured} nights were under 6 h. ${bt.by} gives 8 h before your usual ${bt.wake} wake-up.`,
+        detail: `Why: ${bt.fin ? `the ${bt.fin.code} final starts at ${bt.fin.start}; waking by ${bt.wake} leaves 90 minutes to eat and walk over.` : `short nights add up, and in a lab study people did not notice how much their thinking had slowed (Van Dongen et al. 2003).`}\nNothing is planned after 22:00, so the evening is already clear.` });
+      nextState.bedDay = dayKey(now);
+    }
+  }
   const items = buildSuggestions({ grades, patterns, week, sources: suggestionSources });
   await db.doc('hub/suggestions').set({ updatedAt: stamp, items });
 
@@ -542,8 +562,18 @@ await step('agents', () => writeAgents(tdResult ? tdResult.runs : {}, tdResult ?
 let health = prev.health && now.getTime() - (prev.health.at || 0) < 86400e3 ? prev.health : null, healthNote = '';
 if (process.env.GARMIN_API_KEY && (!prev.health || now.getTime() - (prev.health.at || 0) >= 55 * 60e3)) {
   try {
-    health = { ...(await pullHealth(await garminClient(), dayKey(now))), at: now.getTime() };
-    nextState.health = health;
+    // First pull backfills 4 weeks of sleep for the "your data" comparisons; later pulls read the last week.
+    const g = await garminClient();
+    let raw;
+    try { raw = await pullHealth(g, dayKey(now), prev.healthLog ? 6 : 27); } catch (err) { if (prev.healthLog) throw err; raw = await pullHealth(g, dayKey(now), 6); }
+    health = { ...raw, at: now.getTime() };
+    nextState.health = { ...health, nights: health.nights.slice(-10) };
+    const hlog = { ...(prev.healthLog || {}) };
+    for (const n of health.nights) hlog[n.date] = { ...(hlog[n.date] || {}), min: n.min };
+    for (const [d, v] of Object.entries(health.bbPeak)) hlog[d] = { ...(hlog[d] || {}), bb: v };
+    for (const [d, v] of Object.entries(health.hrv)) hlog[d] = { ...(hlog[d] || {}), hrv: v };
+    for (const k of Object.keys(hlog).sort().slice(0, -120)) delete hlog[k];
+    nextState.healthLog = hlog;
     console.log(`garmin: ${health.nights.length} nights, ${Object.keys(health.bbPeak).length} days of Body Battery, ${health.activities.length} activities`);
   } catch (err) {
     healthNote = err.message; console.log(`garmin: ${err.message}`);

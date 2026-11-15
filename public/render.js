@@ -94,7 +94,7 @@ function tlRow(i, done) {
   const errText = /^Logged error: /.test(i.sub || '') ? i.sub.replace(/^Logged error: /, '') : '';
   const gone = errText && i.id && done.dismissed[i.id] && sameErr(done.dismissed[i.id].err, errText);
   if (gone) i = { ...i, sub: 'Closed notes, 40 min' };
-  return `<li class="tl k-${esc(i.kind)}${over ? ' over' : ''}" style="--c:${c}">
+  return `<li class="tl k-${esc(i.kind)}${over ? ' over' : ''}${i.warn ? ' warn' : ''}" style="--c:${c}">
     <span class="t">${esc(String(i.time || '').replace('due ', '').split(/[–-]/)[0])}</span><span class="rail"><i></i></span>
     <span class="b"><b>${esc(i.title)}</b>${(() => { const t = done.timed && (done.timed['t:' + String(i.title || '').slice(0, 60)]); return t ? `<span class="timed${over ? ' fin' : ''}">${over ? 'Done in' : 'Logged'} ${esc(hm(t))}</span>` : ''; })()}${i.kind === 'task' ? '<span class="sub">Due</span>' : i.sub || i.where ? `<span class="sub">${esc(i.sub || i.where)}</span>` : ''}${(i.kind === 'block' || i.kind === 'review') && i.id && !over ? startBtn(i) : ''}${i.kind === 'block' && i.id && !i.recap && !String(i.id).startsWith('rv-') && !over ? `<button class="act ghost" data-opens="${esc(i.id)}">Not open yet</button>` : ''}${i.kind === 'review' && !over ? claudeLink(i) : ''}${errText && !gone && !over ? dismissBtn(i.id, errText) : ''}</span>
     ${(i.kind === 'task' || i.kind === 'block' || i.kind === 'review') && i.id && !over ? btn('done', i.id, 'Done') : ''}</li>`;
@@ -440,8 +440,10 @@ function healthCard(h, now) {
   ].join('');
   return `<section class="sec hcard"><div class="head"><h3>Body</h3><span>Garmin${ago >= 3 ? ` · ${ago} h ago` : ''}</span></div>
     <div class="hstats">${cells}</div>
+    ${h.insight ? `<details class="mini hyou"><summary><b>Your data</b> · ${esc(h.insight.headline)}</summary>${h.insight.ready ? `<ul>${h.insight.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul><p class="muted">Your own numbers, compared day by day. It shows what goes together, not what causes what.</p>` : '<p class="muted">Every timed block and quiz answer is matched with that morning\'s sleep and Body Battery. Results show here once both sides have enough days.</p>'}</details>` : ''}
     ${t ? `<div class="htip"><h2>${esc(t.action)}</h2><p class="muted">${esc(t.data)}</p>
-      <details class="mini"><summary>${esc(t.evidence)} evidence · source</summary><p class="muted">${esc(t.evidenceNote || '')}</p><a href="${esc(t.sourceUrl)}" target="_blank" rel="noopener">${esc(t.sourceTitle)}</a></details></div>` : ''}</section>`;
+      <details class="mini"><summary>${esc(t.evidence)} evidence · source</summary><p class="muted">${esc(t.evidenceNote || '')}</p><a href="${esc(t.sourceUrl)}" target="_blank" rel="noopener">${esc(t.sourceTitle)}</a></details></div>` : ''}
+    ${(h.heads || []).length ? `<p class="muted hheads">Also before finals: ${esc(h.heads.join('; '))}</p>` : ''}</section>`;
 }
 
 const views = {
