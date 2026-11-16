@@ -730,3 +730,6 @@ body.film #intro::before { animation: none; }
 #idea-b { font-size: 1.05rem; line-height: 1.6; margin: 0 0 1.4rem; white-space: pre-wrap; max-width: 38ch; padding-left: .9rem; border-left: 3px solid rgba(240, 180, 90, .6); }
 #res-slides { display: inline-flex; margin: 0 auto 1rem; }
 @media (prefers-reduced-motion: reduce) { #quiz-idea.in { animation: none; } }
+
+.gall li.any { padding: 0; } .gall li.any button { font: inherit; color: var(--text); background: color-mix(in srgb, var(--c) 18%, transparent); border: 0; border-radius: 99px; padding: .25rem .65rem; font-weight: 600; }
+.gall li.any.on { box-shadow: 0 0 0 2px var(--lamp); }

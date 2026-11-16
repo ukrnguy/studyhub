@@ -166,7 +166,8 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     const classDay = day.items.some((i) => i.kind === 'event' && CLASS.test(i.title));
     const cap = stretch ? Math.max(classDay ? CAP_STRETCH_CLASS : CAP_STRETCH_FREE, weekendDay ? CAP_WEEKEND : CAP_WEEKDAY) : (weekendDay ? CAP_WEEKEND : CAP_WEEKDAY);
     if (day.planned + dur > Math.round(cap * (firm ? 1 : (day.trim || 1))) + extraCap) return null;
-    let t = Math.max(zoned(day.key, fromMin).getTime(), now.getTime() + 30 * 60e3, notBefore);
+    // Short items (a lecture check) can start right away; longer blocks get 30 minutes' notice.
+    let t = Math.max(zoned(day.key, fromMin).getTime(), now.getTime() + (dur <= 20 ? 5 : 30) * 60e3, notBefore);
     t = Math.ceil(t / (15 * 60e3)) * 15 * 60e3;
     const end = Math.min(zoned(day.key, toMin).getTime(), zoned(day.key, 22 * 60).getTime());
     const busy = [...day.busy].sort((a, b) => a[0] - b[0]);
@@ -265,7 +266,10 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
   for (const ck of checks) {
     if (ck.done || ck.placed || ck.date > today) continue;
     const cs = allocate(days[0], 8 * 60, 22 * 60, ckMin(ck), 0, 600);
-    if (cs) days[0].items.push({ kind: 'block', recap: true, check: true, sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, title: `Check: ${ck.code} lecture`, sub: `${ckSub(ck)}${ck.date < today ? ' · from ' + dayLabel(zoned(ck.date, 720)) : ''}`, id: ck.id, end: cs[1].getTime() });
+    const sub = `${ckSub(ck)}${ck.date < today ? ' · from ' + dayLabel(zoned(ck.date, 720)) : ''}`;
+    if (cs) days[0].items.push({ kind: 'block', recap: true, check: true, sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, title: `Check: ${ck.code} lecture`, sub, id: ck.id, end: cs[1].getTime() });
+    // No free slot left today: it still shows, as an any-time item, so it can be done whenever there is a gap.
+    else days[0].items.push({ kind: 'block', recap: true, check: true, sort: zoned(today, 23 * 60 + 59).getTime(), time: 'any time', title: `Check: ${ck.code} lecture`, sub, id: ck.id });
   }
   // The week's commitment: a committed to-do must be planned by the end of that week, whatever its due date.
   const commitIds = new Set(((commit && commit.items) || []).filter((x) => x.kind === 'task').map((x) => x.id));

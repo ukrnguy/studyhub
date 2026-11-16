@@ -137,9 +137,9 @@ function dayGrid(day, state, done, isToday) {
   };
   const pins = rows.filter((r) => r.pin).map((r) => `<button class="gp${r.n === pick ? ' on' : ''}" data-grid="${esc(day.key)}:${r.n}" style="top:${y(r.s)}px;--c:${COLORS[courseOf(r.i.title)] || 'var(--lamp)'}"><span>Due ${esc(String(r.i.time).replace('due ', ''))} · ${esc(r.i.title)}</span></button>`).join('');
   const nowLine = nowMin != null && nowMin > h0 && nowMin < h1 ? `<i class="gnow" style="top:${y(nowMin)}px"></i>` : '';
-  const allDay = (day.items || []).filter((i) => i.time === 'all day' || (i.kind === 'task' && i.time === 'due'));
+  const allDay = (day.items || []).map((i, n) => ({ i, n })).filter(({ i }) => i.time === 'all day' || i.time === 'any time' || (i.kind === 'task' && i.time === 'due'));
   const sel = pick >= 0 ? (day.items || [])[pick] : null;
-  return `${allDay.length ? `<ul class="gall">${allDay.map((i) => `<li style="--c:${COLORS[courseOf(i.title)] || 'var(--muted)'}">${i.kind === 'task' ? 'Due today · ' : ''}${esc(i.title)}</li>`).join('')}</ul>` : ''}
+  return `${allDay.length ? `<ul class="gall">${allDay.map(({ i, n }) => i.time === 'any time' ? `<li class="any${n === pick ? ' on' : ''}" style="--c:${COLORS[courseOf(i.title)] || 'var(--muted)'}"><button data-grid="${esc(day.key)}:${n}">Any time · ${esc(i.title)}</button></li>` : `<li style="--c:${COLORS[courseOf(i.title)] || 'var(--muted)'}">${i.kind === 'task' ? 'Due today · ' : ''}${esc(i.title)}</li>`).join('')}</ul>` : ''}
     <div class="grid" style="height:${y(h1) + 4}px">${hours.join('')}<div class="gcol">${spans.map(cell).join('')}${pins}</div>${nowLine}</div>
     ${sel ? `<ul class="timeline-v gsel">${tlRow(sel, done)}</ul>` : '<p class="muted ghint">Tap a block for its actions.</p>'}`;
 }
