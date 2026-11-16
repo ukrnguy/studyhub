@@ -33,7 +33,7 @@ export function greeting(name, now, lastVisit) {
 export function mount(state, hooks) {
   state.ideaDay = store.get('ideaDay');
   // The page shell and the scripts must be the same version. If the shell is older, fetch it again once.
-  if (!$('bell') || !$('inbox') || !$('focus') || !$('quiz') || !$('focus-check') || !document.querySelector('nav [data-tab="progress"]') || !$('focus-pause') || !$('quiz-result')) { try { if (!sessionStorage.getItem('reshell6')) { sessionStorage.setItem('reshell6', '1'); location.reload(); } } catch { /* carry on */ } }
+  if (!$('bell') || !$('inbox') || !$('focus') || !$('quiz') || !$('focus-check') || !document.querySelector('nav [data-tab="progress"]') || !$('focus-pause') || !$('quiz-rev')) { try { if (!sessionStorage.getItem('reshell7')) { sessionStorage.setItem('reshell7', '1'); location.reload(); } } catch { /* carry on */ } }
 
   let weather = store.get('wx');
   let clips = [];
@@ -310,6 +310,7 @@ export function mount(state, hooks) {
   $('intro').addEventListener('click', () => (filmRun ? filmNext() : endIntro()));
 
   // ---------- warm-up: up to three multiple-choice questions before a review block. No retries, nothing piles up. ----------
+  const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let quizRun = null;
   function quizFor(id) {
     if (!$('quiz') || !id) return [];
@@ -332,7 +333,7 @@ export function mount(state, hooks) {
   }
   function startQuiz(qs, then, check = null) {
     quizRun = { qs, i: 0, res: {}, then, check, streak: 0, marks: [] };
-    $('quiz-run').hidden = false; $('quiz-result').hidden = true; $('quiz-sparks').textContent = '';
+    $('quiz-run').hidden = false; $('quiz-result').hidden = true; $('quiz-rev').hidden = true; $('quiz-sparks').textContent = '';
     $('quiz').hidden = false; document.body.classList.add('quiz'); scrollTo(0, 0); paintQuiz();
   }
   function paintPips() {
@@ -389,8 +390,37 @@ export function mount(state, hooks) {
     if (clean && total >= 2) lines.push(before < DROP_LIMIT ? '<li class="won">Supply drop earned. Open it on Today.</li>' : '<li>Today\'s three drops are already earned.</li>');
     lines.push('<li>Counts as a finished block for your streak.</li>');
     $('quiz-lines').innerHTML = lines.join('');
+    $('quiz-review').hidden = !run.check; $('quiz-close').className = run.check ? 'glass' : 'primary';
     if (clean) setTimeout(() => { const w = innerWidth, h = innerHeight; sparks(w / 2, h * 0.36, 36, 190); setTimeout(() => sparks(w * 0.25, h * 0.3, 18, 120), 180); setTimeout(() => sparks(w * 0.75, h * 0.3, 18, 120), 320); if (navigator.vibrate) navigator.vibrate([18, 50, 18, 50, 60]); }, calm ? 0 : 1000);
   }
+  // After the result: what each question tested (misses first), the slides, and practice problems to work on paper.
+  function quizReview() {
+    const run = quizRun; if (!run) return;
+    const rv = (run.qs.find((q) => q.rv) || {}).rv || { practice: [], slides: '', source: 'slides' };
+    const order = run.qs.map((q, n) => ({ q, ok: run.marks[n] })).sort((a, b) => (a.ok === false ? 0 : 1) - (b.ok === false ? 0 : 1));
+    $('quiz-result').hidden = true; const box = $('quiz-rev'); box.hidden = false; box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); scrollTo(0, 0);
+    $('rev-top').textContent = `${run.qs[0].course} · ${run.qs[0].topic || 'lecture'}${rv.source === 'schedule' ? ' · from the course schedule, slides not posted' : ''}`;
+    $('rev-h').textContent = 'What this lecture tested';
+    $('rev-ideas').innerHTML = order.map(({ q, ok }) => `<li class="${ok === false ? 'miss' : 'ok'}"><b>${ok === false ? 'Missed · ' : ''}${esc(q.q)}</b><span>${esc(q.o[q.c])}. ${esc(q.e)}</span></li>`).join('');
+    const sl = $('rev-slides'); sl.hidden = !rv.slides; if (rv.slides) sl.href = rv.slides;
+    run.prac = rv.practice || []; run.pi = 0; paintPractice();
+  }
+  function paintPractice() {
+    const run = quizRun, p = run.prac[run.pi];
+    $('rev-prac').hidden = !p; $('rev-done').hidden = !!p;
+    if (!p) return;
+    $('rev-pn').textContent = run.prac.length > 1 ? `${run.pi + 1} of ${run.prac.length}` : '';
+    $('rev-p').textContent = p.p; $('rev-a').textContent = `Answer: ${p.a}`; $('rev-s').textContent = p.s;
+    $('rev-ans').hidden = true; $('rev-show').hidden = false;
+  }
+  function practiceDone(ok) {
+    const run = quizRun, p = run.prac[run.pi], q0 = run.qs[0];
+    // A missed practice problem counts like a missed question: that topic gets a review block tomorrow.
+    if (!ok && q0.k) hooks.saveQuiz({ [`${q0.lc}-p${run.pi}`]: { at: Date.now(), ok: false, k: q0.k, q: p.p.slice(0, 90), l: 1 } });
+    if (ok) { const r = $('rev-got').getBoundingClientRect(); sparks(r.left + r.width / 2, r.top, 16, 90); if (navigator.vibrate) navigator.vibrate(12); }
+    run.pi += 1; paintPractice();
+  }
+
   function endQuiz() {
     const run = quizRun; quizRun = null;
     document.body.classList.remove('quiz'); setTimeout(() => { if (!quizRun) $('quiz').hidden = true; }, 450);
@@ -516,7 +546,11 @@ export function mount(state, hooks) {
     const opt = t.closest('[data-opt]');
     if (opt) return answerQuiz(Number(opt.dataset.opt));
     if (t.closest('#quiz-next')) { quizRun.i += 1; return quizRun.i >= quizRun.qs.length ? (quizRun.check ? quizResult() : endQuiz()) : paintQuiz(); }
-    if (t.closest('#quiz-close')) return endQuiz();
+    if (t.closest('#quiz-close') || t.closest('#rev-done')) return endQuiz();
+    if (t.closest('#quiz-review')) return quizReview();
+    if (t.closest('#rev-show')) { $('rev-ans').hidden = false; $('rev-show').hidden = true; return; }
+    if (t.closest('#rev-got')) return practiceDone(true);
+    if (t.closest('#rev-miss')) return practiceDone(false);
     if (t.closest('#quiz-skip')) return endQuiz();
     const b = t.closest('button.act');
     if (!b) return;

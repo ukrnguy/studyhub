@@ -705,3 +705,18 @@ body.film #intro::before { animation: none; }
 .hyou { margin-top: .6rem; } .hyou summary { font-size: .85rem; } .hyou ul { margin: .4rem 0; padding-left: 1.1rem; font-size: .85rem; } .hyou li { margin: .25rem 0; }
 .hheads { font-size: .8rem; margin-top: .5rem; }
 .tl.warn .sub { color: var(--warn); }
+
+/* Lecture review step after a check */
+#quiz-rev[hidden] { display: none; } #quiz-rev.in { animation: qin .5s cubic-bezier(.2, .8, .2, 1) both; }
+#rev-top { font-size: .82rem; color: var(--muted); margin: 0 0 .3rem; }
+#rev-h { font-size: clamp(1.4rem, 6vw, 1.9rem); font-weight: 650; letter-spacing: -.015em; margin: 0 0 .9rem; }
+#rev-ideas { margin: 0 0 1rem; padding-left: 1.2rem; display: grid; gap: .75rem; }
+#rev-ideas li { line-height: 1.4; } #rev-ideas b { display: block; font-weight: 600; font-size: .95rem; margin-bottom: .2rem; }
+#rev-ideas span { font-size: .88rem; opacity: .85; } #rev-ideas li.miss::marker, #rev-ideas li.miss b { color: #f3c2b6; }
+#rev-slides { display: inline-flex; margin: 0 0 1.1rem; }
+#rev-prac { border-top: 1px solid rgba(255, 244, 225, .18); padding-top: 1rem; margin-bottom: 1rem; }
+#rev-prac .k { font-size: .78rem; color: #ffd58a; font-weight: 600; margin: 0 0 .4rem; }
+#rev-p { font-size: 1.02rem; line-height: 1.5; margin: 0 0 .8rem; white-space: pre-wrap; }
+#rev-a { font-weight: 650; margin: .3rem 0; } #rev-s { font-size: .9rem; opacity: .88; line-height: 1.5; white-space: pre-wrap; }
+#quiz-result .peek-actions { flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { #quiz-rev.in { animation: none; } }

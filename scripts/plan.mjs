@@ -33,7 +33,7 @@ export const RULES = [
   { id: 'padding', rule: 'Every time estimate is raised by 25%.', why: 'Students predicted 33.9 days for a thesis and took 55.5; only about 30% finished when they predicted.', evidence: 'Moderate', sourceTitle: 'Buehler, Griffin & Ross 1994, JPSP', sourceUrl: 'https://doi.org/10.1037/0022-3514.67.3.366' },
   { id: 'breaks', rule: 'Blocks are capped at 90 minutes with a 15-minute break after each (20 after a long one).', why: 'Meta-analysis of 22 samples: short breaks raise vigor (d = 0.36) and cut fatigue (d = 0.35); demanding work needs breaks longer than 10 minutes.', evidence: 'Moderate', sourceTitle: 'Albulescu et al. 2022, PLOS ONE', sourceUrl: 'https://doi.org/10.1371/journal.pone.0272460' },
   { id: 'exercise', rule: 'When you train during the day, the review block goes about 30 minutes after it when that slot is free.', why: 'A single exercise session gives a small boost to thinking afterwards (g = 0.10 across 79 studies).', evidence: 'Weak', sourceTitle: 'Chang et al. 2012, Brain Research', sourceUrl: 'https://doi.org/10.1016/j.brainres.2012.02.068' },
-  { id: 'lecture', rule: 'Each lecture gets a 10-minute check the same day: 3 multiple-choice questions on that lecture, a few hours after it, with the answer shown at once. A miss puts that topic in a review block the next day.', why: 'A test on the same day as the class raised exam scores by about 10%. Across 222 classroom studies, targeted questions beat "write down everything you remember", and feedback after each answer added to the gain.', evidence: 'Strong', sourceTitle: 'Yang et al. 2021, Psychological Bulletin; Lyle & Crawford 2011', sourceUrl: 'https://doi.org/10.1037/bul0000309' },
+  { id: 'lecture', rule: 'Each lecture gets a check the same day, a few hours after it: 3 multiple-choice questions with the answer shown at once, then a short review of what they tested (misses first), the slides, and a practice problem. A miss puts that topic in a review block the next day.', why: 'A test on the same day as the class raised exam scores by about 10%. Across 222 classroom studies, targeted questions beat "write down everything you remember", and feedback after each answer added to the gain. Restudying right after a test is worth more than restudying cold (test-potentiated learning).', evidence: 'Strong', sourceTitle: 'Yang et al. 2021, Psychological Bulletin; Lyle & Crawford 2011', sourceUrl: 'https://doi.org/10.1037/bul0000309' },
   { id: 'ceiling', rule: 'Inside 3 weeks of a final the cap rises to 3 hours on class days and 4 hours on days with no classes (plus one 40-minute review). It never goes past that.', why: 'People at the top of demanding fields sustain about 4 hours a day of full-concentration practice, in sessions of about 90 minutes; more hours came with lower quality, not more learning.', evidence: 'Moderate', sourceTitle: 'Ericsson, Krampe & Tesch-Romer 1993, Psychological Review', sourceUrl: 'https://doi.org/10.1037/0033-295X.100.3.363' },
   { id: 'labs', rule: 'Study labs (MATH 100, ENGG 130) get up to 2 hours of prep, the lab assignment included, split over two of the three days before. Prelabs (PHYS 130, CHEM 103) get 30 minutes the day before. Extra homework is offered in "I have N minutes", never planned.', why: 'The same hours spread over two sessions are retained better than one session the night before.', evidence: 'Strong', sourceTitle: 'Cepeda et al. 2006, Psychological Bulletin', sourceUrl: 'https://doi.org/10.1037/0033-2909.132.3.354' },
   { id: 'day', rule: 'Lunch and dinner are kept free (35 minutes, 20 on a tight day), 15 minutes are kept for the walk before and after each class, and a block of 25 minutes or more only goes in a free stretch of at least 45 minutes.', why: 'Your own setup: Lister is a 10 to 15 minute walk from class, and short gaps between classes are not usable for real work.', evidence: 'Your data', sourceTitle: 'Your answers, Nov 14', sourceUrl: '' },
@@ -46,6 +46,9 @@ export const NOT_USED = 'Not used: self-set, evenly spaced deadlines. The 2002 s
 const PAD = 1.25, MAX_BLOCK = 90, CAP_WEEKDAY = 150, CAP_WEEKEND = 240, CAP_STRETCH_CLASS = 180, CAP_STRETCH_FREE = 240, STRETCH_DAYS = 21;
 const CLASS = /\b(LEC|LAB|SEM)\b/;
 const WALK = 15, MIN_GAP = 45;
+// A lecture check: the questions (about 10 min), then the review step with any practice problem (about 10 min more).
+const ckMin = (ck) => (ck.practice ? 20 : 15);
+const ckSub = (ck) => `${ck.n} questions${ck.practice ? ` + ${ck.practice === 1 ? 'a practice problem' : `${ck.practice} practice problems`}` : ''}, then the lecture review · about ${ckMin(ck)} min`;
 // Lab preparation, per course: study labs get the assignment plus study over the days before; the others a prelab.
 const LAB_PREP = { 'MATH 100': { min: 120, kind: 'study' }, 'ENGG 130': { min: 120, kind: 'study' }, 'PHYS 130': { min: 30, kind: 'prelab' }, 'CHEM 103': { min: 30, kind: 'prelab' } };
 const LAB = /^(ENGG ?130|MATH ?100|PHYS ?130|CHEM ?103) LAB\b/i;
@@ -250,8 +253,8 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     const ck = checks.find((c) => c.code === code && c.date === d.key);
     if (ck) {
       if (ck.done || d.items.some((i) => i.id === ck.id)) continue;
-      const cs = allocate(d, hmNum(it.end.getTime()), 21 * 60 + 30, 10, it.end.getTime() + 120 * 60e3, 30) || allocate(d, hmNum(it.end.getTime()), 22 * 60, 10, it.end.getTime(), 30);
-      if (cs) { ck.placed = true; d.items.push({ kind: 'block', recap: true, check: true, sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, title: `Check: ${code} lecture`, sub: `${ck.n} questions · about 10 min`, id: ck.id, end: cs[1].getTime() }); }
+      const cs = allocate(d, hmNum(it.end.getTime()), 21 * 60 + 30, ckMin(ck), it.end.getTime() + 120 * 60e3, 30) || allocate(d, hmNum(it.end.getTime()), 22 * 60, ckMin(ck), it.end.getTime(), 30);
+      if (cs) { ck.placed = true; d.items.push({ kind: 'block', recap: true, check: true, sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, title: `Check: ${code} lecture`, sub: ckSub(ck), id: ck.id, end: cs[1].getTime() }); }
       continue;
     }
     const slot = allocate(d, hmNum(it.end.getTime()), 21 * 60 + 30, 15, it.end.getTime(), 30);
@@ -261,8 +264,8 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
   // Checks from the last two days still unanswered go on today; after that they are dropped, so nothing piles up.
   for (const ck of checks) {
     if (ck.done || ck.placed || ck.date > today) continue;
-    const cs = allocate(days[0], 8 * 60, 22 * 60, 10, 0, 30);
-    if (cs) days[0].items.push({ kind: 'block', recap: true, check: true, sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, title: `Check: ${ck.code} lecture`, sub: `${ck.n} questions · about 10 min${ck.date < today ? ' · from ' + dayLabel(zoned(ck.date, 720)) : ''}`, id: ck.id, end: cs[1].getTime() });
+    const cs = allocate(days[0], 8 * 60, 22 * 60, ckMin(ck), 0, 30);
+    if (cs) days[0].items.push({ kind: 'block', recap: true, check: true, sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, title: `Check: ${ck.code} lecture`, sub: `${ckSub(ck)}${ck.date < today ? ' · from ' + dayLabel(zoned(ck.date, 720)) : ''}`, id: ck.id, end: cs[1].getTime() });
   }
   // The week's commitment: a committed to-do must be planned by the end of that week, whatever its due date.
   const commitIds = new Set(((commit && commit.items) || []).filter((x) => x.kind === 'task').map((x) => x.id));

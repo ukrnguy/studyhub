@@ -63,7 +63,21 @@
         <div class="qring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52"/><circle class="v" id="quiz-arc" cx="60" cy="60" r="52"/></svg><b id="quiz-score"></b></div>
         <h2 id="quiz-verdict"></h2>
         <ul id="quiz-lines"></ul>
-        <div class="peek-actions"><button id="quiz-close" class="primary">Done</button></div>
+        <div class="peek-actions"><button id="quiz-review" class="primary">Review the lecture</button><button id="quiz-close" class="glass">Done</button></div>
+      </div>
+      <div id="quiz-rev" hidden>
+        <p id="rev-top"></p>
+        <h2 id="rev-h"></h2>
+        <ol id="rev-ideas"></ol>
+        <a id="rev-slides" class="act" target="_blank" rel="noopener" hidden>Open the slides</a>
+        <div id="rev-prac" hidden>
+          <p class="k">Practice problem <span id="rev-pn"></span></p>
+          <p id="rev-p"></p>
+          <button id="rev-show" class="glass">Show answer</button>
+          <div id="rev-ans" hidden><p id="rev-a"></p><p id="rev-s"></p>
+            <div class="peek-actions"><button id="rev-got" class="primary">Got it</button><button id="rev-miss" class="glass">Missed it</button></div></div>
+        </div>
+        <div class="peek-actions"><button id="rev-done" class="primary" hidden>Done</button></div>
       </div>
     </div>
     <div id="focus" hidden>

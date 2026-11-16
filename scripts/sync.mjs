@@ -236,8 +236,21 @@ async function syncTodoist(controls) {
   const lecTask = tasks.find((t) => t.content === 'StudyHub Lecture Check (do not complete)');
   const dayOf = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
   const todayK = dayOf(now.getTime()), oldest = dayOf(now.getTime() - 2 * 86400e3), checkMap = {};
+  // Extra line kinds, by the 4th field: "DATE | COURSE | TOPIC | PRACTICE | PROBLEM | ANSWER | SOLUTION" (one practice problem
+  // for the review step), "DATE | COURSE | TOPIC | SLIDES | URL", "DATE | COURSE | TOPIC | SOURCE | schedule" (questions written
+  // from the course schedule's topic because no slides were posted).
+  const extraOf = {};
   for (const line of String((lecTask && lecTask.description) || '').split('\n').slice(1)) {
     const f = line.split('|').map((x) => x.trim());
+    if (!/^\d{4}-\d\d-\d\d$/.test(f[0]) || !/^[A-Z]+ \d+$/.test(f[1]) || f[0] < oldest || f[0] > todayK) continue;
+    const kind = String(f[3] || '').toUpperCase(), lc = `lc-${f[1].replace(' ', '').toLowerCase()}-${f[0]}`, x = (extraOf[lc] ||= { practice: [] });
+    if (kind === 'PRACTICE' && f[4] && f[5] && x.practice.length < 2) x.practice.push({ p: f[4].slice(0, 400), a: f[5].slice(0, 200), s: f.slice(6).join(', ').slice(0, 600) });
+    else if (kind === 'SLIDES' && /^https:\/\/canvas\.ualberta\.ca\//.test(f[4] || '')) x.slides = f[4];
+    else if (kind === 'SOURCE') x.source = /schedule/i.test(f[4] || '') ? 'schedule' : 'slides';
+  }
+  for (const line of String((lecTask && lecTask.description) || '').split('\n').slice(1)) {
+    const f = line.split('|').map((x) => x.trim());
+    if (['PRACTICE', 'SLIDES', 'SOURCE'].includes(String(f[3] || '').toUpperCase())) continue;
     const c = 'ABCD'.indexOf(String(f[8] || '').toUpperCase());
     if (f.length < 10 || c < 0 || !f[3] || !/^\d{4}-\d\d-\d\d$/.test(f[0]) || !/^[A-Z]+ \d+$/.test(f[1]) || /ENGG 100/.test(f[1])) continue;
     if (f[0] < oldest || f[0] > todayK) continue;
@@ -251,8 +264,10 @@ async function syncTodoist(controls) {
     if (ck.n >= 4 || ck.ids.includes(item.id)) continue;
     ck.n += 1; ck.ids.push(item.id); quiz.push(item);
   }
+  // The review step after each check: practice problems, slide link and source, carried on the first question of the lecture.
+  for (const ck of Object.values(checkMap)) { const x = extraOf[ck.id]; const first = quiz.find((q) => q.lc === ck.id); if (x && first) { first.rv = { practice: x.practice, slides: x.slides || '', source: x.source || 'slides' }; ck.practice = x.practice.length; } }
   const answered = controls.quiz || {}, doneAtNow = controls.doneAt || {};
-  const checks = Object.values(checkMap).map((ck) => ({ id: ck.id, code: ck.code, date: ck.date, n: ck.n, done: !!doneAtNow[ck.id] || ck.ids.every((id) => answered[id]) }));
+  const checks = Object.values(checkMap).map((ck) => ({ id: ck.id, code: ck.code, date: ck.date, n: ck.n, practice: ck.practice || 0, done: !!doneAtNow[ck.id] || ck.ids.every((id) => answered[id]) }));
   // One alert when a lecture's questions first arrive.
   const told = new Set(Array.isArray(prev.checksTold) ? prev.checksTold : []);
   const fresh = checks.filter((ck) => !ck.done && ck.date === todayK && !told.has(ck.id));
