@@ -253,7 +253,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     const ck = checks.find((c) => c.code === code && c.date === d.key);
     if (ck) {
       if (ck.done || d.items.some((i) => i.id === ck.id)) continue;
-      const cs = allocate(d, hmNum(it.end.getTime()), 21 * 60 + 30, ckMin(ck), it.end.getTime() + 120 * 60e3, 30) || allocate(d, hmNum(it.end.getTime()), 22 * 60, ckMin(ck), it.end.getTime(), 30);
+      const cs = allocate(d, hmNum(it.end.getTime()), 21 * 60 + 30, ckMin(ck), it.end.getTime() + 120 * 60e3, 600) || allocate(d, hmNum(it.end.getTime()), 22 * 60, ckMin(ck), it.end.getTime(), 600);
       if (cs) { ck.placed = true; d.items.push({ kind: 'block', recap: true, check: true, sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, title: `Check: ${code} lecture`, sub: ckSub(ck), id: ck.id, end: cs[1].getTime() }); }
       continue;
     }
@@ -264,7 +264,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
   // Checks from the last two days still unanswered go on today; after that they are dropped, so nothing piles up.
   for (const ck of checks) {
     if (ck.done || ck.placed || ck.date > today) continue;
-    const cs = allocate(days[0], 8 * 60, 22 * 60, ckMin(ck), 0, 30);
+    const cs = allocate(days[0], 8 * 60, 22 * 60, ckMin(ck), 0, 600);
     if (cs) days[0].items.push({ kind: 'block', recap: true, check: true, sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, title: `Check: ${ck.code} lecture`, sub: `${ckSub(ck)}${ck.date < today ? ' · from ' + dayLabel(zoned(ck.date, 720)) : ''}`, id: ck.id, end: cs[1].getTime() });
   }
   // The week's commitment: a committed to-do must be planned by the end of that week, whatever its due date.
