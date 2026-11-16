@@ -12,7 +12,7 @@ for (const e of log) console.log(`${day(e.s)}  ${String(e.m).padStart(4)} min  p
 console.log(`doneAt this month: ${Object.values(c.doneAt || {}).filter((ms) => ms > Date.UTC(2026, 10, 1)).length}, reviewed: ${Object.values(c.reviewed || {}).filter((ms) => ms > Date.UTC(2026, 10, 1)).length}, buildReset: ${c.buildReset || 'none'}`);
 if (process.env.ACTION === 'inspect') {
   const w = (await db.doc('hub/week').get()).data() || {};
-  for (const d of (w.days || []).slice(0, 10)) for (const i of d.items) if (/ENCMP|Lab 5/i.test(i.title)) console.log(`plan ${d.key} ${i.time} ${i.kind} ${i.id} | ${i.title} | ${i.sub}`);
+  for (const d of (w.days || []).slice(0, 2)) for (const i of d.items) if (/ENCMP|Lab 5|Check:|Recap/i.test(i.title)) console.log(`plan ${d.key} ${i.time} ${i.kind} ${i.id} | ${i.title} | ${i.sub}`);
   for (const t of (w.todos || [])) if (/ENCMP/i.test(t.title)) console.log(`todo ${t.id} ${t.due} est ${t.est} logged ${t.logged} | ${t.title}`);
   for (const o of (w.overdue || [])) console.log('overdue', JSON.stringify(o));
   console.log('focusNow', JSON.stringify(c.focusNow || null));
