@@ -48,7 +48,7 @@ const CLASS = /\b(LEC|LAB|SEM)\b/;
 const WALK = 15, MIN_GAP = 45;
 // A lecture check: the questions (about 10 min), then the review step with any practice problem (about 10 min more).
 const ckMin = (ck) => (ck.practice ? 20 : 15);
-const ckSub = (ck) => `${ck.n} questions${ck.practice ? ` + ${ck.practice === 1 ? 'a practice problem' : `${ck.practice} practice problems`}` : ''}, then the lecture review · about ${ckMin(ck)} min`;
+const ckSub = (ck) => `${ck.n} questions with key ideas${ck.practice ? ` + ${ck.practice === 1 ? 'a practice problem' : `${ck.practice} practice problems`}` : ''} · about ${ckMin(ck)} min`;
 // Lab preparation, per course: study labs get the assignment plus study over the days before; the others a prelab.
 const LAB_PREP = { 'MATH 100': { min: 120, kind: 'study' }, 'ENGG 130': { min: 120, kind: 'study' }, 'PHYS 130': { min: 30, kind: 'prelab' }, 'CHEM 103': { min: 30, kind: 'prelab' } };
 const LAB = /^(ENGG ?130|MATH ?100|PHYS ?130|CHEM ?103) LAB\b/i;

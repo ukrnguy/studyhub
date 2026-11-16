@@ -720,3 +720,13 @@ body.film #intro::before { animation: none; }
 #rev-a { font-weight: 650; margin: .3rem 0; } #rev-s { font-size: .9rem; opacity: .88; line-height: 1.5; white-space: pre-wrap; }
 #quiz-result .peek-actions { flex-wrap: wrap; }
 @media (prefers-reduced-motion: reduce) { #quiz-rev.in { animation: none; } }
+
+/* Key-idea slides inside a lecture check */
+#quiz-idea[hidden] { display: none; }
+#quiz-idea.in { animation: slidein .5s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes slidein { from { opacity: 0; transform: translateX(36px); } }
+#idea-k { font-size: .8rem; color: #ffd58a; font-weight: 600; margin: 0 0 .6rem; }
+#idea-t { font-size: clamp(1.55rem, 7vw, 2.2rem); font-weight: 650; letter-spacing: -.02em; line-height: 1.12; margin: 0 0 1rem; }
+#idea-b { font-size: 1.05rem; line-height: 1.6; margin: 0 0 1.4rem; white-space: pre-wrap; max-width: 38ch; padding-left: .9rem; border-left: 3px solid rgba(240, 180, 90, .6); }
+#res-slides { display: inline-flex; margin: 0 auto 1rem; }
+@media (prefers-reduced-motion: reduce) { #quiz-idea.in { animation: none; } }

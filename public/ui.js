@@ -33,7 +33,7 @@ export function greeting(name, now, lastVisit) {
 export function mount(state, hooks) {
   state.ideaDay = store.get('ideaDay');
   // The page shell and the scripts must be the same version. If the shell is older, fetch it again once.
-  if (!$('bell') || !$('inbox') || !$('focus') || !$('quiz') || !$('focus-check') || !document.querySelector('nav [data-tab="progress"]') || !$('focus-pause') || !$('quiz-rev')) { try { if (!sessionStorage.getItem('reshell7')) { sessionStorage.setItem('reshell7', '1'); location.reload(); } } catch { /* carry on */ } }
+  if (!$('bell') || !$('inbox') || !$('focus') || !$('quiz') || !$('focus-check') || !document.querySelector('nav [data-tab="progress"]') || !$('focus-pause') || !$('quiz-idea')) { try { if (!sessionStorage.getItem('reshell8')) { sessionStorage.setItem('reshell8', '1'); location.reload(); } } catch { /* carry on */ } }
 
   let weather = store.get('wx');
   let clips = [];
@@ -332,8 +332,10 @@ export function mount(state, hooks) {
     }
   }
   function startQuiz(qs, then, check = null) {
-    quizRun = { qs, i: 0, res: {}, then, check, streak: 0, marks: [] };
-    $('quiz-run').hidden = false; $('quiz-result').hidden = true; $('quiz-rev').hidden = true; $('quiz-sparks').textContent = '';
+    const rv = (qs.find((q) => q.rv) || {}).rv || {};
+    quizRun = { qs, i: 0, res: {}, then, check, streak: 0, marks: [], rv, ideas: (check && rv.ideas) || {}, prac: (check && rv.practice) || [], pi: 0 };
+    for (const id of ['quiz-result', 'quiz-rev', 'quiz-idea']) $(id).hidden = true;
+    $('quiz-run').hidden = false; $('quiz-sparks').textContent = '';
     $('quiz').hidden = false; document.body.classList.add('quiz'); scrollTo(0, 0); paintQuiz();
   }
   function paintPips() {
@@ -368,17 +370,46 @@ export function mount(state, hooks) {
     $('quiz-exp').textContent = (ok ? 'Right. ' : 'Not that one. ') + q.e + (!ok && q.lec && q.k ? ' Queued for a short review tomorrow.' : '');
     $('quiz-exp').className = ok ? 'ok' : 'no';
     const last = quizRun.i + 1 >= quizRun.qs.length;
-    $('quiz-next').textContent = last ? (quizRun.check ? 'See result' : 'Start the block') : 'Next';
+    $('quiz-next').textContent = quizRun.ideas[quizRun.i + 1] ? 'Key idea' : last ? (quizRun.check ? (quizRun.ideas[0] ? 'Sum it up' : quizRun.prac.length ? 'Practice' : 'See result') : 'Start the block') : 'Next';
     $('quiz-next').hidden = false; $('quiz-skip').hidden = true;
     paintPips();
     if (navigator.vibrate) navigator.vibrate(ok ? (quizRun.streak >= 2 ? [10, 40, 18] : 12) : [30, 60, 30]);
   }
+  // Lecture check flow: question, its key-idea slide, next question ... then the lecture in one slide, practice, result.
+  function showIdea(n) {
+    const run = quizRun, idea = run.ideas[n]; run.phase = n === 0 ? 'sum' : 'idea';
+    $('quiz-run').hidden = true; $('quiz-rev').hidden = true;
+    const box = $('quiz-idea'); box.hidden = false; box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); scrollTo(0, 0);
+    const keys = Object.keys(run.ideas).filter((k) => k !== '0').length;
+    $('idea-k').textContent = n === 0 ? `${run.qs[0].course} · the lecture in one slide${run.rv.source === 'schedule' ? ' · from the course schedule' : ''}` : `Key idea ${n} of ${keys} · ${run.qs[0].course}`;
+    $('idea-t').textContent = idea.t; $('idea-b').textContent = idea.b;
+    $('idea-next').textContent = n === 0 ? (run.prac.length ? 'Practice' : 'See result') : run.i + 1 >= run.qs.length ? (run.ideas[0] ? 'Sum it up' : run.prac.length ? 'Practice' : 'See result') : 'Next question';
+  }
+  function checkNext() {
+    const run = quizRun;
+    if (run.phase !== 'idea' && run.phase !== 'sum' && run.ideas[run.i + 1]) return showIdea(run.i + 1);
+    if (run.phase === 'sum') return run.prac.length ? showPractice() : quizResult();
+    run.phase = 'q'; $('quiz-idea').hidden = true;
+    run.i += 1;
+    if (run.i < run.qs.length) { $('quiz-run').hidden = false; return paintQuiz(); }
+    if (run.ideas[0]) return showIdea(0);
+    return run.prac.length ? showPractice() : quizResult();
+  }
+  function showPractice() {
+    quizRun.phase = 'practice';
+    $('quiz-run').hidden = true; $('quiz-idea').hidden = true;
+    const box = $('quiz-rev'); box.hidden = false; box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); scrollTo(0, 0);
+    $('rev-top').textContent = `${quizRun.qs[0].course} · ${quizRun.qs[0].topic || 'lecture'}`; $('rev-h').textContent = 'Now on paper';
+    $('rev-ideas').innerHTML = ''; $('rev-slides').hidden = true;
+    paintPractice();
+  }
+
   // The end of a lecture check: the score ring draws, the number counts up, a clean run bursts and earns a drop.
   function quizResult() {
     const run = quizRun, total = run.qs.length, right = run.marks.filter((m) => m === true).length, clean = right === total;
     const before = clips.length ? collection(state, clips, recordStreak(state, Date.now())).today : DROP_LIMIT;
     if (Object.keys(run.res).length) hooks.saveQuiz(run.res, run.check); run.saved = true;
-    $('quiz-run').hidden = true; const box = $('quiz-result'); box.hidden = false; box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
+    for (const id of ['quiz-run', 'quiz-idea', 'quiz-rev']) $(id).hidden = true; const box = $('quiz-result'); box.hidden = false; box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
     box.classList.toggle('clean', clean);
     const arc = $('quiz-arc'), len = 2 * Math.PI * 52; arc.style.strokeDasharray = len; arc.style.strokeDashoffset = len;
     const score = $('quiz-score'); score.textContent = `0/${total}`;
@@ -390,7 +421,7 @@ export function mount(state, hooks) {
     if (clean && total >= 2) lines.push(before < DROP_LIMIT ? '<li class="won">Supply drop earned. Open it on Today.</li>' : '<li>Today\'s three drops are already earned.</li>');
     lines.push('<li>Counts as a finished block for your streak.</li>');
     $('quiz-lines').innerHTML = lines.join('');
-    $('quiz-review').hidden = !run.check; $('quiz-close').className = run.check ? 'glass' : 'primary';
+    const sl = $('res-slides'); sl.hidden = !(run.check && run.rv.slides); if (!sl.hidden) sl.href = run.rv.slides;
     if (clean) setTimeout(() => { const w = innerWidth, h = innerHeight; sparks(w / 2, h * 0.36, 36, 190); setTimeout(() => sparks(w * 0.25, h * 0.3, 18, 120), 180); setTimeout(() => sparks(w * 0.75, h * 0.3, 18, 120), 320); if (navigator.vibrate) navigator.vibrate([18, 50, 18, 50, 60]); }, calm ? 0 : 1000);
   }
   // After the result: what each question tested (misses first), the slides, and practice problems to work on paper.
@@ -407,8 +438,8 @@ export function mount(state, hooks) {
   }
   function paintPractice() {
     const run = quizRun, p = run.prac[run.pi];
-    $('rev-prac').hidden = !p; $('rev-done').hidden = !!p;
-    if (!p) return;
+    $('rev-prac').hidden = !p; $('rev-done').hidden = true;
+    if (!p) return quizResult();
     $('rev-pn').textContent = run.prac.length > 1 ? `${run.pi + 1} of ${run.prac.length}` : '';
     $('rev-p').textContent = p.p; $('rev-a').textContent = `Answer: ${p.a}`; $('rev-s').textContent = p.s;
     $('rev-ans').hidden = true; $('rev-show').hidden = false;
@@ -545,9 +576,8 @@ export function mount(state, hooks) {
     if (t.closest('#focus-stop')) return endFocus(false);
     const opt = t.closest('[data-opt]');
     if (opt) return answerQuiz(Number(opt.dataset.opt));
-    if (t.closest('#quiz-next')) { quizRun.i += 1; return quizRun.i >= quizRun.qs.length ? (quizRun.check ? quizResult() : endQuiz()) : paintQuiz(); }
+    if (t.closest('#quiz-next') || t.closest('#idea-next')) { if (quizRun.check) return checkNext(); quizRun.i += 1; return quizRun.i >= quizRun.qs.length ? endQuiz() : paintQuiz(); }
     if (t.closest('#quiz-close') || t.closest('#rev-done')) return endQuiz();
-    if (t.closest('#quiz-review')) return quizReview();
     if (t.closest('#rev-show')) { $('rev-ans').hidden = false; $('rev-show').hidden = true; return; }
     if (t.closest('#rev-got')) return practiceDone(true);
     if (t.closest('#rev-miss')) return practiceDone(false);

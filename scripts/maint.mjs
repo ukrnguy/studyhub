@@ -23,3 +23,12 @@ if (process.env.ACTION === 'fix') {
   await ref.set({ focusLog: fixed, buildReset: Date.now() }, { merge: true });
   console.log(`fixed ${log.filter(bad).length} forgotten run(s); build reset at ${day(Date.now())}`);
 }
+// ACTION=redo-check: forget answers to one lecture check so it can be taken again (CHECK=lc-<course>-<date>).
+if (process.env.ACTION === 'redo-check' && /^lc-[a-z]+\d+-\d{4}-\d\d-\d\d$/.test(process.env.CHECK || '')) {
+  const id = process.env.CHECK, { FieldValue } = await import('firebase-admin/firestore');
+  const quiz = Object.keys(c.quiz || {}).filter((k) => k.startsWith(id));
+  const upd = { [`doneAt.${id}`]: FieldValue.delete() };
+  for (const k of quiz) upd[`quiz.${k}`] = FieldValue.delete();
+  await ref.update(upd);
+  console.log(`redo-check ${id}: cleared ${quiz.length} answers and the done mark`);
+}

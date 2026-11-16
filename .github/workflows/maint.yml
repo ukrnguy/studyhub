@@ -4,8 +4,11 @@ on:
     inputs:
       action:
         type: choice
-        options: [inspect, fix]
+        options: [inspect, fix, redo-check]
         default: inspect
+      check:
+        type: string
+        default: ''
 jobs:
   maint:
     runs-on: ubuntu-latest
@@ -19,4 +22,5 @@ jobs:
       - run: node scripts/maint.mjs
         env:
           ACTION: ${{ inputs.action }}
+          CHECK: ${{ inputs.check }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

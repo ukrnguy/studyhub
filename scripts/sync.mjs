@@ -243,14 +243,16 @@ async function syncTodoist(controls) {
   for (const line of String((lecTask && lecTask.description) || '').split('\n').slice(1)) {
     const f = line.split('|').map((x) => x.trim());
     if (!/^\d{4}-\d\d-\d\d$/.test(f[0]) || !/^[A-Z]+ \d+$/.test(f[1]) || f[0] < oldest || f[0] > todayK) continue;
-    const kind = String(f[3] || '').toUpperCase(), lc = `lc-${f[1].replace(' ', '').toLowerCase()}-${f[0]}`, x = (extraOf[lc] ||= { practice: [] });
+    const kind = String(f[3] || '').toUpperCase(), lc = `lc-${f[1].replace(' ', '').toLowerCase()}-${f[0]}`, x = (extraOf[lc] ||= { practice: [], ideas: {} });
     if (kind === 'PRACTICE' && f[4] && f[5] && x.practice.length < 2) x.practice.push({ p: f[4].slice(0, 400), a: f[5].slice(0, 200), s: f.slice(6).join(', ').slice(0, 600) });
+    // Key-idea slide: "DATE | COURSE | TOPIC | IDEA | n | TITLE | BODY", n = which question it explains (1-3), 0 = the lecture in one slide.
+    else if (kind === 'IDEA' && /^[0-3]$/.test(f[4] || '') && f[5] && f[6]) x.ideas[f[4]] = { t: f[5].slice(0, 70), b: f.slice(6).join(', ').slice(0, 420) };
     else if (kind === 'SLIDES' && /^https:\/\/canvas\.ualberta\.ca\//.test(f[4] || '')) x.slides = f[4];
     else if (kind === 'SOURCE') x.source = /schedule/i.test(f[4] || '') ? 'schedule' : 'slides';
   }
   for (const line of String((lecTask && lecTask.description) || '').split('\n').slice(1)) {
     const f = line.split('|').map((x) => x.trim());
-    if (['PRACTICE', 'SLIDES', 'SOURCE'].includes(String(f[3] || '').toUpperCase())) continue;
+    if (['PRACTICE', 'SLIDES', 'SOURCE', 'IDEA'].includes(String(f[3] || '').toUpperCase())) continue;
     const c = 'ABCD'.indexOf(String(f[8] || '').toUpperCase());
     if (f.length < 10 || c < 0 || !f[3] || !/^\d{4}-\d\d-\d\d$/.test(f[0]) || !/^[A-Z]+ \d+$/.test(f[1]) || /ENGG 100/.test(f[1])) continue;
     if (f[0] < oldest || f[0] > todayK) continue;
@@ -265,7 +267,7 @@ async function syncTodoist(controls) {
     ck.n += 1; ck.ids.push(item.id); quiz.push(item);
   }
   // The review step after each check: practice problems, slide link and source, carried on the first question of the lecture.
-  for (const ck of Object.values(checkMap)) { const x = extraOf[ck.id]; const first = quiz.find((q) => q.lc === ck.id); if (x && first) { first.rv = { practice: x.practice, slides: x.slides || '', source: x.source || 'slides' }; ck.practice = x.practice.length; } }
+  for (const ck of Object.values(checkMap)) { const x = extraOf[ck.id]; const first = quiz.find((q) => q.lc === ck.id); if (x && first) { first.rv = { practice: x.practice, ideas: x.ideas, slides: x.slides || '', source: x.source || 'slides' }; ck.practice = x.practice.length; } }
   const answered = controls.quiz || {}, doneAtNow = controls.doneAt || {};
   const checks = Object.values(checkMap).map((ck) => ({ id: ck.id, code: ck.code, date: ck.date, n: ck.n, practice: ck.practice || 0, done: !!doneAtNow[ck.id] || ck.ids.every((id) => answered[id]) }));
   // One alert when a lecture's questions first arrive.
