@@ -1,6 +1,7 @@
 // Everything the screen does that is not sign-in or the database: footage, sky and weather, tabs, motion.
-import { collection, rollDrop, missionOf, premiere, DROP_CAP as DROP_LIMIT } from './rewards.js';
-import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats } from './render.js';
+import { collection, rollDrop, missionOf, premiere, TIERS, DROP_CAP as DROP_LIMIT } from './rewards.js';
+import { playDrop } from './drop.js';
+import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts } from './render.js';
 import { scene, phaseOf } from './scene.js';
 
 const $ = (id) => document.getElementById(id);
@@ -153,19 +154,19 @@ export function mount(state, hooks) {
   // ---------- arriving: five seconds of the day's footage and a greeting, then the app slides in ----------
   let introTimer = 0;
   // ---------- cinema: one full-screen player for mission stages, new clips and collection replays ----------
-  let cineEl = null, cineT = 0, cineDone = null;
+  let cineEl = null, cineT = 0, cineDone = null, cineAt = 0;
   function closeCine() {
     if (!cineEl) return; clearTimeout(cineT);
     cineEl.classList.remove('on'); cineEl.querySelector('video').pause();
     const then = cineDone; cineDone = null;
     setTimeout(() => { if (!cineEl.classList.contains('on')) cineEl.hidden = true; if (then) then(); }, 900);
   }
-  function cinema({ clip, still, kicker, title, sub, video = true, hold = 0, then = null }) {
+  function cinema({ clip, still, kicker, title, sub, video = true, hold = 0, then = null, stay = false }) {
     if (!cineEl) {
       cineEl = document.createElement('div'); cineEl.id = 'stageshow'; cineEl.hidden = true;
       cineEl.innerHTML = '<video muted playsinline preload="auto" aria-hidden="true"></video><div class="ss-t"><p class="ss-k"></p><h2></h2><p class="ss-s"></p></div><button class="ss-x">Close</button>';
       document.body.appendChild(cineEl);
-      cineEl.addEventListener('click', closeCine);
+      cineEl.addEventListener('click', () => { if (Date.now() - cineAt > 700) closeCine(); });
     }
     const v = cineEl.querySelector('video');
     cineEl.querySelector('.ss-k').textContent = kicker || '';
@@ -174,13 +175,14 @@ export function mount(state, hooks) {
     cineDone = then;
     v.poster = `/media/${still || clip}.jpg`;
     if (video && clip && !saver) { v.src = `/media/${clip}.mp4`; v.currentTime = 0; } else { v.removeAttribute('src'); v.load(); }
-    cineEl.hidden = false; void cineEl.offsetWidth; cineEl.classList.add('on');
+    cineEl.hidden = false; void cineEl.offsetWidth; cineEl.classList.add('on'); cineAt = Date.now();
     clearTimeout(cineT);
+    // stay: text he wants to read stays up until he closes it; the video holds its last frame.
     if (video && clip && !saver && !calm) {
-      v.onended = () => { cineT = setTimeout(closeCine, 1800); };
-      v.play().catch(() => { cineT = setTimeout(closeCine, 5000); });
-      cineT = setTimeout(closeCine, 40000);
-    } else cineT = setTimeout(closeCine, hold || 5000);
+      v.onended = () => { if (!stay) cineT = setTimeout(closeCine, 1800); };
+      v.play().catch(() => { if (!stay) cineT = setTimeout(closeCine, 5000); });
+      if (!stay) cineT = setTimeout(closeCine, 40000);
+    } else if (!stay) cineT = setTimeout(closeCine, hold || 5000);
   }
   function stageShow(n) {
     const ms = missionOf(state.now || Date.now()), x = ms.stages[n - 1]; if (!x) return;
@@ -273,27 +275,45 @@ export function mount(state, hooks) {
     const add = [{ k: 'week', id: cm.week, at: Date.now() }];
     if (pick) add.push({ k: 'clip', id: pick.id, crafted: 1, at: Date.now() });
     if (hooks.saveDrop) hooks.saveDrop(add);
-    setTimeout(() => pick ? cinema({ clip: pick.id, kicker: 'Every item this week, done', title: pick.title, sub: pick.fact || pick.where }) : banner('Week complete. Every committed item is done.'), 900);
+    setTimeout(() => pick ? cinema({ clip: pick.id, kicker: 'Every item this week, done', title: pick.title, sub: pick.fact || pick.where, stay: true }) : banner('Week complete. Every committed item is done.'), 900);
   }
 
   // ---------- supply drops: earned by finished work, opened by a tap, one reward each ----------
+  // The toolbox's inner light tells the tier before it opens. The app never says which colour is which.
   let opening = false;
   function openDrop() {
     if (opening || !clips.length) return;
-    const col = collection(state, clips, recordStreak(state, state.now || Date.now()));
+    const now = state.now || Date.now(), rec = recordStreak(state, now);
+    const col = collection(state, clips, rec);
     if (!col.pending) return;
     opening = true;
-    const got = rollDrop(state, clips, recordStreak(state, state.now || Date.now())).map((d) => ({ ...d, at: Date.now() }));
+    const lastIntel = (((state.controls || {}).dropLog) || []).filter((d) => d.k === 'intel').slice(-3).map((d) => d.t);
+    const intel = () => { const all = intelFacts(state, now), fresh = all.filter((f) => !lastIntel.includes(f.t)); const list = fresh.length ? fresh : all; return list.length ? list[Math.floor(Math.random() * list.length)] : null; };
+    const roll = rollDrop(state, clips, rec, Math.random, intel);
+    const got = roll.got.map((d) => ({ ...d, at: Date.now() }));
     if (hooks.saveDrop) hooks.saveDrop(got);
     const main = got.find((d) => d.k === 'clip') || got[0];
-    const ms = missionOf(state.now || Date.now()), bp = buildProgress(state, state.now || Date.now());
+    const ms = missionOf(now), bp = buildProgress(state, now);
     const nx = ms.stages[Math.min(3, bp.stage)], byId = (id) => clips.find((x) => x.id === id) || {};
-    if (navigator.vibrate) navigator.vibrate([15, 40, 25]);
-    const done = () => { opening = false; render(); };
-    if (main.k === 'clip') { const c = byId(main.id); return cinema({ clip: main.id, kicker: main.crafted ? 'Three shards: new footage' : 'Supply drop: new footage', title: c.title, sub: c.fact || c.where, then: done }); }
-    if (main.k === 'shard') return cinema({ clip: nx.clip, video: false, hold: 3800, kicker: 'Supply drop', title: 'A shard', sub: `${Math.min(3, col.shards + 1)} of 3. Three make a new clip.`, then: done });
-    if (main.k === 'fact') { const c = byId(main.id); return cinema({ clip: main.id, video: false, hold: 6500, kicker: `Supply drop · ${c.title}`, title: c.where || c.title, sub: c.fact, then: done }); }
-    return cinema({ clip: nx.clip, video: false, hold: 4500, kicker: 'Supply drop · a look ahead', title: `${ms.name}: ${nx.n}`, sub: bp.stage >= 4 ? 'Mission complete.' : `${bp.toNext} h of study away.`, then: done });
+    const e = (x) => String(x ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    const text = (k, h, sub) => `<div class="tbc-t"><p class="k">${e(k)}</p><h2>${e(h)}</h2>${sub ? `<p class="s">${e(sub)}</p>` : ''}</div>`;
+    const img = (id, strips = '') => `<div class="tbc-img" style="--still:url(/media/${e(id)}.jpg)">${strips}</div>`;
+    let card, play = null;
+    const shard = got.find((d) => d.k === 'shard');
+    if (shard) {
+      const c = byId(shard.id), n = Math.min(3, shard.n || col.shards + 1);
+      const strips = [1, 2, 3].map((k) => `<i class="${k < n ? 'on' : k === n ? 'on new' : ''}"></i>`).join('');
+      if (main.k === 'clip') { play = main.id; card = img(shard.id, strips) + text('Third shard: the clip is complete', c.title, c.fact || c.where) + '<i data-tb-play hidden></i>'; }
+      else card = img(shard.id, strips) + text(`Shard ${n} of 3`, c.title, `${3 - n === 1 ? 'One more shard completes' : 'Two more shards complete'} this clip. It fills in on your Progress page.`);
+    } else if (main.k === 'clip') { const c = byId(main.id); play = main.id; card = img(main.id) + text('New footage', c.title, c.fact || c.where) + '<i data-tb-play hidden></i>'; }
+    else if (main.k === 'intel') card = `<div class="tbc-intel"><p class="k">Field report</p><b>${e(main.big)}</b><span>${e(main.t)}</span></div><div class="tbc-t"><p class="s">${e(main.s)}</p></div>`;
+    else if (main.k === 'fact') { const c = byId(main.id); card = img(main.id) + text(c.title, c.where || c.title, c.fact); }
+    else card = img(nx.clip) + text('A look ahead', `${ms.name}: ${nx.n}`, bp.stage >= 4 ? 'Mission complete.' : `${nx.s} ${bp.toNext} h of study away.`);
+    playDrop({
+      tier: roll.tier, color: TIERS[roll.tier], card, calm: calm || saver,
+      onAction: (a) => { if (a === 'play' && play) { const c = byId(play); setTimeout(() => cinema({ clip: play, kicker: 'New footage', title: c.title, sub: c.fact || c.where, stay: true }), 300); } },
+      onClose: () => { opening = false; render(); },
+    });
   }
 
   // The week film: five cards over full-screen footage, about 20 seconds. A reward: plays itself once when the week closes (Friday from 20:00, or Saturday if missed), no button.

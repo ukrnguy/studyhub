@@ -38,7 +38,7 @@ const startBtn = (i, min, label = 'Start timer') => i.check || String(i.id || ''
 // day the plan gave no blocks) keeps the streak. A day with blocks and nothing finished ends it.
 export function focusStats(state, now) {
   const c = state.controls || {};
-  const log = (c.focusLog || []).filter((e) => e && e.s && e.m > 0);
+  const log = studyLog(state);
   const key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
   const minBy = {}, doneBy = {};
   for (const e of log) { minBy[key(e.s)] = (minBy[key(e.s)] || 0) + e.m; if (e.f) doneBy[key(e.s)] = (doneBy[key(e.s)] || 0) + 1; }
@@ -273,13 +273,31 @@ export function attendStats(state) {
   return { streak, best, total: list.length, attended: list.filter((x) => x.v !== 'n').length, week: { n: week.filter((x) => x.v !== 'n').length, of: week.length }, recent: list.slice(0, 15).reverse() };
 }
 export function runMin(e) { return Math.min(e.m || 0, 180); }
+// Study minutes: timer runs, plus lecture recaps and lecture checks ticked off without the timer.
+// A recap counts its planned 15 min; a check counts from its first answer to its finish (3 to 30 min).
+export function studyLog(state) {
+  const c = state.controls || {}, log = (c.focusLog || []).filter((e) => e && e.s && e.m > 0);
+  const timed = new Set(log.map((e) => e.i).filter(Boolean)), quiz = c.quiz || {};
+  const out = [...log];
+  for (const [id, at] of Object.entries(c.doneAt || {})) {
+    const m = id.match(/^l([rc])-([a-z]+)(\d{3})-\d{4}-\d{2}-\d{2}$/);
+    if (!m || !(at > 0) || timed.has(id)) continue;
+    let min = 15;
+    if (m[1] === 'c') {
+      const first = Math.min(...Object.entries(quiz).filter(([k, q]) => k.startsWith(id + '-') && q && q.at).map(([, q]) => q.at), at);
+      min = Math.max(3, Math.min(30, Math.round((at - first) / 60e3) + 1));
+    }
+    out.push({ s: at - min * 60e3, m: min, f: 1, p: min, i: id, c: `${m[2].toUpperCase()} ${m[3]}`, t: m[1] === 'r' ? 'Lecture recap' : 'Lecture check', auto: 1 });
+  }
+  return out;
+}
 export function buildProgress(state, now) {
   const c = state.controls || {};
   const local = new Date(now - 6 * 3600e3), y = local.getUTCFullYear(), m = local.getUTCMonth();
   const m0 = Date.UTC(y, m, 1) + 6 * 3600e3, m1 = Date.UTC(y, m + 1, 1) + 6 * 3600e3;
   const start = Math.max(m0, Number(c.buildReset) || 0);
   const key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10), byDay = {};
-  for (const e of (c.focusLog || [])) if (e && e.s >= start) byDay[key(e.s)] = (byDay[key(e.s)] || 0) + runMin(e);
+  for (const e of studyLog(state)) if (e && e.s >= start) byDay[key(e.s)] = (byDay[key(e.s)] || 0) + runMin(e);
   for (const s of ((state.data.sessions || {}).items || [])) if (!s.mistake && s.at >= start) byDay[key(s.at)] = (byDay[key(s.at)] || 0) + Math.min(s.min || 0, 120);
   const mins = Object.values(byDay).reduce((t, v) => t + Math.min(v, 300), 0);
   // Target: the plan's own minutes for every day from the start to month end. Past days from the stored log,
@@ -299,7 +317,7 @@ export function buildProgress(state, now) {
 export function todayMin(state, now) {
   const key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10), k = key(now);
   let t = 0;
-  for (const e of ((state.controls || {}).focusLog || [])) if (e && e.s && key(e.s) === k) t += runMin(e);
+  for (const e of studyLog(state)) if (e && e.s && key(e.s) === k) t += runMin(e);
   for (const s of ((state.data.sessions || {}).items || [])) if (!s.mistake && key(s.at) === k) t += s.min || 0;
   return t;
 }
@@ -322,7 +340,7 @@ export function recordStreak(state, now) {
 export function statsHtml(state) {
   const c = state.controls || {}, now = state.now || Date.now();
   const key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
-  const log = (c.focusLog || []).filter((e) => e && e.s && e.m > 0);
+  const log = studyLog(state);
   const sess = ((state.data.sessions || {}).items || []).filter((x) => !x.mistake);
   const minBy = {}, doneBy = {}, byCourse = {}, byHour = Array(24).fill(0), est = {};
   for (const e of log) {
@@ -680,7 +698,7 @@ const views = {
       const mine = state.clips.filter((x) => col.owned.has(x.id));
       html += `<section class="sec"><div class="head"><h3>Collection</h3><span>${mine.length} clips · ${col.shards} of 3 shards</span></div>
         ${col.pending ? `<button class="act" data-drop="open">Open ${col.pending === 1 ? 'your supply drop' : `${col.pending} supply drops`}</button>` : ''}
-        <div class="coll${state.collAll ? ' all' : ''}">${mine.map((x) => `<button class="cc" data-play="${esc(x.id)}" style="--still:url(/media/${esc(x.id)}.jpg)"><span>${esc(x.title)}</span></button>`).join('')}${col.locked.map(() => '<span class="cc locked"><span>Locked</span></span>').join('')}</div>
+        <div class="coll${state.collAll ? ' all' : ''}">${col.shards && col.target ? (() => { const t = state.clips.find((x) => x.id === col.target) || {}; return `<span class="cc shard" style="--still:url(/media/${esc(t.id)}.jpg)"><span class="sh-g">${[1, 2, 3].map((k) => `<i class="${k <= col.shards ? 'on' : ''}"></i>`).join('')}</span><span>${esc(t.title)} · ${col.shards} of 3 shards</span></span>`; })() : ''}${mine.map((x) => `<button class="cc" data-play="${esc(x.id)}" style="--still:url(/media/${esc(x.id)}.jpg)"><span>${esc(x.title)}</span></button>`).join('')}${col.locked.filter((x) => !(col.shards && x.id === col.target)).map(() => '<span class="cc locked"><span>Locked</span></span>').join('')}</div>
         ${mine.length + col.locked.length > 6 && !state.collAll ? `<button class="link" data-coll="all">Show all ${mine.length + col.locked.length}</button>` : ''}</section>`;
     }
     const week7 = Date.now() - 7 * 86400e3;
@@ -711,7 +729,7 @@ const views = {
       </div></details>` : '');
     html += `<details class="fold"><summary>How it works</summary><div class="card"><ul class="rules">
       <li><b>Streak</b><span class="sub">A day counts with one finished block or a logged Claude session. Rest days keep it. A missed day is repaired by two finished blocks the next day, once a week.</span></li>
-      <li><b>Supply drops</b><span class="sub">A timed block of 30 min or more at 75% of its plan, a warm-up with every answer right, or an unaided Claude session of 30 min. Up to ${DROP_CAP} a day. Three shards make a new clip.</span></li>
+      <li><b>Supply drops</b><span class="sub">A timed block of 30 min or more at 75% of its plan, a warm-up with every answer right, or an unaided Claude session of 30 min. Up to ${DROP_CAP} a day. Inside: a look ahead, a footage fact, a shard (three complete a clip), a field report on your own study, or, rarely, new footage. Watch the light before you open it.</span></li>
       <li><b>Mission</b><span class="sub">The month's target is the hours your plan schedules. Timed study and Claude sessions count; a run at most 1.5× its plan, a day at most 5 h.</span></li>
       <li><b>Week</b><span class="sub">Saturday to Friday. Friday 20:00 locks the coming week. Every item done earns a new clip. The week film plays Friday at 20:00 when 5 of 7 days counted.</span></li>
       <li><b>Mastery</b><span class="sub">Bronze: reviewed. Silver: one clean check. Gold: two, on different days. Red: an open error.</span></li>
@@ -725,4 +743,43 @@ export function lastSync(tab, state) {
   const key = tab === 'home' || tab === 'progress' ? 'grades' : tab;
   const d = state.data[key];
   return when(d && d.updatedAt);
+}
+
+// Field reports: a rare supply-drop item, one real number about his own study so far.
+export function intelFacts(state, now) {
+  const c = state.controls || {}, out = [];
+  const key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
+  const month = key(now).slice(0, 7), log = studyLog(state).filter((e) => key(e.s).slice(0, 7) === month);
+  const sess = ((state.data.sessions || {}).items || []).filter((x) => !x.mistake && key(x.at).slice(0, 7) === month);
+  const h = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`);
+  const mins = log.reduce((t, e) => t + runMin(e), 0) + sess.reduce((t, s) => t + Math.min(s.min || 0, 120), 0);
+  const monthName = new Date(now - 6 * 3600e3).toLocaleDateString('en-CA', { month: 'long', timeZone: 'UTC' });
+  if (mins >= 60) {
+    const long = log.filter((e) => !e.auto).sort((a, b) => b.m - a.m)[0];
+    out.push({ big: `${Math.round(mins / 6) / 10} h`, t: `studied so far in ${monthName}`, s: long ? `Longest single block: ${long.m} min${long.t ? ` on ${long.t}` : ''}.` : `${log.length} timed blocks.` });
+  }
+  const byC = {};
+  for (const e of log) if (e.c) byC[e.c] = (byC[e.c] || 0) + runMin(e);
+  for (const s of sess) if (s.course) byC[s.course] = (byC[s.course] || 0) + Math.min(s.min || 0, 120);
+  const cs = Object.entries(byC).sort((a, b) => b[1] - a[1]);
+  if (cs.length >= 2 && cs[0][1] >= 60) out.push({ big: cs[0][0], t: `has had the most of your time in ${monthName}`, s: `${h(cs[0][1])} on it. ${cs[cs.length - 1][0]} has had ${h(cs[cs.length - 1][1])}.` });
+  const lq = Object.entries(c.quiz || {}).filter(([, q]) => q && q.l && q.q !== undefined);
+  const qs = lq.filter(([k]) => !/-p\d+$/.test(k));
+  if (qs.length >= 4) { const r = qs.filter(([, q]) => q.ok).length; out.push({ big: `${Math.round((r / qs.length) * 100)}%`, t: 'of lecture-check questions answered right', s: `${r} of ${qs.length} so far.${lq.length > qs.length ? ` Practice problems missed: ${lq.length - qs.length}.` : ''}` }); }
+  const byHour = Array(24).fill(0);
+  for (const e of log.filter((x) => !x.auto)) byHour[new Date(e.s - 6 * 3600e3).getUTCHours()] += runMin(e);
+  const tot = byHour.reduce((a, b) => a + b, 0), hr = byHour.indexOf(Math.max(...byHour));
+  if (tot >= 180) out.push({ big: `${String(hr).padStart(2, '0')}:00`, t: 'is your strongest hour', s: `${Math.round((byHour[hr] / tot) * 100)}% of your timed minutes this month started between ${hr}:00 and ${hr + 1}:00.` });
+  const at = attendStats(state);
+  if (at.total >= 3) out.push({ big: `${at.streak}`, t: at.streak === 1 ? 'lecture in a row' : 'lectures in a row', s: `Best run so far: ${at.best}. ${at.attended} of ${at.total} logged lectures attended.` });
+  const fs = focusStats(state, now), h7 = Math.round(fs.weekMin / 6) / 10;
+  if (fs.weekMin >= 60) out.push({ big: `${h7} h`, t: 'studied in the last 7 days', s: 'Engineering students report about 19 h a week of study outside class (NSSE). That is the bar the planner aims near.' });
+  if (fs.streak >= 3) out.push({ big: `${fs.streak}`, t: 'days in a row with finished work', s: 'Streaks keep the spacing effect working: short daily contact beats one long session.' });
+  const dayMin = {};
+  for (const e of log) dayMin[key(e.s)] = (dayMin[key(e.s)] || 0) + runMin(e);
+  const best = Object.entries(dayMin).sort((a, b) => b[1] - a[1])[0];
+  if (best && best[1] >= 90) out.push({ big: h(best[1]), t: `your biggest day in ${monthName}`, s: new Date(Date.parse(best[0] + 'T12:00:00Z')).toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }) + '.' });
+  const rev = Object.values(c.reviewed || {}).filter((x) => x > 0).length;
+  if (rev >= 3) out.push({ big: `${rev}`, t: 'topics reviewed', s: 'Each one is a topic you went back to after it was taught, the part most students skip.' });
+  return out;
 }

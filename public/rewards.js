@@ -44,31 +44,40 @@ export function earnings(state) {
 }
 
 // The collection: base clips are owned from the start; locked ones come from drops, shards and missions.
+// Shards belong to one locked clip, the one being assembled: three of its shards complete it.
 export function collection(state, clips, record = 0) {
   const c = state.controls || {}, log = Array.isArray(c.dropLog) ? c.dropLog : [];
   const owned = new Set(clips.filter((x) => !x.aurora && !x.unlock && !x.stage).map((x) => x.id));
   if (record >= 3 && clips.some((x) => x.id === 'crew12')) owned.add('crew12'); // the one clip already earned under the old 3-day streak rule
   let shards = 0;
   for (const d of log) { if (d.k === 'clip' && d.id) owned.add(d.id); if (d.k === 'shard') shards += 1; if (d.k === 'craft') shards -= 3; if (d.k === 'stage' && d.id) owned.add(d.id); }
+  shards = Math.max(0, shards);
   const locked = clips.filter((x) => x.unlock && !owned.has(x.id));
+  // The clip the shards build: the last shard's own clip if still locked, else a fixed pick from the locked ones.
+  const lastShard = [...log].reverse().find((d) => d.k === 'shard' && d.id && locked.some((x) => x.id === d.id));
+  const firstAt = (log.find((d) => d.k === 'shard') || {}).at || 0;
+  const target = locked.length ? (lastShard ? lastShard.id : locked[Math.floor(firstAt / 1000) % locked.length].id) : null;
   const earned = earnings(state);
-  const opened = log.filter((d) => ['clip', 'shard', 'still', 'fact'].includes(d.k) && !d.crafted).length;
-  return { owned, shards, locked, earned, opened, pending: Math.max(0, earned.length - opened), today: earned.filter((e) => key(e.at) === key(state.now || Date.now())).length };
+  const opened = log.filter((d) => ['clip', 'shard', 'still', 'fact', 'intel'].includes(d.k) && !d.crafted).length;
+  return { owned, shards, target, locked, earned, opened, pending: Math.max(0, earned.length - opened), today: earned.filter((e) => key(e.at) === key(state.now || Date.now())).length };
 }
 
-// What a drop holds. About 5% a new clip, 25% a shard (three make a clip), the rest a still from the coming stage
-// or a fact from footage he owns. With no locked clips left, a clip roll becomes a still.
-export function rollDrop(state, clips, record, rand = Math.random) {
+// What a drop holds, rarest first: a new clip about 5%, a field report (a real number about his own study) about 13%,
+// a shard about 22% (three complete a clip), the rest a still from the coming stage or a fact from footage he owns.
+// The tier sets the colour of the light inside the box; the app never says which colour is which.
+export const TIERS = { common: '#d9e2ea', shard: '#4fd8e8', intel: '#b98cff', clip: '#ffbf2e' };
+export function rollDrop(state, clips, record, rand = Math.random, intel = () => null) {
   const col = collection(state, clips, record), r = rand();
-  if (r < 0.05 && col.locked.length) { const x = col.locked[Math.floor(rand() * col.locked.length)]; return [{ k: 'clip', id: x.id }]; }
-  if (r < 0.30 && col.locked.length) {
-    const out = [{ k: 'shard' }];
-    if (col.shards + 1 >= 3) { const x = col.locked[Math.floor(rand() * col.locked.length)]; out.push({ k: 'craft', id: x.id }, { k: 'clip', id: x.id, crafted: 1 }); }
-    return out;
+  if (r < 0.05 && col.locked.length) { const x = col.locked[Math.floor(rand() * col.locked.length)]; return { tier: 'clip', got: [{ k: 'clip', id: x.id }] }; }
+  if (r < 0.18) { const f = intel(); if (f) return { tier: 'intel', got: [{ k: 'intel', big: f.big, t: f.t, s: f.s }] }; }
+  if (r < 0.40 && col.target) {
+    const got = [{ k: 'shard', id: col.target, n: col.shards + 1 }];
+    if (col.shards + 1 >= 3) got.push({ k: 'craft', id: col.target }, { k: 'clip', id: col.target, crafted: 1 });
+    return { tier: col.shards + 1 >= 3 ? 'clip' : 'shard', got };
   }
   const own = clips.filter((x) => col.owned.has(x.id) && x.fact);
-  if (rand() < 0.5 || !own.length) return [{ k: 'still' }];
-  return [{ k: 'fact', id: own[Math.floor(rand() * own.length)].id }];
+  if (rand() < 0.5 || !own.length) return { tier: 'common', got: [{ k: 'still' }] };
+  return { tier: 'common', got: [{ k: 'fact', id: own[Math.floor(rand() * own.length)].id }] };
 }
 
 // Week premiere: 5 of the last 7 days counted (a finished block, a logged session or a rest day).
