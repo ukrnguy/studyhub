@@ -13,6 +13,8 @@ console.log(`doneAt this month: ${Object.values(c.doneAt || {}).filter((ms) => m
 if (process.env.ACTION === 'inspect') {
   const w = (await db.doc('hub/week').get()).data() || {};
   for (const d of (w.days || []).slice(0, 11)) for (const i of d.items) if (/Contest|Check:/i.test(i.title)) console.log(`plan ${d.key} ${i.time} ${i.kind} ${i.id} | ${i.title} | ${i.sub}`);
+  for (const d of (w.days || []).slice(1, 2)) console.log('day1', d.key, (d.items || []).map((i) => `${i.time} ${i.title}`).join(' ; '), 'planned', d.plannedMin);
+  console.log('unplaced', JSON.stringify((w.unplaced || []).map((u) => u.title || u)));
   console.log('day0', w.days && w.days[0] && w.days[0].key, (w.days[0].items || []).map((i) => `${i.time} ${i.title}`).join(' ; '));
   const qz = (await db.doc('hub/quiz').get()).data() || {};
   console.log('quiz lc', (qz.items || []).filter((q) => q.lc).map((q) => `${q.lc} rv=${!!q.rv}`).join(', '));

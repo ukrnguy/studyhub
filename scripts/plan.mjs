@@ -76,8 +76,12 @@ const REVIEW_EVENT = /(mixed set|warm-up|review|study block|retrieval)/i;
 const COURSE = /\b(ENGG ?130|ENGG ?100|MATH ?100|PHYS ?130|CHEM ?103|ENCMP ?100)\b/i;
 const LECTURE = /^(ENGG ?130|MATH ?100|PHYS ?130|CHEM ?103|ENCMP ?100) LEC\b/i;
 
-// A duration set on the Todoist task wins over the guess from its title.
-export const taskMinutes = (t) => (t && t.duration && t.duration.unit === 'minute' && t.duration.amount > 0 ? t.duration.amount : estimateMinutes(t.content || t.title || ''));
+// A "Minutes: N" line in the task's description (or a Todoist duration) wins over the guess from its title.
+export const taskMinutes = (t) => {
+  const m = String((t && t.description) || '').match(/^Minutes:\s*(\d{1,3})\s*$/m);
+  if (m) return Number(m[1]);
+  return t && t.duration && t.duration.unit === 'minute' && t.duration.amount > 0 ? t.duration.amount : estimateMinutes((t && (t.content || t.title)) || '');
+};
 export function estimateMinutes(title) {
   if (/ENGG ?100/i.test(title)) return 30;
   if (/lab report|report/i.test(title)) return 120;
