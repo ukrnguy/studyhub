@@ -76,6 +76,8 @@ const REVIEW_EVENT = /(mixed set|warm-up|review|study block|retrieval)/i;
 const COURSE = /\b(ENGG ?130|ENGG ?100|MATH ?100|PHYS ?130|CHEM ?103|ENCMP ?100)\b/i;
 const LECTURE = /^(ENGG ?130|MATH ?100|PHYS ?130|CHEM ?103|ENCMP ?100) LEC\b/i;
 
+// A duration set on the Todoist task wins over the guess from its title.
+export const taskMinutes = (t) => (t && t.duration && t.duration.unit === 'minute' && t.duration.amount > 0 ? t.duration.amount : estimateMinutes(t.content || t.title || ''));
 export function estimateMinutes(title) {
   if (/ENGG ?100/i.test(title)) return 30;
   if (/lab report|report/i.test(title)) return 120;
@@ -222,7 +224,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     const base = `lp-${code.replace(' ', '').toLowerCase()}-${days[li].key}`;
     // Same-course assignments due by the lab count as part of the prep.
     const assigned = tasks.filter((t) => t.due && new RegExp(code.replace(' ', ' ?'), 'i').test(t.content) && /assignment|homework/i.test(t.content) && String(t.due.date).slice(0, 10) <= days[li].key && String(t.due.date).slice(0, 10) >= (days[Math.max(0, li - 3)] || days[0]).key);
-    const total = Math.max(cfg.kind === 'study' ? 45 : 30, cfg.min - assigned.reduce((n, t) => n + estimateMinutes(t.content), 0));
+    const total = Math.max(cfg.kind === 'study' ? 45 : 30, cfg.min - assigned.reduce((n, t) => n + taskMinutes(t), 0));
     const parts = cfg.kind === 'study' ? 2 : 1, dur = Math.ceil(total / parts / 15) * 15;
     const pool = cfg.kind === 'study' ? days.slice(Math.max(0, li - 3), li).reverse() : days.slice(Math.max(0, li - 1), li);
     if (li === 0 || !pool.length) continue;
@@ -291,7 +293,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
   const commitEnd = commit && commit.end ? days.findIndex((d) => d.key === commit.end) : -1;
   const work = tasks
     .filter((t) => t.due && !EXAM.test(t.content) && !NOT_WORK.test(t.content))
-    .map((t) => ({ id: t.id, title: t.content, description: t.description || '', due: String(t.due.date).slice(0, 10) }))
+    .map((t) => ({ id: t.id, title: t.content, description: t.description || '', due: String(t.due.date).slice(0, 10), mins: taskMinutes(t) }))
     .filter((t) => t.due >= today && byKey[t.due])
     .sort((a, b) => a.due.localeCompare(b.due));
 
@@ -314,7 +316,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     // The padding per course is learned from his own timer: measured minutes against planned minutes.
     const code = (String(t.title).match(/\b(ENGG|PHYS|CHEM|MATH|ENCMP|EN PH|ENGL) ?\d{3}\b/) || [])[0];
     // Minutes already logged on this to-do (working ahead) come off the estimate.
-    const left = estimateMinutes(t.title) * (pace[code] || PAD) - (logged[t.id] || 0);
+    const left = (t.mins || estimateMinutes(t.title)) * (pace[code] || PAD) - (logged[t.id] || 0);
     if (left < 10) continue;
     const total = Math.max(15, Math.ceil(left / 15) * 15);
     const parts = Math.ceil(total / MAX_BLOCK);
@@ -429,7 +431,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     // Every open to-do with its estimate and logged minutes, for the All to-dos list.
     todos: tasks.filter((t) => !EXAM.test(t.content) && !NOT_WORK.test(t.content)).map((t) => {
       const code = (String(t.content).match(/\b(ENGG|PHYS|CHEM|MATH|ENCMP|EN PH|ENGL) ?\d{3}\b/) || [])[0];
-      return { id: t.id, title: t.content, opens: opens[t.id] || (String(t.description || '').match(/Opens:\s*(\d{4}-\d{2}-\d{2})/) || [])[1] || '', due: t.due ? String(t.due.date).slice(0, 10) : '', est: Math.ceil((estimateMinutes(t.content) * (pace[code] || PAD)) / 5) * 5, logged: logged[t.id] || 0 };
+      return { id: t.id, title: t.content, opens: opens[t.id] || (String(t.description || '').match(/Opens:\s*(\d{4}-\d{2}-\d{2})/) || [])[1] || '', due: t.due ? String(t.due.date).slice(0, 10) : '', est: Math.ceil((taskMinutes(t) * (pace[code] || PAD)) / 5) * 5, logged: logged[t.id] || 0 };
     }).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')),
     planned: work.length - unplaced.length,
     finals: exams.map((e) => {
