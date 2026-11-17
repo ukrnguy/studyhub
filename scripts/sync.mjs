@@ -28,6 +28,7 @@ const errors = [];
 const exams = JSON.parse(fs.readFileSync('config/exams.json', 'utf8')).finals;
 const suggestionSources = JSON.parse(fs.readFileSync('config/suggestions.json', 'utf8'));
 const alerts = [];
+let checkAlertQueue = [];
 let planNote = '';
 const internal = db.doc('internal/state');
 const prev = (await internal.get()).data() || {};
@@ -270,13 +271,10 @@ async function syncTodoist(controls) {
   for (const ck of Object.values(checkMap)) { const x = extraOf[ck.id]; const first = quiz.find((q) => q.lc === ck.id); if (x && first) { first.rv = { practice: x.practice, ideas: x.ideas, slides: x.slides || '', source: x.source || 'slides' }; ck.practice = x.practice.length; } }
   const answered = controls.quiz || {}, doneAtNow = controls.doneAt || {};
   const checks = Object.values(checkMap).map((ck) => ({ id: ck.id, code: ck.code, date: ck.date, n: ck.n, practice: ck.practice || 0, done: !!doneAtNow[ck.id] || ck.ids.every((id) => answered[id]) }));
-  // One alert when a lecture's questions first arrive.
+  // One alert when a lecture's questions are ready. Checks can be written the day before from the posted topic,
+  // so the alert waits for the lecture to end (decided in writeWeek, which has the calendar).
   const told = new Set(Array.isArray(prev.checksTold) ? prev.checksTold : []);
-  const fresh = checks.filter((ck) => !ck.done && ck.date === todayK && !told.has(ck.id));
-  if (fresh.length) {
-    alerts.push({ tag: 'check', title: fresh.length === 1 ? `Lecture check ready: ${fresh[0].code}` : `${fresh.length} lecture checks ready`, body: `${fresh.reduce((n, ck) => n + ck.n, 0)} questions on today's lecture${fresh.length === 1 ? '' : 's'}. About 10 minutes.`, detail: `Questions on today's ${fresh.map((ck) => ck.code).join(' and ')} lecture${fresh.length === 1 ? '' : 's'} are in the app, on today's plan.\n\nMultiple choice, the answer shows after each one, no retries. A miss puts that topic in a short review block tomorrow. Unanswered checks disappear after two days.` });
-    nextState.checksTold = [...told, ...fresh.map((ck) => ck.id)].slice(-60);
-  }
+  checkAlertQueue = checks.filter((ck) => !ck.done && ck.date === todayK && !told.has(ck.id));
   await db.doc('hub/quiz').set({ updatedAt: stamp, items: quiz });
   console.log(`checks: ${checks.length} lecture checks, ${checks.filter((ck) => ck.done).length} answered`);
   console.log(`quiz: ${quiz.length} questions`);
@@ -363,6 +361,17 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
     ...events.map((e) => ({ start: e.startDate.toJSDate(), end: e.endDate.toJSDate(), title: e.summary, allDay: e.startDate.isDate, where: e.location || '' })),
     ...occurrences.map((o) => ({ start: o.startDate.toJSDate(), end: o.endDate.toJSDate(), title: o.item.summary, allDay: o.startDate.isDate, where: o.item.location || '' })),
   ];
+  // Lecture-check alert: only once that course's lecture today has ended (or when it has no lecture on the calendar).
+  const LEC = /^(ENGG ?130|MATH ?100|PHYS ?130|CHEM ?103|ENCMP ?100) LEC\b/i;
+  const lecEnded = (ck) => {
+    const lec = calItems.filter((it) => !it.allDay && dayKey(it.start) === ck.date && (String(it.title || '').match(LEC) || [])[1]?.toUpperCase().replace(/ ?(\d)/, ' $1') === ck.code);
+    return !lec.length || lec.some((it) => it.end.getTime() <= now.getTime());
+  };
+  const ready = checkAlertQueue.filter(lecEnded);
+  if (ready.length) {
+    alerts.push({ tag: 'check', title: ready.length === 1 ? `Lecture check ready: ${ready[0].code}` : `${ready.length} lecture checks ready`, body: `${ready.reduce((n, ck) => n + ck.n, 0)} questions on today's lecture${ready.length === 1 ? '' : 's'}. About 10 minutes.`, detail: `Questions on today's ${ready.map((ck) => ck.code).join(' and ')} lecture${ready.length === 1 ? '' : 's'} are in the app, on today's plan.\n\nMultiple choice, the answer shows after each one, no retries. A miss puts that topic in a short review block tomorrow. Unanswered checks disappear after two days.` });
+    nextState.checksTold = [...(Array.isArray(prev.checksTold) ? prev.checksTold : []), ...ready.map((ck) => ck.id)].slice(-60);
+  }
   const grades = (await db.doc('hub/grades').get()).data() || { courses: [] };
   const patterns = (await db.doc('hub/patterns').get()).data() || {};
   // Pace: each finished timer run nudges that course's padding toward measured minutes / planned minutes.
