@@ -87,7 +87,7 @@ export function estimateMinutes(title) {
 
 export const topicKey = (code, topic) => 'rv-' + `${code}-${topic}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [], reviewed = {}, pace = {}, logged = {}, commit = null, opens = {}, checks = [], lectureMiss = {}, practiced = {}, doneIds = [], health = null }) {
+export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [], reviewed = {}, pace = {}, logged = {}, commit = null, opens = {}, checks = [], lectureMiss = {}, practiced = {}, doneIds = [], health = null, attend = {} }) {
   const doneSet = new Set(doneIds);
   // Plan to the end of term: every dated to-do up to the last final gets its time, not just the next 12 days.
   const lastExam = exams.map((e) => e.date).sort().pop();
@@ -242,6 +242,21 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
       id: x.id, dayLabel: x.day.label, end: x.slot[1].getTime() }));
     if (cfg.kind === 'study') extras.push({ id: `xp-${base.slice(3)}`, title: `Extra practice: ${code} homework`, sub: `Optional · before the ${days[li].label.split(',')[0]} lab`, min: 45, course: code, until: it.start.getTime() });
   }
+  // Missed lectures (he answered "Missed" in the app's roll call): a 45-minute catch-up, recording or slides, today
+  // or tomorrow, before that lecture's check.
+  const catchUpEnd = {};
+  for (const it of calItems) {
+    const m = String(it.title || '').match(LECTURE);
+    if (!m || it.allDay) continue;
+    const code = m[1].toUpperCase().replace(/ ?(\d)/, ' $1'), key = dayKey(it.start);
+    const lid = `${code.replace(' ', '').toLowerCase()}-${key}-${hm(it.start).replace(':', '')}`;
+    if (!(attend[`at-${lid}`] && attend[`at-${lid}`].v === 'n') || doneSet.has(`cu-${lid}`)) continue;
+    const di = days.findIndex((x) => x.key >= key);
+    for (const dd of days.slice(Math.max(0, di), Math.max(0, di) + 2)) {
+      const cs = allocate(dd, dd.key === key ? hmNum(it.end.getTime()) : 8 * 60, 21 * 60 + 30, 45, it.end.getTime(), 120);
+      if (cs) { catchUpEnd[`${code}|${key}`] = cs[1].getTime(); dd.items.push({ kind: 'block', sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, title: `Catch up: ${code} lecture`, sub: 'Recording or slides first, then the lecture check', id: `cu-${lid}`, end: cs[1].getTime() }); break; }
+    }
+  }
   // Lecture recaps: 15 minutes after each lecture, same day, writing down from memory what was taught.
   for (const it of calItems) {
     const m = String(it.title || '').match(LECTURE);
@@ -254,7 +269,7 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
     const ck = checks.find((c) => c.code === code && c.date === d.key);
     if (ck) {
       if (ck.done || d.items.some((i) => i.id === ck.id)) continue;
-      const cs = allocate(d, hmNum(it.end.getTime()), 21 * 60 + 30, ckMin(ck), it.end.getTime() + 120 * 60e3, 600) || allocate(d, hmNum(it.end.getTime()), 22 * 60, ckMin(ck), it.end.getTime(), 600);
+      const cs = allocate(d, hmNum(it.end.getTime()), 21 * 60 + 30, ckMin(ck), Math.max(it.end.getTime() + 120 * 60e3, catchUpEnd[`${code}|${d.key}`] || 0), 600) || allocate(d, hmNum(it.end.getTime()), 22 * 60, ckMin(ck), Math.max(it.end.getTime(), catchUpEnd[`${code}|${d.key}`] || 0), 600);
       if (cs) { ck.placed = true; d.items.push({ kind: 'block', recap: true, check: true, sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, title: `Check: ${code} lecture`, sub: ckSub(ck), id: ck.id, end: cs[1].getTime() }); }
       continue;
     }

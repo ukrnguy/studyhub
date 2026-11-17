@@ -1,6 +1,6 @@
 // Everything the screen does that is not sign-in or the database: footage, sky and weather, tabs, motion.
 import { collection, rollDrop, missionOf, premiere, DROP_CAP as DROP_LIMIT } from './rewards.js';
-import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress } from './render.js';
+import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats } from './render.js';
 import { scene, phaseOf } from './scene.js';
 
 const $ = (id) => document.getElementById(id);
@@ -33,7 +33,7 @@ export function greeting(name, now, lastVisit) {
 export function mount(state, hooks) {
   state.ideaDay = store.get('ideaDay');
   // The page shell and the scripts must be the same version. If the shell is older, fetch it again once.
-  if (!$('bell') || !$('inbox') || !$('focus') || !$('quiz') || !$('focus-check') || !document.querySelector('nav [data-tab="progress"]') || !$('focus-pause') || !$('quiz-idea')) { try { if (!sessionStorage.getItem('reshell8')) { sessionStorage.setItem('reshell8', '1'); location.reload(); } } catch { /* carry on */ } }
+  if (!$('bell') || !$('inbox') || !$('focus') || !$('quiz') || !$('focus-check') || !document.querySelector('nav [data-tab="progress"]') || !$('focus-pause') || !$('attend')) { try { if (!sessionStorage.getItem('reshell9')) { sessionStorage.setItem('reshell9', '1'); location.reload(); } } catch { /* carry on */ } }
 
   let weather = store.get('wx');
   let clips = [];
@@ -204,6 +204,64 @@ export function mount(state, hooks) {
   }
 
   // A full week: every committed item done earns one new clip, guaranteed, once per week.
+  // Roll call: after a lecture ends, the next app open asks whether he was there. Back-to-back lectures come as one list.
+  let attendOpen = false, attendLater = 0;
+  function checkAttend() {
+    if (attendOpen || !state.gotControls || !state.data.week || state.denied) return;
+    if (document.body.classList.contains('quiz') || document.body.classList.contains('focus') || pendingFilm || $('stageshow') && !$('stageshow').hidden) return;
+    const done = (state.controls && state.controls.attend) || {};
+    const due = lecturesEnded(state, state.now || Date.now()).filter((l) => !done[l.id] && l.end > attendLater);
+    if (!due.length) return;
+    attendOpen = true;
+    setTimeout(() => openAttend(due), 900);
+  }
+  function openAttend(due) {
+    if (document.body.classList.contains('quiz') || document.body.classList.contains('focus')) { attendOpen = false; return; }
+    const esc2 = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    $('att-k').textContent = due.length > 1 ? `Roll call · ${due.length} lectures` : 'Roll call';
+    $('att-h').textContent = due.length > 1 ? 'Were you at these?' : `Were you at ${due[0].code}?`;
+    $('att-list').innerHTML = due.map((l, n) => `<li data-att="${esc2(l.id)}" style="--c:${({ 'ENGG 130': '#8fb3c9', 'MATH 100': '#e3c06a', 'PHYS 130': '#c9a0c4', 'CHEM 103': '#9fc5a1', 'ENCMP 100': '#e89a78' })[l.code] || '#a89a88'};--n:${n}">
+      <span class="att-l"><b>${esc2(l.code)}</b><span>${esc2(l.time)}</span></span>
+      <span class="att-b"><button data-v="y" class="yes">Was there</button><button data-v="r">Recording</button><button data-v="n">Missed</button></span><i class="stamp" aria-hidden="true"></i></li>`).join('');
+    paintAttendStreak();
+    $('attend').hidden = false; requestAnimationFrame(() => document.body.classList.add('attend'));
+  }
+  function paintAttendStreak(bump) {
+    const st = attendStats(state), el = $('att-streak');
+    el.innerHTML = st.streak ? `<b>${st.streak}</b> lecture${st.streak === 1 ? '' : 's'} in a row` : st.total ? 'Start a new run' : 'Your first one';
+    if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+  }
+  function closeAttend() {
+    document.body.classList.remove('attend'); setTimeout(() => { $('attend').hidden = true; attendOpen = false; }, 400);
+  }
+  function answerAttend(li, v) {
+    if (li.classList.contains('done')) return;
+    const id = li.dataset.att;
+    // Optimistic: count it at once so the streak ticks up with the tap.
+    ((state.controls ||= {}).attend ||= {})[id] = { v, at: Date.now() };
+    hooks.saveAttend(id, v);
+    li.classList.add('done', `v-${v}`);
+    li.querySelector('.stamp').textContent = v === 'n' ? 'Catch-up planned' : v === 'r' ? 'Watched' : 'Present';
+    if (v !== 'n') { const r = li.getBoundingClientRect(); sparksAt($('attend-sparks'), r.right - 60, r.top + r.height / 2, 16); if (navigator.vibrate) navigator.vibrate(14); }
+    else if (navigator.vibrate) navigator.vibrate([25, 50, 25]);
+    paintAttendStreak(v !== 'n');
+    const left = [...$('att-list').children].filter((x) => !x.classList.contains('done'));
+    if (!left.length) {
+      const all = [...$('att-list').children], full = all.every((x) => !x.classList.contains('v-n'));
+      if (full && all.length > 1) { $('att-h').textContent = 'Full house.'; const r = $('att-h').getBoundingClientRect(); setTimeout(() => sparksAt($('attend-sparks'), innerWidth / 2, r.top, 34, 170), 150); if (navigator.vibrate) navigator.vibrate([16, 40, 16, 40, 40]); }
+      else if (!full) $('att-h').textContent = 'Got it. Catch-up is on your plan.';
+      setTimeout(closeAttend, full ? 1500 : 1900);
+    }
+  }
+  function sparksAt(box, x, y, n = 14, spread = 90) {
+    if (!box || calm) return;
+    for (let i = 0; i < n; i++) {
+      const s2 = document.createElement('i'), a2 = (Math.PI * 2 * i) / n + Math.random() * 0.5, d2 = spread * (0.55 + Math.random() * 0.75);
+      s2.style.cssText = `left:${x}px;top:${y}px;--dx:${Math.cos(a2) * d2}px;--dy:${Math.sin(a2) * d2 - 20}px;--s:${0.6 + Math.random() * 0.9};--h:${Math.random() < 0.3 ? '#cfe3b8' : Math.random() < 0.5 ? '#ffd58a' : '#f0b45a'};animation-delay:${Math.random() * 60}ms`;
+      box.appendChild(s2); setTimeout(() => s2.remove(), 1100);
+    }
+  }
+
   function checkWeek() {
     if (!state.gotControls || !clips.length || saver) return;
     const cm = commitOf(state); if (!cm || !cm.total || cm.n < cm.total) return;
@@ -577,6 +635,9 @@ export function mount(state, hooks) {
     const opt = t.closest('[data-opt]');
     if (opt) return answerQuiz(Number(opt.dataset.opt));
     if (t.closest('#quiz-next') || t.closest('#idea-next')) { if (quizRun.check) return checkNext(); quizRun.i += 1; return quizRun.i >= quizRun.qs.length ? endQuiz() : paintQuiz(); }
+    const av = t.closest('#att-list button[data-v]');
+    if (av) return answerAttend(av.closest('li'), av.dataset.v);
+    if (t.closest('#att-later')) { attendLater = Date.now(); return closeAttend(); }
     if (t.closest('#quiz-close') || t.closest('#rev-done')) return endQuiz();
     if (t.closest('#rev-show')) { $('rev-ans').hidden = false; $('rev-show').hidden = true; return; }
     if (t.closest('#rev-got')) return practiceDone(true);
@@ -647,6 +708,7 @@ export function mount(state, hooks) {
     checkUnlocks();
     checkStage();
     checkWeek();
+    checkAttend();
     if (pendingFilm && state.data.week && state.gotControls) {
       pendingFilm = false;
       const pr = premiere(focusStats(state, Date.now()));

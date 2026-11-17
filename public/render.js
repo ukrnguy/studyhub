@@ -249,6 +249,29 @@ function leverage(courses) {
 // Monthly build: hours studied on the timer or in logged Claude sessions, since the 1st (or since a reset).
 // Tapping Done earns nothing. Each run counts at most 1.5x its plan (or plan + 30 min), each day at most 5 h,
 // so a forgotten timer cannot fill it. Target: 55 h a month, scaled down when the build starts mid-month.
+// Lecture attendance: one id per lecture (course, date, start), answered "y" (was there), "r" (watched the recording) or "n".
+export const lecId = (code, key, start) => `at-${code.replace(' ', '').toLowerCase()}-${key}-${start.replace(':', '')}`;
+export function lecturesEnded(state, now) {
+  const w = state.data.week, out = [];
+  for (const d of ((w && w.days) || []).slice(0, 2)) for (const i of d.items || []) {
+    if (i.kind !== 'event' || !/\bLEC\b/.test(i.title || '')) continue;
+    const m = String(i.time || '').match(/(\d{1,2}:\d{2})[–-](\d{1,2}:\d{2})/), code = courseOf(i.title);
+    if (!m || !code) continue;
+    const s0 = Date.parse(`${d.key}T${m[1].padStart(5, '0')}:00-06:00`), e0 = Date.parse(`${d.key}T${m[2].padStart(5, '0')}:00-06:00`);
+    if (e0 <= now && now - e0 < 20 * 3600e3) out.push({ id: lecId(code, d.key, m[1].padStart(5, '0')), code, time: i.time, where: i.where || '', start: s0, end: e0 });
+  }
+  return out.sort((a, b) => a.start - b.start);
+}
+// Streak: lectures in a row attended (or watched), newest first; a missed one ends it, unanswered ones are skipped.
+export function attendStats(state) {
+  const a = (state.controls && state.controls.attend) || {};
+  const when = (id) => { const m = id.match(/(\d{4}-\d\d-\d\d)-(\d\d)(\d\d)$/); return m ? Date.parse(`${m[1]}T${m[2]}:${m[3]}:00-06:00`) : 0; };
+  const list = Object.entries(a).map(([id, x]) => ({ id, v: x && x.v, t: when(id) })).filter((x) => x.t).sort((p, q) => q.t - p.t);
+  let streak = 0; for (const x of list) { if (x.v === 'n') break; streak += 1; }
+  let best = 0, run = 0; for (const x of [...list].reverse()) { run = x.v === 'n' ? 0 : run + 1; best = Math.max(best, run); }
+  const week = list.filter((x) => Date.now() - x.t < 7 * 86400e3);
+  return { streak, best, total: list.length, attended: list.filter((x) => x.v !== 'n').length, week: { n: week.filter((x) => x.v !== 'n').length, of: week.length }, recent: list.slice(0, 15).reverse() };
+}
 export function runMin(e) { return Math.min(e.m || 0, 180); }
 export function buildProgress(state, now) {
   const c = state.controls || {};
@@ -644,6 +667,9 @@ const views = {
     const now = state.now || Date.now();
     const p = state.data.patterns;
     let html = '';
+    const at = attendStats(state);
+    if (at.total) html += `<section class="sec attend"><div class="head"><h3>Lectures</h3><span>${at.week.n} of ${at.week.of} this week · best run ${at.best}</span></div>
+      <div class="arow"><b class="big">${at.streak}</b><span>in a row</span><div class="adots">${at.recent.map((x) => `<i class="${x.v === 'n' ? 'no' : x.v === 'r' ? 'rec' : 'ok'}"></i>`).join('')}</div></div></section>`;
     const bp = buildProgress(state, now), ms = bp.mission;
     html += `<section class="sec mission"><div class="head"><h3>${esc(ms.name)}</h3><span>${esc(bp.done)} of ${esc(bp.total)} h · NASA footage</span></div>
       <div class="stg">${ms.stages.map((x, i) => `<button class="st ${i < bp.stage ? 'won' : i === bp.stage ? 'next' : 'dark'}"${i < bp.stage ? ` data-stage="${i + 1}"` : ''} style="--still:url(/media/${esc(x.clip)}.jpg)">
