@@ -234,14 +234,15 @@ async function syncTodoist(controls) {
   }
   // Lecture checks: "DATE | COURSE | TOPIC | QUESTION | A | B | C | D | LETTER | EXPLANATION" per line, written by the Canvas
   // scan from that day's slides. Kept for the lecture day and the two after it, then dropped so nothing piles up.
-  const lecTask = tasks.find((t) => t.content === 'StudyHub Lecture Check (do not complete)');
+  // A Todoist description holds about 16,000 characters, so checks spread over "StudyHub Lecture Check", "... 2", "... 3".
+  const lecTasks = tasks.filter((t) => /^StudyHub Lecture Check( \d+)? \(do not complete\)$/.test(t.content));
   const dayOf = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
   const todayK = dayOf(now.getTime()), oldest = dayOf(now.getTime() - 2 * 86400e3), checkMap = {};
   // Extra line kinds, by the 4th field: "DATE | COURSE | TOPIC | PRACTICE | PROBLEM | ANSWER | SOLUTION" (one practice problem
   // for the review step), "DATE | COURSE | TOPIC | SLIDES | URL", "DATE | COURSE | TOPIC | SOURCE | schedule" (questions written
   // from the course schedule's topic because no slides were posted).
   const extraOf = {};
-  for (const line of String((lecTask && lecTask.description) || '').split('\n').slice(1)) {
+  for (const line of lecTasks.flatMap((t) => String(t.description || '').split('\n').slice(1))) {
     const f = line.split('|').map((x) => x.trim());
     if (!/^\d{4}-\d\d-\d\d$/.test(f[0]) || !/^[A-Z]+ \d+$/.test(f[1]) || f[0] < oldest || f[0] > todayK) continue;
     const kind = String(f[3] || '').toUpperCase(), lc = `lc-${f[1].replace(' ', '').toLowerCase()}-${f[0]}`, x = (extraOf[lc] ||= { practice: [], ideas: {} });
