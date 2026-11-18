@@ -252,7 +252,7 @@ async function syncTodoist(controls) {
     else if (kind === 'SLIDES' && /^https:\/\/canvas\.ualberta\.ca\//.test(f[4] || '')) x.slides = f[4];
     else if (kind === 'SOURCE') x.source = /schedule/i.test(f[4] || '') ? 'schedule' : 'slides';
   }
-  for (const line of String((lecTask && lecTask.description) || '').split('\n').slice(1)) {
+  for (const line of lecTasks.flatMap((t) => String(t.description || '').split('\n').slice(1))) {
     const f = line.split('|').map((x) => x.trim());
     if (['PRACTICE', 'SLIDES', 'SOURCE', 'IDEA'].includes(String(f[3] || '').toUpperCase())) continue;
     const c = 'ABCD'.indexOf(String(f[8] || '').toUpperCase());
