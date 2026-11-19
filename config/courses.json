@@ -269,6 +269,7 @@
    "code": "CHEM 103",
    "units": 4.3,
    "canvasShell": 35736,
+   "hideCanvasCurrent": "Canvas total counts Wooclap, which is not part of the grade",
    "components": [
     {
      "name": "Quizzes",

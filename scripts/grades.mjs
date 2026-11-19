@@ -42,7 +42,8 @@ export function computeCourse(course, shells, manual, cfg) {
     } else if (c.type === 'manual') {
       const v = manual[course.code] ? manual[course.code][c.name] : null;
       pct = typeof v === 'number' ? v : null;
-      detail = pct == null ? 'not on Canvas, mark not entered' : 'entered by hand';
+      const src = (manual[course.code] || {})._src || {};
+      detail = pct == null ? 'not on Canvas, mark not entered' : src[c.name] || 'entered by hand';
     }
     return { name: c.name, weight: c.weight, pct: pct == null ? null : round1(pct), detail, manual: c.type === 'manual', classMean };
   });
@@ -64,7 +65,7 @@ export function computeCourse(course, shells, manual, cfg) {
   const shell = shells[course.canvasShell];
   return {
     code: course.code, units: course.units, current, gradedWeight: knownW,
-    canvasCurrent: shell ? shell.current : null,
+    canvasCurrent: shell && !course.hideCanvasCurrent ? shell.current : null,
     components, needed,
     neededOn: pending.map((c) => c.name).join(' + '),
     gate: course.gate || '', curved: !!course.curved, scaleSource: course.scaleSource || '',

@@ -575,9 +575,27 @@ const controlsSnap = await db.doc('controls/state').get();
 const controls = controlsSnap.exists ? controlsSnap.data() : {};
 const manual = { ...manualFile };
 for (const [course, marks] of Object.entries(controls.manual || {})) manual[course] = { ...(manual[course] || {}), ...marks };
+// Stemble (CHEM 103 online quizzes, 5%): the daily Stemble task writes "StudyHub Stemble (do not complete)" with lines
+// "KIND | TITLE | DUE | STATUS | SCORE | MAX". The average of graded quizzes fills Quizzes unless he typed a mark himself.
+await step('stemble', async () => {
+  const hand = ((controls.manual || {})['CHEM 103'] || {}).Quizzes;
+  if (typeof hand === 'number') return true;
+  const fallP = (await tdAll('/projects')).find((x) => x.name === 'Fall 2026');
+  const all = fallP ? await tdAll(`/tasks?project_id=${fallP.id}`) : [];
+  const t = all.find((x) => x.content === 'StudyHub Stemble (do not complete)');
+  if (!t) return true;
+  let sc = 0, mx = 0, n = 0;
+  for (const line of String(t.description || '').split('\n').slice(1)) {
+    const f = line.split('|').map((x) => x.trim());
+    const score = parseFloat(f[4]), max = parseFloat(f[5]);
+    if (/^quiz$/i.test(f[0]) && max > 0 && Number.isFinite(score)) { sc += score; mx += max; n += 1; }
+  }
+  if (n) manual['CHEM 103'] = { ...(manual['CHEM 103'] || {}), Quizzes: Math.round((sc / mx) * 1000) / 10, _src: { Quizzes: `average of ${n} graded Stemble quiz${n === 1 ? '' : 'zes'}` } };
+  return true;
+});
 
 // Marks typed into the app force a grade recalculation on the next run, whatever the mode.
-const manualKey = JSON.stringify(controls.manual || {});
+const manualKey = JSON.stringify([controls.manual || {}, (manual['CHEM 103'] || {}).Quizzes]);
 if (MODE === 'full' || manualKey !== (prev.manualSeen || '{}')) {
   const ok = await step('canvas', async () => { await syncCanvas(manual); return true; });
   if (ok) nextState.manualSeen = manualKey;
