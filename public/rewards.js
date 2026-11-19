@@ -65,7 +65,8 @@ export function collection(state, clips, record = 0) {
 // What a drop holds, rarest first: a new clip about 5%, a field report (a real number about his own study) about 13%,
 // a shard about 22% (three complete a clip), the rest a still from the coming stage or a fact from footage he owns.
 // The tier sets the colour of the light inside the box; the app never says which colour is which.
-export const TIERS = { common: '#d9e2ea', shard: '#4fd8e8', intel: '#b98cff', clip: '#ffbf2e' };
+// Two glows only: one for a new clip, one for everything else. The app never says which is which.
+export const TIERS = { common: '#7fd0ff', shard: '#7fd0ff', intel: '#7fd0ff', clip: '#ffae1f' };
 export function rollDrop(state, clips, record, rand = Math.random, intel = () => null) {
   const col = collection(state, clips, record), r = rand();
   if (r < 0.05 && col.locked.length) { const x = col.locked[Math.floor(rand() * col.locked.length)]; return { tier: 'clip', got: [{ k: 'clip', id: x.id }] }; }

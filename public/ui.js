@@ -1,6 +1,7 @@
 // Everything the screen does that is not sign-in or the database: footage, sky and weather, tabs, motion.
 import { collection, rollDrop, missionOf, premiere, TIERS, DROP_CAP as DROP_LIMIT } from './rewards.js';
 import { playDrop } from './drop.js';
+import { playChest, preloadChest } from './chest.js';
 import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts } from './render.js';
 import { scene, phaseOf } from './scene.js';
 
@@ -309,11 +310,14 @@ export function mount(state, hooks) {
     else if (main.k === 'intel') card = `<div class="tbc-intel"><p class="k">Field report</p><b>${e(main.big)}</b><span>${e(main.t)}</span></div><div class="tbc-t"><p class="s">${e(main.s)}</p></div>`;
     else if (main.k === 'fact') { const c = byId(main.id); card = img(main.id) + text(c.title, c.where || c.title, c.fact); }
     else card = img(nx.clip) + text('A look ahead', `${ms.name}: ${nx.n}`, bp.stage >= 4 ? 'Mission complete.' : `${nx.s} ${bp.toNext} h of study away.`);
-    playDrop({
+    const opts = {
       tier: roll.tier, color: TIERS[roll.tier], card, calm: calm || saver,
       onAction: (a) => { if (a === 'play' && play) { const c = byId(play); setTimeout(() => cinema({ clip: play, kicker: 'New footage', title: c.title, sub: c.fact || c.where, stay: true }), 300); } },
       onClose: () => { opening = false; render(); },
-    });
+    };
+    // The rendered chest; the CSS toolbox if it cannot play (no WebGL, video failed) or motion is turned down.
+    const css = () => playDrop({ ...opts, tier: roll.tier === 'clip' ? 'clip' : 'common' });
+    if (calm || saver || !playChest({ ...opts, onFail: css })) css();
   }
 
   // The week film: five cards over full-screen footage, about 20 seconds. A reward: plays itself once when the week closes (Friday from 20:00, or Saturday if missed), no button.
@@ -729,6 +733,7 @@ export function mount(state, hooks) {
     checkStage();
     checkWeek();
     checkAttend();
+    if (document.querySelector('[data-drop]') && !calm && !saver) preloadChest();
     if (pendingFilm && state.data.week && state.gotControls) {
       pendingFilm = false;
       const pr = premiere(focusStats(state, Date.now()));
