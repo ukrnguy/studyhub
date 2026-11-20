@@ -193,7 +193,26 @@ html { background: #14110e; } body { background: transparent; overscroll-behavio
 #wx { pointer-events: none; }
 #wx i { position: absolute; top: -12px; width: calc(5px * var(--s)); height: calc(5px * var(--s)); border-radius: 50%; background: #fff; opacity: .8; animation: snow linear infinite; }
 #wx.rain i { width: 1.5px; height: 46px; border-radius: 2px; background: linear-gradient(transparent, rgba(220, 232, 255, .65)); animation-name: rain; }
-@keyframes snow { to { transform: translate(34px, 104vh); } } @keyframes rain { to { transform: translate(-22px, 110vh); } }
+#wx.drizzle i { width: 1px; height: 15px; border-radius: 1px; background: linear-gradient(transparent, rgba(225, 235, 250, .5)); opacity: .7; animation-name: rain; }
+#wx.grains i { width: calc(2.4px * var(--s)); height: calc(2.4px * var(--s)); opacity: .85; animation-name: snow; }
+#wx.freeze i { background: linear-gradient(transparent, rgba(196, 236, 255, .9)); }
+@keyframes snow { from { transform: translate(0, 0); } to { transform: translate(calc(34px + var(--wind, 0px)), 104vh); } }
+@keyframes rain { from { transform: rotate(var(--tilt, 12deg)); } to { transform: translate(var(--wind, -22px), 110vh) rotate(var(--tilt, 12deg)); } }
+/* clouds drift over the footage and dull it; fog lies low and softens it; a storm flashes now and then */
+.wx-cloud { position: absolute; inset: -12% -35% auto; height: 70%; filter: blur(22px); animation: cloudDrift 80s ease-in-out infinite alternate;
+  background: radial-gradient(ellipse 26% 22% at 14% 26%, rgba(206, 210, 216, .9), transparent 70%), radial-gradient(ellipse 30% 26% at 44% 12%, rgba(196, 200, 208, .85), transparent 72%),
+    radial-gradient(ellipse 24% 20% at 70% 30%, rgba(212, 215, 220, .8), transparent 70%), radial-gradient(ellipse 30% 24% at 94% 14%, rgba(200, 204, 211, .85), transparent 72%); }
+[data-theme="night"] .wx-cloud { filter: blur(22px) brightness(.32); }
+@keyframes cloudDrift { to { transform: translateX(14%); } }
+.wx-fog { position: absolute; inset: 0; background: linear-gradient(to top, rgba(214, 214, 218, .44), rgba(214, 214, 218, .26) 55%, rgba(214, 214, 218, .12)); }
+.wx-fog::before { content: ''; position: absolute; inset: 20% -40% 0; filter: blur(26px); animation: cloudDrift 50s ease-in-out infinite alternate;
+  background: radial-gradient(ellipse 30% 20% at 25% 60%, rgba(225, 225, 228, .7), transparent 70%), radial-gradient(ellipse 34% 22% at 70% 72%, rgba(225, 225, 228, .6), transparent 70%); }
+[data-theme="night"] .wx-fog { filter: brightness(.38); }
+.wx-bolt { position: absolute; inset: 0; background: rgb(232, 236, 255); opacity: 0; animation: bolt 11s linear infinite 3s; }
+@keyframes bolt { 0%, 90%, 100% { opacity: 0; } 90.6% { opacity: .55; } 91.2% { opacity: .06; } 92.1% { opacity: .42; } 93.4% { opacity: 0; } }
+[data-sky="cloudy"] #film { filter: saturate(.86) brightness(.94); }
+[data-sky="overcast"] #film { filter: saturate(.68) brightness(.84) contrast(.92); }
+[data-sky="fog"] #film { filter: saturate(.55) brightness(.96) contrast(.72) blur(1.2px); }
 
 #hero { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; min-height: 34svh; padding: calc(env(safe-area-inset-top) + 1rem) 1.25rem 1.6rem; color: #fff7ea; text-shadow: 0 1px 18px rgba(0, 0, 0, .45); transition: min-height .5s cubic-bezier(.2, .8, .2, 1); }
 [data-tab="home"] #hero { min-height: 68svh; }
@@ -263,7 +282,7 @@ body.peek #grade { opacity: .35; }
 
 nav { background: rgba(31, 26, 22, .72); -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); }
 :root[data-theme="day"] nav { background: rgba(255, 250, 241, .78); }
-@media (prefers-reduced-motion: reduce) { #wx, .clip i { animation: none; } .enter * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { #wx, #wx *, #wx *::before, .clip i { animation: none !important; } .enter * { animation: none !important; } }
 @media (min-width: 760px) { #hero { max-width: 720px; margin: 0 auto; } }
 /* Footage sits in the top of the screen so its subject stays clear of the words, then fades into the dark. */
 #stage > #film { height: 62svh; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); transition: opacity .9s ease, height .55s cubic-bezier(.2, .8, .2, 1); transform-origin: 50% 30%; }

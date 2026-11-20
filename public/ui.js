@@ -12,9 +12,31 @@ const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); 
 
 // Edmonton is UTC-6 all year.
 const edm = (ms) => { const d = new Date(ms - 6 * 3600e3); return { hour: d.getUTCHours() + d.getUTCMinutes() / 60, month: d.getUTCMonth() }; };
-const WX = [[0, 'Clear'], [2, 'Partly cloudy'], [3, 'Overcast'], [48, 'Fog'], [57, 'Drizzle'], [67, 'Rain'], [77, 'Snow'], [82, 'Showers'], [86, 'Snow showers'], [99, 'Thunderstorm']];
-const wxWord = (code) => (WX.find(([max]) => code <= max) || WX[0])[1];
-const wxKind = (code) => ((code >= 71 && code <= 77) || code === 85 || code === 86 ? 'snow' : (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95 ? 'rain' : '');
+// Open-Meteo WMO weather codes: the words shown, and what the sky over the footage does.
+const WX_WORD = { 0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Overcast', 45: 'Fog', 48: 'Freezing fog', 51: 'Light drizzle', 53: 'Drizzle', 55: 'Heavy drizzle',
+  56: 'Freezing drizzle', 57: 'Freezing drizzle', 61: 'Light rain', 63: 'Rain', 65: 'Heavy rain', 66: 'Freezing rain', 67: 'Heavy freezing rain', 71: 'Light snow', 73: 'Snow',
+  75: 'Heavy snow', 77: 'Snow grains', 80: 'Light showers', 81: 'Showers', 82: 'Heavy showers', 85: 'Snow showers', 86: 'Heavy snow showers', 95: 'Thunderstorm', 96: 'Thunderstorm with hail', 99: 'Thunderstorm with hail' };
+const wxWord = (code) => WX_WORD[code] || 'Clear';
+// k: falling particles (snow, grains, drizzle, rain); n: how many; cloud 0-1; fog, freeze, thunder flags; wind in px of sideways drift.
+function wxSky(w) {
+  const c = w.code, P = { k: '', n: 0, cloud: Math.min(1, (w.cloud ?? 0) / 100), fog: false, freeze: false, thunder: false };
+  const set = (k, n, extra = {}) => Object.assign(P, { k, n, cloud: Math.max(P.cloud, 0.85) }, extra);
+  if (c === 1) P.cloud = Math.max(P.cloud, 0.25); else if (c === 2) P.cloud = Math.max(P.cloud, 0.5); else if (c === 3) P.cloud = Math.max(P.cloud, 0.9);
+  else if (c === 45 || c === 48) Object.assign(P, { fog: true, freeze: c === 48, cloud: Math.max(P.cloud, 0.7) });
+  else if (c >= 51 && c <= 57) set('drizzle', { 51: 26, 53: 40, 55: 56, 56: 32, 57: 50 }[c], { freeze: c >= 56 });
+  else if (c >= 61 && c <= 67) set('rain', { 61: 22, 63: 38, 65: 58, 66: 28, 67: 50 }[c], { freeze: c >= 66 });
+  else if (c >= 71 && c <= 75) set('snow', { 71: 22, 73: 40, 75: 64 }[c]);
+  else if (c === 77) set('grains', 46);
+  else if (c >= 80 && c <= 82) set('rain', { 80: 30, 81: 46, 82: 66 }[c]);
+  else if (c === 85 || c === 86) set('snow', c === 85 ? 36 : 60);
+  else if (c >= 95) set('rain', 60, { thunder: true });
+  if (w.vis != null && w.vis < 1000) P.fog = true;
+  // wind_direction is where it blows from: from the west (270) pushes the drops to the right
+  const sp = Math.min(60, (w.wind || 0) * 1.1), dir = ((w.windDir ?? 270) * Math.PI) / 180;
+  P.wind = Math.round(-Math.sin(dir) * sp);
+  return P;
+}
+const wxKind = (code) => wxSky({ code }).k;
 
 // A greeting that depends on the hour, the weekday, and how long it has been.
 export function greeting(name, now, lastVisit) {
@@ -61,10 +83,11 @@ export function mount(state, hooks) {
   async function loadWeather() {
     if (weather && Date.now() - weather.at < 30 * 60e3) return;
     try {
-      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=53.5232&longitude=-113.5263&current=temperature_2m,weather_code&daily=sunrise,sunset&timezone=Etc%2FGMT%2B6&forecast_days=1');
+      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=53.5232&longitude=-113.5263&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,visibility&daily=sunrise,sunset&timezone=Etc%2FGMT%2B6&forecast_days=1');
       const j = await r.json();
       const hm = (iso) => Number(iso.slice(11, 13)) + Number(iso.slice(14, 16)) / 60;
-      weather = { at: Date.now(), day: j.daily.time[0], temp: Math.round(j.current.temperature_2m), code: j.current.weather_code, rise: hm(j.daily.sunrise[0]), set: hm(j.daily.sunset[0]), setText: j.daily.sunset[0].slice(11, 16) };
+      const cu = j.current;
+      weather = { at: Date.now(), day: j.daily.time[0], temp: Math.round(cu.temperature_2m), code: cu.weather_code, cloud: cu.cloud_cover, wind: cu.wind_speed_10m, windDir: cu.wind_direction_10m, vis: cu.visibility, rise: hm(j.daily.sunrise[0]), set: hm(j.daily.sunset[0]), setText: j.daily.sunset[0].slice(11, 16) };
       store.set('wx', weather);
       render();
     } catch { /* offline: keep the last reading */ }
@@ -72,7 +95,10 @@ export function mount(state, hooks) {
   function paintSky() {
     const now = state.now;
     const ph = phase(now);
-    const kind = (state.debug && state.debug.wx) || (weather && Date.now() - weather.at < 3 * 3600e3 ? wxKind(weather.code) : '');
+    const DEBUG_WX = { snow: 73, rain: 63, drizzle: 53, fog: 45, overcast: 3, cloudy: 2, thunder: 95, freezing: 67, grains: 77 };
+    const wxNow = state.debug && state.debug.wx ? { code: DEBUG_WX[state.debug.wx] ?? 0, wind: 18, windDir: 270 } : weather && Date.now() - weather.at < 3 * 3600e3 ? weather : null;
+    const sky = wxNow ? wxSky(wxNow) : { k: '', n: 0, cloud: 0, wind: 0 };
+    const kind = sky.k + (sky.fog ? 'F' : '') + (sky.thunder ? 'T' : '') + Math.round(sky.cloud * 4) + sky.n + (sky.freeze ? 'I' : '');
     document.documentElement.dataset.phase = ph;
     document.documentElement.dataset.theme = ph === 'night' || ph === 'dusk' ? 'night' : 'day';
     $('dateline').textContent = new Date(now).toLocaleDateString('en-CA', { timeZone: 'Etc/GMT+6', weekday: 'long', month: 'long', day: 'numeric' });
@@ -84,9 +110,16 @@ export function mount(state, hooks) {
       const { hour, month } = edm(now);
       const fake = { night: 23, dawn: 7, day: 12, dusk: 17.5 }[ph];
       $('scene').innerHTML = scene({ hour: state.debug && state.debug.phase ? fake : hour, month, workLeft: true, books: ['#8fb3c9', '#e3c06a', '#c9a0c4', '#9fc5a1', '#e89a78'] });
-      const n = calm ? 0 : kind === 'snow' ? 34 : kind === 'rain' ? 26 : 0;
-      $('wx').className = kind;
-      $('wx').innerHTML = Array.from({ length: n }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${-((i * 13) % 90) / 10}s;animation-duration:${kind === 'snow' ? 7 + (i % 6) : 0.7 + (i % 5) / 10}s;--s:${0.6 + (i % 4) / 4}"></i>`).join('');
+      // the sky over the footage: clouds and fog as layers, the footage dulled under cloud, then whatever is falling
+      const n = calm ? 0 : sky.n, slow = sky.k === 'snow' || sky.k === 'grains';
+      const dur = (i) => (sky.k === 'snow' ? 7 + (i % 6) : sky.k === 'grains' ? 3 + (i % 4) * 0.4 : sky.k === 'drizzle' ? 1.1 + (i % 5) / 8 : 0.62 + (i % 5) / 12);
+      document.documentElement.dataset.sky = sky.fog ? 'fog' : sky.cloud >= 0.8 ? 'overcast' : sky.cloud >= 0.4 ? 'cloudy' : '';
+      $('wx').className = [sky.k, sky.freeze ? 'freeze' : '', sky.thunder ? 'thunder' : ''].filter(Boolean).join(' ');
+      $('wx').style.setProperty('--wind', `${slow ? sky.wind * 2 : sky.wind}px`);
+      $('wx').style.setProperty('--tilt', `${(-sky.wind / 9).toFixed(1)}deg`);
+      $('wx').innerHTML = (sky.cloud >= 0.2 ? `<div class="wx-cloud" style="opacity:${(0.25 + sky.cloud * 0.6).toFixed(2)}"></div>` : '')
+        + (sky.fog ? '<div class="wx-fog"></div>' : '') + (sky.thunder && !calm ? '<div class="wx-bolt"></div>' : '')
+        + Array.from({ length: n }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${-((i * 13) % 90) / 10}s;animation-duration:${dur(i).toFixed(2)}s;--s:${0.6 + (i % 4) / 4}"></i>`).join('');
       pickClip(false);
     }
   }
