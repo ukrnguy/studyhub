@@ -82,7 +82,7 @@ onAuthStateChanged(auth, (user) => {
   state.email = user.email || '';
   ui.enter('Vlad');
   unsubs.push(onSnapshot(doc(db, 'controls', 'state'), (snap) => { state.controls = snap.exists() ? snap.data() : {}; state.gotControls = true; render(); }, () => {}));
-  for (const key of ['grades', 'agents', 'week', 'suggestions', 'patterns', 'status', 'alerts', 'sessions', 'quiz', 'aurora', 'health']) {
+  for (const key of ['grades', 'agents', 'week', 'suggestions', 'patterns', 'status', 'alerts', 'sessions', 'quiz', 'aurora', 'health', 'torque']) {
     unsubs.push(onSnapshot(doc(db, 'hub', key), (snap) => { state.data[key] = snap.exists() ? snap.data() : null; render(); },
       (err) => { if (err.code === 'permission-denied') state.denied = true; render(); }));
   }
@@ -168,9 +168,12 @@ async function saveAttend(id, v) {
   try { await setDoc(doc(db, 'controls', 'state'), { attend: { [id]: { v, at: Date.now() } } }, { merge: true }); } catch (err) { banner('Could not save: ' + (err.code || 'error')); }
 }
 
+// Torque's charge and month, for the sync's context note (written only when it changes).
+function saveTorque(t) { setDoc(doc(db, 'controls', 'state'), { tq: { ...t, at: Date.now() } }, { merge: true }).catch(() => {}); }
+
 // The running timer is mirrored to the database so the sync can send a "still working?" alert when the app is closed.
 function focusNow(f) { setDoc(doc(db, 'controls', 'state'), { focusNow: f ? { start: f.start, planned: f.planned || 0, title: String(f.title || '').slice(0, 80), check: f.check || 0 } : null }, { merge: true }).catch(() => {}); }
 
-const ui = mount(state, { act, logFocus, saveQuiz, saveDrop, saveAttend, focusNow, enableAlerts, signOut: () => signOut(auth) });
+const ui = mount(state, { act, logFocus, saveQuiz, saveDrop, saveAttend, saveTorque, focusNow, enableAlerts, signOut: () => signOut(auth) });
 function render() { ui.render(); }
 function banner(text) { ui.banner(text); }

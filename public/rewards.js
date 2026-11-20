@@ -52,7 +52,7 @@ export function collection(state, clips, record = 0) {
   let shards = 0;
   for (const d of log) { if (d.k === 'clip' && d.id) owned.add(d.id); if (d.k === 'shard') shards += 1; if (d.k === 'craft') shards -= 3; if (d.k === 'stage' && d.id) owned.add(d.id); }
   shards = Math.max(0, shards);
-  const locked = clips.filter((x) => x.unlock && !owned.has(x.id));
+  const locked = clips.filter((x) => (x.unlock || x.stage) && !owned.has(x.id));   // the old mission's build clips are drop rewards now
   // The clip the shards build: the last shard's own clip if still locked, else a fixed pick from the locked ones.
   const lastShard = [...log].reverse().find((d) => d.k === 'shard' && d.id && locked.some((x) => x.id === d.id));
   const firstAt = (log.find((d) => d.k === 'shard') || {}).at || 0;
@@ -77,7 +77,7 @@ export function rollDrop(state, clips, record, rand = Math.random, intel = () =>
     return { tier: col.shards + 1 >= 3 ? 'clip' : 'shard', got };
   }
   const own = clips.filter((x) => col.owned.has(x.id) && x.fact);
-  if (rand() < 0.5 || !own.length) return { tier: 'common', got: [{ k: 'still' }] };
+  if (!own.length) { const f = intel(); if (f) return { tier: 'common', got: [{ k: 'intel', big: f.big, t: f.t, s: f.s }] }; return { tier: 'common', got: [{ k: 'still' }] }; }
   return { tier: 'common', got: [{ k: 'fact', id: own[Math.floor(rand() * own.length)].id }] };
 }
 

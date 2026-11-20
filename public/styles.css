@@ -933,3 +933,20 @@ body.attend .att-card { transform: none; }
 .tb-card.full .tbc-intel { padding: 0 1.5rem; }
 .tb-card.full .tbc-intel b { font-size: clamp(4rem, 22vw, 7rem); }
 .tb-card.full:has(.tbc-intel) .tbc-b { position: absolute; left: 0; right: 0; bottom: 0; }
+
+/* ---------- Torque ---------- */
+.tq-card { display: flex; width: 100%; align-items: stretch; gap: 0; padding: 0; overflow: hidden; border-radius: 18px; background: #15110e; border: 1px solid rgba(255, 255, 255, .08); text-align: left; color: #f1e8da; }
+.tq-host { position: relative; display: block; overflow: hidden; background: #15110e; }
+.tq-host.mini { flex: 0 0 44%; min-height: 150px; }
+.tq-host.room { width: 100%; aspect-ratio: 4 / 4.4; max-height: 64svh; border-radius: 18px; }
+.tq-host canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tq-say { display: flex; flex-direction: column; justify-content: center; gap: .35rem; padding: .9rem 1rem; font-size: .98rem; line-height: 1.45; }
+.tq-say b { font: 650 1.05rem/1 var(--display); display: flex; align-items: center; gap: .5rem; }
+.tq-say em { font-style: normal; font-size: .8rem; padding: .15rem .45rem; border-radius: 999px; background: rgba(255, 255, 255, .08); }
+.tq-full { color: #6ff0a4; } .tq-steady { color: #ffc95a; } .tq-low { color: #ff7a66; }
+.tq-bubble { position: absolute; z-index: 1; left: 1rem; right: 1rem; top: 1rem; margin: 0; padding: .7rem .9rem; border-radius: 14px; background: rgba(20, 16, 12, .78);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #f6eee2; font-size: 1rem; line-height: 1.45; border: 1px solid rgba(255, 255, 255, .1); pointer-events: none; }
+.tq-bat { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .1); margin: .9rem 0 .4rem; overflow: hidden; }
+.tq-bat i { display: block; height: 100%; border-radius: 99px; background: #ffc95a; transition: width .6s ease; }
+.tq-bat.full i { background: #6ff0a4; } .tq-bat.low i { background: #ff7a66; }
+.tq-item { margin: .3rem 0 0; color: var(--muted, #b8ab98); font-size: .95rem; }

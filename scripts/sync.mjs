@@ -26,6 +26,22 @@ const stamp = now.toISOString();
 const errors = [];
 
 const exams = JSON.parse(fs.readFileSync('config/exams.json', 'utf8')).finals;
+// Every push notification comes from Torque, in his voice: short, warm, direct.
+function torqueSays(a) {
+  const b = (a.body || '').trim(), t = (a.title || '').trim();
+  switch (a.tag) {
+    case 'torque': return b;
+    case 'grade': return `New grade in: ${b}. Open it when you're ready, then we decide what it means.`;
+    case 'check': return `${t}. ${b} Best done while it's fresh.`;
+    case 'morning': return `Morning. ${t}. ${b ? b + ' ' : ''}Let's get the first one done early.`;
+    case 'due': return `Due tomorrow: ${b}. Let's not leave it for 23:00.`;
+    case 'bedtime': return `${t}. ${b} Sleep is when today's studying sticks.`;
+    case 'train-warn': return `${t}. ${b}`;
+    case 'timer': return `Still on it? ${b}`;
+    case 'aurora': return `${t}! ${b}`;
+    default: return b ? `${t}. ${b}` : t;
+  }
+}
 const suggestionSources = JSON.parse(fs.readFileSync('config/suggestions.json', 'utf8'));
 const alerts = [];
 let checkAlertQueue = [];
@@ -556,7 +572,7 @@ async function sendAlerts(runs) {
   let sent = 0;
   if (alerts.length && tokens.length) {
     for (const a of alerts) {
-      const res = await getMessaging().sendEachForMulticast({ tokens, data: { title: a.title, body: a.body, tag: a.tag }, webpush: { headers: { Urgency: 'high', TTL: '86400' } } });
+      const res = await getMessaging().sendEachForMulticast({ tokens, data: { title: 'Torque', body: torqueSays(a), tag: a.tag }, webpush: { headers: { Urgency: 'high', TTL: '86400' } } });
       sent += res.successCount;
       res.responses.forEach((x, i) => {
         if (!x.success && /not-registered|invalid-argument|invalid-registration/.test((x.error && x.error.code) || '')) db.doc(`devices/${tokens[i]}`).delete();
@@ -630,6 +646,49 @@ if (process.env.GARMIN_API_KEY && (!prev.health || now.getTime() - (prev.health.
 }
 await step('week', () => writeWeek(tdResult ? tdResult.tasks : [], tdResult ? tdResult.topics : [], tdResult ? tdResult.reviewed : null, tdResult ? tdResult.checks : [], tdResult ? tdResult.lectureMiss : {}, tdResult ? tdResult.practiced : {}));
 // Aurora: NOAA's planetary Kp forecast for tonight's dark hours in Edmonton. Kp 5 or more is worth looking up for.
+// Torque: read the lines his voice task wrote ("StudyHub Torque (do not complete)"), send his scheduled messages,
+// and write a short context note ("StudyHub Context (do not complete)") the voice task reads on its next run.
+// Line formats: `START | END | MOOD | TEXT` (Edmonton 'YYYY-MM-DD HH:MM'; MOOD full, steady, low or any)
+// and `NOTIFY | YYYY-MM-DD HH:MM | TEXT`.
+await step('torque', async () => {
+  const fallP = (await tdAll('/projects')).find((x) => x.name === 'Fall 2026');
+  if (!fallP) return true;
+  const all = await tdAll(`/tasks?project_id=${fallP.id}`);
+  const ed = (txt) => { const m = String(txt || '').trim().match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})$/); return m ? Date.parse(`${m[1]}T${m[2]}:${m[3]}:00-06:00`) : NaN; };
+  const tq = all.find((x) => x.content === 'StudyHub Torque (do not complete)');
+  const lines = [], notes = [];
+  for (const line of String((tq && tq.description) || '').split('\n').slice(1)) {
+    const f = line.split('|').map((x) => x.trim());
+    if (f[0] === 'NOTIFY' && f.length >= 3) { const at = ed(f[1]); if (at) notes.push({ at, text: f.slice(2).join(' | ') }); continue; }
+    if (f.length >= 4) { const sAt = ed(f[0]), eAt = ed(f[1]); if (sAt && eAt && /^(full|steady|low|any)$/.test(f[2])) lines.push({ s: sAt, e: eAt, mood: f[2], text: f.slice(3).join(' | ').slice(0, 240) }); }
+  }
+  await db.doc('hub/torque').set({ updatedAt: stamp, lines: lines.filter((l) => l.e > now.getTime() - 3600e3).slice(0, 80) });
+  const told = new Set(Array.isArray(prev.torqueTold) ? prev.torqueTold : []);
+  for (const n of notes) {
+    const id = `${n.at}:${n.text.slice(0, 24)}`;
+    if (n.at <= now.getTime() && n.at > now.getTime() - 75 * 60e3 && !told.has(id)) { alerts.push({ tag: 'torque', title: 'Torque', body: n.text }); told.add(id); }
+  }
+  nextState.torqueTold = [...told].slice(-40);
+  // the context note
+  const tz = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
+  const wk = (await db.doc('hub/week').get()).data() || {}, days = wk.days || [];
+  const tqc = controls.tq || {};
+  const item = (i) => `${i.time || ''} ${i.title}${i.course ? ` (${i.course})` : ''}${i.done ? ' [done]' : ''}`.trim();
+  const out = [`CONTEXT v1 | written ${tz(now.getTime())} Edmonton`];
+  out.push(`CHARGE | ${tqc.pct ?? '?'}% | ${tqc.mood || 'unknown'} (study over the last 3 days against the plan)`);
+  if (tqc.total) out.push(`MONTH | ${tqc.done} of ${tqc.total} h | item: ${tqc.item || '-'} | ${tqc.unlocked ? 'earned' : 'not yet earned'}`);
+  for (const [lab, d] of [['TODAY', days[0]], ['TOMORROW', days[1]]]) if (d) out.push(`${lab} | ${d.key} | ${(d.items || []).filter((i) => i.kind !== 'meal' && i.kind !== 'walk').map(item).join('; ').slice(0, 900) || 'nothing planned'}`);
+  for (const f of exams) { const t = Date.parse(`${f.date}T${f.start}:00-06:00`), dd = Math.ceil((t - now.getTime()) / 86400e3); if (dd >= 0 && dd <= 35) out.push(`FINAL | ${f.code} | ${f.date} ${f.start} | in ${dd} days`); }
+  if (health) {
+    const last = (health.nights || []).slice(-1)[0], bb = Object.entries(health.bbPeak || {}).sort().slice(-1)[0];
+    out.push(`BODY | last night ${last ? Math.round(last.min / 6) / 10 + ' h sleep' : 'no sleep data'} | Body Battery peak ${bb ? bb[1] : '?'} | recent activities: ${(health.activities || []).slice(-3).map((a) => `${a.date || ''} ${a.name || a.type || ''}`).join('; ') || 'none'}`);
+  }
+  const ctx = all.find((x) => x.content === 'StudyHub Context (do not complete)'), description = out.join('\n');
+  if (!ctx) await td('/tasks', { method: 'POST', body: JSON.stringify({ content: 'StudyHub Context (do not complete)', description, project_id: fallP.id, priority: 1 }) });
+  else if (ctx.description !== description) await td(`/tasks/${ctx.id}`, { method: 'POST', body: JSON.stringify({ description }) });
+  console.log(`torque: ${lines.length} lines, ${notes.length} scheduled messages`);
+  return true;
+});
 await step('aurora', async () => {
   const r = await fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json');
   if (!r.ok) throw new Error(`SWPC HTTP ${r.status}`);

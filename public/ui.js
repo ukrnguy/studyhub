@@ -2,7 +2,7 @@
 import { collection, rollDrop, missionOf, premiere, TIERS, DROP_CAP as DROP_LIMIT } from './rewards.js';
 import { playDrop } from './drop.js';
 import { playChest, preloadChest } from './chest.js';
-import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts } from './render.js';
+import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts, torqueState } from './render.js';
 import { scene, phaseOf } from './scene.js';
 
 const $ = (id) => document.getElementById(id);
@@ -131,10 +131,10 @@ export function mount(state, hooks) {
   const auroraOn = () => { const a = state.data.aurora, ph = document.documentElement.dataset.phase; return !!(state.debug && state.debug.aurora) || !!(a && a.kp >= 5 && Date.now() < a.until && Date.now() > a.until - 14 * 3600e3 && (ph === 'night' || ph === 'dusk')); };
   // Footage on screen: clips he owns. Locked ones come from supply drops; mission stages from the month's mission.
   const owned = () => collection(state, clips, level()).owned;
-  const pool = () => { const au = clips.filter((c) => c.aurora); if (auroraOn() && au.length) return au; const o = owned(); return clips.filter((c) => !c.aurora && !c.stage && o.has(c.id)); };
+  const pool = () => { const au = clips.filter((c) => c.aurora); if (auroraOn() && au.length) return au; const o = owned(); return clips.filter((c) => !c.aurora && o.has(c.id)); };
   function checkUnlocks() {
     if (!clips.length || !state.gotControls) return;
-    const o = owned(), all = clips.filter((c) => !c.aurora && !c.stage);
+    const o = owned(), all = clips.filter((c) => !c.aurora);
     state.clipInfo = { open: all.filter((c) => o.has(c.id)).length, all: all.length, next: 0 };
   }
   function pickClip(advance) {
@@ -239,6 +239,32 @@ export function mount(state, hooks) {
     }
   }
 
+  // ---------- Torque: loaded on demand (three.js is about 170 KB), one canvas that moves between hosts ----------
+  var tq, tqLoading, tqDone, tqWoke;   // var without values: render() can run before this line on start-up
+  function mountTorque() {
+    // keep the sync's copy of his charge current: write when the % moves by 5+, the mood changes, or the month item flips
+    if (state.gotControls && hooks.saveTorque) {
+      const ts = torqueState(state, state.now || Date.now()), old = (state.controls || {}).tq || {};
+      if (Math.abs((old.pct ?? -99) - ts.pct) >= 5 || old.mood !== ts.mood || old.unlocked !== ts.unlocked || old.total !== ts.total) hooks.saveTorque({ pct: ts.pct, mood: ts.mood, done: ts.done, total: ts.total, unlocked: ts.unlocked, item: ts.item });
+    }
+    if (!document.querySelector('[data-torque]') || state.denied) { if (tq) tq.attach(null); return; }
+    const go = () => {
+      const host = document.querySelector('[data-torque]');   // the live host: render() may have replaced it while three.js loaded
+      if (!tq || !host) return;
+      const ts = torqueState(state, state.now || Date.now());
+      tq.set({ charge: ts.charge, night: ts.night, exam: ts.exam, month: ts.month, unlocked: ts.unlocked, phase: document.documentElement.dataset.phase });
+      tq.attach(host, host.dataset.torque);
+      const n = Object.keys((state.controls || {}).doneAt || {}).length;
+      if (!tqWoke) { tqWoke = true; tq.react('open'); setTimeout(() => tq && tq.react('talk'), 1700); }
+      else if (tqDone >= 0 && n > tqDone) { tq.react('done'); setTimeout(() => tq && tq.react('talk'), 950); }
+      tqDone = n;
+    };
+    if (tq) return go();
+    if (tqLoading || calm) return;
+    tqLoading = true;
+    import('./torque.js').then((m) => { tq = m.torque(); go(); }).catch(() => {});
+  }
+
   // A full week: every committed item done earns one new clip, guaranteed, once per week.
   // Roll call: after a lecture ends, the next app open asks whether he was there. Back-to-back lectures come as one list.
   let attendOpen = false, attendLater = 0;
@@ -327,8 +353,7 @@ export function mount(state, hooks) {
     const got = roll.got.map((d) => ({ ...d, at: Date.now() }));
     if (hooks.saveDrop) hooks.saveDrop(got);
     const main = got.find((d) => d.k === 'clip') || got[0];
-    const ms = missionOf(now), bp = buildProgress(state, now);
-    const nx = ms.stages[Math.min(3, bp.stage)], byId = (id) => clips.find((x) => x.id === id) || {};
+    const byId = (id) => clips.find((x) => x.id === id) || {};
     const e = (x) => String(x ?? '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
     const text = (k, h, sub) => `<div class="tbc-t"><p class="k">${e(k)}</p><h2>${e(h)}</h2>${sub ? `<p class="s">${e(sub)}</p>` : ''}</div>`;
     const img = (id, strips = '') => `<div class="tbc-img" style="--still:url(/media/${e(id)}.jpg)">${strips}</div>`;
@@ -342,7 +367,7 @@ export function mount(state, hooks) {
     } else if (main.k === 'clip') { const c = byId(main.id); play = main.id; card = img(main.id) + text('New footage', c.title, c.fact || c.where) + '<i data-tb-play hidden></i>'; }
     else if (main.k === 'intel') card = `<div class="tbc-intel"><p class="k">Field report</p><b>${e(main.big)}</b><span>${e(main.t)}</span></div><div class="tbc-t"><p class="s">${e(main.s)}</p></div>`;
     else if (main.k === 'fact') { const c = byId(main.id); card = img(main.id) + text(c.title, c.where || c.title, c.fact); }
-    else card = img(nx.clip) + text('A look ahead', `${ms.name}: ${nx.n}`, bp.stage >= 4 ? 'Mission complete.' : `${nx.s} ${bp.toNext} h of study away.`);
+    else { const c = clips[Math.floor(Math.random() * clips.length)] || {}; card = img(c.id) + text('From the archive', c.title || 'Footage', c.where || ''); }
     const opts = {
       tier: roll.tier, color: TIERS[roll.tier], card, calm: calm || saver,
       onAction: (a) => { if (a === 'play' && play) { const c = byId(play); setTimeout(() => cinema({ clip: play, kicker: 'New footage', title: c.title, sub: c.fact || c.where, stay: true }), 300); } },
@@ -763,7 +788,7 @@ export function mount(state, hooks) {
       : `<h2 class="tabname">${TABS[state.tab]}</h2>` + renderTab(state.tab, state);
     if (state.denied) $('hero-body').innerHTML = '<h1 class="lede">Wrong account.</h1>';
     checkUnlocks();
-    checkStage();
+    mountTorque();
     checkWeek();
     checkAttend();
     if (document.querySelector('[data-drop]') && !calm && !saver) preloadChest();

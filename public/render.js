@@ -422,7 +422,8 @@ export function heroOf(tab, state) {
   }
   if (tab === 'progress') {
     const fs = focusStats(state, now), bp = buildProgress(state, now);
-    return mega(String(fs.streak), String(fs.streak), fs.streak === 1 ? 'day' : 'days', `Streak. ${bp.month}'s build: ${bp.done} of ${bp.total} h.`);
+    const tq = torqueState(state, now);
+    return mega(String(fs.streak), String(fs.streak), fs.streak === 1 ? 'day' : 'days', `Streak. Torque is at ${tq.pct}%.`);
   }
   if (!w || !Array.isArray(w.days) || !w.days.length) return '<h1 class="lede">StudyHub</h1>';
   const done = agentDone(state);
@@ -521,10 +522,10 @@ const views = {
         <h2>${esc(id.s.action)}</h2><p class="muted">${esc(id.s.data)}</p>
         <details class="mini"><summary>${esc(id.s.evidence)} evidence · source</summary><p class="muted">${esc(id.s.evidenceNote || '')}</p><a href="${esc(id.s.sourceUrl)}" target="_blank" rel="noopener">${esc(id.s.sourceTitle || 'Source')}</a></details>
         <button class="act" data-idea="got" data-act="snooze" data-days="3650" data-id="${esc(id.s.id)}">Got it</button></section>`;
-      const bp = buildProgress(state, now), ms = bp.mission, nx = ms.stages[Math.min(3, bp.stage)];
-      html += `<section class="sec"><button class="bstrip" data-go="progress" style="--still:url(/media/${esc(nx.clip)}.jpg)" aria-label="${esc(ms.name)}, ${Math.round(bp.p * 100)} percent. Opens Progress.">
-        <span class="bs-t"><b>${esc(ms.name)}</b><span>${bp.stage >= 4 ? 'Mission complete.' : `Next: ${esc(nx.n)}, ${esc(bp.toNext)} h away`}</span><em>${esc(bp.done)} of ${esc(bp.total)} h</em></span>
-        <span class="bs-bar"><i style="width:${(bp.p * 100).toFixed(1)}%"></i>${[25, 50, 75].map((x) => `<s style="left:${x}%" class="${bp.p * 100 >= x ? 'hit' : ''}"></s>`).join('')}</span></button></section>`;
+      const tq = torqueState(state, now);
+      html += `<section class="sec"><button class="tq-card" data-go="progress" aria-label="Torque, ${tq.pct} percent charged. Opens his room.">
+        <span class="tq-host mini" data-torque="mini"></span>
+        <span class="tq-say"><b>Torque <em class="tq-${tq.mood}">${tq.pct}%</em></b><span>${esc(tq.line)}</span></span></button></section>`;
       if (state.clips) {
         const col = collection(state, state.clips, recordStreak(state, now));
         html += col.pending
@@ -688,11 +689,12 @@ const views = {
     const at = attendStats(state);
     if (at.total) html += `<section class="sec attend"><div class="head"><h3>Lectures</h3><span>${at.week.n} of ${at.week.of} this week · best run ${at.best}</span></div>
       <div class="arow"><b class="big">${at.streak}</b><span>in a row</span><div class="adots">${at.recent.map((x) => `<i class="${x.v === 'n' ? 'no' : x.v === 'r' ? 'rec' : 'ok'}"></i>`).join('')}</div></div></section>`;
-    const bp = buildProgress(state, now), ms = bp.mission;
-    html += `<section class="sec mission"><div class="head"><h3>${esc(ms.name)}</h3><span>${esc(bp.done)} of ${esc(bp.total)} h · NASA footage</span></div>
-      <div class="stg">${ms.stages.map((x, i) => `<button class="st ${i < bp.stage ? 'won' : i === bp.stage ? 'next' : 'dark'}"${i < bp.stage ? ` data-stage="${i + 1}"` : ''} style="--still:url(/media/${esc(x.clip)}.jpg)">
-        <b>${i + 1}. ${esc(x.n)}</b><span>${i < bp.stage ? 'Play again' : i === bp.stage ? `${esc(bp.toNext)} h to go` : `${(i + 1) * 25}%`}</span></button>`).join('')}</div>
-      <div class="bs-bar big"><i style="width:${(bp.p * 100).toFixed(1)}%"></i>${[25, 50, 75].map((x) => `<s style="left:${x}%" class="${bp.p * 100 >= x ? 'hit' : ''}"></s>`).join('')}</div></section>`;
+    const tq = torqueState(state, now), item = TQ_ITEMS[tq.month] || TQ_ITEMS['2026-11'];
+    const moodWord = { full: 'fully charged', steady: 'steady', low: 'low on charge' }[tq.mood];
+    html += `<section class="sec tq-room"><div class="head"><h3>Torque</h3><span>${tq.pct}% · ${moodWord}</span></div>
+      <div class="tq-host room" data-torque="room"><p class="tq-bubble">${esc(tq.line)}</p></div>
+      <div class="tq-bat ${tq.mood}"><i style="width:${tq.pct}%"></i></div>
+      <p class="tq-item">${tq.unlocked ? `<b>${esc(item)}</b> earned. He wears it until the month ends.` : `This month: <b>${esc(item)}</b> at ${esc(tq.total)} h of study. ${esc(tq.done)} h so far.`}</p></section>`;
     if (state.clips) {
       const col = collection(state, state.clips, recordStreak(state, now));
       const mine = state.clips.filter((x) => col.owned.has(x.id));
@@ -782,4 +784,45 @@ export function intelFacts(state, now) {
   const rev = Object.values(c.reviewed || {}).filter((x) => x > 0).length;
   if (rev >= 3) out.push({ big: `${rev}`, t: 'topics reviewed', s: 'Each one is a topic you went back to after it was taught, the part most students skip.' });
   return out;
+}
+
+// ---------------------------------------------------------------- Torque: charge, mood, monthly item, what he says
+// Charge: study over the last 3 full days plus today so far, against the plan for those days. Rest days (nothing
+// planned) don't count against him. Full 70%+, steady 35-70%, low under 35%.
+const TQ_ITEMS = { '2026-11': 'Climber\'s polka-dot cap', '2026-12': 'Wool toque with a pom-pom', '2027-01': 'Aviator goggles' };
+export function torqueState(state, now) {
+  const key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
+  const done = {};
+  for (const e of studyLog(state)) if (e && e.s > now - 5 * 86400e3) done[key(e.s)] = (done[key(e.s)] || 0) + runMin(e);
+  for (const s of ((state.data.sessions || {}).items || [])) if (!s.mistake && s.at > now - 5 * 86400e3) done[key(s.at)] = (done[key(s.at)] || 0) + Math.min(s.min || 0, 120);
+  const w = state.data.week || {}, plan = { ...(w.plannedMinByDay || {}) };
+  for (const d of (w.days || [])) if (d.key && plan[d.key] == null) plan[d.key] = d.plannedMin || 0;
+  const hour = new Date(now - 6 * 3600e3).getUTCHours() + new Date(now - 6 * 3600e3).getUTCMinutes() / 60;
+  let got = 0, want = 0;
+  for (let i = 0; i <= 3; i++) {
+    const k = key(now - i * 86400e3), p = Number(plan[k] || 0), d = done[k] || 0;
+    if (i === 0) { const frac = Math.max(0, Math.min(1, (hour - 8) / 14)); want += p * frac; got += Math.min(d, p * frac + d); continue; }
+    if (p <= 0) continue;   // a rest day
+    want += p; got += d;
+  }
+  const charge = want >= 30 ? Math.max(0, Math.min(1, got / want)) : Math.max(0.35, Math.min(1, got / 120));
+  const mood = charge >= 0.7 ? 'full' : charge >= 0.35 ? 'steady' : 'low';
+  const today = (w.days || [])[0] || {}, next = (w.days || [])[1] || {};
+  const examRe = /\b(quiz|exam|midterm|final|test)\b/i;
+  const exam = [...(today.items || []), ...(next.items || [])].find((i) => examRe.test(i.title || '') && !(i.done));
+  const month = key(now).slice(0, 7), bp = buildProgress(state, now);
+  const line = torqueLine(state, now, mood, hour, exam);
+  return { item: TQ_ITEMS[month] || TQ_ITEMS['2026-11'], charge, pct: Math.round(charge * 100), mood, night: hour >= 23 || hour < 7, exam: !!exam, month, unlocked: bp.p >= 1, done: bp.done, total: bp.total, p: bp.p, line };
+}
+// What he says now: a line the voice task wrote for this time window and mood, else one of his own.
+export function torqueLine(state, now, mood, hour, exam) {
+  const lines = ((state.data.torque || {}).lines || []).filter((l) => l && l.s <= now && now < l.e && (l.mood === 'any' || l.mood === mood));
+  const pick = (arr) => arr[Math.floor(now / 3600e3) % arr.length];
+  if (lines.length) return pick(lines).text;
+  const n = state.name || 'Vlad';
+  if (hour >= 23 || hour < 6) return pick([`Powering down. Sleep is when today's studying sticks, ${n}.`, 'Lights low, cells charging. See you in the morning.']);
+  if (exam) return pick([`${exam.title} is close. You've done the work. Read the question twice, then trust it.`, `Big one coming: ${exam.title}. Quick review, good sleep, steady hands.`]);
+  if (mood === 'full') return pick(['Fully charged and dialed in. Let\'s keep this rhythm.', 'Cells are full. That\'s your work showing.', 'This is what consistency looks like. Next block?']);
+  if (mood === 'low') return pick([`Charge is low, ${n}. One block. Start it now, then we talk.`, 'I don\'t run on good intentions. One finished block gets me back up.', 'No speeches. Open the next block and do 25 minutes.']);
+  return pick(['Steady. The next block keeps it that way.', 'Halfway charged. A short block now beats a long one later.', 'We\'re holding. Let\'s push it to full today.']);
 }
