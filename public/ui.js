@@ -2,7 +2,7 @@
 import { collection, rollDrop, missionOf, premiere, TIERS, DROP_CAP as DROP_LIMIT } from './rewards.js';
 import { playDrop } from './drop.js';
 import { playChest, preloadChest } from './chest.js';
-import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts, torqueState } from './render.js';
+import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts, torqueState, torqueAction } from './render.js';
 import { scene, phaseOf } from './scene.js';
 
 const $ = (id) => document.getElementById(id);
@@ -98,7 +98,7 @@ export function mount(state, hooks) {
     const DEBUG_WX = { snow: 73, rain: 63, drizzle: 53, fog: 45, overcast: 3, cloudy: 2, thunder: 95, freezing: 67, grains: 77 };
     const wxNow = state.debug && state.debug.wx ? { code: DEBUG_WX[state.debug.wx] ?? 0, wind: 18, windDir: 270 } : weather && Date.now() - weather.at < 3 * 3600e3 ? weather : null;
     const sky = wxNow ? wxSky(wxNow) : { k: '', n: 0, cloud: 0, wind: 0 };
-    skyNow = sky;
+    skyNow = { ...sky, temp: wxNow ? wxNow.temp : null };
     const kind = sky.k + (sky.fog ? 'F' : '') + (sky.thunder ? 'T' : '') + Math.round(sky.cloud * 4) + sky.n + (sky.freeze ? 'I' : '');
     document.documentElement.dataset.phase = ph;
     document.documentElement.dataset.theme = ph === 'night' || ph === 'dusk' ? 'night' : 'day';
@@ -248,13 +248,16 @@ export function mount(state, hooks) {
       const ts = torqueState(state, state.now || Date.now()), old = (state.controls || {}).tq || {};
       if (Math.abs((old.pct ?? -99) - ts.pct) >= 5 || old.mood !== ts.mood || old.unlocked !== ts.unlocked || old.total !== ts.total) hooks.saveTorque({ pct: ts.pct, mood: ts.mood, done: ts.done, total: ts.total, unlocked: ts.unlocked, item: ts.item });
     }
-    if (!document.querySelector('[data-torque]') || state.denied) { if (tq) tq.attach(null); return; }
+    const focusing = () => { const f = store.get('focus'); return f && !$('focus').hidden ? f : null; };
+    if ((!document.querySelector('[data-torque]') && !focusing()) || state.denied) { if (tq) tq.attach(null); return; }
     const go = () => {
-      const host = document.querySelector('[data-torque]');   // the live host: render() may have replaced it while three.js loaded
+      // during a timed block he sits on the focus screen and works; otherwise he's in his space on Progress
+      const f = focusing(), host = f ? $('focus-tq') : document.querySelector('[data-torque]');   // the live host: render() may have replaced it while three.js loaded
       if (!tq || !host) return;
       const ts = torqueState(state, state.now || Date.now());
-      tq.set({ charge: ts.charge, night: ts.night, exam: ts.exam, month: ts.month, unlocked: ts.unlocked, phase: document.documentElement.dataset.phase, sky: skyNow });
-      tq.attach(host, host.dataset.torque);
+      tq.set({ charge: ts.charge, night: ts.night, exam: ts.exam, month: ts.month, unlocked: ts.unlocked, phase: document.documentElement.dataset.phase, sky: skyNow, work: f ? { start: Date.now() - elapsed(f), planned: f.planned } : null });
+      tq.attach(host, f ? 'focus' : host.dataset.torque);
+      if (f) return;
       const n = Object.keys((state.controls || {}).doneAt || {}).length;
       tq.onTap(tqTap);
       if (!tqWoke) { tqWoke = true; tq.react('open'); if (tqHasNews()) setTimeout(() => tqSpeak(), 1700); }
@@ -272,17 +275,18 @@ export function mount(state, hooks) {
   const TQ_GAP = 20 * 60e3;
   function tqMemo(v) { try { if (v) localStorage.setItem('tq-said', JSON.stringify(v)); return JSON.parse(localStorage.getItem('tq-said') || '{}'); } catch { return v || {}; } }
   function tqLines() { return torqueState(state, state.now || Date.now()).lines || []; }
+  function tqAct(text) { const ts = torqueState(state, state.now || Date.now()), i = (ts.lines || []).indexOf(text); return torqueAction(state, state.now || Date.now(), text, i >= (ts.ownCount || 0)); }
   function tqHasNews() { const m = tqMemo(), l = tqLines(); return !!l.length && (l[0] !== m.text || Date.now() - (m.at || 0) > 3 * TQ_GAP); }
   function tqSpeak() {
     if (!tq) return;
     const m = tqMemo(), l = tqLines(), text = l.find((x) => x !== m.text) || l[0];
     if (!text) return;
-    tq.say(text); tqMemo({ text, at: Date.now() });
+    tq.say(text, tqAct(text)); tqMemo({ text, at: Date.now() });
   }
   function tqTap() {
     const m = tqMemo();
     if (Date.now() - (m.at || 0) > TQ_GAP) return tqSpeak();
-    if (m.text && Math.random() < 0.35) return tq.say(m.text);
+    if (m.text && Math.random() < 0.35) return tq.say(m.text, tqAct(m.text));
     const mood = torqueState(state, state.now || Date.now()).mood;
     const set = mood === 'full' ? ['hop', 'dance', 'wave', 'spin'] : mood === 'low' ? ['tap', 'shrug', 'nod'] : ['wave', 'nod', 'hop', 'shrug'];
     tq.emote(set[Math.floor(Math.random() * set.length)]);
@@ -646,6 +650,7 @@ export function mount(state, hooks) {
     }
     $('focus-check').hidden = !asking;
     $('focus').classList.toggle('asking', asking);
+    if (tq && !$('focus').hidden) tq.work({ start: Date.now() - elapsed(f), planned: f.planned });   // paused time doesn't fill his cells
     $('focus-sub').textContent = over > 0 ? `Planned ${f.planned} min. ${over} min over so far.` : `Planned ${f.planned} min`;
   }
   function startFocus(f) {
@@ -654,13 +659,15 @@ export function mount(state, hooks) {
     $('focus-title').textContent = f.title;
     $('focus').hidden = false; document.body.classList.add('focus'); scrollTo(0, 0);
     paintFocus(); clearInterval(focusTick); focusTick = setInterval(paintFocus, 1000);
+    mountTorque();
     if (navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { wake = w; }).catch(() => {});
   }
   function endFocus(finished, minutes) {
     const f = store.get('focus'); clearInterval(focusTick); store.set('focus', null);
     hooks.focusNow(null);
     if (wake) { wake.release().catch(() => {}); wake = null; }
-    document.body.classList.remove('focus'); setTimeout(() => { $('focus').hidden = true; }, 500);
+    if (tq) { tq.work(null); if (finished) tq.emote('dance'); }
+    document.body.classList.remove('focus'); setTimeout(() => { $('focus').hidden = true; mountTorque(); }, finished ? 1400 : 500);
     if (!f) return;
     // Every run is saved, rounded up to the minute, so even a short one counts and Finished always marks the block done.
     const m = minutes || Math.min(300, Math.max(1, Math.ceil(elapsed(f) / 60000)));

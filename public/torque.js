@@ -48,8 +48,14 @@ function buildRoom(scene, bg) {
   const key = new THREE.SpotLight(0xffe6cc, 30, 14, 1.0, 1, 1.3); at(key, 0.9, 5, 1.6); key.target.position.set(0.2, 0, 0);
   key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 8; key.shadow.bias = -0.0004; scene.add(key, key.target);
   const fill = new THREE.DirectionalLight(0xffe7cc, 0.5); at(fill, -3, 2.5, 3); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xcfe2ff, 0.9); at(rim, -1.5, 2.2, -3); scene.add(rim);   // a cool edge light from behind, so he reads against the page
+  // a soft blob of shade right under the wheel, so he sits on the page instead of floating
+  const bc = document.createElement('canvas'); bc.width = bc.height = 128; const bg2 = bc.getContext('2d'), rg = bg2.createRadialGradient(64, 64, 4, 64, 64, 62);
+  rg.addColorStop(0, 'rgba(0,0,0,.38)'); rg.addColorStop(0.5, 'rgba(0,0,0,.14)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); bg2.fillStyle = rg; bg2.fillRect(0, 0, 128, 128);
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.75), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bc), transparent: true, depthWrite: false }));
+  blob.rotation.x = -Math.PI / 2; blob.position.y = 0.003; scene.add(blob);
   const home = new THREE.Vector3(0.3, 0, 0.1);
-  return { roomMat, frameMat, wc, wtex, home, pad: home, bag: new THREE.Vector3(99, 0, 99), window: new THREE.Vector3(-0.6, 0, -0.5), center: new THREE.Vector3(-0.05, 0, 0.3) };
+  return { roomMat, frameMat, wc, wtex, win, blob, wiped: 0, home, pad: home, bag: new THREE.Vector3(99, 0, 99), window: new THREE.Vector3(-0.6, 0, -0.5), center: new THREE.Vector3(-0.05, 0, 0.3) };
 }
 // the weather outside, redrawn about 12 times a second while visible: sky by day or night, clouds, fog, rain, snow
 function drawWeather(room, sky, t) {
@@ -65,7 +71,10 @@ function drawWeather(room, sky, t) {
   for (let x = -10; x < w + 20; x += 18) { const th = 34 + ((x * 7) % 19); g.beginPath(); g.moveTo(x, h * 0.86); g.lineTo(x + 9, h * 0.86 - th); g.lineTo(x + 18, h * 0.86); g.fill(); }
   g.fillStyle = night ? '#9aa6bf' : '#f4f6f8'; g.fillRect(0, h * 0.85, w, h * 0.15);
   if (dull > 0.25) { g.fillStyle = `rgba(${night ? '70,74,86' : '226,229,234'},${0.35 + dull * 0.4})`; for (let i = 0; i < 5; i++) { const cx = ((i * 83 + t * 6) % (w + 120)) - 60; g.beginPath(); g.ellipse(cx, 22 + (i % 3) * 18, 60, 16, 0, 0, 7); g.fill(); } }
-  if (sky.fog) { const f = g.createLinearGradient(0, 0, 0, h); f.addColorStop(0, 'rgba(225,228,232,.35)'); f.addColorStop(1, 'rgba(225,228,232,.85)'); g.fillStyle = f; g.fillRect(0, 0, w, h); }
+  if (sky.fog) {   // fog on the glass; a wipe from Torque clears it for a while and it slowly mists back
+    const clear = room.wiped ? Math.max(0, 1 - (t - room.wiped) / 40) : 0, a = 1 - clear * 0.8;
+    const f = g.createLinearGradient(0, 0, 0, h); f.addColorStop(0, `rgba(225,228,232,${0.35 * a})`); f.addColorStop(1, `rgba(225,228,232,${0.85 * a})`); g.fillStyle = f; g.fillRect(0, 0, w, h);
+  }
   const n = Math.min(70, (sky.n || 0) * 1.4);
   if (sky.k === 'snow' || sky.k === 'grains') { g.fillStyle = 'rgba(255,255,255,.95)'; for (let i = 0; i < n; i++) { const x = ((i * 53) + Math.sin(t + i) * 8 + t * 10) % w, y = ((i * 29) + t * (18 + (i % 5) * 4)) % h, s = sky.k === 'grains' ? 1.5 : 2 + (i % 3); g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); } }
   if (sky.k === 'rain' || sky.k === 'drizzle') { g.strokeStyle = 'rgba(210,225,245,.7)'; g.lineWidth = sky.k === 'rain' ? 1.4 : 0.8; const L = sky.k === 'rain' ? 14 : 7; for (let i = 0; i < n; i++) { const x = (i * 41) % w, y = ((i * 31) + t * 260) % (h + L); g.beginPath(); g.moveTo(x, y); g.lineTo(x - 3, y + L); g.stroke(); } }
@@ -98,10 +107,28 @@ function trapezoid(top, bot, h, d, mat, r, bev) {
   sh.closePath();
   const g = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: true, bevelSize: bev, bevelThickness: bev, bevelSegments: 4, curveSegments: 10 }); g.translate(0, 0, -d / 2); return mesh(g, mat);
 }
+function grain(streaks) {   // brushed metal (streaks) or a fine cast grain, as a bump + roughness map
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < (streaks ? 900 : 2600); i++) {
+    const v = 110 + Math.random() * 40 | 0; g.fillStyle = `rgb(${v},${v},${v})`;
+    if (streaks) g.fillRect(Math.random() * 256, Math.random() * 256, 30 + Math.random() * 90, 1); else g.fillRect(Math.random() * 256, Math.random() * 256, 1.5, 1.5);
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); return t;
+}
+function stencil(text, color) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d');
+  g.fillStyle = color; g.font = '700 64px "Arial Narrow", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 50);
+  g.globalCompositeOperation = 'destination-out'; g.fillRect(0, 46, 256, 6);   // the stencil bridge gap
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+}
 function buildBot() {
   const M = { shell: phys(0xdedbd4, 0.35, 0.5), orange: phys(0xec7a2c, 0.32, 0.7), dark: std(0x2b2d33, 0.5, 0.35), steel: std(0xc6cad0, 0.28, 0.9), brass: std(0xd6a446, 0.3, 0.9),
     tire: std(0x232328, 0.85), glass: phys(0x0b0e14, 0.05, 1), eye: std(0x0a2f3a, 0.2, 0, { emissive: C.eye, emissiveIntensity: 1.3 }), white: std(0xffffff, 0.2, 0, { emissive: 0xffffff, emissiveIntensity: 1.5 }),
     amber: std(0xffb341, 0.3, 0.6, { emissive: 0xffb341, emissiveIntensity: 0.2 }), bulb: std(C.amber) };
+  const brushed = grain(true), cast = grain(false);
+  for (const m of [M.steel, M.brass]) { m.bumpMap = brushed; m.bumpScale = 0.6; m.roughnessMap = brushed; }
+  for (const m of [M.shell, M.orange]) { m.bumpMap = cast; m.bumpScale = 0.25; }
   const root = new THREE.Group();
   // the wheel, and everything above it pivots on the axle so he can lean and balance
   const wheel = new THREE.Group(); at(wheel, 0, 0.14, 0); root.add(wheel);
@@ -132,6 +159,11 @@ function buildBot() {
     W([[-0.005, -0.014, 0.075], [0.018, -0.007, 0.06], [0.02, 0.05, 0.03], [-0.005, 0.072, 0]], 0xe8c23a, 0.006);
   }
   T.add(at(trapezoid(0.25, 0.17, 0.19, 0.02, M.orange, 0.03, 0.009), 0, 0, 0.1), at(trapezoid(0.25, 0.17, 0.19, 0.02, M.orange, 0.03, 0.009), 0, 0, -0.1));
+  const groove = std(0x6e3412, 0.7);
+  T.add(at(box(0.19, 0.004, 0.003, groove, 0.001), 0, 0.012, 0.1205), at(box(0.004, 0.07, 0.003, groove, 0.001), 0, -0.05, 0.1205));   // panel lines
+  const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.026), stencil('T-01', '#4a2410')); at(tag, -0.042, -0.05, 0.1205); T.add(tag);
+  const tagB = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.04), stencil('T-01', '#4a2410')); tagB.rotation.y = Math.PI; at(tagB, 0, 0, -0.1205); T.add(tagB);
+  const gadget = toothed(0.03, 9, 0.8, 0.3, 0.014, M.brass); at(gadget, 0, -0.085, 0.2); gadget.visible = false; T.add(gadget);
   const cells = [0, 1, 2].map((i) => { const m = at(box(0.04, 0.022, 0.01, std(0x55ff99, 0.3, 0, { emissive: 0x55ff99, emissiveIntensity: 1.5 }), 0.007), -0.05 + i * 0.05, 0.045, 0.12); T.add(m); return m; });
   for (const [x, y] of [[-0.1, 0.075], [0.1, 0.075], [-0.07, -0.075], [0.07, -0.075]]) T.add(at(mesh(new THREE.SphereGeometry(0.009, 10, 8), M.steel), x, y, 0.119));
   // arms: side hubs, boxy arm, pincer hand
@@ -168,7 +200,7 @@ function buildBot() {
   const hat = new THREE.Group(); at(hat, 0, 0.072, -0.01); hat.scale.setScalar(0.34); head.add(hat);
   const lid = new THREE.Object3D(); lid.scale.y = 0.02;
   root.scale.setScalar(1.55);
-  return { root, wheel, rider, upper, head, pods, arms, gears, lid, cells, hat, eyeLight, M, legs: [], flaps: [], jaw: new THREE.Object3D(), bulb: new THREE.Object3D() };
+  return { root, wheel, rider, upper, head, pods, arms, gears, lid, cells, gadget, hat, eyeLight, M, legs: [], flaps: [], jaw: new THREE.Object3D(), bulb: new THREE.Object3D() };
 }
 
 // Monthly items: unlocked by reaching the month's study target, worn for that month only.
@@ -219,13 +251,14 @@ function make() {
   let view = 'room', host = null, raf = 0, last = 0, visible = true, item = null, itemKey = '';
 
   // ------------------------------------------------ behaviour
-  const S = { mood: 'steady', charge: 0.6, night: false, exam: false, act: null, t0: 0, until: 0, from: new THREE.Vector3(), to: new THREE.Vector3(), talkUntil: 0, nextBlink: 1, lookAt: new THREE.Vector2(), look: new THREE.Vector2(), sitting: 1, z: [] };
+  const S = { work: null, sky: {}, mood: 'steady', charge: 0.6, night: false, exam: false, act: null, t0: 0, until: 0, from: new THREE.Vector3(), to: new THREE.Vector3(), talkUntil: 0, nextBlink: 1, lookAt: new THREE.Vector2(), look: new THREE.Vector2(), sitting: 1, z: [] };
   const now = () => performance.now() / 1000;
   function start(act, dur, extra = {}) { Object.assign(S, { act, t0: now(), until: now() + dur }, extra); }
   function walkTo(p, then) { const d = bot.root.position.distanceTo(p); start('walk', Math.max(0.6, d / 0.7), { from: bot.root.position.clone(), to: p.clone(), then }); }
   // a spot is fine only if all of him stays inside the room block from where the camera stands
   const probe = new THREE.Vector3();
   function inView(p) {
+    if (view === 'focus') return true;
     for (const [dx, dy, dz] of [[-0.42, 0, 0], [0.42, 0, 0], [-0.42, 1.25, 0], [0.42, 1.25, 0], [0, 1.45, 0.3]]) {
       probe.set(p.x + dx, p.y + dy, p.z + dz).project(camera);
       if (Math.abs(probe.x) > 0.9 || probe.y > 0.62 || probe.y < -0.95) return false;   // the top band is kept for his speech bubble
@@ -239,9 +272,18 @@ function make() {
   const safe = (p) => (inView(p) ? p : spot());
   function decide() {
     const r = Math.random();
+    if (S.work) { if (bot.root.position.distanceTo(room.home) > 0.05) return walkTo(room.home.clone(), () => start('work', 6)); return start('work', 6); }
     const atPad = bot.root.position.distanceTo(room.pad) < 0.1 || !inView(room.pad);   // if his spot is out of view on this screen, he stays put
-    if (S.night) return atPad ? start('sleep', 8) : walkTo(room.pad.clone(), () => start('sleep', 8));
+    if (S.night && !S.work) return atPad ? start('sleep', 8) : walkTo(room.pad.clone(), () => start('sleep', 8));
     if (S.exam && r < 0.4) return start('pace', 5, { from: safe(room.center.clone()) });
+    // the weather outside his window sometimes gets his attention
+    const wx = S.sky || {}, near = (then) => walkTo(safe(room.window.clone()), then);
+    if (!S.exam && r < 0.3) {
+      if (wx.fog && room.wiped < now() - 30) return near(() => start('wipe', 2.6));
+      if ((wx.k === 'snow' || wx.k === 'grains' || wx.k === 'rain' || wx.k === 'drizzle' || wx.thunder) && r < 0.2) return near(() => start('gaze', 5));
+      if (wx.temp != null && wx.temp <= -12 && r < 0.12) return start('shiver', 2.4);
+      if (!wx.night && !wx.k && (wx.cloud || 0) < 0.3 && r < 0.1) return start('shade', 2.2);
+    }
     if (S.mood === 'low') {
       if (!atPad) return walkTo(room.pad.clone(), () => start('sit', 2));
       return start(r < 0.5 ? 'slump' : 'tap', 4 + Math.random() * 3);
@@ -280,6 +322,13 @@ function make() {
       case 'nod': nod = Math.sin(k * Math.PI * 4) * 0.22; break;
       case 'shrug': { const h = Math.sin(Math.PI * k); armUp = h * 0.5; spread = h * 0.6; lift = h * 0.02; break; }
       case 'spin': spin = ease(k) * Math.PI * 2; lift = Math.sin(Math.PI * k) * 0.05; break;
+      case 'work': {   // tinkering: both pincers on a little gear, head down, focused
+        const ph = t * 6; armUp = 0.45; wave = Math.sin(ph) * 0.12; nod = 0.3 + Math.sin(t * 0.9) * 0.04; lidTarget = 0.22; spread = -0.18;
+        S.workArm = Math.sin(ph + Math.PI) * 0.12; break;
+      }
+      case 'wipe': yaw = Math.PI; armR = 2.1; wave = Math.sin(t * 11) * 0.45; if (k > 0.3 && room.wiped < now() - 5) room.wiped = now(); break;
+      case 'shiver': sway = Math.sin(t * 46) * 0.035; spread = -0.35; armUp = 0.2; lidTarget = 0.35; break;
+      case 'shade': armR = 2.55; nod = -0.12; lidTarget = 0.3; S.look.x = Math.sin(t * 0.8) * 0.5; break;
       case 'show': { spin = ease(k) * Math.PI * 2; lift = Math.sin(Math.PI * k) * 0.08; armUp = 1; break; }
       default: break;
     }
@@ -313,11 +362,16 @@ function make() {
     bot.M.eye.emissiveIntensity = lerp(bot.M.eye.emissiveIntensity, eyeGlow + talk * 0.5, Math.min(1, dt * 6)); bot.eyeLight.intensity = bot.M.eye.emissiveIntensity * 0.12;
     // arms: forward by default, droop when low, up when hyped, one waves as he talks
     const droop = S.mood === 'low' ? 0.5 : 0;
-    bot.arms.forEach((A, i) => { const x = -0.9 + droop + S.sitting * 0.5 - armUp - (i ? wave + armR : 0); A.arm.rotation.x = lerp(A.arm.rotation.x, x, Math.min(1, dt * 8)); A.arm.rotation.z = lerp(A.arm.rotation.z, A.s * (armUp * 0.25 + spread), Math.min(1, dt * 8)); });
-    bot.gears.forEach(([g, r]) => { g.rotation.z += dt * r * (S.act === 'sleep' ? 0.1 : 0.8 + speed * 6); });
+    bot.arms.forEach((A, i) => { const x = -0.9 + droop + S.sitting * 0.5 - armUp - (i ? wave + armR : (S.act === 'work' ? S.workArm || 0 : 0)); A.arm.rotation.x = lerp(A.arm.rotation.x, x, Math.min(1, dt * 8)); A.arm.rotation.z = lerp(A.arm.rotation.z, A.s * (armUp * 0.25 + spread), Math.min(1, dt * 8)); });
+    bot.gadget.visible = S.act === 'work'; if (bot.gadget.visible) bot.gadget.rotation.z += dt * 2.2;
+    room.blob.position.set(bot.root.position.x, 0.003, bot.root.position.z); room.blob.material.opacity = 1 - Math.min(0.6, bot.root.position.y * 2.5);
+    bot.gears.forEach(([g, r]) => { g.rotation.z += dt * r * (S.act === 'sleep' ? 0.1 : S.act === 'work' ? 4 : 0.8 + speed * 6); });
     // charge shows on the three chest lights
     const cc = S.charge >= 0.7 ? 0x55ff99 : S.charge >= 0.35 ? 0xffc23a : 0xff4a3a;
-    bot.cells.forEach((m, i) => { const on = S.charge > i / 3 + 0.05; m.material.emissive.setHex(on ? cc : 0x111111); m.material.color.setHex(on ? cc : 0x222222); m.material.emissiveIntensity = S.charge < 0.35 && on ? 1 + Math.sin(t * 3) * 0.8 : 1.5; });
+    if (S.work) {
+      const p = clamp((Date.now() - S.work.start) / Math.max(60e3, S.work.planned * 60e3)), lit = p * 3;
+      bot.cells.forEach((m, i) => { const full = lit >= i + 1, cur = !full && lit > i; m.material.color.setHex(full || cur ? 0x55ff99 : 0x222222); m.material.emissive.setHex(full || cur ? 0x55ff99 : 0x111111); m.material.emissiveIntensity = full ? 1.6 : cur ? 0.5 + (Math.sin(t * 4) * 0.5 + 0.5) * 1.3 : 0.2; });
+    } else bot.cells.forEach((m, i) => { const on = S.charge > i / 3 + 0.05; m.material.emissive.setHex(on ? cc : 0x111111); m.material.color.setHex(on ? cc : 0x222222); m.material.emissiveIntensity = S.charge < 0.35 && on ? 1 + Math.sin(t * 3) * 0.8 : 1.5; });
     if (t > S.until && S.act !== null) { const then = S.then; S.then = null; S.act = null; if (then) then(); }
     if (S.act === null) decide();
   }
@@ -328,9 +382,10 @@ function make() {
     if (ms - last < 33) return;   // about 30 fps is plenty, and kinder to the battery
     const dt = Math.min(0.1, (ms - last) / 1000); last = ms;
     // framing: the whole room block in view, whatever the host's shape
-    const fit = Math.max(1, 1.3 / camera.aspect);
-    const look = new THREE.Vector3(-0.1, 0.95, -0.25), dir = new THREE.Vector3(0.3, 0.28, 1).normalize();
-    camera.position.copy(look).addScaledVector(dir, 4.5 * fit); camera.lookAt(look); camera.updateMatrixWorld();
+    const close = view === 'focus', fit = Math.max(1, (close ? 0.85 : 1.3) / camera.aspect);
+    const look = close ? new THREE.Vector3(room.home.x, 0.95, room.home.z) : new THREE.Vector3(-0.1, 0.95, -0.25), dir = new THREE.Vector3(close ? 0.15 : 0.3, close ? 0.18 : 0.28, 1).normalize();
+    room.win.visible = !close;
+    camera.position.copy(look).addScaledVector(dir, (close ? 3.8 : 4.5) * fit); camera.lookAt(look); camera.updateMatrixWorld();
     if (ms - wxT > 80) { wxT = ms; drawWeather(room, sky, ms / 1000); }
     pose(dt);
     renderer.render(scene, camera);
@@ -349,16 +404,20 @@ function make() {
     bubble.style.setProperty('--bx', left + 'px'); bubble.style.setProperty('--by', top + 'px');
     bubble.style.setProperty('--tx', Math.max(16, Math.min(bw - 16, hx - left)) + 'px');
   }
-  function say(text) {
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  let speechAct = '';
+  function fill(el, text, act) { el.innerHTML = `<span class="tq-t">${esc(text)}</span>${act || ''}`; el.classList.toggle('has-act', !!act); }
+  function say(text, act = '') {
     if (!host || !text) return;
     bubble = host.querySelector('.tq-bubble'); if (!bubble) return;
-    const secs = Math.max(4, Math.min(12, 2 + text.split(/\s+/).length * 0.35));
-    speech = text; bubble.textContent = text; bubble.hidden = false; bubbleUntil = now() + secs;
+    const secs = act ? 16 : Math.max(4, Math.min(12, 2 + text.split(/\s+/).length * 0.35));
+    speech = text; speechAct = act; fill(bubble, text, act); bubble.hidden = false; bubbleUntil = now() + secs;
     bubble.style.animation = 'none'; void bubble.offsetWidth; bubble.style.animation = '';
     S.talkUntil = now() + Math.min(secs, 2.6);
     placeBubble();
   }
   // taps count only on him, not on the empty room around him
+  document.addEventListener('click', (e) => { if (bubble && e.target.closest && e.target.closest('.tq-bubble button')) bubbleUntil = 0; }, true);
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   let onTap = null;
   canvas.addEventListener('click', (e) => {
@@ -377,7 +436,7 @@ function make() {
     host = el; view = which || 'room';
     if (moving) {   // carry an unfinished sentence over to the new block instead of cutting him off
       bubble = el.querySelector('.tq-bubble');
-      if (bubble && speech && now() < bubbleUntil) { bubble.textContent = speech; bubble.hidden = false; bubble.style.animation = 'none'; } else bubble = null;
+      if (bubble && speech && now() < bubbleUntil) { fill(bubble, speech, speechAct); bubble.hidden = false; bubble.style.animation = 'none'; } else bubble = null;
       if (ro) { ro.disconnect(); ro.observe(el); }
     }
     const r = el.getBoundingClientRect(); renderer.setSize(Math.max(1, r.width), Math.max(1, r.height), false);
@@ -387,11 +446,14 @@ function make() {
   }
   return {
     attach,
-    set({ charge, night, exam, month, unlocked, phase, sky: wx }) {
+    set({ charge, night, exam, month, unlocked, phase, sky: wx, work }) {
       S.charge = clamp(charge ?? S.charge); S.mood = S.charge >= 0.7 ? 'full' : S.charge >= 0.35 ? 'steady' : 'low';
       if (night !== S.night) { S.night = night; S.act = null; }
       S.exam = !!exam;
-      sky = { ...(wx || {}), night: phase === 'night' || phase === 'dusk' };
+      sky = { ...(wx || {}), night: phase === 'night' || phase === 'dusk' }; S.sky = sky;
+      const w = work && work.start ? { start: work.start, planned: work.planned || 25 } : null;
+      if (w && !S.work) S.act = null;   // a block starting interrupts whatever he was doing; a block ending lets him celebrate
+      S.work = w;
       const nb = css(); if (nb !== bgNow) { bgNow = nb; room.roomMat.color.set(nb); room.frameMat.color.set(nb).multiplyScalar(0.86); }
       const key = unlocked ? month : '';
       if (key !== itemKey) { itemKey = key; if (item) bot.hat.remove(item); item = key ? itemOf(month).make(bot.M) : null; if (item) bot.hat.add(item); }
@@ -403,7 +465,8 @@ function make() {
       if (ev === 'talk') S.talkUntil = now() + 2.4;
     },
     say,
-    emote(kind) { const d = { hop: 0.9, dance: 3, wave: 1.6, nod: 1.1, shrug: 1.2, spin: 1.1, tap: 2.5, slump: 2.5 }[kind]; if (d) start(kind, d); },
+    work(w) { if (w && !S.work) S.act = null; S.work = w && w.start ? { start: w.start, planned: w.planned || 25 } : null; },
+    emote(kind) { const d = { hop: 0.9, dance: 3, wave: 1.6, nod: 1.1, shrug: 1.2, spin: 1.1, tap: 2.5, slump: 2.5, shiver: 2.4, shade: 2.2, wipe: 2.6 }[kind]; if (d) start(kind, d); },
     onTap(fn) { onTap = fn; },
   };
 }

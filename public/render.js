@@ -808,7 +808,7 @@ export function torqueState(state, now) {
   const exam = [...(today.items || []), ...(next.items || [])].find((i) => examRe.test(i.title || '') && !(i.done));
   const month = key(now).slice(0, 7), bp = buildProgress(state, now);
   const lines = torqueLines(state, now, mood, hour, exam), line = lines[0];
-  return { item: TQ_ITEMS[month] || TQ_ITEMS['2026-11'], charge, pct: Math.round(charge * 100), mood, night: hour >= 23 || hour < 7, exam: !!exam, month, unlocked: bp.p >= 1, done: bp.done, total: bp.total, p: bp.p, line, lines };
+  return { item: TQ_ITEMS[month] || TQ_ITEMS['2026-11'], charge, pct: Math.round(charge * 100), mood, night: hour >= 23 || hour < 7, exam: !!exam, month, unlocked: bp.p >= 1, done: bp.done, total: bp.total, p: bp.p, line, lines, ownCount: lines.own || 0 };
 }
 // What he says now: a line the voice task wrote for this time window and mood, else one of his own.
 export function torqueLines(state, now, mood, hour, exam) {
@@ -821,6 +821,20 @@ export function torqueLines(state, now, mood, hour, exam) {
   else if (mood === 'low') fb = [`Charge is low, ${n}. One block. Start it now, then we talk.`, 'I don\'t run on good intentions. One finished block gets me back up.', 'No speeches. Open the next block and do 25 minutes.'];
   else fb = ['Steady. The next block keeps it that way.', 'Halfway charged. A short block now beats a long one later.', 'We\'re holding. Let\'s push it to full today.'];
   const rot = (arr) => { const k = Math.floor(now / 3600e3) % arr.length; return [...arr.slice(k), ...arr.slice(0, k)]; };
-  return [...own, ...rot(fb)];   // the voice task's lines first, then his own
+  const out = [...own, ...rot(fb)]; out.own = own.length; return out;   // the voice task's lines first, then his own
+}
+// The one action Torque can offer under what he says: start the block his line is about (same course),
+// or, for his own general lines, the next block left today. Nothing if there's nothing to start.
+export function torqueAction(state, now, text, own) {
+  const w = state.data.week || {}, today = (w.days || [])[0];
+  if (!today) return '';
+  const done = agentDone(state), isDone = (i) => i.id && (done.includes(i.id) || done.reviewed[i.id] > 0);
+  const open = today.items.filter((i) => (i.kind === 'block' || i.kind === 'review') && i.id && !isDone(i) && (i.end || i.at || now + 1) > now);
+  const course = courseOf(text || '');
+  const pick = course ? open.find((i) => courseOf(i.title) === course) : own ? open[0] : null;
+  if (!pick) return '';
+  const live = pick.at && pick.at <= now, mins = live && pick.end ? Math.max(5, Math.round((pick.end - now) / 60000)) : undefined;
+  const short = String(pick.title).replace(/\s*[-–:].*$/, '').slice(0, 28);
+  return startBtn(pick, mins, `Start ${short}`);
 }
 export function torqueLine(state, now, mood, hour, exam) { return torqueLines(state, now, mood, hour, exam)[0]; }
