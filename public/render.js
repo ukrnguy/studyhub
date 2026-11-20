@@ -522,10 +522,6 @@ const views = {
         <h2>${esc(id.s.action)}</h2><p class="muted">${esc(id.s.data)}</p>
         <details class="mini"><summary>${esc(id.s.evidence)} evidence · source</summary><p class="muted">${esc(id.s.evidenceNote || '')}</p><a href="${esc(id.s.sourceUrl)}" target="_blank" rel="noopener">${esc(id.s.sourceTitle || 'Source')}</a></details>
         <button class="act" data-idea="got" data-act="snooze" data-days="3650" data-id="${esc(id.s.id)}">Got it</button></section>`;
-      const tq = torqueState(state, now);
-      html += `<section class="sec"><button class="tq-card" data-go="progress" aria-label="Torque, ${tq.pct} percent charged. Opens his room.">
-        <span class="tq-host mini" data-torque="mini"></span>
-        <span class="tq-say"><b>Torque <em class="tq-${tq.mood}">${tq.pct}%</em></b><span>${esc(tq.line)}</span></span></button></section>`;
       if (state.clips) {
         const col = collection(state, state.clips, recordStreak(state, now));
         html += col.pending

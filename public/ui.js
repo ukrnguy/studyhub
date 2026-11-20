@@ -98,6 +98,7 @@ export function mount(state, hooks) {
     const DEBUG_WX = { snow: 73, rain: 63, drizzle: 53, fog: 45, overcast: 3, cloudy: 2, thunder: 95, freezing: 67, grains: 77 };
     const wxNow = state.debug && state.debug.wx ? { code: DEBUG_WX[state.debug.wx] ?? 0, wind: 18, windDir: 270 } : weather && Date.now() - weather.at < 3 * 3600e3 ? weather : null;
     const sky = wxNow ? wxSky(wxNow) : { k: '', n: 0, cloud: 0, wind: 0 };
+    skyNow = sky;
     const kind = sky.k + (sky.fog ? 'F' : '') + (sky.thunder ? 'T' : '') + Math.round(sky.cloud * 4) + sky.n + (sky.freeze ? 'I' : '');
     document.documentElement.dataset.phase = ph;
     document.documentElement.dataset.theme = ph === 'night' || ph === 'dusk' ? 'night' : 'day';
@@ -240,7 +241,7 @@ export function mount(state, hooks) {
   }
 
   // ---------- Torque: loaded on demand (three.js is about 170 KB), one canvas that moves between hosts ----------
-  var tq, tqLoading, tqDone, tqWoke;   // var without values: render() can run before this line on start-up
+  var tq, tqLoading, tqDone, tqWoke, skyNow;   // var without values: render() can run before this line on start-up
   function mountTorque() {
     // keep the sync's copy of his charge current: write when the % moves by 5+, the mood changes, or the month item flips
     if (state.gotControls && hooks.saveTorque) {
@@ -252,7 +253,7 @@ export function mount(state, hooks) {
       const host = document.querySelector('[data-torque]');   // the live host: render() may have replaced it while three.js loaded
       if (!tq || !host) return;
       const ts = torqueState(state, state.now || Date.now());
-      tq.set({ charge: ts.charge, night: ts.night, exam: ts.exam, month: ts.month, unlocked: ts.unlocked, phase: document.documentElement.dataset.phase });
+      tq.set({ charge: ts.charge, night: ts.night, exam: ts.exam, month: ts.month, unlocked: ts.unlocked, phase: document.documentElement.dataset.phase, sky: skyNow });
       tq.attach(host, host.dataset.torque);
       const n = Object.keys((state.controls || {}).doneAt || {}).length;
       if (!tqWoke) { tqWoke = true; tq.react('open'); setTimeout(() => tq && tq.react('talk'), 1700); }
