@@ -165,7 +165,7 @@ function buildBot() {
     pods.push({ pod, iris, lid, s });
   }
   const eyeLight = new THREE.PointLight(C.eye, 0.2, 1, 2); at(eyeLight, 0, 0, 0.3); head.add(eyeLight);
-  const hat = new THREE.Group(); at(hat, 0, 0.07, -0.01); hat.scale.setScalar(0.5); head.add(hat);
+  const hat = new THREE.Group(); at(hat, 0, 0.072, -0.01); hat.scale.setScalar(0.34); head.add(hat);
   const lid = new THREE.Object3D(); lid.scale.y = 0.02;
   root.scale.setScalar(1.55);
   return { root, wheel, rider, upper, head, pods, arms, gears, lid, cells, hat, eyeLight, M, legs: [], flaps: [], jaw: new THREE.Object3D(), bulb: new THREE.Object3D() };
@@ -236,12 +236,14 @@ function make() {
     for (let i = 0; i < 14; i++) { const p = new THREE.Vector3(lerp(-0.7, 0.7, Math.random()), 0, lerp(-0.35, 0.45, Math.random())); if (inView(p)) return p; }
     return room.home.clone();
   }
+  const safe = (p) => (inView(p) ? p : spot());
   function decide() {
     const r = Math.random();
-    if (S.night) return S.sitting > 0.9 ? start('sleep', 6) : walkTo(room.pad, () => start('sit', 2));
-    if (S.exam && r < 0.4) return start('pace', 5, { from: room.home.clone() });
+    const atPad = bot.root.position.distanceTo(room.pad) < 0.1 || !inView(room.pad);   // if his spot is out of view on this screen, he stays put
+    if (S.night) return atPad ? start('sleep', 8) : walkTo(room.pad.clone(), () => start('sleep', 8));
+    if (S.exam && r < 0.4) return start('pace', 5, { from: safe(room.center.clone()) });
     if (S.mood === 'low') {
-      if (bot.root.position.distanceTo(room.pad) > 0.1) return walkTo(room.pad, () => start('sit', 2));
+      if (!atPad) return walkTo(room.pad.clone(), () => start('sit', 2));
       return start(r < 0.5 ? 'slump' : 'tap', 4 + Math.random() * 3);
     }
     if (S.mood === 'full') {
@@ -250,9 +252,9 @@ function make() {
       if (r < 0.7) return walkTo(spot(), () => start('idle', 2));
       return start('idle', 3 + Math.random() * 2);
     }
-    if (r < 0.25) return walkTo(room.window, () => start('gaze', 4));
-    if (r < 0.5) return walkTo(room.pad, () => start('sit', 5));
-    if (r < 0.7) return walkTo(room.center, () => start('idle', 3));
+    if (r < 0.25) return walkTo(safe(room.window.clone()), () => start('gaze', 4));
+    if (r < 0.5) return walkTo(safe(room.pad.clone()), () => start('sit', 5));
+    if (r < 0.7) return walkTo(safe(room.center.clone()), () => start('idle', 3));
     return start('idle', 3 + Math.random() * 3);
   }
 
@@ -328,14 +330,14 @@ function make() {
     // framing: the whole room block in view, whatever the host's shape
     const fit = Math.max(1, 1.3 / camera.aspect);
     const look = new THREE.Vector3(-0.1, 0.95, -0.25), dir = new THREE.Vector3(0.3, 0.28, 1).normalize();
-    camera.position.copy(look).addScaledVector(dir, 4.5 * fit); camera.lookAt(look);
+    camera.position.copy(look).addScaledVector(dir, 4.5 * fit); camera.lookAt(look); camera.updateMatrixWorld();
     if (ms - wxT > 80) { wxT = ms; drawWeather(room, sky, ms / 1000); }
     pose(dt);
     renderer.render(scene, camera);
     placeBubble();
   }
   // speech: the bubble comes out of him and follows his head; it hides when he's done talking
-  let bubble = null, bubbleUntil = 0;
+  let bubble = null, bubbleUntil = 0, speech = '';
   const headPt = new THREE.Vector3();
   function placeBubble() {
     if (!bubble || bubble.hidden) return;
@@ -351,7 +353,7 @@ function make() {
     if (!host || !text) return;
     bubble = host.querySelector('.tq-bubble'); if (!bubble) return;
     const secs = Math.max(4, Math.min(12, 2 + text.split(/\s+/).length * 0.35));
-    bubble.textContent = text; bubble.hidden = false; bubbleUntil = now() + secs;
+    speech = text; bubble.textContent = text; bubble.hidden = false; bubbleUntil = now() + secs;
     bubble.style.animation = 'none'; void bubble.offsetWidth; bubble.style.animation = '';
     S.talkUntil = now() + Math.min(secs, 2.6);
     placeBubble();
@@ -363,14 +365,21 @@ function make() {
     const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
     if (!ray.intersectObject(bot.root, true).length) return;
+    if (S.act === 'sleep' || S.sitting > 0.9) { start('wake', 1.6); if (onTap) setTimeout(onTap, 1300); return; }
     if (onTap) onTap(); else start('hop', 0.9);
   });
+  const ro = 'ResizeObserver' in window ? new ResizeObserver(() => { if (!host) return; const r = host.getBoundingClientRect(); if (r.width < 2) return; renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }) : null;
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); }) : null;
   function attach(el, which) {
     if (!el) { host = null; return; }
     if (canvas.parentNode !== el) el.appendChild(canvas);
-    if (host !== el) { bubble = null; bubbleUntil = 0; }
+    const moving = host !== el;
     host = el; view = which || 'room';
+    if (moving) {   // carry an unfinished sentence over to the new block instead of cutting him off
+      bubble = el.querySelector('.tq-bubble');
+      if (bubble && speech && now() < bubbleUntil) { bubble.textContent = speech; bubble.hidden = false; bubble.style.animation = 'none'; } else bubble = null;
+      if (ro) { ro.disconnect(); ro.observe(el); }
+    }
     const r = el.getBoundingClientRect(); renderer.setSize(Math.max(1, r.width), Math.max(1, r.height), false);
     camera.aspect = Math.max(1, r.width) / Math.max(1, r.height); camera.updateProjectionMatrix();
     if (io) { io.disconnect(); io.observe(el); }
