@@ -256,14 +256,36 @@ export function mount(state, hooks) {
       tq.set({ charge: ts.charge, night: ts.night, exam: ts.exam, month: ts.month, unlocked: ts.unlocked, phase: document.documentElement.dataset.phase, sky: skyNow });
       tq.attach(host, host.dataset.torque);
       const n = Object.keys((state.controls || {}).doneAt || {}).length;
-      if (!tqWoke) { tqWoke = true; tq.react('open'); setTimeout(() => tq && tq.react('talk'), 1700); }
-      else if (tqDone >= 0 && n > tqDone) { tq.react('done'); setTimeout(() => tq && tq.react('talk'), 950); }
+      tq.onTap(tqTap);
+      if (!tqWoke) { tqWoke = true; tq.react('open'); if (tqHasNews()) setTimeout(() => tqSpeak(), 1700); }
+      else if (tqDone >= 0 && n > tqDone) { tq.react('done'); if (tqHasNews()) setTimeout(() => tqSpeak(), 950); }
       tqDone = n;
     };
     if (tq) return go();
     if (tqLoading || calm) return;
     tqLoading = true;
     import('./torque.js').then((m) => { tq = m.torque(); go(); }).catch(() => {});
+  }
+
+  // Talking: he speaks first only when he has something new. A tap on him gets a fresh line at most once every 20 min;
+  // taps in between get a fitting emote, or he repeats what he last said.
+  const TQ_GAP = 20 * 60e3;
+  function tqMemo(v) { try { if (v) localStorage.setItem('tq-said', JSON.stringify(v)); return JSON.parse(localStorage.getItem('tq-said') || '{}'); } catch { return v || {}; } }
+  function tqLines() { return torqueState(state, state.now || Date.now()).lines || []; }
+  function tqHasNews() { const m = tqMemo(), l = tqLines(); return !!l.length && (l[0] !== m.text || Date.now() - (m.at || 0) > 3 * TQ_GAP); }
+  function tqSpeak() {
+    if (!tq) return;
+    const m = tqMemo(), l = tqLines(), text = l.find((x) => x !== m.text) || l[0];
+    if (!text) return;
+    tq.say(text); tqMemo({ text, at: Date.now() });
+  }
+  function tqTap() {
+    const m = tqMemo();
+    if (Date.now() - (m.at || 0) > TQ_GAP) return tqSpeak();
+    if (m.text && Math.random() < 0.35) return tq.say(m.text);
+    const mood = torqueState(state, state.now || Date.now()).mood;
+    const set = mood === 'full' ? ['hop', 'dance', 'wave', 'spin'] : mood === 'low' ? ['tap', 'shrug', 'nod'] : ['wave', 'nod', 'hop', 'shrug'];
+    tq.emote(set[Math.floor(Math.random() * set.length)]);
   }
 
   // A full week: every committed item done earns one new clip, guaranteed, once per week.

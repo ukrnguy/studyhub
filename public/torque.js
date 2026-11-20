@@ -223,10 +223,23 @@ function make() {
   const now = () => performance.now() / 1000;
   function start(act, dur, extra = {}) { Object.assign(S, { act, t0: now(), until: now() + dur }, extra); }
   function walkTo(p, then) { const d = bot.root.position.distanceTo(p); start('walk', Math.max(0.6, d / 0.7), { from: bot.root.position.clone(), to: p.clone(), then }); }
+  // a spot is fine only if all of him stays inside the room block from where the camera stands
+  const probe = new THREE.Vector3();
+  function inView(p) {
+    for (const [dx, dy, dz] of [[-0.42, 0, 0], [0.42, 0, 0], [-0.42, 1.25, 0], [0.42, 1.25, 0], [0, 1.45, 0.3]]) {
+      probe.set(p.x + dx, p.y + dy, p.z + dz).project(camera);
+      if (Math.abs(probe.x) > 0.9 || probe.y > 0.62 || probe.y < -0.95) return false;   // the top band is kept for his speech bubble
+    }
+    return true;
+  }
+  function spot() {
+    for (let i = 0; i < 14; i++) { const p = new THREE.Vector3(lerp(-0.7, 0.7, Math.random()), 0, lerp(-0.35, 0.45, Math.random())); if (inView(p)) return p; }
+    return room.home.clone();
+  }
   function decide() {
     const r = Math.random();
     if (S.night) return S.sitting > 0.9 ? start('sleep', 6) : walkTo(room.pad, () => start('sit', 2));
-    if (S.exam && r < 0.4) return start('pace', 5, { from: bot.root.position.clone() });
+    if (S.exam && r < 0.4) return start('pace', 5, { from: room.home.clone() });
     if (S.mood === 'low') {
       if (bot.root.position.distanceTo(room.pad) > 0.1) return walkTo(room.pad, () => start('sit', 2));
       return start(r < 0.5 ? 'slump' : 'tap', 4 + Math.random() * 3);
@@ -234,7 +247,7 @@ function make() {
     if (S.mood === 'full') {
       if (r < 0.25) return start('dance', 3.2);
       if (r < 0.45) return start('hop', 0.9);
-      if (r < 0.7) return walkTo(new THREE.Vector3(lerp(-0.55, 0.6, Math.random()), 0, lerp(-0.25, 0.35, Math.random())), () => start('idle', 2));
+      if (r < 0.7) return walkTo(spot(), () => start('idle', 2));
       return start('idle', 3 + Math.random() * 2);
     }
     if (r < 0.25) return walkTo(room.window, () => start('gaze', 4));
@@ -247,7 +260,7 @@ function make() {
   let roll = 0, lastPos = new THREE.Vector3().copy(bot.root.position), lean = 0, heading = 0;
   function pose(dt) {
     const t = now(), k = k0(t), slow = S.mood === 'low' ? 0.6 : S.mood === 'full' ? 1.25 : 1;
-    let lift = 0, sway = 0, pitch = 0, yaw = null, lidTarget = 0.03, sit = 0, spin = 0, talk = 0, armUp = 0, wave = 0;
+    let lift = 0, sway = 0, pitch = 0, yaw = null, lidTarget = 0.03, sit = 0, spin = 0, talk = 0, armUp = 0, wave = 0, armR = 0, nod = 0, spread = 0;
     let eyeGlow = S.mood === 'low' ? 0.7 : S.mood === 'full' ? 1.5 : 1.15;
     const tilt = S.mood === 'full' ? 0.16 : S.mood === 'low' ? -0.16 : 0.06;
     switch (S.act) {
@@ -259,8 +272,12 @@ function make() {
       case 'gaze': yaw = Math.PI; break;
       case 'hop': { const h = Math.sin(Math.PI * k); lift = h * 0.22; spin = ease(k) * Math.PI * 2; armUp = h * 1.6; lidTarget = 0; break; }
       case 'dance': { const ph = (t - S.t0) * 7; lift = Math.abs(Math.sin(ph)) * 0.04; sway = Math.sin(ph) * 0.14; spin = Math.sin(ph * 0.5) * 0.8; armUp = 1.2; wave = Math.sin(ph * 2) * 0.5; break; }
-      case 'pace': { const ph = (t - S.t0) * 0.9; bot.root.position.set(S.from.x + Math.sin(ph) * 0.7, 0, S.from.z); yaw = Math.cos(ph) > 0 ? Math.PI / 2 : -Math.PI / 2; break; }
+      case 'pace': { const ph = (t - S.t0) * 0.9; bot.root.position.set(S.from.x + Math.sin(ph) * 0.4, 0, S.from.z); yaw = Math.cos(ph) > 0 ? Math.PI / 2 : -Math.PI / 2; break; }
       case 'wake': { lidTarget = k < 0.4 ? 1 - k / 0.4 : 0.03; lift = k > 0.5 ? Math.sin(Math.PI * (k - 0.5) / 0.5) * 0.12 : 0; armUp = k > 0.5 ? 1.4 : 0; break; }
+      case 'wave': armR = 2.3; wave = Math.sin(t * 14) * 0.35; lidTarget = 0.2; break;
+      case 'nod': nod = Math.sin(k * Math.PI * 4) * 0.22; break;
+      case 'shrug': { const h = Math.sin(Math.PI * k); armUp = h * 0.5; spread = h * 0.6; lift = h * 0.02; break; }
+      case 'spin': spin = ease(k) * Math.PI * 2; lift = Math.sin(Math.PI * k) * 0.05; break;
       case 'show': { spin = ease(k) * Math.PI * 2; lift = Math.sin(Math.PI * k) * 0.08; armUp = 1; break; }
       default: break;
     }
@@ -283,7 +300,7 @@ function make() {
     face = Math.atan2(Math.sin(face), Math.cos(face)); face = clamp(face, -1.6, 1.6);
     if (S.act === 'walk' || S.act === 'pace') face *= 0.5;
     bot.upper.rotation.y = lerp(bot.upper.rotation.y, face + spin, Math.min(1, dt * 5));
-    bot.head.rotation.set(S.look.y * 0.4 + S.sitting * 0.35 - talk * 0.05, S.look.x * 0.2, Math.sin(t * 0.8) * 0.03);
+    bot.head.rotation.set(S.look.y * 0.4 + S.sitting * 0.35 - talk * 0.05 + nod, S.look.x * 0.2, Math.sin(t * 0.8) * 0.03);
     // eyes: pods tilt with mood, lids close for blinks and sleep, iris glow pulses as he talks
     if (t > S.nextBlink) { S.blink = t; S.nextBlink = t + 2.5 + Math.random() * 4; if (Math.random() < 0.4) S.lookAt.set((Math.random() - 0.5) * 0.9, (Math.random() - 0.5) * 0.3); }
     S.look.lerp(S.lookAt, Math.min(1, dt * 3));
@@ -294,7 +311,7 @@ function make() {
     bot.M.eye.emissiveIntensity = lerp(bot.M.eye.emissiveIntensity, eyeGlow + talk * 0.5, Math.min(1, dt * 6)); bot.eyeLight.intensity = bot.M.eye.emissiveIntensity * 0.12;
     // arms: forward by default, droop when low, up when hyped, one waves as he talks
     const droop = S.mood === 'low' ? 0.5 : 0;
-    bot.arms.forEach((A, i) => { const x = -0.9 + droop + S.sitting * 0.5 - armUp - (i ? wave : 0); A.arm.rotation.x = lerp(A.arm.rotation.x, x, Math.min(1, dt * 8)); A.arm.rotation.z = A.s * armUp * 0.25; });
+    bot.arms.forEach((A, i) => { const x = -0.9 + droop + S.sitting * 0.5 - armUp - (i ? wave + armR : 0); A.arm.rotation.x = lerp(A.arm.rotation.x, x, Math.min(1, dt * 8)); A.arm.rotation.z = lerp(A.arm.rotation.z, A.s * (armUp * 0.25 + spread), Math.min(1, dt * 8)); });
     bot.gears.forEach(([g, r]) => { g.rotation.z += dt * r * (S.act === 'sleep' ? 0.1 : 0.8 + speed * 6); });
     // charge shows on the three chest lights
     const cc = S.charge >= 0.7 ? 0x55ff99 : S.charge >= 0.35 ? 0xffc23a : 0xff4a3a;
@@ -310,23 +327,55 @@ function make() {
     const dt = Math.min(0.1, (ms - last) / 1000); last = ms;
     // framing: the whole room block in view, whatever the host's shape
     const fit = Math.max(1, 1.3 / camera.aspect);
-    const look = new THREE.Vector3(-0.1, 0.8, -0.25), dir = new THREE.Vector3(0.3, 0.28, 1).normalize();
+    const look = new THREE.Vector3(-0.1, 0.95, -0.25), dir = new THREE.Vector3(0.3, 0.28, 1).normalize();
     camera.position.copy(look).addScaledVector(dir, 4.5 * fit); camera.lookAt(look);
     if (ms - wxT > 80) { wxT = ms; drawWeather(room, sky, ms / 1000); }
     pose(dt);
     renderer.render(scene, camera);
+    placeBubble();
   }
+  // speech: the bubble comes out of him and follows his head; it hides when he's done talking
+  let bubble = null, bubbleUntil = 0;
+  const headPt = new THREE.Vector3();
+  function placeBubble() {
+    if (!bubble || bubble.hidden) return;
+    if (now() > bubbleUntil) { bubble.hidden = true; return; }
+    bot.head.getWorldPosition(headPt); headPt.y += 0.42; headPt.project(camera);
+    const W = host.clientWidth, H = host.clientHeight, bw = bubble.offsetWidth, bh = bubble.offsetHeight;
+    const hx = (headPt.x + 1) / 2 * W, hy = (1 - headPt.y) / 2 * H;
+    const left = Math.max(8, Math.min(W - bw - 8, hx - bw / 2)), top = Math.max(4, hy - bh - 10);
+    bubble.style.setProperty('--bx', left + 'px'); bubble.style.setProperty('--by', top + 'px');
+    bubble.style.setProperty('--tx', Math.max(16, Math.min(bw - 16, hx - left)) + 'px');
+  }
+  function say(text) {
+    if (!host || !text) return;
+    bubble = host.querySelector('.tq-bubble'); if (!bubble) return;
+    const secs = Math.max(4, Math.min(12, 2 + text.split(/\s+/).length * 0.35));
+    bubble.textContent = text; bubble.hidden = false; bubbleUntil = now() + secs;
+    bubble.style.animation = 'none'; void bubble.offsetWidth; bubble.style.animation = '';
+    S.talkUntil = now() + Math.min(secs, 2.6);
+    placeBubble();
+  }
+  // taps count only on him, not on the empty room around him
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  let onTap = null;
+  canvas.addEventListener('click', (e) => {
+    const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    if (!ray.intersectObject(bot.root, true).length) return;
+    if (onTap) onTap(); else start('hop', 0.9);
+  });
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); }) : null;
   function attach(el, which) {
     if (!el) { host = null; return; }
     if (canvas.parentNode !== el) el.appendChild(canvas);
+    if (host !== el) { bubble = null; bubbleUntil = 0; }
     host = el; view = which || 'room';
     const r = el.getBoundingClientRect(); renderer.setSize(Math.max(1, r.width), Math.max(1, r.height), false);
     camera.aspect = Math.max(1, r.width) / Math.max(1, r.height); camera.updateProjectionMatrix();
     if (io) { io.disconnect(); io.observe(el); }
     if (!raf) raf = requestAnimationFrame(frame);
   }
-  canvas.addEventListener('pointerdown', () => { start('hop', 0.9); S.talkUntil = now() + 1.4; });
   return {
     attach,
     set({ charge, night, exam, month, unlocked, phase, sky: wx }) {
@@ -344,5 +393,8 @@ function make() {
       if (ev === 'item') start('show', 1.8);
       if (ev === 'talk') S.talkUntil = now() + 2.4;
     },
+    say,
+    emote(kind) { const d = { hop: 0.9, dance: 3, wave: 1.6, nod: 1.1, shrug: 1.2, spin: 1.1, tap: 2.5, slump: 2.5 }[kind]; if (d) start(kind, d); },
+    onTap(fn) { onTap = fn; },
   };
 }

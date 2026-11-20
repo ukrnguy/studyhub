@@ -688,7 +688,7 @@ const views = {
     const tq = torqueState(state, now), item = TQ_ITEMS[tq.month] || TQ_ITEMS['2026-11'];
     const moodWord = { full: 'fully charged', steady: 'steady', low: 'low on charge' }[tq.mood];
     html += `<section class="sec tq-room"><div class="head"><h3>Torque</h3><span>${tq.pct}% · ${moodWord}</span></div>
-      <div class="tq-host room" data-torque="room"><p class="tq-bubble">${esc(tq.line)}</p></div>
+      <div class="tq-host room" data-torque="room"><p class="tq-bubble" hidden></p></div>
       <div class="tq-bat ${tq.mood}"><i style="width:${tq.pct}%"></i></div>
       <p class="tq-item">${tq.unlocked ? `<b>${esc(item)}</b> earned. He wears it until the month ends.` : `This month: <b>${esc(item)}</b> at ${esc(tq.total)} h of study. ${esc(tq.done)} h so far.`}</p></section>`;
     if (state.clips) {
@@ -807,18 +807,20 @@ export function torqueState(state, now) {
   const examRe = /\b(quiz|exam|midterm|final|test)\b/i;
   const exam = [...(today.items || []), ...(next.items || [])].find((i) => examRe.test(i.title || '') && !(i.done));
   const month = key(now).slice(0, 7), bp = buildProgress(state, now);
-  const line = torqueLine(state, now, mood, hour, exam);
-  return { item: TQ_ITEMS[month] || TQ_ITEMS['2026-11'], charge, pct: Math.round(charge * 100), mood, night: hour >= 23 || hour < 7, exam: !!exam, month, unlocked: bp.p >= 1, done: bp.done, total: bp.total, p: bp.p, line };
+  const lines = torqueLines(state, now, mood, hour, exam), line = lines[0];
+  return { item: TQ_ITEMS[month] || TQ_ITEMS['2026-11'], charge, pct: Math.round(charge * 100), mood, night: hour >= 23 || hour < 7, exam: !!exam, month, unlocked: bp.p >= 1, done: bp.done, total: bp.total, p: bp.p, line, lines };
 }
 // What he says now: a line the voice task wrote for this time window and mood, else one of his own.
-export function torqueLine(state, now, mood, hour, exam) {
-  const lines = ((state.data.torque || {}).lines || []).filter((l) => l && l.s <= now && now < l.e && (l.mood === 'any' || l.mood === mood));
-  const pick = (arr) => arr[Math.floor(now / 3600e3) % arr.length];
-  if (lines.length) return pick(lines).text;
+export function torqueLines(state, now, mood, hour, exam) {
+  const own = ((state.data.torque || {}).lines || []).filter((l) => l && l.s <= now && now < l.e && (l.mood === 'any' || l.mood === mood)).map((l) => l.text);
   const n = state.name || 'Vlad';
-  if (hour >= 23 || hour < 6) return pick([`Powering down. Sleep is when today's studying sticks, ${n}.`, 'Lights low, cells charging. See you in the morning.']);
-  if (exam) return pick([`${exam.title} is close. You've done the work. Read the question twice, then trust it.`, `Big one coming: ${exam.title}. Quick review, good sleep, steady hands.`]);
-  if (mood === 'full') return pick(['Fully charged and dialed in. Let\'s keep this rhythm.', 'Cells are full. That\'s your work showing.', 'This is what consistency looks like. Next block?']);
-  if (mood === 'low') return pick([`Charge is low, ${n}. One block. Start it now, then we talk.`, 'I don\'t run on good intentions. One finished block gets me back up.', 'No speeches. Open the next block and do 25 minutes.']);
-  return pick(['Steady. The next block keeps it that way.', 'Halfway charged. A short block now beats a long one later.', 'We\'re holding. Let\'s push it to full today.']);
+  let fb;
+  if (hour >= 23 || hour < 6) fb = [`Powering down. Sleep is when today's studying sticks, ${n}.`, 'Lights low, cells charging. See you in the morning.'];
+  else if (exam) fb = [`${exam.title} is close. You've done the work. Read the question twice, then trust it.`, `Big one coming: ${exam.title}. Quick review, good sleep, steady hands.`];
+  else if (mood === 'full') fb = ['Fully charged and dialed in. Let\'s keep this rhythm.', 'Cells are full. That\'s your work showing.', 'This is what consistency looks like. Next block?'];
+  else if (mood === 'low') fb = [`Charge is low, ${n}. One block. Start it now, then we talk.`, 'I don\'t run on good intentions. One finished block gets me back up.', 'No speeches. Open the next block and do 25 minutes.'];
+  else fb = ['Steady. The next block keeps it that way.', 'Halfway charged. A short block now beats a long one later.', 'We\'re holding. Let\'s push it to full today.'];
+  const rot = (arr) => { const k = Math.floor(now / 3600e3) % arr.length; return [...arr.slice(k), ...arr.slice(0, k)]; };
+  return [...own, ...rot(fb)];   // the voice task's lines first, then his own
 }
+export function torqueLine(state, now, mood, hour, exam) { return torqueLines(state, now, mood, hour, exam)[0]; }
