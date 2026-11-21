@@ -459,14 +459,16 @@ export function mount(state, hooks) {
   // Week close (Friday from 20:00, or Saturday if missed): the week film plays once. This used to be checked only
   // on a cold start, so a phone that resumed the app from the background never saw it; it's now also checked on
   // every return to the app and every render.
+  let filmKey = '';
   function weekClose(now) {
     const loc = new Date(now - 6 * 3600e3), wd = loc.getUTCDay();
     const closing = (wd === 5 && loc.getUTCHours() >= 20) || wd === 6;
     const fkey = new Date(loc.getTime() - (wd === 6 ? 86400e3 : 0)).toISOString().slice(0, 10);
-    if (calm || store.get('focus') || !closing || store.get('filmWeek') === fkey) return false;
+    if (pendingFilm || calm || store.get('focus') || !closing || store.get('filmShown') === fkey) return false;
     const busy = ['intro', 'quiz', 'focus', 'attend', 'film'].some((c) => document.body.classList.contains(c));
     if (busy) return false;
-    store.set('filmWeek', fkey); pendingFilm = true; return true;
+    // Marked as shown only once it actually plays: an app update reloads the page, and marking it here lost the film.
+    filmKey = fkey; pendingFilm = true; return true;
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && weekClose(Date.now()) && state.gotControls) render(); });
   function enter(name) {
@@ -835,6 +837,7 @@ export function mount(state, hooks) {
     if (pendingFilm && state.data.week && state.gotControls) {
       pendingFilm = false;
       const pr = premiere(focusStats(state, Date.now()));
+      if (filmKey) store.set('filmShown', filmKey);
       if (pr.ok) setTimeout(playFilm, 300); else setTimeout(() => banner(`No week film this time: ${pr.n} of 7 days counted. Five earn it.`), 900);
     }
     $('synced').textContent = 'Synced ' + lastSync(state.tab, state);
