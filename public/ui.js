@@ -456,17 +456,26 @@ export function mount(state, hooks) {
     countUp(app);
     setTimeout(() => { $('intro').hidden = true; }, 700);
   }
+  // Week close (Friday from 20:00, or Saturday if missed): the week film plays once. This used to be checked only
+  // on a cold start, so a phone that resumed the app from the background never saw it; it's now also checked on
+  // every return to the app and every render.
+  function weekClose(now) {
+    const loc = new Date(now - 6 * 3600e3), wd = loc.getUTCDay();
+    const closing = (wd === 5 && loc.getUTCHours() >= 20) || wd === 6;
+    const fkey = new Date(loc.getTime() - (wd === 6 ? 86400e3 : 0)).toISOString().slice(0, 10);
+    if (calm || store.get('focus') || !closing || store.get('filmWeek') === fkey) return false;
+    const busy = ['intro', 'quiz', 'focus', 'attend', 'film'].some((c) => document.body.classList.contains(c));
+    if (busy) return false;
+    store.set('filmWeek', fkey); pendingFilm = true; return true;
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && weekClose(Date.now()) && state.gotControls) render(); });
   function enter(name) {
     const now = Date.now();
     const last = Number(store.get('seenAt') || 0);
     state.hello = greeting(name, (state.debug && state.debug.now) || now, last);
     store.set('seenAt', now);
     const force = state.debug && state.debug.intro;
-    // Week close (Friday from 20:00, or Saturday if missed): the week film replaces the greeting, once.
-    const loc = new Date(now - 6 * 3600e3), wd = loc.getUTCDay();
-    const closing = (wd === 5 && loc.getUTCHours() >= 20) || wd === 6;
-    const fkey = new Date(loc.getTime() - (wd === 6 ? 86400e3 : 0)).toISOString().slice(0, 10);
-    if (!calm && !store.get('focus') && closing && store.get('filmWeek') !== fkey) { store.set('filmWeek', fkey); pendingFilm = true; return; }
+    if (weekClose(now)) return;
     if (calm || store.get('focus') || (!force && now - last < 20 * 60e3)) return;
     $('hello').textContent = state.hello;
     $('intro').hidden = false;
@@ -822,6 +831,7 @@ export function mount(state, hooks) {
     checkWeek();
     checkAttend();
     if (document.querySelector('[data-drop]') && !calm && !saver) preloadChest();
+    if (!pendingFilm && state.gotControls) weekClose(Date.now());
     if (pendingFilm && state.data.week && state.gotControls) {
       pendingFilm = false;
       const pr = premiere(focusStats(state, Date.now()));
