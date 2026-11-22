@@ -130,9 +130,7 @@ async function act(b) {
       banner(v === null ? 'Mark cleared.' : 'Mark saved. Grades update at the next sync.');
     }
     if (b.dataset.act === 'pause') await setDoc(ref, { agents: { [id]: { paused: !b.dataset.paused } } }, { merge: true });
-    if (b.dataset.act === 'done' && id.startsWith('rv-')) await setDoc(ref, { reviewed: { [id]: Date.now() } }, { merge: true });
-    else if (b.dataset.act === 'done') await setDoc(ref, { doneTasks: arrayUnion(id) }, { merge: true });
-    if (b.dataset.act === 'done') await setDoc(ref, { doneAt: { [id]: Date.now() } }, { merge: true });
+    if (b.dataset.act === 'done') await setDoc(ref, doneUpdate(id), { merge: true });
     if (b.dataset.act === 'rest') await setDoc(ref, { rest: { [id]: !b.dataset.on } }, { merge: true });
     if (b.dataset.act === 'dismiss') { await setDoc(ref, { dismissed: { [id]: { at: Date.now(), err: b.dataset.err || '' } } }, { merge: true }); banner('Cleared. It stays cleared unless a new error is logged for that topic.'); }
     if (b.dataset.act === 'mock') { await setDoc(ref, { mock: { [id]: arrayUnion(Date.now()) } }, { merge: true }); b.disabled = false; banner('Logged one timed past exam for ' + id + '.'); }
@@ -144,14 +142,23 @@ async function act(b) {
   }
 }
 
+// Marking something done. A part of a split to-do (id "task~minute") marks only that part; the Todoist task closes
+// only when no other part of it is still open in the plan.
+function doneUpdate(id) {
+  const at = Date.now();
+  if (id.startsWith('rv-')) return { reviewed: { [id]: at }, doneAt: { [id]: at } };
+  if (!id.includes('~')) return { doneTasks: arrayUnion(id), doneAt: { [id]: at } };
+  const base = id.split('~')[0], marked = (state.controls && state.controls.doneAt) || {};
+  const open = ((state.data.week || {}).days || []).flatMap((d) => d.items || []).filter((i) => i.id && i.id !== id && i.id.split('~')[0] === base && i.id.includes('~') && !marked[i.id] && (i.end || 0) > at - 12 * 3600e3);
+  return open.length ? { doneAt: { [id]: at } } : { doneTasks: arrayUnion(base), doneAt: { [id]: at, [base]: at } };
+}
+
 // A finished focus timer: the minutes are the evidence behind the streak and the stats.
 async function logFocus(entry, doneId) {
   const ref = doc(db, 'controls', 'state');
   try {
     await setDoc(ref, { focusLog: arrayUnion(entry) }, { merge: true });
-    if (doneId && doneId.startsWith('rv-')) await setDoc(ref, { reviewed: { [doneId]: Date.now() } }, { merge: true });
-    else if (doneId) await setDoc(ref, { doneTasks: arrayUnion(doneId) }, { merge: true });
-    if (doneId) await setDoc(ref, { doneAt: { [doneId]: Date.now() } }, { merge: true });
+    if (doneId) await setDoc(ref, doneUpdate(doneId), { merge: true });
     banner(`Saved: ${entry.m} min on ${entry.t}${doneId ? ', marked done' : ''}.`);
   } catch (err) { banner('Could not save: ' + (err.code || 'error')); }
 }

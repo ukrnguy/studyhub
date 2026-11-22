@@ -5,6 +5,7 @@
 const key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
 export const REWARDS_START = Date.UTC(2026, 10, 13, 21, 0); // Nov 13, 15:00 Edmonton
 export const DROP_CAP = 3; // drops a day
+const RULE2 = Date.UTC(2026, 10, 22, 6, 0); // Nov 22, 00:00 Edmonton
 
 // The month's mission: four real stages of one mission, each played full screen when reached.
 export const MISSIONS = {
@@ -28,7 +29,13 @@ export const missionOf = (now) => {
 // (2 or more questions); a Claude session done unaided that lasted 30 min or more.
 export function earnings(state) {
   const c = state.controls || {}, ev = [];
-  for (const e of (c.focusLog || [])) if (e && e.f && e.s >= REWARDS_START && e.m >= 30 && e.m >= 0.75 * (e.p || 25)) ev.push({ at: e.s + e.m * 60e3, why: `${e.m} min on ${e.t || 'a block'}` });
+  // From Nov 22: finishing early because the work is done still counts (25+ min and half the plan), and a long
+  // session (45+ min) counts even if stopped. Before that, the old rule (30+ min and 75% of the plan, finished).
+  for (const e of (c.focusLog || [])) {
+    if (!e || e.s < REWARDS_START) continue;
+    const ok = e.s >= RULE2 ? (e.f && e.m >= 25 && e.m >= 0.5 * (e.p || 25)) || e.m >= 45 : e.f && e.m >= 30 && e.m >= 0.75 * (e.p || 25);
+    if (ok) ev.push({ at: e.s + Math.min(e.m, 240) * 60e3, why: `${e.m} min on ${e.t || 'a block'}` });
+  }
   const qs = Object.values(c.quiz || {}).filter((q) => q && q.at >= REWARDS_START).sort((a, b) => a.at - b.at);
   for (let i = 0; i < qs.length;) {
     let j = i; while (j + 1 < qs.length && qs[j + 1].at - qs[j].at < 4 * 60e3) j += 1;

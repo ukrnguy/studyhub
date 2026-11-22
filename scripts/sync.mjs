@@ -535,7 +535,7 @@ async function mirrorPlan(week) {
   const want = new Map();
   for (const d of week.days) for (const i of d.items) {
     if ((i.kind !== 'block' && i.kind !== 'review') || !i.end) continue;
-    if (i.id && ((controls.doneTasks || []).includes(i.id) || (controls.reviewed || {})[i.id] > 0)) continue;
+    if (i.id && ((controls.doneTasks || []).includes(i.id) || (controls.reviewed || {})[i.id] > 0 || (controls.doneAt || {})[i.id])) continue;
     const start = new Date(i.at).toISOString(), end = new Date(i.end).toISOString();
     want.set(`${i.title}|${start}|${end}`, { summary: i.title, description: `${i.sub || ''}\nPlanned by StudyHub. Changes there, not here.`, start: { dateTime: start }, end: { dateTime: end }, colorId: i.kind === 'review' ? '3' : '2' });
   }

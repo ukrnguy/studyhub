@@ -96,7 +96,7 @@ function tlRow(i, done) {
   if (gone) i = { ...i, sub: 'Closed notes, 40 min' };
   return `<li class="tl k-${esc(i.kind)}${over ? ' over' : ''}${i.warn ? ' warn' : ''}" style="--c:${c}">
     <span class="t">${esc(String(i.time || '').replace('due ', '').split(/[–-]/)[0])}</span><span class="rail"><i></i></span>
-    <span class="b"><b>${esc(i.title)}</b>${(() => { const t = done.timed && (done.timed['t:' + String(i.title || '').slice(0, 60)]); return t ? `<span class="timed${over ? ' fin' : ''}">${over ? 'Done in' : 'Logged'} ${esc(hm(t))}</span>` : ''; })()}${i.kind === 'task' ? '<span class="sub">Due</span>' : i.sub || i.where ? `<span class="sub">${esc(i.sub || i.where)}</span>` : ''}${(i.kind === 'block' || i.kind === 'review') && i.id && !over ? startBtn(i) : ''}${i.kind === 'block' && i.id && !i.recap && !String(i.id).startsWith('rv-') && !over ? `<button class="act ghost" data-opens="${esc(i.id)}">Not open yet</button>` : ''}${i.kind === 'review' && !over ? claudeLink(i) : ''}${errText && !gone && !over ? dismissBtn(i.id, errText) : ''}</span>
+    <span class="b"><b>${esc(i.title)}</b>${(() => { const t = done.timed && (done.timed['t:' + String(i.title || '').slice(0, 60)]); return t ? `<span class="timed${over ? ' fin' : ''}">${over ? 'Done in' : 'Logged'} ${esc(hm(t))}</span>` : ''; })()}${i.kind === 'task' ? '<span class="sub">Due</span>' : i.sub || i.where ? `<span class="sub">${esc(i.sub || i.where)}</span>` : ''}${(i.kind === 'block' || i.kind === 'review') && i.id && !over ? startBtn(i) : ''}${i.kind === 'block' && i.id && !i.recap && !String(i.id).startsWith('rv-') && !over ? `<button class="act ghost" data-opens="${esc(String(i.id).split('~')[0])}">Not open yet</button>` : ''}${i.kind === 'review' && !over ? claudeLink(i) : ''}${errText && !gone && !over ? dismissBtn(i.id, errText) : ''}</span>
     ${(i.kind === 'task' || i.kind === 'block' || i.kind === 'review') && i.id && !over ? btn('done', i.id, 'Done') : ''}</li>`;
 }
 
@@ -145,7 +145,7 @@ function dayGrid(day, state, done, isToday) {
 }
 
 function agentDone(state) {
-  const list = [...((state.controls && state.controls.doneTasks) || []), ...Object.keys((state.controls && state.controls.doneAt) || {}).filter((k) => k.startsWith('lc-'))];
+  const list = [...((state.controls && state.controls.doneTasks) || []), ...Object.keys((state.controls && state.controls.doneAt) || {}).filter((k) => k.startsWith('lc-') || k.includes('~'))];
   list.reviewed = (state.controls && state.controls.reviewed) || {};
   list.dismissed = (state.controls && state.controls.dismissed) || {};
   list.timed = {};

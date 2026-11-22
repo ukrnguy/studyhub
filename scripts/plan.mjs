@@ -346,7 +346,8 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
       slot.day.items.push(it); mine.push(it);
     }
     // Part numbers follow the calendar, so part 1 is always the earliest block.
-    mine.sort((a, b) => a.sort - b.sort).forEach((it, n) => { if (parts > 1) it.title = `${t.title} (part ${n + 1} of ${parts})`; });
+    // Parts get their own id (task id ~ start minute), so finishing part 1 never crosses off part 2 or closes the task.
+    mine.sort((a, b) => a.sort - b.sort).forEach((it, n) => { if (parts > 1) { it.title = `${t.title} (part ${n + 1} of ${parts})`; it.task = t.id; it.id = `${t.id}~${Math.round(it.sort / 60000)}`; } });
     if (placed < parts) unplaced.push({ id: t.id, title: t.title, due: t.due });
   }
 

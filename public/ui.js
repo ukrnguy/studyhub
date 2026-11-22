@@ -682,7 +682,7 @@ export function mount(state, hooks) {
     if (!f) return;
     // Every run is saved, rounded up to the minute, so even a short one counts and Finished always marks the block done.
     const m = minutes || Math.min(300, Math.max(1, Math.ceil(elapsed(f) / 60000)));
-    hooks.logFocus({ s: f.start, m, p: f.planned || 0, c: f.course || '', t: String(f.title || '').slice(0, 60), i: f.id || '', f: finished ? 1 : 0 }, finished ? f.id : null);
+    hooks.logFocus({ s: f.start, m, p: f.planned || 0, c: f.course || '', t: String(f.title || '').slice(0, 60), i: String(f.id || '').split('~')[0], f: finished ? 1 : 0 }, finished ? f.id : null);
     if (finished && navigator.vibrate) navigator.vibrate(14);
   }
   // Leaving the app while the timer runs (phone, other apps, screen off): on return, ask whether that time was study.
