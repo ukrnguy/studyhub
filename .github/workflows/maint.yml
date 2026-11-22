@@ -4,7 +4,7 @@ on:
     inputs:
       action:
         type: choice
-        options: [inspect, fix, redo-check]
+        options: [inspect, fix, redo-check, undone]
         default: inspect
       check:
         type: string

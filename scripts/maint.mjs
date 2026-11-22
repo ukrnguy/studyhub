@@ -42,3 +42,9 @@ if (process.env.ACTION === 'redo-check' && /^lc-[a-z]+\d+-\d{4}-\d\d-\d\d$/.test
   await ref.update(upd);
   console.log(`redo-check ${id}: cleared ${quiz.length} answers and the done mark`);
 }
+// ACTION=undone: take back a done mark (CHECK=<task id>) before the sync closes the Todoist task.
+if (process.env.ACTION === 'undone' && /^[A-Za-z0-9_-]{6,80}$/.test(process.env.CHECK || '')) {
+  const id = process.env.CHECK, { FieldValue } = await import('firebase-admin/firestore');
+  await ref.update({ doneTasks: FieldValue.arrayRemove(id), [`doneAt.${id}`]: FieldValue.delete() });
+  console.log(`undone ${id}`);
+}
