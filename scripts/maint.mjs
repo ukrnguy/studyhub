@@ -22,6 +22,11 @@ if (process.env.ACTION === 'inspect') {
   for (const o of (w.overdue || [])) console.log('overdue', JSON.stringify(o));
   console.log('focusNow', JSON.stringify(c.focusNow || null));
   console.log('doneAt', JSON.stringify(Object.entries(c.doneAt || {}).slice(-6)));
+  const dl = Array.isArray(c.dropLog) ? c.dropLog : [];
+  console.log('dropLog', dl.length, JSON.stringify(dl.slice(-8).map((d) => ({ k: d.k, id: d.id, crafted: d.crafted, at: day(d.at || 0) }))));
+  for (const d of (w.days || []).slice(0, 2)) for (const i of d.items) if (/quiz|Quiz/.test(i.title) || i.kind === 'block' || i.kind === 'review') console.log(`item ${d.key} ${i.time} ${i.kind} ${i.id} todo=${i.todo || ''} part=${i.part || ''} | ${i.title} | ${i.sub || ''} | done=${!!(c.doneAt || {})[i.id]}`);
+  for (const t of (w.todos || [])) if (/quiz 10|Quiz 10/i.test(t.title)) console.log('todo', JSON.stringify(t));
+  console.log('doneToday', JSON.stringify(Object.entries(c.doneAt || {}).filter(([, ms]) => ms > Date.now() - 20 * 3600e3)));
 }
 if (process.env.ACTION === 'fix') {
   const fixed = log.map((e) => (bad(e) ? { ...e, m: e.p || 25, x: e.m } : e));
