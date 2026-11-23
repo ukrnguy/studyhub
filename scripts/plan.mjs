@@ -52,6 +52,9 @@ const ckSub = (ck) => `${ck.n} questions with key ideas${ck.practice ? ` + ${ck.
 // Lab preparation, per course: study labs get the assignment plus study over the days before; the others a prelab.
 const LAB_PREP = { 'MATH 100': { min: 120, kind: 'study' }, 'ENGG 130': { min: 120, kind: 'study' }, 'PHYS 130': { min: 30, kind: 'prelab' }, 'CHEM 103': { min: 30, kind: 'prelab' } };
 const LAB = /^(ENGG ?130|MATH ?100|PHYS ?130|CHEM ?103) LAB\b/i;
+// Post-lab work: the report/assignment for a lab is due a week after it, at 14:00 (a Friday lab is due next Friday 2 pm).
+// If Canvas already lists that course's lab work due around then, that task is planned instead and this one is skipped.
+const POSTLAB = { 'CHEM 103': { min: 60, name: 'postlab assignment' }, 'PHYS 130': { min: 90, name: 'lab report' } };
 // Meals: protected windows. Normal 35 minutes; 20 when the day is tight (he eats faster between labs).
 const MEALS = [{ n: 'Lunch', from: 11 * 60, to: 14 * 60 + 30, aim: 12 * 60 + 15 }, { n: 'Dinner', from: 17 * 60, to: 19 * 60 + 45, aim: 18 * 60 }];
 const TRAINING = /(train|run\b|ride|bike|cycling|gym|swim|workout|practice)/i;
@@ -93,7 +96,7 @@ export function estimateMinutes(title) {
 
 export const topicKey = (code, topic) => 'rv-' + `${code}-${topic}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [], reviewed = {}, pace = {}, logged = {}, commit = null, opens = {}, checks = [], lectureMiss = {}, practiced = {}, doneIds = [], health = null, attend = {} }) {
+export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams = [], topics = [], reviewed = {}, pace = {}, logged = {}, commit = null, opens = {}, checks = [], lectureMiss = {}, practiced = {}, doneIds = [], health = null, attend = {} }) {
   const doneSet = new Set(doneIds);
   // Plan to the end of term: every dated to-do up to the last final gets its time, not just the next 12 days.
   const lastExam = exams.map((e) => e.date).sort().pop();
@@ -247,6 +250,29 @@ export function buildWeek({ now, calItems, tasks, grades, exams = [], topics = [
       sub: `${cfg.kind === 'study' ? (assigned.length ? `Includes ${assigned[0].content.replace(/^[A-Z]+ \d{3}\s*[—:-]\s*/, '')}` : 'Lab assignment, then the lab topic') : 'Prep for the lab'} · lab ${days[li].label.split(',')[0]} ${hm(it.start)}`,
       id: x.id, dayLabel: x.day.label, end: x.slot[1].getTime() }));
     if (cfg.kind === 'study') extras.push({ id: `xp-${base.slice(3)}`, title: `Extra practice: ${code} homework`, sub: `Optional · before the ${days[li].label.split(',')[0]} lab`, min: 45, course: code, until: it.start.getTime() });
+  }
+  // Post-labs: one block for each lab of the last week, placed from the day after the lab up to the morning it's due.
+  for (const it of [...pastLabs, ...calItems]) {
+    const m = String(it.title || '').match(LAB);
+    if (!m || it.allDay) continue;
+    const code = m[1].toUpperCase().replace(/ ?(\d)/, ' $1'), cfg = POSTLAB[code];
+    if (!cfg || it.end.getTime() > now.getTime() + 8 * 86400e3) continue;
+    const labKey = dayKey(it.start), id = `pl-${code.replace(' ', '').toLowerCase()}-${labKey}`;
+    const due = new Date(it.start.getTime() + 7 * 86400e3); due.setTime(Date.parse(`${dayKey(due)}T14:00:00-06:00`));
+    if (due.getTime() <= now.getTime() || doneSet.has(id)) continue;
+    const dueKey = dayKey(due), courseRe = new RegExp(code.replace(' ', ' ?'), 'i');
+    const canvas = tasks.some((t) => t.due && courseRe.test(t.content) && /\blab\b|report|post-?lab/i.test(t.content) && Math.abs(Date.parse(String(t.due.date).slice(0, 10) + 'T12:00:00Z') - Date.parse(dueKey + 'T12:00:00Z')) <= 86400e3);
+    if (canvas) continue;
+    const dur = Math.ceil(cfg.min / 15) * 15, labLabel = new Date(it.start).toLocaleDateString('en-CA', { timeZone: 'America/Edmonton', weekday: 'short', month: 'short', day: 'numeric' });
+    const dueDay = days.find((d) => d.key === dueKey);
+    let slot = null;
+    for (const d of days.filter((x) => x.key > labKey && x.key <= dueKey)) {
+      slot = d.key === dueKey ? allocate(d, 8 * 60, 13 * 60, dur, 0, 60, true) : allocate(d, 13 * 60, 21 * 60, dur, 0, 0, true) || allocate(d, 9 * 60, 22 * 60, dur, 0, 60, true);
+      if (slot) { slot.day = d; break; }
+    }
+    const title = `${code} ${cfg.name}`, sub = `Due ${dueDay ? dueDay.label.split(',')[0] : dueKey} 14:00 · lab ${labLabel}`;
+    if (slot) slot.day.items.push({ kind: 'block', lab: true, sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title, sub, id, dayLabel: slot.day.label, end: slot[1].getTime() });
+    if (dueDay) dueDay.items.push({ kind: 'task', sort: due.getTime(), time: 'due 14:00', title, id, dayLabel: dueDay.label });
   }
   // Missed lectures (he answered "Missed" in the app's roll call): a 45-minute catch-up, recording or slides, today
   // or tomorrow, before that lecture's check.

@@ -373,11 +373,14 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
   const r = await fetch(process.env.CALENDAR_ICS_URL);
   if (!r.ok) throw new Error(`Calendar HTTP ${r.status}`);
   const expander = new IcalExpander({ ics: await r.text(), maxIterations: 5000 });
-  const { events, occurrences } = expander.between(new Date(now.getTime() - 12 * 3600e3), new Date(now.getTime() + 46 * 86400e3));
-  const calItems = [
+  const { events, occurrences } = expander.between(new Date(now.getTime() - 8 * 86400e3), new Date(now.getTime() + 46 * 86400e3));
+  const allCal = [
     ...events.map((e) => ({ start: e.startDate.toJSDate(), end: e.endDate.toJSDate(), title: e.summary, allDay: e.startDate.isDate, where: e.location || '' })),
     ...occurrences.map((o) => ({ start: o.startDate.toJSDate(), end: o.endDate.toJSDate(), title: o.item.summary, allDay: o.startDate.isDate, where: o.item.location || '' })),
   ];
+  // The plan reads from 12 h ago on; labs of the past 8 days are passed on their own, for their post-lab work.
+  const calItems = allCal.filter((it) => it.end.getTime() >= now.getTime() - 12 * 3600e3);
+  const pastLabs = allCal.filter((it) => it.end.getTime() < now.getTime() - 12 * 3600e3 && /^(PHYS ?130|CHEM ?103) LAB\b/i.test(String(it.title || '')));
   // Lecture-check alert: only once that course's lecture today has ended (or when it has no lecture on the calendar).
   const LEC = /^(ENGG ?130|MATH ?100|PHYS ?130|CHEM ?103|ENCMP ?100) LEC\b/i;
   const lecEnded = (ck) => {
@@ -426,10 +429,10 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
     return items;
   };
   const sunday = (start) => new Date(Date.parse(start + 'T12:00:00Z') + 6 * 86400e3).toISOString().slice(0, 10);
-  let week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health });
+  let week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health });
   if (!commit) { commit = { week: thisMon, end: sunday(thisMon), lockedAt: now.getTime(), items: lockFrom(week, week.days[0].key, sunday(thisMon)) }; }
   if (dow === 6 && local.getUTCHours() >= 20 && !nextCommit) nextCommit = { week: nextMon, end: sunday(nextMon), lockedAt: now.getTime(), items: lockFrom(week, nextMon, sunday(nextMon)) };
-  week = buildWeek({ now, calItems, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health });
+  week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health });
   // Done: a committed to-do no longer open in Todoist, or a committed review reviewed after the lock.
   const open = new Set(tasks.map((t) => t.id)), rv = reviewedNow || controls.reviewed || {};
   // Reviews are counted, not matched by topic: the planner may swap which topic a review block covers.
