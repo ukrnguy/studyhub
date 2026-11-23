@@ -252,6 +252,7 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     if (cfg.kind === 'study') extras.push({ id: `xp-${base.slice(3)}`, title: `Extra practice: ${code} homework`, sub: `Optional · before the ${days[li].label.split(',')[0]} lab`, min: 45, course: code, until: it.start.getTime() });
   }
   // Post-labs: one block for each lab of the last week, placed from the day after the lab up to the morning it's due.
+  const postlabs = [];
   for (const it of [...pastLabs, ...calItems]) {
     const m = String(it.title || '').match(LAB);
     if (!m || it.allDay) continue;
@@ -273,6 +274,7 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     const title = `${code} ${cfg.name}`, sub = `Due ${dueDay ? dueDay.label.split(',')[0] : dueKey} 14:00 · lab ${labLabel}`;
     if (slot) slot.day.items.push({ kind: 'block', lab: true, sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title, sub, id, dayLabel: slot.day.label, end: slot[1].getTime() });
     if (dueDay) dueDay.items.push({ kind: 'task', sort: due.getTime(), time: 'due 14:00', title, id, dayLabel: dueDay.label });
+    if (!postlabs.some((x) => x.id === id)) postlabs.push({ id, title: `${title} (lab ${labLabel})`, opens: '', due: dueKey, est: dur, logged: logged[id] || 0 });
   }
   // Missed lectures (he answered "Missed" in the app's roll call): a 45-minute catch-up, recording or slides, today
   // or tomorrow, before that lecture's check.
@@ -463,7 +465,7 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     todos: tasks.filter((t) => !EXAM.test(t.content) && !NOT_WORK.test(t.content)).map((t) => {
       const code = (String(t.content).match(/\b(ENGG|PHYS|CHEM|MATH|ENCMP|EN PH|ENGL) ?\d{3}\b/) || [])[0];
       return { id: t.id, title: t.content, opens: opens[t.id] || (String(t.description || '').match(/Opens:\s*(\d{4}-\d{2}-\d{2})/) || [])[1] || '', due: t.due ? String(t.due.date).slice(0, 10) : '', est: Math.ceil((taskMinutes(t) * (pace[code] || PAD)) / 5) * 5, logged: logged[t.id] || 0 };
-    }).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')),
+    }).concat(postlabs).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')),
     planned: work.length - unplaced.length,
     finals: exams.map((e) => {
       const mine = topics.filter((t) => t.course === e.code);

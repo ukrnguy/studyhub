@@ -410,6 +410,7 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
     if (!e || !(e.m > 0)) continue;
     const t = tasks.find((x) => x.id === e.i) || tasks.find((x) => base(x.content) === base(e.t));
     if (t) logged[t.id] = (logged[t.id] || 0) + Math.min(e.m, 180);
+    else if (/^pl-/.test(e.i || '')) logged[e.i] = (logged[e.i] || 0) + Math.min(e.m, 180);   // post-labs live only in the app
   }
   // The week's commitment: Saturday to Friday, so the weekend works ahead on the coming week.
   // Friday from 20:00 locks the next one (the weekly check-in runs just before).
