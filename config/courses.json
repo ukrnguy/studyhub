@@ -394,9 +394,15 @@
   }
  ],
  "targets": {
-  "placement": "Mechanical Co-op placement uses the best 8 of 10 graded courses over Fall and Winter. Target 3.6.",
+  "placement": "Placement uses your PAF: the GPA of your best 8 graded courses over Fall and Winter, minus 0.05 for each unit under 37 you attempt (a W lowers attempted units; there's no bonus above 37). You get the highest program on your ranking that your PAF reaches. Co-op needs a PAF of at least 2.3. Your target: 3.6 for Mechanical Co-op.",
   "scholarship": "Second-year scholarship needs at least 3.5 on 24 or more credits (Sept to Apr). Apply Feb 1 to Mar 31 on Awards Hub.",
-  "scholarshipMin": 3.5
+  "scholarshipMin": 3.5,
+  "qualifying": "To finish the qualifying year you need a Fall + Winter GPA of at least 1.95 (it rounds to 2.0) and the required units. Spring courses can top up units but never count in the GPA. 1.65 to 1.94 means a second qualifying year; lower may mean you can't continue in Engineering. The year GPA is over all 10 graded courses weighted by units, not the average of the two terms. ENGG 100 and ENGG 160 are credit only.",
+  "selection": "Program Selection Form: rank every program, Mar 1 to Apr 30; it reopens Jun 1 to 15 for changes. Placements come out in early July.",
+  "source": "Lecture 6, Qualifying Year in Engineering (D. Raboud, 2025/26) and the Faculty of Engineering qualifying-year page.",
+  "qualifyMin": 1.95,
+  "coopMin": 2.3,
+  "fullLoad": 37
  },
  "planCalendar": {
   "name": "StudyHub plan",

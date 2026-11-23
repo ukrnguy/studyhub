@@ -223,6 +223,28 @@ export function project(c, x) {
   const hit = [...c.scale].sort((a, b) => b.c - a.c).find((s) => final >= s.c) || { g: 'F', p: 0, c: 0 };
   return { final, grade: hit.g, points: hit.p, cutoff: hit.c };
 }
+// Placement maths from the qualifying-year rules: the best 8 of the graded courses (the subset with the highest
+// unit-weighted GPA), then the PAF load adjustment. Winter courses without marks yet are assumed at the fall average.
+export function placementOf(d) {
+  const t = d.targets || {}, fall = (d.courses || []).filter((c) => c.units && c.letter && typeof c.letter.points === 'number');
+  if (!fall.length) return null;
+  const fu = fall.reduce((n, c) => n + c.units, 0), favg = fall.reduce((n, c) => n + c.units * c.letter.points, 0) / fu;
+  const wu = d.winterUnits || {}, graded = (d.winter || []).filter((w) => wu[w] && w !== 'ENGG 160' && !fall.some((c) => c.code === w));
+  const all = [...fall.map((c) => ({ code: c.code, u: c.units, p: c.letter.points, real: true })), ...graded.map((w) => ({ code: w, u: wu[w], p: favg, real: false }))];
+  const avg = (xs) => xs.reduce((n, x) => n + x.u * x.p, 0) / xs.reduce((n, x) => n + x.u, 0);
+  let best = all, bestG = avg(all);
+  const k = Math.min(8, all.length);
+  if (all.length > k) {
+    const pick = (start, chosen) => {
+      if (chosen.length === k) { const g = avg(chosen); if (g > bestG + 1e-9 || best === all) { best = chosen; bestG = g; } return; }
+      for (let i = start; i <= all.length - (k - chosen.length); i++) pick(i + 1, [...chosen, all[i]]);
+    };
+    best = all; bestG = -1; pick(0, []);
+  }
+  const attempted = all.reduce((n, x) => n + x.u, 0), full = Number(t.fullLoad) || 37;
+  const adj = Math.max(0, full - attempted) * 0.05;
+  return { year: avg(all), top8: bestG, paf: bestG - adj, adj, attempted, dropped: all.filter((x) => !best.includes(x)).map((x) => x.code), assumed: graded.length, favg };
+}
 export function gpaOf(courses, picks = {}) {
   let pts = 0, units = 0;
   for (const c of courses) {
@@ -542,7 +564,7 @@ const views = {
     const t = d.targets || {};
     const has = typeof d.termGpa === 'number';
     const sch = Number(t.scholarshipMin) || 3.5, goal = Number(d.target) || 3.6;
-    const lo = has ? Math.min(3, Math.floor(d.termGpa * 2) / 2) : 3, hi = 4.3;
+    const lo = has ? Math.min(3, Math.floor(d.termGpa * 2) / 2) : 3, hi = 4.0;   // U of A points top out at 4.0 (A+ = A)
     const X = (v) => Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100));
     const gauge = `<section class="sec"><div class="head"><h3>Term GPA against your targets</h3><span>${has ? (d.termGpa >= goal ? 'Above both' : d.termGpa >= sch ? 'Above scholarship only' : 'Below both') : ''}</span></div>
       <div class="gauge">${has ? `<span class="fill" style="width:${X(d.termGpa)}%"></span><i class="you" style="left:${X(d.termGpa)}%"><b>${d.termGpa.toFixed(2)}</b></i>` : ''}
@@ -550,7 +572,13 @@ const views = {
       <div class="gkey"><span><b>${esc(sch)}</b> scholarship</span><span><b>${esc(goal)}</b> co-op placement</span></div>
       <p class="muted">${esc(d.gpaNote || '')}</p>
       <details class="mini"><summary>What the targets mean</summary><p class="muted">${esc(t.placement || '')}</p><p class="muted">${esc(t.scholarship || '')}</p>
-        ${Array.isArray(d.winter) ? `<p class="muted">Winter 2027: ${esc(d.winter.map((w) => `${w}${(d.winterUnits || {})[w] ? ` (${d.winterUnits[w]} units${w === 'ENGG 160' ? ', credit only' : ''})` : ''}`).join(', '))}. Their marks join the GPA once the January syllabi give the grade weights. Placement then uses your best 8 of the 10 graded courses.</p>` : ''}</details></section>`;
+        ${t.qualifying ? `<p class="muted">${esc(t.qualifying)}</p>` : ''}${t.selection ? `<p class="muted">${esc(t.selection)}</p>` : ''}
+        ${Array.isArray(d.winter) ? `<p class="muted">Winter 2027: ${esc(d.winter.map((w) => `${w}${(d.winterUnits || {})[w] ? ` (${d.winterUnits[w]} units${w === 'ENGG 160' ? ', credit only' : ''})` : ''}`).join(', '))}. Their marks join the GPA once the January syllabi give the grade weights.</p>` : ''}
+        ${t.source ? `<p class="muted">Source: ${esc(t.source)}</p>` : ''}</details></section>`;
+    const pl = placementOf(d), f2 = (v) => (Math.round(v * 100) / 100).toFixed(2);
+    const placement = pl ? `<section class="sec"><div class="head"><h3>Placement into second year</h3><span>${pl.paf >= goal ? 'On track for your target' : pl.paf >= (Number(t.coopMin) || 2.3) ? 'Co-op eligible, below your target' : pl.year >= (Number(t.qualifyMin) || 1.95) ? 'Qualifies, below co-op' : 'Below the qualifying line'}</span></div>
+      <div class="pstats"><span><b>${f2(pl.year)}</b>Year GPA<em>need ${esc(t.qualifyMin || 1.95)} to qualify</em></span><span><b>${f2(pl.top8)}</b>Best 8 of ${pl.assumed ? 10 : (d.courses || []).filter((c) => c.letter).length}<em>${pl.dropped.length ? `drops ${esc(pl.dropped.join(', '))}` : 'all count so far'}</em></span><span><b>${f2(pl.paf)}</b>PAF<em>${pl.adj ? `−${f2(pl.adj)} for ${esc((37 - pl.attempted).toFixed(1))} units under 37` : 'full load, no cut'} · co-op ${esc(t.coopMin || 2.3)}</em></span></div>
+      <p class="muted">${pl.assumed ? `Winter's ${pl.assumed} graded courses are assumed at your fall average (${f2(pl.favg)}) until they have marks. ` : ''}You attempt ${esc(pl.attempted.toFixed(1))} graded units, so keep every course: each unit you withdraw from under 37 costs 0.05 off the PAF (dropping MATH 101 would cost ${f2(Math.max(0, 37 - (pl.attempted - 3.5)) * 0.05 - pl.adj)}).</p></section>` : '';
     const spark = (c) => {
       const m = (c.marks || []).slice(-24);
       if (m.length < 3) return '';
@@ -586,7 +614,7 @@ const views = {
         }).join('')}</div></section>`;
     }
 
-    return top + gauge + payoff + d.courses.map((c) => {
+    return top + gauge + placement + payoff + d.courses.map((c) => {
       const extra = [(c.classNotes || []).map((n) => `<p class="small note">Class average, ${esc(n.date)}: ${esc(n.text)}</p>`).join(''),
         c.final ? `<p class="small">Final: ${esc(c.final.date)} at ${esc(c.final.start)}, ${esc(c.final.hours)} h, ${esc(c.final.place)}</p>` : '',
         c.scaleSource ? `<p class="muted">${esc(c.scaleSource)}</p>` : ''].join('');

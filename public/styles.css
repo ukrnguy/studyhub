@@ -960,3 +960,7 @@ body.attend .att-card { transform: none; }
 .tq-bat i { display: block; height: 100%; border-radius: 99px; background: #ffc95a; transition: width .6s ease; }
 .tq-bat.full i { background: #6ff0a4; } .tq-bat.low i { background: #ff7a66; }
 .tq-item { margin: .3rem 0 0; color: var(--muted, #b8ab98); font-size: .95rem; }
+.pstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin: .3rem 0 .6rem; }
+.pstats span { display: flex; flex-direction: column; gap: .1rem; font-size: .82rem; color: var(--muted); }
+.pstats b { font: 650 1.5rem/1.1 var(--display); color: var(--text); }
+.pstats em { font-style: normal; font-size: .74rem; }
