@@ -176,11 +176,12 @@ async function saveAttend(id, v) {
 }
 
 // Torque's charge and month, for the sync's context note (written only when it changes).
+function savePerfect(k, n) { setDoc(doc(db, 'controls', 'state'), { perfect: { [k]: n } }, { merge: true }).catch(() => {}); }
 function saveTorque(t) { setDoc(doc(db, 'controls', 'state'), { tq: { ...t, at: Date.now() } }, { merge: true }).catch(() => {}); }
 
 // The running timer is mirrored to the database so the sync can send a "still working?" alert when the app is closed.
 function focusNow(f) { setDoc(doc(db, 'controls', 'state'), { focusNow: f ? { start: f.start, planned: f.planned || 0, title: String(f.title || '').slice(0, 80), check: f.check || 0 } : null }, { merge: true }).catch(() => {}); }
 
-const ui = mount(state, { act, logFocus, saveQuiz, saveDrop, saveAttend, saveTorque, focusNow, enableAlerts, signOut: () => signOut(auth) });
+const ui = mount(state, { act, logFocus, saveQuiz, saveDrop, saveAttend, saveTorque, savePerfect, focusNow, enableAlerts, signOut: () => signOut(auth) });
 function render() { ui.render(); }
 function banner(text) { ui.banner(text); }

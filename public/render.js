@@ -477,12 +477,15 @@ export function heroOf(tab, state) {
     const head = exam.left === 0 ? `${exam.code} final today${at}.` : exam.left === 1 ? `${exam.code} final tomorrow${at}.` : `${exam.left} days to the ${exam.code} final.`;
     const after = ahead.length - 1;
     const tm2 = todayMin(state, now);
-    return `${hello}<p class="studied"><b>${tm2 ? esc(hm(tm2)) : '0 min'}</b> studied today</p><h1 class="lede exam" style="--c:${COLORS[exam.code] || '#f0b45a'}">${esc(head)}</h1><p class="under">${esc(lede)}${after ? ` ${after} more final${after === 1 ? '' : 's'} after it.` : ''}</p>${today.health ? `<p class="under hnote">${esc(today.health)}</p>` : ''}${card}`;
+    const pc2 = perfectChain(state, now), pd2 = pc2.today, pbadge = pd2.total ? `<span class="pday${pd2.ok ? ' on' : ''}">${pd2.ok ? '◆ Perfect day' : `◇ ${pd2.n} of ${pd2.total} for a perfect day`}${pc2.run > 1 ? ` · ${pc2.run} in a row` : ''}</span>` : '';
+    return `${hello}<p class="studied"><b>${tm2 ? esc(hm(tm2)) : '0 min'}</b> studied today${pbadge}</p><h1 class="lede exam" style="--c:${COLORS[exam.code] || '#f0b45a'}">${esc(head)}</h1><p class="under">${esc(lede)}${after ? ` ${after} more final${after === 1 ? '' : 's'} after it.` : ''}</p>${today.health ? `<p class="under hnote">${esc(today.health)}</p>` : ''}${card}`;
   }
   const tm = todayMin(state, now);
   const cm = commitOf(state);
   const hnote = today.health ? `<p class="under hnote">${esc(today.health)}</p>` : '';
-  const studied = `<p class="studied"><b>${tm ? esc(hm(tm)) : '0 min'}</b> studied today${cm && cm.total ? `<span class="wk"><b>${cm.n}</b> of ${cm.total} this week</span>` : ''}</p>`;
+  const pc = perfectChain(state, now), pd = pc.today;
+  const perfect = pd.total ? `<span class="pday${pd.ok ? ' on' : ''}" title="Perfect day: everything planned today done">${pd.ok ? '◆ Perfect day' : `◇ ${pd.n} of ${pd.total} for a perfect day`}${pc.run > 1 ? ` · ${pc.run} in a row` : ''}</span>` : '';
+  const studied = `<p class="studied"><b>${tm ? esc(hm(tm)) : '0 min'}</b> studied today${cm && cm.total ? `<span class="wk"><b>${cm.n}</b> of ${cm.total} this week</span>` : ''}${perfect}</p>`;
   return `${hello}<h1 class="lede">${esc(lede)}</h1>${studied}${hnote}${card}`;
 }
 
@@ -740,6 +743,9 @@ const views = {
       <div class="days7">${fs.days.map((d, n) => `<span class="${d.done ? 'hit' : d.rest ? 'rest' : ''}${n === 6 ? ' now' : ''}"><i style="height:${d.rest ? 0 : Math.max(d.done ? 12 : 0, Math.round((d.min / top) * 100))}%"></i><em>${d.rest ? 'rest' : esc(d.label)}</em></span>`).join('')}</div>
       <p class="muted">Friday film: ${pr.ok ? 'earned' : `${pr.n} of 5 days`}</p>
       <button class="act" data-act="rest" data-id="${fs.today}" data-on="${fs.restToday ? '1' : ''}">${fs.restToday ? 'Undo rest day' : 'Make today a rest day'}</button></section>`;
+    const pb = personalBests(state, now), pcc = perfectChain(state, now);
+    html += `<section class="sec"><div class="head"><h3>Personal bests</h3><span>You against you</span></div>
+      <div class="stats3 pbs"><div><b>${pb.run ? esc(hm(pb.run)) : '–'}</b><span>longest focus run</span></div><div><b>${pb.day ? esc(hm(pb.day)) : '–'}</b><span>biggest day</span></div><div><b>${pb.week ? esc(hm(pb.week)) : '–'}</b><span>best week (Sat–Fri)</span></div><div><b>${pb.chain}</b><span>perfect days in a row${pcc.run ? ` · now ${pcc.run}` : ''}</span></div></div></section>`;
     const fin = ((state.data.week || {}).finals || []).filter((f) => (f.map || []).length);
     if (fin.length) {
       const done = agentDone(state);
@@ -814,6 +820,45 @@ export function intelFacts(state, now) {
 // Charge: study over the last 3 full days plus today so far, against the plan for those days. Rest days (nothing
 // planned) don't count against him. Full 70%+, steady 35-70%, low under 35%.
 const TQ_ITEMS = { '2026-11': 'Climber\'s polka-dot cap', '2026-12': 'Wool toque with a pom-pom', '2027-01': 'Aviator goggles' };
+// Perfect day: every block, review and check planned for today is done. Today's status comes from the plan; past days
+// from controls.perfect, which the app stamps the moment a day becomes perfect. Rest days are skipped, never break it.
+export function perfectToday(state, now) {
+  const d0 = ((state.data.week || {}).days || [])[0], done = agentDone(state);
+  const key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
+  if (!d0 || d0.key !== key(now)) return { key: key(now), n: 0, total: 0, ok: false };
+  const items = d0.items.filter((i) => ['block', 'review', 'study', 'prelab'].includes(i.kind) && i.id);
+  const n = items.filter((i) => done.includes(i.id) || done.reviewed[i.id] > 0).length;
+  return { key: key(now), n, total: items.length, ok: items.length > 0 && n === items.length };
+}
+export function perfectChain(state, now) {
+  const c = state.controls || {}, p = c.perfect || {}, key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
+  const planned = (state.data.week && state.data.week.plannedByDay) || {};
+  const pt = perfectToday(state, now);
+  let run = 0, best = 0, cur = 0;
+  for (let n = 0; n < 120; n++) {
+    const k = key(now - n * 86400e3);
+    if (p[k] || (n === 0 && pt.ok)) { run += 1; continue; }
+    if (n === 0 || (c.rest || {})[k] || planned[k] === 0) continue;
+    break;
+  }
+  const keys = Object.keys(p).sort();   // best ever, from the stamped days
+  for (let i = 0; i < keys.length; i++) { cur = i && (Date.parse(keys[i]) - Date.parse(keys[i - 1])) <= 86400e3 * 1.5 ? cur + 1 : 1; best = Math.max(best, cur); }
+  return { run, best: Math.max(best, run), today: pt };
+}
+// Personal bests: against yourself only.
+export function personalBests(state, now) {
+  const log = studyLog(state), key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
+  const byDay = {}, byWeek = {};
+  let run = 0;
+  for (const e of log) {
+    if (e.m > run && e.m <= 240) run = e.m;
+    const k = key(e.s); byDay[k] = (byDay[k] || 0) + e.m;
+    const d = new Date(Date.parse(k + 'T12:00:00Z')), sat = new Date(d.getTime() - ((d.getUTCDay() + 1) % 7) * 86400e3).toISOString().slice(0, 10);
+    byWeek[sat] = (byWeek[sat] || 0) + e.m;
+  }
+  const max = (o) => Object.values(o).reduce((a, b) => Math.max(a, b), 0);
+  return { run, day: max(byDay), week: max(byWeek), chain: perfectChain(state, now).best };
+}
 export function torqueState(state, now) {
   const key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
   const done = {};

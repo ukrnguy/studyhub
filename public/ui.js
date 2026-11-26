@@ -2,7 +2,7 @@
 import { collection, rollDrop, missionOf, premiere, TIERS, DROP_CAP as DROP_LIMIT } from './rewards.js';
 import { playDrop } from './drop.js';
 import { playChest, preloadChest } from './chest.js';
-import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts, torqueState, torqueAction } from './render.js';
+import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts, torqueState, torqueAction, perfectToday, personalBests } from './render.js';
 import { scene, phaseOf } from './scene.js';
 
 const $ = (id) => document.getElementById(id);
@@ -829,6 +829,7 @@ export function mount(state, hooks) {
       : `<h2 class="tabname">${TABS[state.tab]}</h2>` + renderTab(state.tab, state);
     if (state.denied) $('hero-body').innerHTML = '<h1 class="lede">Wrong account.</h1>';
     checkUnlocks();
+    checkWins();
     mountTorque();
     checkWeek();
     checkAttend();
@@ -857,6 +858,26 @@ export function mount(state, hooks) {
       app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
       countUp(app);
     }
+  }
+  // Wins against yourself: a perfect day is stamped the moment it happens; a personal best is celebrated once.
+  function checkWins() {
+    if (state.denied || !state.gotControls || !state.data.week) return;
+    const busy = ['intro', 'quiz', 'focus', 'film'].some((c) => document.body.classList.contains(c));
+    const pd = perfectToday(state, state.now);
+    const stamped = ((state.controls || {}).perfect || {})[pd.key];
+    if (pd.ok && !stamped && hooks.savePerfect) {
+      hooks.savePerfect(pd.key, pd.total);
+      state.controls.perfect = { ...((state.controls || {}).perfect || {}), [pd.key]: pd.total };
+      if (!busy) setTimeout(() => { sparks(innerWidth / 2, innerHeight * 0.3, 40, 160); banner(`Perfect day. All ${pd.total} planned done.`); }, 300);
+      return;
+    }
+    let old = null; try { old = JSON.parse(localStorage.getItem('pb') || 'null'); } catch {}
+    const pb = personalBests(state, state.now);
+    try { localStorage.setItem('pb', JSON.stringify(pb)); } catch {}
+    if (!old || busy) return;
+    const hmx = (m) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`);
+    const beat = [['run', 'Longest focus run', hmx], ['day', 'Biggest day', hmx], ['week', 'Best week', hmx], ['chain', 'Perfect days in a row', String]].find(([k]) => pb[k] > (old[k] || 0) && (old[k] || 0) > 0);
+    if (beat) setTimeout(() => { sparks(innerWidth / 2, innerHeight * 0.3, 36, 150); banner(`New personal best. ${beat[1]}: ${beat[2](pb[beat[0]])}.`); }, 300);
   }
   function banner(text) { bannerNote = text; render(); setTimeout(() => { bannerNote = ''; render(); }, 6000); }
   addEventListener('online', render);
