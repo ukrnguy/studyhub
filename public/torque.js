@@ -55,7 +55,14 @@ function buildRoom(scene, bg) {
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.75), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bc), transparent: true, depthWrite: false }));
   blob.rotation.x = -Math.PI / 2; blob.position.y = 0.003; scene.add(blob);
   const home = new THREE.Vector3(0.3, 0, 0.1);
-  return { roomMat, frameMat, wc, wtex, win, blob, wiped: 0, home, pad: home, bag: new THREE.Vector3(99, 0, 99), window: new THREE.Vector3(-0.6, 0, -0.5), center: new THREE.Vector3(-0.05, 0, 0.3) };
+  // the perfect-day flag: a little pennant he plants beside his spot
+  const flag = new THREE.Group(); at(flag, 0.85, 0, -0.25); flag.visible = false; scene.add(flag);
+  flag.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.75, 10), std(0xc6cad0, 0.3, 0.8)), 0, 0.375, 0));
+  const pen = new THREE.Shape(); pen.moveTo(0, 0); pen.lineTo(0.3, -0.08); pen.lineTo(0, -0.17); pen.closePath();
+  const penM = new THREE.Mesh(new THREE.ShapeGeometry(pen), new THREE.MeshStandardMaterial({ color: 0xffcf5a, emissive: 0xffb020, emissiveIntensity: 0.35, side: THREE.DoubleSide, roughness: 0.6 }));
+  at(penM, 0.012, 0.74, 0); flag.add(penM);
+  flag.traverse((o) => { o.castShadow = true; });
+  return { roomMat, frameMat, wc, wtex, win, blob, flag, penM, wiped: 0, home, pad: home, bag: new THREE.Vector3(99, 0, 99), window: new THREE.Vector3(-0.6, 0, -0.5), center: new THREE.Vector3(-0.05, 0, 0.3) };
 }
 // the weather outside, redrawn about 12 times a second while visible: sky by day or night, clouds, fog, rain, snow
 function drawWeather(room, sky, t) {
@@ -178,6 +185,14 @@ function buildBot() {
     const fingers = [];
     for (const fx of [-0.016, 0.016]) { const f = box(0.017, 0.05, 0.016, M.shell, 0.005); at(f, fx, -0.035, -0.008); f.rotation.x = -0.35; hand.add(f); fingers.push(f); }
     const th = box(0.017, 0.042, 0.016, M.shell, 0.005); at(th, 0, -0.028, 0.02); th.rotation.x = 0.45; hand.add(th);
+    if (s > 0) {
+      const cup = new THREE.Group(); at(cup, 0, -0.07, 0.03); cup.visible = false; hand.add(cup);
+      const gold = std(0xffcf5a, 0.25, 0.9, { emissive: 0x8a5a00, emissiveIntensity: 0.25 });
+      cup.add(at(mesh(new THREE.CylinderGeometry(0.045, 0.025, 0.06, 20), gold), 0, -0.01, 0));
+      cup.add(at(mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.03, 8), gold), 0, -0.055, 0), at(mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.012, 16), gold), 0, -0.075, 0));
+      for (const hx of [-1, 1]) { const hd = mesh(new THREE.TorusGeometry(0.018, 0.005, 6, 12, Math.PI), gold); hd.rotation.z = hx * Math.PI / 2; at(hd, hx * 0.045, -0.005, 0); cup.add(hd); }
+      hand.userData.cup = cup;
+    }
     arms.push({ arm, hand, s });
   }
   // the head: two eye pods on a hinge, straight on the body
@@ -329,6 +344,8 @@ function make() {
       case 'wipe': yaw = Math.PI; armR = 2.1; wave = Math.sin(t * 11) * 0.45; if (k > 0.3 && room.wiped < now() - 5) room.wiped = now(); break;
       case 'shiver': sway = Math.sin(t * 46) * 0.035; spread = -0.35; armUp = 0.2; lidTarget = 0.35; break;
       case 'shade': armR = 2.55; nod = -0.12; lidTarget = 0.3; S.look.x = Math.sin(t * 0.8) * 0.5; break;
+      case 'trophy': { spin = ease(clamp(k * 1.6)) * Math.PI * 2; lift = Math.sin(Math.PI * clamp(k * 1.6)) * 0.12; armR = 2.6; lidTarget = 0; wave = Math.sin(t * 6) * 0.08; break; }
+      case 'plant': { const h = Math.sin(Math.PI * k); armR = 1.6 + h; nod = h * 0.2; if (k > 0.5) room.flag.visible = true; break; }
       case 'show': { spin = ease(k) * Math.PI * 2; lift = Math.sin(Math.PI * k) * 0.08; armUp = 1; break; }
       default: break;
     }
@@ -363,7 +380,8 @@ function make() {
     // arms: forward by default, droop when low, up when hyped, one waves as he talks
     const droop = S.mood === 'low' ? 0.5 : 0;
     bot.arms.forEach((A, i) => { const x = -0.9 + droop + S.sitting * 0.5 - armUp - (i ? wave + armR : (S.act === 'work' ? S.workArm || 0 : 0)); A.arm.rotation.x = lerp(A.arm.rotation.x, x, Math.min(1, dt * 8)); A.arm.rotation.z = lerp(A.arm.rotation.z, A.s * (armUp * 0.25 + spread), Math.min(1, dt * 8)); });
-    bot.gadget.visible = S.act === 'work'; if (bot.gadget.visible) bot.gadget.rotation.z += dt * 2.2;
+    bot.gadget.visible = S.act === 'work'; const cup = bot.arms[1].hand.userData.cup; if (cup) cup.visible = S.act === 'trophy';
+    if (room.flag.visible) room.penM.rotation.y = Math.sin(t * 3) * 0.25; if (bot.gadget.visible) bot.gadget.rotation.z += dt * 2.2;
     room.blob.position.set(bot.root.position.x, 0.003, bot.root.position.z); room.blob.material.opacity = 1 - Math.min(0.6, bot.root.position.y * 2.5);
     bot.gears.forEach(([g, r]) => { g.rotation.z += dt * r * (S.act === 'sleep' ? 0.1 : S.act === 'work' ? 4 : 0.8 + speed * 6); });
     // charge shows on the three chest lights
@@ -466,7 +484,8 @@ function make() {
     },
     say,
     work(w) { if (w && !S.work) S.act = null; S.work = w && w.start ? { start: w.start, planned: w.planned || 25 } : null; },
-    emote(kind) { const d = { hop: 0.9, dance: 3, wave: 1.6, nod: 1.1, shrug: 1.2, spin: 1.1, tap: 2.5, slump: 2.5, shiver: 2.4, shade: 2.2, wipe: 2.6 }[kind]; if (d) start(kind, d); },
+    flag(on) { if (on && !room.flag.visible && S.act !== 'sleep') start('plant', 1.6); else room.flag.visible = !!on; },
+    emote(kind) { const d = { trophy: 3, hop: 0.9, dance: 3, wave: 1.6, nod: 1.1, shrug: 1.2, spin: 1.1, tap: 2.5, slump: 2.5, shiver: 2.4, shade: 2.2, wipe: 2.6 }[kind]; if (d) start(kind, d); },
     onTap(fn) { onTap = fn; },
   };
 }

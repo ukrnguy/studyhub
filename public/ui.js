@@ -241,7 +241,7 @@ export function mount(state, hooks) {
   }
 
   // ---------- Torque: loaded on demand (three.js is about 170 KB), one canvas that moves between hosts ----------
-  var tq, tqLoading, tqDone, tqWoke, skyNow;   // var without values: render() can run before this line on start-up
+  var tq, tqLoading, tqDone, tqWoke, skyNow, tqTrophy;   // var without values: render() can run before this line on start-up
   function mountTorque() {
     // keep the sync's copy of his charge current: write when the % moves by 5+, the mood changes, or the month item flips
     if (state.gotControls && hooks.saveTorque) {
@@ -260,6 +260,8 @@ export function mount(state, hooks) {
       if (f) return;
       const n = Object.keys((state.controls || {}).doneAt || {}).length;
       tq.onTap(tqTap);
+      tq.flag(perfectToday(state, state.now || Date.now()).ok);
+      if (tqTrophy) { tqTrophy = false; tq.emote('trophy'); }
       if (!tqWoke) { tqWoke = true; tq.react('open'); if (tqHasNews()) setTimeout(() => tqSpeak(), 1700); }
       else if (tqDone >= 0 && n > tqDone) { tq.react('done'); if (tqHasNews()) setTimeout(() => tqSpeak(), 950); }
       tqDone = n;
@@ -543,7 +545,7 @@ export function mount(state, hooks) {
     if (ok) {
       const r = opts[n].getBoundingClientRect(); opts[n].classList.add('pop');
       sparks(r.left + r.width / 2, r.top + r.height / 2, 14 + 4 * Math.min(quizRun.streak, 3), 80 + 20 * Math.min(quizRun.streak, 3));
-      if (quizRun.streak >= 2) { const c = $('quiz-combo'); c.textContent = `${quizRun.streak} in a row`; c.className = 'go'; }
+      if (quizRun.streak >= 2) { const c = $('quiz-combo'); c.textContent = quizRun.streak >= 3 ? `${quizRun.streak} in a row. On fire.` : `${quizRun.streak} in a row`; c.className = ''; void c.offsetWidth; c.className = quizRun.streak >= 3 ? 'go hot' : 'go'; if (quizRun.streak >= 3 && navigator.vibrate) navigator.vibrate([12, 40, 12]); }
     } else opts[n].classList.add('shake');
     $('quiz-exp').textContent = (ok ? 'Right. ' : 'Not that one. ') + q.e + (!ok && q.lec && q.k ? ' Queued for a short review tomorrow.' : '');
     $('quiz-exp').className = ok ? 'ok' : 'no';
@@ -589,7 +591,8 @@ export function mount(state, hooks) {
     if (Object.keys(run.res).length) hooks.saveQuiz(run.res, run.check); run.saved = true;
     for (const id of ['quiz-run', 'quiz-idea', 'quiz-rev']) $(id).hidden = true; const box = $('quiz-result'); box.hidden = false; box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
     box.classList.toggle('clean', clean);
-    const arc = $('quiz-arc'), len = 2 * Math.PI * 52; arc.style.strokeDasharray = len; arc.style.strokeDashoffset = len;
+    const arc = $('quiz-arc'), len = 2 * Math.PI * 52, qr = arc.closest('.qring'); arc.style.strokeDasharray = len; arc.style.strokeDashoffset = len;
+    qr.classList.remove('glow'); qr.classList.toggle('slowmo', clean && !calm); if (clean) setTimeout(() => qr.classList.add('glow'), calm ? 0 : 2300);
     const score = $('quiz-score'); score.textContent = `0/${total}`;
     requestAnimationFrame(() => requestAnimationFrame(() => { arc.style.strokeDashoffset = len * (1 - right / total); }));
     for (let n = 1; n <= right; n++) setTimeout(() => { score.textContent = `${n}/${total}`; score.classList.remove('tick'); void score.offsetWidth; score.classList.add('tick'); if (navigator.vibrate) navigator.vibrate(8); }, calm ? 0 : 250 + (n * 700) / Math.max(1, right));
@@ -644,6 +647,15 @@ export function mount(state, hooks) {
   function paintFocus() {
     const f = store.get('focus'); if (!f) return;
     const sec = Math.floor(elapsed(f) / 1000);
+    const ring = $('focus-ring');
+    if (ring) {
+      const g = ring.querySelector('g');
+      if (!g.childElementCount) g.innerHTML = Array.from({ length: 12 }, (_, i) => `<path class="t" transform="rotate(${i * 30} 50 50)" d="M44 8 h12 l3 16 h-18 z"/>`).join('') + '<circle cx="50" cy="50" r="31" fill="none" stroke="rgba(255,244,225,.18)" stroke-width="6"/>';
+      const lit = Math.min(12, Math.floor(sec / 300)), teeth = g.querySelectorAll('.t');
+      teeth.forEach((t, i) => t.classList.toggle('on', i < lit));
+      if (lit === 12 && !ring.classList.contains('full')) { ring.classList.add('full'); const r = ring.getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height / 2, 24, 110); }
+      if (lit < 12) ring.classList.remove('full');
+    }
     $('focus').classList.toggle('paused', !!f.paused);
     $('focus-pause').textContent = f.paused ? 'Resume' : 'Pause';
     $('focus-away').hidden = !f.away;
@@ -830,6 +842,7 @@ export function mount(state, hooks) {
     if (state.denied) $('hero-body').innerHTML = '<h1 class="lede">Wrong account.</h1>';
     checkUnlocks();
     checkWins();
+    animateReadiness();
     mountTorque();
     checkWeek();
     checkAttend();
@@ -868,6 +881,7 @@ export function mount(state, hooks) {
     if (pd.ok && !stamped && hooks.savePerfect) {
       hooks.savePerfect(pd.key, pd.total);
       state.controls.perfect = { ...((state.controls || {}).perfect || {}), [pd.key]: pd.total };
+      if (tq) tq.flag(true);
       if (!busy) setTimeout(() => { sparks(innerWidth / 2, innerHeight * 0.3, 40, 160); banner(`Perfect day. All ${pd.total} planned done.`); }, 300);
       return;
     }
@@ -877,7 +891,21 @@ export function mount(state, hooks) {
     if (!old || busy) return;
     const hmx = (m) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`);
     const beat = [['run', 'Longest focus run', hmx], ['day', 'Biggest day', hmx], ['week', 'Best week', hmx], ['chain', 'Perfect days in a row', String]].find(([k]) => pb[k] > (old[k] || 0) && (old[k] || 0) > 0);
-    if (beat) setTimeout(() => { sparks(innerWidth / 2, innerHeight * 0.3, 36, 150); banner(`New personal best. ${beat[1]}: ${beat[2](pb[beat[0]])}.`); }, 300);
+    if (beat) { if (tq) tq.emote('trophy'); else tqTrophy = true; setTimeout(() => { sparks(innerWidth / 2, innerHeight * 0.3, 36, 150); banner(`New personal best. ${beat[1]}: ${beat[2](pb[beat[0]])}.`); }, 300); }
+  }
+  function animateReadiness() {
+    const els = document.querySelectorAll('[data-ready]'); if (!els.length) return;
+    let seen = {}; try { seen = JSON.parse(localStorage.getItem('ready') || '{}'); } catch {}
+    const now = {};
+    els.forEach((em) => {
+      const code = em.dataset.ready, pct = Number(em.dataset.pct), bar = em.closest('.rcard').querySelector('[data-fill]'); now[code] = pct;
+      const from = seen[code] ?? 0;
+      if (calm || from === pct) return;
+      bar.style.transition = 'none'; bar.style.width = from + '%'; void bar.offsetWidth; bar.style.transition = ''; requestAnimationFrame(() => { bar.style.width = pct + '%'; });
+      let n = from; const step = () => { n += Math.sign(pct - n); em.textContent = n + '%'; if (n !== pct) setTimeout(step, Math.max(12, 900 / Math.max(1, Math.abs(pct - from)))); }; step();
+      if (pct > from && from > 0) setTimeout(() => { const r = bar.getBoundingClientRect(); bar.parentElement.classList.add('up'); sparks(r.right, r.top + r.height / 2, 16, 70); }, 1100);
+    });
+    try { localStorage.setItem('ready', JSON.stringify({ ...seen, ...now })); } catch {}
   }
   function banner(text) { bannerNote = text; render(); setTimeout(() => { bannerNote = ''; render(); }, 6000); }
   addEventListener('online', render);

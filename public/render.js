@@ -740,18 +740,13 @@ const views = {
     html += `<section class="sec"><div class="head"><h3>Streak and focus</h3><span>Last 7 days</span></div>
       ${fs.cracked ? `<p class="crack">Streak cracked: yesterday had no finished block. ${fs.todayDone ? 'One more block today repairs it.' : 'Two finished blocks today repair it.'}</p>` : ''}
       <div class="stats3"><div><b data-count="${fs.streak}">${fs.streak}</b><span>day streak</span></div><div><b data-count="${hours}">${hours}</b><span>hours, last 7 days</span></div><div><b data-count="${finished}">${finished}</b><span>finished</span></div></div>
-      <div class="days7">${fs.days.map((d, n) => `<span class="${d.done ? 'hit' : d.rest ? 'rest' : ''}${n === 6 ? ' now' : ''}"><i style="height:${d.rest ? 0 : Math.max(d.done ? 12 : 0, Math.round((d.min / top) * 100))}%"></i><em>${d.rest ? 'rest' : esc(d.label)}</em></span>`).join('')}</div>
-      <p class="muted">Friday film: ${pr.ok ? 'earned' : `${pr.n} of 5 days`}</p>
+      <div class="days7">${fs.days.map((d, n) => `<span class="${d.done ? 'hit' : d.rest ? 'rest' : ''}${n === 6 ? ' now' : ''}${((state.controls || {}).perfect || {})[d.k] ? ' perfect' : ''}" style="--i:${n}"><i style="height:${d.rest ? 0 : Math.max(d.done ? 12 : 0, Math.round((d.min / top) * 100))}%"></i><em>${d.rest ? 'rest' : esc(d.label)}</em></span>`).join('')}</div>
+      <p class="muted">Friday film: ${pr.ok ? 'earned, 5 of 7 lit' : `${pr.n} of 5 days lit`}. Gold rim: a perfect day.</p>
       <button class="act" data-act="rest" data-id="${fs.today}" data-on="${fs.restToday ? '1' : ''}">${fs.restToday ? 'Undo rest day' : 'Make today a rest day'}</button></section>`;
     const pb = personalBests(state, now), pcc = perfectChain(state, now);
     html += `<section class="sec"><div class="head"><h3>Personal bests</h3><span>You against you</span></div>
       <div class="stats3 pbs"><div><b>${pb.run ? esc(hm(pb.run)) : '–'}</b><span>longest focus run</span></div><div><b>${pb.day ? esc(hm(pb.day)) : '–'}</b><span>biggest day</span></div><div><b>${pb.week ? esc(hm(pb.week)) : '–'}</b><span>best week (Sat–Fri)</span></div><div><b>${pb.chain}</b><span>perfect days in a row${pcc.run ? ` · now ${pcc.run}` : ''}</span></div></div></section>`;
-    const fin = ((state.data.week || {}).finals || []).filter((f) => (f.map || []).length);
-    if (fin.length) {
-      const done = agentDone(state);
-      html += `<section class="sec"><div class="head"><h3>Mastery</h3><span></span></div>
-        ${fin.map((f) => `<div class="mrow"><b>${esc(f.code)}</b><div class="chips2">${f.map.map((m0) => { const m = done.reviewed[m0.id] > 0 && m0.state !== 'ready' ? { ...m0, state: 'ready' } : m0; const lv = mastery(state, m); return `<span class="mc ${lv}" title="${esc(m.t)}">${esc(m.t)}</span>`; }).join('')}</div></div>`).join('')}</section>`;
-    }
+    html += readinessHtml(state, now);
     html += `<section class="sec"><div class="head"><h3>Stats</h3><span></span></div></section>` + statsHtml(state);
     const pat = (p && p.overall ? `<details class="fold"><summary>Hand-in timing: ${esc(p.overall.late)} late of ${esc(p.overall.count)}</summary><div class="card">
 
@@ -858,6 +853,36 @@ export function personalBests(state, now) {
   }
   const max = (o) => Object.values(o).reduce((a, b) => Math.max(a, b), 0);
   return { run, day: max(byDay), week: max(byWeek), chain: perfectChain(state, now).best };
+}
+// Final readiness: one score per final from its taught topics, and the three weakest topics to work on next.
+// Topic score: open error 0.1, never tested 0, worked on with help 0.4, reviewed 0.6 / one clean check 0.8 / two 1.0,
+// minus 0.03 a day after a week untouched (never below 0.4). The final's readiness is the average.
+export function readinessOf(state, now) {
+  const done = agentDone(state), c = state.controls || {};
+  return (((state.data.week || {}).finals) || []).filter((f) => (f.map || []).length).map((f) => {
+    const topics = f.map.map((m0) => {
+      const m = done.reviewed[m0.id] > 0 && m0.state !== 'ready' && m0.state !== 'error' ? { ...m0, state: 'ready' } : m0;
+      const lv = mastery(state, m);
+      const touched = Math.max(m.last || 0, done.reviewed[m.id] || 0, ...Object.values(c.quiz || {}).filter((q) => q && q.k === m.id).map((q) => q.at || 0));
+      let sc = { red: 0.1, grey: 0, help: 0.4, bronze: 0.6, silver: 0.8, gold: 1 }[lv] ?? 0;
+      const idle = touched ? (now - touched) / 86400e3 - 7 : 0;
+      if (sc >= 0.6 && idle > 0) sc = Math.max(0.4, sc - idle * 0.03);
+      return { ...m, lv, sc, touched };
+    });
+    const pct = Math.round((topics.reduce((t, x) => t + x.sc, 0) / topics.length) * 100);
+    const weak = [...topics].sort((x, y) => x.sc - y.sc || x.touched - y.touched).slice(0, 3);
+    return { code: f.code, date: f.date, daysLeft: f.daysLeft, pct, topics, weak };
+  });
+}
+function readinessHtml(state, now) {
+  const rs = readinessOf(state, now);
+  if (!rs.length) return '';
+  const why = (t) => t.lv === 'red' ? `Open error: ${t.err || 'answer it cleanly'}` : t.lv === 'grey' ? 'Never tested' : t.lv === 'help' ? 'Done with help, now without' : t.touched ? `Last touched ${Math.max(1, Math.round((now - t.touched) / 86400e3))} d ago` : 'Not reviewed yet';
+  return `<section class="sec"><div class="head"><h3>Final readiness</h3><span>Weakest first</span></div>${rs.map((r) => `
+    <div class="rcard" style="--c:${COLORS[r.code] || '#f0b45a'}"><div class="rtop"><b>${esc(r.code)}</b><span>${r.daysLeft === 0 ? 'today' : `in ${r.daysLeft} d`}</span><em data-ready="${esc(r.code)}" data-pct="${r.pct}">${r.pct}%</em></div>
+      <div class="rbar"><span data-fill="${r.pct}" style="width:${r.pct}%"></span></div>
+      <ul class="weak">${r.weak.map((t) => `<li class="lv-${t.lv}"><span class="nb"><b>${esc(t.t)}</b><span class="sub">${esc(why(t))}</span></span>${startBtn({ id: t.id, title: `Review: ${r.code} · ${t.t}` }, 25, 'Review')}</li>`).join('')}</ul>
+      <details class="mini"><summary>All ${r.topics.length} topics</summary><div class="chips2">${r.topics.map((t) => `<span class="mc ${t.lv}" title="${esc(t.t)}">${esc(t.t)}</span>`).join('')}</div></details></div>`).join('')}</section>`;
 }
 export function torqueState(state, now) {
   const key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
