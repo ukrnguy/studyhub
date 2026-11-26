@@ -548,7 +548,7 @@ const views = {
         const col = collection(state, state.clips, recordStreak(state, now));
         html += col.pending
           ? `<section class="sec"><button class="drop ready" data-drop="open"><span class="crate" aria-hidden="true"></span><span><b>${col.pending === 1 ? 'Supply drop ready' : `${col.pending} supply drops ready`}</b><span class="sub">Tap to open</span></span></button></section>`
-          : `<section class="sec"><div class="drop"><span class="crate sealed" aria-hidden="true"></span><span><b>Next supply drop</b><span class="sub">${col.today >= DROP_CAP ? `All ${DROP_CAP} earned today. More tomorrow.` : 'Finish a timed block of 30 min or more (75% of its plan), or a clean warm-up.'}</span></span></div></section>`;
+          : `<section class="sec"><div class="drop"><span class="crate sealed" aria-hidden="true"></span><span><b>Next supply drop</b><span class="sub">${col.today >= DROP_CAP ? `All ${DROP_CAP} earned today. More tomorrow.` : 'Finish a timed block of 25+ min (half its plan or more), time 45+ min in one go, or ace a warm-up.'}</span></span></div></section>`;
       }
       html += `<section class="sec have"><div class="head"><h3>I have</h3><span></span></div>
         <div class="chips">${[15, 30, 45, 60, 90].map((m) => `<button class="chip${state.have === m ? ' on' : ''}" data-have="${m}">${m} min</button>`).join('')}</div>
@@ -755,7 +755,7 @@ const views = {
       </div></details>` : '');
     html += `<details class="fold"><summary>How it works</summary><div class="card"><ul class="rules">
       <li><b>Streak</b><span class="sub">A day counts with one finished block or a logged Claude session. Rest days keep it. A missed day is repaired by two finished blocks the next day, once a week.</span></li>
-      <li><b>Supply drops</b><span class="sub">A timed block of 30 min or more at 75% of its plan, a warm-up with every answer right, or an unaided Claude session of 30 min. Up to ${DROP_CAP} a day. Inside: a look ahead, a footage fact, a shard (three complete a clip), a field report on your own study, or, rarely, new footage. Watch the light before you open it.</span></li>
+      <li><b>Supply drops</b><span class="sub">A timed block finished at 25+ min and half its plan, any timed session of 45+ min, a warm-up with every answer right, or an unaided Claude session of 30 min. Up to ${DROP_CAP} a day. Inside: a look ahead, a footage fact, a shard (three complete a clip), a field report on your own study, or, rarely, new footage. Watch the light before you open it.</span></li>
       <li><b>Mission</b><span class="sub">The month's target is the hours your plan schedules. Timed study and Claude sessions count; a run at most 1.5× its plan, a day at most 5 h.</span></li>
       <li><b>Week</b><span class="sub">Saturday to Friday. Friday 20:00 locks the coming week. Every item done earns a new clip. The week film plays Friday at 20:00 when 5 of 7 days counted.</span></li>
       <li><b>Mastery</b><span class="sub">Bronze: reviewed. Silver: one clean check. Gold: two, on different days. Red: an open error.</span></li>
