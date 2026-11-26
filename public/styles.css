@@ -371,7 +371,7 @@ body.intro #grade { opacity: .55; }
 .next.gone { border-width: 0; }
 
 /* Exam countdown on Today */
-.lede.exam { max-width: 11ch; margin-bottom: .5rem; text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 4px; text-underline-offset: .14em; }
+.lede.exam { border-top: 0; padding: 0; max-width: 11ch; margin-bottom: .5rem; text-decoration: underline; text-decoration-skip-ink: auto; text-decoration-color: var(--c); text-decoration-thickness: 4px; text-underline-offset: .14em; }
 .lede.exam + .under { margin: 0 0 1rem; max-width: 30ch; font-size: .95rem; }
 
 /* ---- Computer layout: widescreen footage edge to edge, content in two columns ---- */

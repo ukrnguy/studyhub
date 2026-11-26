@@ -264,6 +264,8 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     const dueKey = dayKey(due), courseRe = new RegExp(code.replace(' ', ' ?'), 'i');
     const canvas = tasks.some((t) => t.due && courseRe.test(t.content) && /\blab\b|report|post-?lab/i.test(t.content) && Math.abs(Date.parse(String(t.due.date).slice(0, 10) + 'T12:00:00Z') - Date.parse(dueKey + 'T12:00:00Z')) <= 86400e3);
     if (canvas) continue;
+    // a lab-exam session has no post-lab
+    if (tasks.some((t) => t.due && courseRe.test(t.content) && /lab exam/i.test(t.content) && String(t.due.date).slice(0, 10) === labKey)) continue;
     const dur = Math.ceil(cfg.min / 15) * 15, labLabel = new Date(it.start).toLocaleDateString('en-CA', { timeZone: 'America/Edmonton', weekday: 'short', month: 'short', day: 'numeric' });
     const dueDay = days.find((d) => d.key === dueKey);
     let slot = null;
