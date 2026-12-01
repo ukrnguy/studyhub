@@ -2,6 +2,9 @@
   "name": "studyhub-sync",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
   "dependencies": {
     "cron-parser": "^4.9.0",
     "firebase-admin": "^12.7.0",
