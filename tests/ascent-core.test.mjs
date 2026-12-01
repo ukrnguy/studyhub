@@ -138,7 +138,8 @@ test('pickNext returns overdue box-1 card deterministically', () => {
   // never-seen box-1 card is not overdue
   boxes.e = { b: 1, seen: 0 };
   boxes.f = { b: 4, seen: 5 };
-  assert.ok(pickNext(cards, boxes, ['a', 'b', 'c', 'e'], () => 0) !== null);
+  // weighted draw with rnd 0 lands on 'b'; an overdue 'e' would win if the seen guard were missing
+  assert.equal(pickNext(cards, boxes, ['a', 'b', 'c', 'e'], () => 0).id, 'b');
 });
 
 test('pickNext weights favour low boxes', () => {
