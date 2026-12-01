@@ -10,11 +10,15 @@ export const MILESTONES = [
   { p: 1.0,  km: 225e6, n: 'Mars',                  f: 'Radio takes about 12.5 minutes on average.' },
 ];
 
-export const CARD_SECONDS = 6;
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+
+export const CARD_SECONDS = 6; // default limit and the speed-bonus scale used when none is given
+
+// Seconds per card by the last milestone reached (index into MILESTONES): long at the pad, shorter as you climb.
+const SECONDS_BY_MS = [15, 12, 10, 9, 8, 7, 7];
+export const cardSeconds = ms => SECONDS_BY_MS[clamp(ms | 0, 0, SECONDS_BY_MS.length - 1)];
 const STALL_MS = 1400;
 const BOX_WEIGHT = { 1: 8, 2: 4, 3: 2, 4: 1 };
-
-const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 
 // Linear from 0 to the first milestone, then log-interpolated between milestones.
 export function altKm(p) {
@@ -45,7 +49,7 @@ export function newRun() {
   return { p: 0, combo: 0, wrongRun: 0, ms: 0, stallUntil: 0, crashed: false };
 }
 
-export function answer(run, ok, dtSec, nowMs) {
+export function answer(run, ok, dtSec, nowMs, limitSec = CARD_SECONDS) {
   if (!ok) {
     const wrongRun = run.wrongRun + 1;
     if (wrongRun >= 2) {
@@ -59,7 +63,7 @@ export function answer(run, ok, dtSec, nowMs) {
       gainKm: 0, crossed: [], crash: false,
     };
   }
-  const sf = clamp(1.6 - dtSec / 4, 0.5, 1.6);
+  const sf = clamp(1.6 - 1.5 * (dtSec / limitSec), 0.5, 1.6); // bonus is relative to this card's own limit
   const gain = 0.032 * sf * (1 + Math.min(run.combo, 10) * 0.08);
   const p = Math.min(1, run.p + gain);
   let ms = run.ms;
@@ -75,10 +79,32 @@ export function answer(run, ok, dtSec, nowMs) {
   };
 }
 
-export function pickNext(cards, boxes, recent, rnd = Math.random) {
+// Difficulty tiers by card front (1 core, 2 common, 3 niche). Unlisted cards, such as new weekly ones, count as 2.
+const TIER_1 = ['d/dx sin x', 'd/dx cos x', 'd/dx tan x', 'd/dx eˣ', 'd/dx ln x', 'd/dx xⁿ', 'd/dx [f(x)g(x)]', 'd/dx [f(x)/g(x)]', 'd/dx f(g(x))',
+  'lim x→0 sin x / x', 'lim x→0 tan x / x', 'ammonium', 'hydroxide', 'nitrate', 'sulfate', 'phosphate', 'carbonate', 'acetate'];
+const TIER_3 = ['d/dx sin²x', 'd/dx cos(x²)', 'd/dx arcsec x', 'd/dx arcsin(3x)', 'd/dx arctan(2x)', 'd/dx e^(x²)', 'd/dx ln(cos x)', 'd/dx ln(x²+1)',
+  'd/dx [x sin x]', 'd/dx [sin x / x]', 'd/dx [x² eˣ]', 'lim x→0 (1 − cos x)/x', 'lim x→0 (1 − cos x)/x²', 'lim n→∞ (1 + 1/n)ⁿ', 'lim x→∞ (1 + 2/x)ˣ',
+  'lim x→0 (2ˣ − 1)/x', 'lim x→0 (1+x)^(1/x)', 'dichromate', 'chlorite', 'hypochlorite', 'peroxide', 'thiosulfate', 'oxalate', 'hydrogen phosphate', 'dihydrogen phosphate'];
+const TIER = new Map([...TIER_1.map(f => [f, 1]), ...TIER_3.map(f => [f, 3])]);
+export const tierOf = card => TIER.get(card.front) ?? 2;
+
+// Hardest tier allowed once the rocket has reached milestone index ms.
+export const maxTier = ms => (ms >= 3 ? 3 : ms >= 1 ? 2 : 1);
+
+// What the card is asking, split into a short instruction and the thing itself.
+export function promptOf(card) {
+  const f = card.front;
+  if (f.startsWith('d/dx ')) return { ask: 'Derivative of', expr: f.slice(5) };
+  if (f.startsWith('lim ')) return { ask: 'Limit', expr: f.slice(4) };
+  if (card.set === 'ions') return { ask: 'Formula of', expr: f };
+  return { ask: '', expr: f };
+}
+
+export function pickNext(cards, boxes, recent, rnd = Math.random, tierCap = 3) {
   if (cards.length < 4) return null;
   const info = c => boxes[c.id] || { b: 1, seen: 0 };
-  const pool = cards.filter(c => c.id !== recent[0]);
+  let pool = cards.filter(c => c.id !== recent[0] && tierOf(c) <= tierCap);
+  if (pool.length < 3) pool = cards.filter(c => c.id !== recent[0]); // too few easy cards in this mode: open the whole deck
 
   // Overdue: missed (box 1, seen before) and 3+ cards shown since; most-stale first.
   let overdue = null, best = -1;

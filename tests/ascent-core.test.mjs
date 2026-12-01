@@ -168,3 +168,55 @@ test('shuffleOptions', () => {
   assert.deepEqual(shuffleOptions(c, () => 0.999999), ['a', 'x', 'y', 'z']);
   assert.notDeepEqual(shuffleOptions(c, () => 0), ['a', 'x', 'y', 'z']);
 });
+
+// ---- difficulty and timing ----
+import { cardSeconds, tierOf, maxTier, promptOf } from '../public/ascent/core.js';
+import { readFileSync } from 'node:fs';
+const seed = JSON.parse(readFileSync(new URL('../config/deck-seed.json', import.meta.url), 'utf8'));
+
+test('cardSeconds shrinks with height and never drops below 7', () => {
+  const s = [0, 1, 2, 3, 4, 5, 6].map(cardSeconds);
+  assert.deepEqual(s, [15, 12, 10, 9, 8, 7, 7]);
+  assert.equal(cardSeconds(99), 7);
+});
+
+test('speed bonus is relative to the card limit', () => {
+  const quarter = answer(newRun(), true, 15 * 0.25, 0, 15).run.p;
+  const sameAtSix = answer(newRun(), true, 6 * 0.25, 0, 6).run.p;
+  near(quarter, sameAtSix);
+  assert.ok(answer(newRun(), true, 7, 0, 15).run.p > answer(newRun(), true, 7, 0, 6).run.p);
+});
+
+test('every seed card has tier 1-3, and the pad deck has enough easy cards per course', () => {
+  for (const c of seed) assert.ok([1, 2, 3].includes(tierOf(c)), c.front);
+  for (const course of ['MATH 100', 'CHEM 103']) {
+    assert.ok(seed.filter(c => c.course === course && tierOf(c) === 1).length >= 7, course);
+  }
+  assert.equal(tierOf({ front: 'brand new card' }), 2);
+});
+
+test('tier lists name real cards (a typo would silently demote a card to tier 2)', () => {
+  const fronts = new Set(seed.map(c => c.front));
+  const tiered = seed.filter(c => tierOf(c) !== 2).length;
+  assert.equal(tiered, 18 + 25);
+  assert.ok([...fronts].length === seed.length);
+});
+
+test('maxTier opens up with height', () => {
+  assert.deepEqual([0, 1, 2, 3, 6].map(maxTier), [1, 2, 2, 3, 3]);
+});
+
+test('pickNext respects the tier cap and opens the deck when too few easy cards', () => {
+  const mk = (id, front) => ({ id, front, answer: 'x', wrong: ['a', 'b', 'c'] });
+  const deck = [mk('a', 'ammonium'), mk('b', 'nitrate'), mk('c', 'sulfate'), mk('d', 'oxalate'), mk('e', 'peroxide')];
+  for (const r of [0, 0.3, 0.6, 0.99]) assert.ok(['a', 'b', 'c'].includes(pickNext(deck, {}, [], () => r, 1).id));
+  const sparse = [deck[0], deck[1], deck[3], deck[4], mk('f', 'thiosulfate')]; // only 2 easy cards
+  assert.equal(pickNext(sparse, {}, [], () => 0.99, 1).id, 'f');
+});
+
+test('promptOf splits instruction from expression', () => {
+  assert.deepEqual(promptOf({ front: 'd/dx sin x', set: 'trig' }), { ask: 'Derivative of', expr: 'sin x' });
+  assert.deepEqual(promptOf({ front: 'lim x→0 sin x / x', set: 'limits' }), { ask: 'Limit', expr: 'x→0 sin x / x' });
+  assert.deepEqual(promptOf({ front: 'nitrate', set: 'ions' }), { ask: 'Formula of', expr: 'nitrate' });
+  assert.deepEqual(promptOf({ front: 'other', set: 'x' }), { ask: '', expr: 'other' });
+});

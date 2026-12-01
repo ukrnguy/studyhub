@@ -1,7 +1,7 @@
 // Ascent engine: canvas renderer, HUD (telemetry + combo juice), effects and the answer pad.
 // The scene pack (e.g. rocket.js) supplies the look; core.js supplies the rules. This module never
 // writes to Firestore: results leave only through onSave / onExit.
-import { MILESTONES, altKm, fmtKm, newRun, answer, pickNext, grade, shuffleOptions, CARD_SECONDS } from './core.js';
+import { MILESTONES, altKm, fmtKm, newRun, answer, pickNext, grade, shuffleOptions, cardSeconds, maxTier, promptOf } from './core.js';
 
 const TAU = Math.PI * 2, CAP = 250, SMOKE_CAP = 96, LIFT_MS = 2400, LIFT_P = .035;
 const FONT = '"Barlow Condensed", "Arial Narrow", sans-serif';
@@ -38,11 +38,11 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
 <p class="asc-hint">Right answers climb, fast ones climb higher. Two misses in a row and you crash.</p>
 <button type="button" class="asc-go">Begin ascent</button></div>
 <section class="asc-card off" aria-label="Question" inert><div class="asc-bar"><i></i></div>
-<p class="asc-set"></p><p class="asc-q"></p><div class="asc-opts"></div><p class="asc-why"></p></section>`;
+<p class="asc-set"></p><p class="asc-ask"></p><p class="asc-q"></p><div class="asc-opts"></div><p class="asc-why"></p></section>`;
   const $ = s => el.querySelector(s);
   const cv = $('.asc-cv'), ctx = cv.getContext('2d'), safeEl = $('.asc-safe');
   const landBtn = $('.asc-land'), warnEl = $('.asc-warn'), toastEl = $('.asc-toast'), padUI = $('.asc-padui');
-  const goBtn = $('.asc-go'), cardEl = $('.asc-card'), barEl = $('.asc-bar i'), setEl = $('.asc-set');
+  const goBtn = $('.asc-go'), cardEl = $('.asc-card'), barEl = $('.asc-bar i'), setEl = $('.asc-set'), askEl = $('.asc-ask');
   const qEl = $('.asc-q'), optsEl = $('.asc-opts'), whyEl = $('.asc-why');
   $('.asc-kicker span').textContent = pack.title || '';
   root.append(el);
@@ -50,7 +50,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   let W = 0, H = 0, dpr = 1, sat = 0, sab = 0, sal = 0, sar = 0, hs = 1, U = 1;
   let gt = 0, last = performance.now(), raf = 0, paused = document.hidden, dead = false, hudReady = false;
   let phase = 'pad', run = newRun(), q = 0, tw = null, vel = 0, liftT0 = 0, arms = 0, landing = false;
-  let card = null, cardT0 = 0, locked = true, recent = [], forced = null, hold = false, peakKm = 0, scored = false;
+  let card = null, cardT0 = 0, locked = true, recent = [], forced = null, hold = false, limit = cardSeconds(0), peakKm = 0, scored = false;
   let boost = 0, thrS = 0, shakeA = 0, flash = 0, popT = -1e9, hide = false, hudA = 0, sink = 0;
   let msShown = 0, toastUntil = 0, whyUntil = 0, starShift = 0, flyY = 0, shift = 0, panelH = 250, padH = 170;
   let emitAcc = 0, spr = null, comboC = null, rx = 0, ry = 0, rh = 120;
@@ -137,9 +137,10 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   }
   function ask() {
     if (dead || phase !== 'fly' || landing) return;
-    const c = forced || pickNext(cards, boxes, recent, rnd); forced = null;
+    const c = forced || pickNext(cards, boxes, recent, rnd, maxTier(run.ms)); forced = null;
     if (!c) { land(); return; }
-    card = c; setEl.textContent = c.set || ''; qEl.textContent = c.front; whyEl.textContent = ''; whyEl.classList.remove('on');
+    card = c; setEl.textContent = c.set || ''; { const pr = promptOf(c); askEl.textContent = pr.ask; askEl.hidden = !pr.ask; qEl.textContent = pr.expr; }
+    limit = cardSeconds(run.ms); whyEl.textContent = ''; whyEl.classList.remove('on');
     optsEl.replaceChildren(...shuffleOptions(c, rnd).map(o => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'asc-opt'; b.textContent = o;
       b.addEventListener('click', () => resolve(b, o === c.answer)); return b;
@@ -149,7 +150,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   }
   function resolve(btn, ok) {
     if (locked || !card) return; locked = true;
-    const res = answer(run, ok, Math.min(CARD_SECONDS, (gt - cardT0) / 1000), gt);
+    const res = answer(run, ok, Math.min(limit, (gt - cardT0) / 1000), gt, limit);
     run = res.run; boxes = grade(boxes, card.id, ok); recent = [card.id, ...recent].slice(0, 10);
     for (const b of optsEl.children) { b.disabled = true; if (b.textContent === card.answer) b.classList.add('ok'); }
     if (btn && !ok) btn.classList.add('no');
@@ -342,8 +343,8 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     while (msShown + 1 < MILESTONES.length && q >= MILESTONES[msShown + 1].p - 1e-9) milestone(++msShown);
     if (card && !locked) {
       if (hold) cardT0 += dtMs;
-      const rem = CARD_SECONDS * 1000 - (gt - cardT0);
-      barEl.style.transform = `scaleX(${cl(rem / (CARD_SECONDS * 1000), 0, 1)})`;
+      const rem = limit * 1000 - (gt - cardT0);
+      barEl.style.transform = `scaleX(${cl(rem / (limit * 1000), 0, 1)})`;
       barEl.parentNode.classList.toggle('low', rem < 2000);
       if (rem <= 0) resolve(null, false);
     }
@@ -452,7 +453,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     showCard(match) { const c = cards.find(c => c.id === match || c.answer === match || c.front === match); if (c && phase === 'fly') { forced = c; ask(); } return !!c; },
     hold(on) { hold = !!on; },
     state: () => ({ phase, q, p: run.p, peakKm, scored, combo: run.combo, wrongRun: run.wrongRun, card: card && card.id, locked, parts: parts.length,
-      remaining: card ? CARD_SECONDS * 1000 - (gt - cardT0) : null, gt }),
+      remaining: card ? limit * 1000 - (gt - cardT0) : null, gt }),
   });
   function stop() {
     if (dead) return; dead = true;
