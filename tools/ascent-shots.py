@@ -119,6 +119,8 @@ def main():
             saved = page.evaluate('__ascent.log')
             if not saved or saved[0][0] != 'save':
                 problems.append(f'{name}: onSave not called ({saved})')
+            elif page.locator('.asc-best').inner_text() != 'Best ' + page.evaluate(f'(() => {{ const k = {saved[0][1]}; return k < 100 ? k.toFixed(1) + " km" : k < 1e6 ? Math.round(k).toLocaleString("en-US") + " km" : (k / 1e6).toFixed(1) + " million km"; }})()'):
+                problems.append(f'{name}: pad best does not match saved best')
             page.get_by_role('button', name='Close').click()
             if page.evaluate('__ascent.log')[-1] != ['exit']:
                 problems.append(f'{name}: onExit not called')
@@ -135,6 +137,72 @@ def main():
                     problems.append(f'{name}: empty mode did not disable Begin ascent')
                 problems += [f'{name}-{label}: console: {e}' for e in errors]
                 page.close()
+
+            # best = the run's peak (spec: the session ends when he saves his max score)
+            def saves(page):
+                return [e for e in page.evaluate('__ascent.log') if e[0] == 'save']
+
+            def fly(query):
+                page, errors = open_page(query)
+                page.get_by_role('button', name='Begin ascent').click()
+                wait_card(page)
+                page.evaluate('__ascent.hold(true)')
+                return page, errors
+
+            # A: crash after climbing higher -> saved best is the pre-crash peak
+            page, errors = fly('')
+            page.evaluate('__ascent.jumpTo(0.3); __ascent.answer(true)')
+            peak = page.evaluate('__ascent.state().peakKm')
+            for _ in range(2):
+                wait_card(page)
+                page.evaluate('__ascent.answer(false)')
+            wait_card(page)
+            p_after = page.evaluate('__ascent.state().p')
+            page.get_by_role('button', name='Save best & land').click()
+            got = saves(page)
+            print('peak check: peak km', round(peak, 1), '(crash-back is 100 km) p after crash', round(p_after, 3), 'saved', got)
+            if not (p_after < 0.3 and got and abs(got[-1][1] - peak) < 1e-6 and peak > 100):
+                problems.append(f'{name}: crash erased the peak (peak {peak}, saved {got})')
+            problems += [f'{name}-peak: console: {e}' for e in errors]
+            page.close()
+
+            # B: close mid-flight -> onSave(peak) then onExit
+            page, errors = fly('?best=5')
+            page.evaluate('__ascent.answer(true)')
+            peak = page.evaluate('__ascent.state().peakKm')
+            page.wait_for_timeout(200)
+            page.get_by_role('button', name='Close').click()
+            log = page.evaluate('__ascent.log')
+            print('close check: peak', round(peak, 2), 'log', log)
+            if len(log) != 2 or log[0][0] != 'save' or abs(log[0][1] - max(5, peak)) > 1e-6 or log[1] != ['exit']:
+                problems.append(f'{name}: close mid-flight did not save the peak then exit ({log})')
+            problems += [f'{name}-close: console: {e}' for e in errors]
+            page.close()
+
+            # C: save right after liftoff with no correct answer -> best unchanged
+            page, errors = fly('?best=50')
+            page.get_by_role('button', name='Save best & land').click()
+            got = saves(page)
+            print('liftoff-save check:', got)
+            if not got or got[-1][1] != 50:
+                problems.append(f'{name}: save with zero correct changed best ({got})')
+            page.wait_for_timeout(1100)
+            if page.locator('.asc-best').inner_text() != 'Best 50.0 km':
+                problems.append(f'{name}: pad shows {page.locator(".asc-best").inner_text()!r} after zero-correct save')
+            problems += [f'{name}-liftoff-save: console: {e}' for e in errors]
+            page.close()
+
+            # D: close during liftoff -> best unchanged saved, then exit
+            page, errors = open_page('?best=50')
+            page.get_by_role('button', name='Begin ascent').click()
+            page.wait_for_timeout(800)
+            page.get_by_role('button', name='Close').click()
+            log = page.evaluate('__ascent.log')
+            print('liftoff-close check:', log)
+            if log != [['save', 50, 0], ['exit']]:
+                problems.append(f'{name}: close during liftoff gave {log}')
+            problems += [f'{name}-liftoff-close: console: {e}' for e in errors]
+            page.close()
 
             page, errors = open_page('?reduced')
             page.get_by_role('button', name='Begin ascent').click()

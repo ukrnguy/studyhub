@@ -50,7 +50,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   let W = 0, H = 0, dpr = 1, sat = 0, sab = 0, sal = 0, sar = 0, hs = 1, U = 1;
   let gt = 0, last = performance.now(), raf = 0, paused = document.hidden, dead = false, hudReady = false;
   let phase = 'pad', run = newRun(), q = 0, tw = null, vel = 0, liftT0 = 0, arms = 0, landing = false;
-  let card = null, cardT0 = 0, locked = true, recent = [], forced = null, hold = false;
+  let card = null, cardT0 = 0, locked = true, recent = [], forced = null, hold = false, peakKm = 0, scored = false;
   let boost = 0, thrS = 0, shakeA = 0, flash = 0, popT = -1e9, hide = false, hudA = 0, sink = 0;
   let msShown = 0, toastUntil = 0, whyUntil = 0, starShift = 0, flyY = 0, shift = 0, panelH = 250, padH = 170;
   let emitAcc = 0, spr = null, comboC = null, rx = 0, ry = 0, rh = 120;
@@ -145,6 +145,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     if (btn && !ok) btn.classList.add('no');
     if (ok) {
       try { navigator.vibrate?.(15); } catch { /* not supported */ }
+      scored = true; peakKm = Math.max(peakKm, altKm(run.p)); // the run's peak survives a later crash
       correctFx(res.gainKm); climbTo(run.p, 1050); after(650, ask); return;
     }
     whyEl.textContent = 'Why: ' + card.why; whyEl.classList.add('on'); whyUntil = gt + 1200;
@@ -161,13 +162,16 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     after(1600, () => { hide = false; rings.push({ r: rh * .2, v: 160, l: 1, d: 1.6, c: '143,211,255', w: 2 }); });
     after(2150, ask);
   }
+  function saveBest() { // best = the run's peak, counted only once a card has been answered right
+    if (scored) best = Math.max(best, peakKm);
+    try { onSave(best, boxes); } catch (e) { console.error(e); }
+  }
   function land() {
     if (phase !== 'fly' || landing) return;
-    landing = true; locked = true; best = Math.max(best, altKm(run.p));
-    try { onSave(best, boxes); } catch (e) { console.error(e); }
+    landing = true; locked = true; saveBest();
     showCard(false); landBtn.hidden = true; timers.length = 0; fadeTo(1, 420);
     after(460, () => {
-      phase = 'pad'; run = newRun(); q = 0; tw = null; vel = 0; arms = 0; msShown = 0; card = null; hide = false; hudA = 0;
+      phase = 'pad'; run = newRun(); q = 0; tw = null; vel = 0; arms = 0; msShown = 0; card = null; hide = false; hudA = 0; peakKm = 0; scored = false;
       parts.length = rings.length = floats.length = 0; landing = false; padView(); fadeTo(0, 520);
       el.style.setProperty('--asc-low', `${padH + 38}px`);
     });
@@ -426,7 +430,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   // ---------- wiring ----------
   goBtn.addEventListener('click', begin);
   landBtn.addEventListener('click', land);
-  $('.asc-close').addEventListener('click', () => onExit(boxes));
+  $('.asc-close').addEventListener('click', () => { if (phase !== 'pad' && !landing) saveBest(); onExit(boxes); }); // in flight: save, then leave
   fit(); padView(); raf = requestAnimationFrame(frame);
   if (debug) Object.assign(debug, {
     begin,
@@ -435,7 +439,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     jumpTo(p) { let ms = 0; while (ms + 1 < MILESTONES.length && p >= MILESTONES[ms + 1].p) ms++; run = { ...run, p, ms }; q = p; tw = null; msShown = ms; },
     showCard(match) { const c = cards.find(c => c.id === match || c.answer === match || c.front === match); if (c && phase === 'fly') { forced = c; ask(); } return !!c; },
     hold(on) { hold = !!on; },
-    state: () => ({ phase, q, p: run.p, combo: run.combo, wrongRun: run.wrongRun, card: card && card.id, locked, parts: parts.length,
+    state: () => ({ phase, q, p: run.p, peakKm, scored, combo: run.combo, wrongRun: run.wrongRun, card: card && card.id, locked, parts: parts.length,
       remaining: card ? CARD_SECONDS * 1000 - (gt - cardT0) : null, gt }),
   });
   function stop() {
