@@ -45,7 +45,7 @@
  {"course":"MATH 100","set":"limits","front":"lim x→0 ln(1+x)/x","answer":"1","wrong":["0","e","∞"],"why":"derivative of ln(1+x) at 0 = 1/(1+0) = 1"},
  {"course":"MATH 100","set":"limits","front":"lim x→0 (1+x)^(1/x)","answer":"e","wrong":["1","∞","0"],"why":"same as (1+1/n)ⁿ with n = 1/x"},
  {"course":"MATH 100","set":"limits","front":"lim x→0 tan x / x","answer":"1","wrong":["0","∞","−1"],"why":"tan x / x = (sin x / x)(1/cos x) → 1·1"},
- {"course":"CHEM 103","set":"ions","front":"ammonium","answer":"NH₄⁺","wrong":["NH₄⁻","NH₃⁺","NH₂⁺"],"why":"only common polyatomic cation: N with 4 H, charge +1"},
+ {"course":"CHEM 103","set":"ions","front":"ammonium","answer":"NH₄⁺","wrong":["NH₄⁻","NH₃⁺","NH₂⁺"],"why":"N with 4 H, charge +1 (a cation, like hydronium)"},
  {"course":"CHEM 103","set":"ions","front":"hydronium","answer":"H₃O⁺","wrong":["H₂O⁺","H₃O⁻","H₃O²⁺"],"why":"water plus H⁺: 3 H, 1 O, charge +1"},
  {"course":"CHEM 103","set":"ions","front":"hydroxide","answer":"OH⁻","wrong":["OH⁺","OH²⁻","H₂O⁻"],"why":"one O, one H, charge −1"},
  {"course":"CHEM 103","set":"ions","front":"nitrate","answer":"NO₃⁻","wrong":["NO₂⁻","NO₃²⁻","NO₄⁻"],"why":"-ate = more O than -ite (NO₂⁻); charge unchanged"},

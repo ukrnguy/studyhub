@@ -464,10 +464,24 @@ export function drawPad(ctx, v) {
 }
 
 export function drawFront(ctx, v) { if (v.q < .16) cloudsDraw(ctx, v, true); }
+// Build the big scenery sprites ahead of the climb, one per idle slice, under the same memo keys the draw path uses.
+let warmTok = 0;
+export function prewarm({ W, H, dpr }) {
+  const tok = ++warmTok;
+  const jobs = [[`moon${dpr}`, () => buildMoon(dpr)], [`mars${dpr}`, () => buildMars(dpr)], ['etex', buildEarthTex], [`mw${W}x${H}@${dpr}`, () => buildMilkyWay(W, H, dpr)]];
+  const idle = fn => typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 50);
+  const step = () => {
+    if (tok !== warmTok) return;
+    const j = jobs.shift(); if (!j) return;
+    if (!cache.has(j[0])) memo(j[0], j[1]);
+    if (jobs.length) idle(step);
+  };
+  idle(step);
+}
 export function fontsReady() { fontsOk = true; for (const k of [...cache.keys()]) if (k[0] === 'v') cache.delete(k); }
 
 export const rocket = {
   id: 'rocket', title: 'Math', layers: [], milestones: MILESTONES,
-  sky, drawVehicle, drawBack, drawPad, drawFront, fontsReady,
+  sky, drawVehicle, drawBack, drawPad, drawFront, fontsReady, prewarm,
 };
 export default rocket;

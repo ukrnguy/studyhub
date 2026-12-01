@@ -76,14 +76,19 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   }
   function fit() {
     const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
-    W = r.width; H = r.height; dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const nd = Math.min(window.devicePixelRatio || 1, 2), pw = Math.round(r.width * nd), ph = Math.round(r.height * nd);
+    const moved = r.width !== W || r.height !== H || nd !== dpr;
+    W = r.width; H = r.height; dpr = nd;
+    // assigning cv.width/height (even to the same value) clears the canvas, and a resize callback runs
+    // between the rAF draw and paint, so only touch them when the pixel size really changed
+    if (cv.width !== pw) cv.width = pw;
+    if (cv.height !== ph) cv.height = ph;
     const cs = getComputedStyle(safeEl);
     [sat, sar, sab, sal] = ['Top', 'Right', 'Bottom', 'Left'].map(k => parseFloat(cs['padding' + k]) || 0);
     hs = W >= 720 && H >= 560 ? 1.4 : 1; U = Math.min(W, 560) / 360; rh = cl(H * (hs > 1 ? .24 : .21), 110, 220);
     if (!spr || spr.dpr !== dpr) buildSprites();
     if (!flyY) flyY = H * .4;
-    comboC = null;
+    if (moved) { comboC = null; if (phase === 'pad') pack.prewarm?.({ W, H, dpr }); }
   }
   const ro = new ResizeObserver(() => { fit(); panelH = cardEl.offsetHeight || panelH; padH = padUI.offsetHeight || padH; el.style.setProperty('--asc-low', `${(phase === 'pad' ? padH + 28 : panelH + 10) + 10}px`); });
   ro.observe(el); ro.observe(cardEl); ro.observe(padUI);
@@ -92,9 +97,13 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   const after = (ms, fn) => timers.push({ at: gt + ms, fn });
   const climbTo = (p, dur, ease = inOut) => { tw = { from: q, to: p, t0: gt, dur, ease }; };
   const fadeTo = (to, dur) => { fade = { a: fade.a, from: fade.a, to, t0: gt, dur }; };
-  function onVis() { paused = document.hidden; last = performance.now(); }
+  function onVis() {
+    paused = document.hidden; last = performance.now();
+    if (document.hidden && phase !== 'pad' && !landing) saveBest(); // the OS may kill a backgrounded PWA; the run itself carries on
+  }
   document.addEventListener('visibilitychange', onVis);
   function onKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const i = '1234'.indexOf(e.key);
     if (i >= 0 && !locked && optsEl.children[i]) { e.preventDefault(); optsEl.children[i].click(); }
   }
@@ -110,6 +119,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     $('.asc-best').textContent = best > 0 ? `Best ${fmtKm(best)}` : 'No best yet';
     if (!canPlay) $('.asc-hint').textContent = 'No cards yet for this mode';
     goBtn.disabled = !canPlay;
+    if (W) pack.prewarm?.({ W, H, dpr });
   }
   function toast(msg, ms) {
     if (Array.isArray(msg)) { const b = document.createElement('b'); b.textContent = msg[0]; toastEl.replaceChildren(b, ` · ${msg[1]}`); }
@@ -291,12 +301,14 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
       if (Math.abs(yy - cy) > 22 * s) txt(m.n.toUpperCase(), tx - 20 * s, yy + 4 * s, 11 * s, 500, 'right', 'rgba(255,196,140,.9)', 1);
     }
     ctx.globalAlpha = hudA; ctx.restore();
-    ctx.font = `700 ${18 * s}px ${FONT}`; const bw = Math.max(64 * s, ctx.measureText(an).width + 34 * s), bx0 = tx - 12 * s - bw;
+    const unit = au === 'KM' ? 'KM' : 'MILLION KM';
+    ctx.font = `500 ${9 * s}px ${FONT}`; ctx.letterSpacing = '1px'; const uw = ctx.measureText(unit).width; ctx.letterSpacing = '0px';
+    ctx.font = `700 ${18 * s}px ${FONT}`; const aw2 = ctx.measureText(an).width, bw = Math.max(64 * s, aw2 + 34 * s, aw2 + uw + 26 * s), bx0 = tx - 12 * s - bw;
     ctx.fillStyle = 'rgba(5,9,20,.86)'; ctx.strokeStyle = '#8fd3ff'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx0, cy - 15 * s, bw, 30 * s, 6) : ctx.rect(bx0, cy - 15 * s, bw, 30 * s); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#8fd3ff'; ctx.beginPath(); ctx.moveTo(tx - 12 * s, cy - 5 * s); ctx.lineTo(tx - 4 * s, cy); ctx.lineTo(tx - 12 * s, cy + 5 * s); ctx.fill();
     txt(an, tx - 18 * s, cy + 6.5 * s, 18 * s, 700, 'right', '#8fd3ff');
-    txt(au === 'KM' ? 'KM' : 'M KM', bx0 + 6 * s, cy + 4 * s, 9 * s, 500, 'left', 'rgba(143,211,255,.7)', 1);
+    txt(unit, bx0 + 6 * s, cy + 4 * s, 9 * s, 500, 'left', 'rgba(143,211,255,.7)', 1);
     ctx.globalAlpha = 1;
     // combo (C): popping counter with its climb multiplier
     if (run.combo >= 2 && phase === 'fly') {
@@ -320,7 +332,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   // ---------- frame ----------
   function frame(now) {
     raf = requestAnimationFrame(frame);
-    const dtMs = Math.min(50, now - last); last = now;
+    const dtMs = Math.max(0, Math.min(50, now - last)); last = now;
     if (paused || !W) return;
     gt += dtMs; const dt = dtMs / 1000, t = gt / 1000;
     for (let i = 0; i < timers.length;) { if (timers[i].at <= gt) { const f = timers[i].fn; timers.splice(i, 1); f(); } else i++; }

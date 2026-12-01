@@ -31,6 +31,17 @@ OVERFLOW_JS = """() => {
   return bad;
 }"""
 
+# Counts every width/height assignment on the game canvas once window.__cvCount is set to a number.
+COUNT_JS = """(() => {
+  for (const k of ['width', 'height']) {
+    const d = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, k);
+    Object.defineProperty(HTMLCanvasElement.prototype, k, { ...d, set(v) {
+      if (typeof window.__cvCount === 'number' && this.classList.contains('asc-cv')) window.__cvCount++;
+      d.set.call(this, v);
+    } });
+  }
+})();"""
+
 
 def main():
     os.makedirs(OUT, exist_ok=True)
@@ -39,6 +50,7 @@ def main():
         browser = pw.chromium.launch()
         for name, w, h, scale in SIZES:
             ctx = browser.new_context(viewport={'width': w, 'height': h}, device_scale_factor=scale)
+            ctx.add_init_script(COUNT_JS)
 
             def open_page(query=''):
                 page = ctx.new_page()
@@ -117,9 +129,10 @@ def main():
             page.wait_for_timeout(1300)
             shot(page, '14-landed-pad')
             saved = page.evaluate('__ascent.log')
-            if not saved or saved[0][0] != 'save':
+            saved = [e for e in saved if e[0] == 'save']
+            if not saved:
                 problems.append(f'{name}: onSave not called ({saved})')
-            elif page.locator('.asc-best').inner_text() != 'Best ' + page.evaluate(f'(() => {{ const k = {saved[0][1]}; return k < 100 ? k.toFixed(1) + " km" : k < 1e6 ? Math.round(k).toLocaleString("en-US") + " km" : (k / 1e6).toFixed(1) + " million km"; }})()'):
+            elif page.locator('.asc-best').inner_text() != 'Best ' + page.evaluate(f'(() => {{ const k = {saved[-1][1]}; return k < 100 ? k.toFixed(1) + " km" : k < 1e6 ? Math.round(k).toLocaleString("en-US") + " km" : (k / 1e6).toFixed(1) + " million km"; }})()'):
                 problems.append(f'{name}: pad best does not match saved best')
             page.get_by_role('button', name='Close').click()
             if page.evaluate('__ascent.log')[-1] != ['exit']:
@@ -202,6 +215,51 @@ def main():
             if log != [['save', 50, 0], ['exit']]:
                 problems.append(f'{name}: close during liftoff gave {log}')
             problems += [f'{name}-liftoff-close: console: {e}' for e in errors]
+            page.close()
+
+            # E: card changes must never reassign the canvas size (that clears it -> a blank frame)
+            page, errors = fly('?best=5')
+            page.evaluate('window.__cvCount = 0')
+            heights = set()
+            for i in range(14):  # wrong answers show the WHY line, whose length changes the panel height
+                page.wait_for_function('(() => { const s = __ascent.state(); return s.phase === "fly" && !s.locked; })()', timeout=8000)
+                page.evaluate(f'__ascent.showCard(__ascent.cards[{i}].answer)')
+                page.wait_for_timeout(150)
+                page.evaluate(f'__ascent.answer({"false" if i % 2 == 0 else "true"})')
+                page.wait_for_timeout(250)
+                heights.add(page.evaluate("document.querySelector('.asc-card').offsetHeight"))
+            n = page.evaluate('window.__cvCount')
+            print('canvas reassignment check: panel heights', sorted(heights), 'reassignments', n)
+            if name == 'phone' and len(heights) < 2:
+                problems.append(f'{name}: canvas check never changed the panel height ({heights})')
+            if n:
+                problems.append(f'{name}: canvas width/height reassigned {n}x during card changes')
+            problems += [f'{name}-canvas: console: {e}' for e in errors]
+            page.close()
+
+            # F: hiding the page mid-flight saves the peak but leaves the flight untouched
+            page, errors = fly('?best=5')
+            page.evaluate('__ascent.answer(true)')
+            wait_card(page)
+            page.evaluate('__ascent.hold(true)')
+            peak = page.evaluate('__ascent.state().peakKm')
+            card0 = page.evaluate('__ascent.state().card')
+            n0 = len(saves(page))
+            page.evaluate("Object.defineProperty(document, 'hidden', {configurable: true, get: () => true}); document.dispatchEvent(new Event('visibilitychange'))")
+            got = saves(page)
+            print('hide-save check: peak', round(peak, 2), 'saves', got)
+            if len(got) != n0 + 1 or abs(got[-1][1] - max(5, peak)) > 1e-6:
+                problems.append(f'{name}: hiding mid-flight did not save the peak ({got})')
+            page.evaluate("delete document.hidden; document.dispatchEvent(new Event('visibilitychange'))")
+            st = page.evaluate('__ascent.state()')
+            if st['phase'] != 'fly' or st['card'] != card0 or st['locked']:
+                problems.append(f'{name}: hide/show changed the flight ({st})')
+            page.evaluate('__ascent.hold(false)')
+            r0 = st['remaining']
+            page.wait_for_timeout(500)
+            if page.evaluate('__ascent.state().remaining') > r0 - 200:
+                problems.append(f'{name}: card timer did not resume after becoming visible')
+            problems += [f'{name}-hide: console: {e}' for e in errors]
             page.close()
 
             page, errors = open_page('?reduced')
