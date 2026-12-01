@@ -6,7 +6,7 @@
 <title>Ascent in the app (preview)</title>
 <!-- Dev harness, not deployed: the real app markup and ui.js with a fake state and fake hooks (no Firebase).
      Serve the repo root (python3 -m http.server 8765) and run tools/ascent-app-check.py, which also maps the app's
-     absolute paths (/media, /fonts, /icons) to public/. Hook calls are recorded on window.__calls. -->
+     absolute paths (/media, /fonts, /icons) to public/. Hook calls are recorded on window.__app.calls. Add ?nocontrols for a cold start before the controls snapshot. -->
 <link rel="stylesheet" href="../public/styles.css">
 </head>
 <body>
@@ -129,8 +129,9 @@ localStorage.setItem('filmShown', JSON.stringify(new Date(loc.getTime() - (wd ==
 const seed = await (await fetch('../config/deck-seed.json')).text();
 const at = now + 40 * 60e3, end = at + 50 * 60e3;
 const state = {
-  tab: 'home', denied: false, canAlert: false, gotControls: true, email: 'preview@example.com',
-  controls: { recall: { best: { math100: 4200 }, last: 'math100' } },
+  // ?nocontrols: the controls snapshot has not arrived yet (cold start)
+  tab: 'home', denied: false, canAlert: false, gotControls: !location.search.includes('nocontrols'), email: 'preview@example.com',
+  controls: location.search.includes('nocontrols') ? {} : { recall: { best: { math100: 4200 }, last: 'math100' } },
   data: {
     week: {
       days: [

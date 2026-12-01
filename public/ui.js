@@ -717,6 +717,8 @@ export function mount(state, hooks) {
     .catch((err) => { ascLib = null; throw err; }));
   function ascentPick() {
     if (asc) return;
+    // Saved boxes and bests come with the controls snapshot: starting before it lands could lower a best or reset boxes.
+    if (!state.gotControls) return banner('Still loading. Try again in a moment.');
     asc = { mode: '', game: null, root: null };
     ascLoad().catch(() => {});
     if (!ascPickEl) {

@@ -78,6 +78,7 @@ def main():
             page.goto(PAGE)
             page.wait_for_function('window.__app && document.querySelector(".ascent-card")')
             page.wait_for_timeout(1500)
+            check(page.evaluate('__app.state.gotControls === true'), f'{name}: controls snapshot loaded (gotControls true)')
             shot('1-today')
             card = page.locator('.ascent-card').inner_text()
             check('Ascent' in card and 'Best 4,200 km' in card, f'{name}: Today card shows Ascent and "Best 4,200 km" ({card!r})')
@@ -192,6 +193,32 @@ def main():
 
             check(not errors, f'{name}: no console errors {errors}')
             ctx.close()
+
+        # Cold start: controls not loaded yet -> Play explains and does not open the game (no best or boxes from empty state)
+        ctx = browser.new_context(viewport={'width': 360, 'height': 740}, device_scale_factor=2)
+        ctx.route('**/*', route)
+        page = ctx.new_page()
+        errors = []
+        page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.goto(PAGE + '?nocontrols')
+        page.wait_for_function('window.__app && document.querySelector(".ascent-card")')
+        page.wait_for_timeout(800)
+        check(not page.evaluate('__app.state.gotControls'), 'cold start: harness has gotControls false')
+        page.locator('[data-act="ascent"]').click()
+        page.wait_for_timeout(1200)
+        page.screenshot(path=f'{OUT}/cold-start.png')
+        state = page.evaluate("""(() => ({ banner: document.getElementById('banner').hidden ? '' : document.getElementById('banner').textContent,
+          picker: !!document.querySelector('#asc-pick.on'), game: !!document.getElementById('ascent'), cls: document.body.classList.contains('ascent'),
+          saves: __app.calls.filter(c => c[0] === 'saveRecall').length }))()""")
+        check(state['banner'] == 'Still loading. Try again in a moment.' and not state['picker'] and not state['game'] and not state['cls'] and state['saves'] == 0,
+              f'cold start: Play shows "Still loading" and opens nothing ({state})')
+        page.evaluate("__app.state.controls = { recall: { best: { math100: 4200 }, last: 'math100' } }; __app.state.gotControls = true; __app.ui.render()")
+        page.locator('[data-act="ascent"]').click()
+        page.wait_for_selector('#asc-pick.on')
+        check(True, 'cold start: Play opens the picker once the controls snapshot has arrived')
+        check(not errors, f'cold start: no console errors {errors}')
+        ctx.close()
 
         # Reduced motion: plain 0.3 s fade, no scale, no footage to pause
         ctx = browser.new_context(viewport={'width': 360, 'height': 740}, device_scale_factor=2, reduced_motion='reduce')
