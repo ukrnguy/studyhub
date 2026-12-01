@@ -34,7 +34,7 @@ const swReady = 'serviceWorker' in navigator ? navigator.serviceWorker.register(
 if ('serviceWorker' in navigator) {
   let reloading = false;
   const hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloading && !document.body.classList.contains('focus')) { reloading = true; location.reload(); } });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloading && !document.body.classList.contains('focus') && !document.body.classList.contains('ascent')) { reloading = true; location.reload(); } });
   const check = () => swReady.then((r) => r && r.update()).catch(() => {});
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
   setInterval(check, 30 * 60e3);
@@ -179,9 +179,17 @@ async function saveAttend(id, v) {
 function savePerfect(k, n) { setDoc(doc(db, 'controls', 'state'), { perfect: { [k]: n } }, { merge: true }).catch(() => {}); }
 function saveTorque(t) { setDoc(doc(db, 'controls', 'state'), { tq: { ...t, at: Date.now() } }, { merge: true }).catch(() => {}); }
 
+// Ascent: best height per mode (only ever raised), the card boxes and the last mode played. Nothing else.
+async function saveRecall(mode, km, boxes) {
+  const stored = ((((state.controls || {}).recall) || {}).best || {})[mode] || 0;
+  const recall = { boxes: boxes || {}, last: mode };
+  if (typeof km === 'number' && km > stored) recall.best = { [mode]: km };
+  try { await setDoc(doc(db, 'controls', 'state'), { recall }, { merge: true }); } catch (err) { banner('Could not save: ' + (err.code || 'error')); }
+}
+
 // The running timer is mirrored to the database so the sync can send a "still working?" alert when the app is closed.
 function focusNow(f) { setDoc(doc(db, 'controls', 'state'), { focusNow: f ? { start: f.start, planned: f.planned || 0, title: String(f.title || '').slice(0, 80), check: f.check || 0 } : null }, { merge: true }).catch(() => {}); }
 
-const ui = mount(state, { act, logFocus, saveQuiz, saveDrop, saveAttend, saveTorque, savePerfect, focusNow, enableAlerts, signOut: () => signOut(auth) });
+const ui = mount(state, { act, logFocus, saveQuiz, saveDrop, saveAttend, saveRecall, saveTorque, savePerfect, focusNow, enableAlerts, signOut: () => signOut(auth) });
 function render() { ui.render(); }
 function banner(text) { ui.banner(text); }

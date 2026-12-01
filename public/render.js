@@ -3,6 +3,7 @@ export const TABS = { home: 'Today', week: 'Plan', grades: 'Grades', progress: '
 
 // The month's build film: four stages, each a quarter of the month's blocks.
 import { missionOf, collection, premiere, mastery, DROP_CAP } from './rewards.js';
+import { fmtKm } from './ascent/core.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = (v) => (v == null ? '–' : esc(v) + '%');
@@ -458,6 +459,9 @@ export function heroOf(tab, state) {
     ? `${words[mine.length] || mine.length} block${mine.length === 1 ? '' : 's'} left today${today.freeAfter ? `, free after ${today.freeAfter}` : ''}.`
     : due ? `No blocks left today, ${due} due.` : (today.plannedMin ? 'Done for today. The evening is yours.' : 'Nothing planned today.');
   const next = today.items.find((i) => i.at && (i.end || i.at) > now && !isDone(i) && i.kind !== 'task');
+  // Ascent, the memory game: sits under the next-up card, with the best height for the last mode played.
+  const rec = (state.controls || {}).recall || {}, ascBest = (rec.best || {})[rec.last || 'math100'];
+  const ascent = `<div class="next ascent-card" style="--c:#8fd3ff"><span class="bar"></span><span class="nb"><b>Ascent</b><span class="k">${ascBest > 0 ? `Best ${esc(fmtKm(ascBest))}` : 'Memorize while you play'}</span></span><button class="act" data-act="ascent">Play</button></div>`;
   let card = '';
   if (next) {
     const live = next.at <= now;
@@ -478,7 +482,7 @@ export function heroOf(tab, state) {
     const after = ahead.length - 1;
     const tm2 = todayMin(state, now);
     const pc2 = perfectChain(state, now), pd2 = pc2.today, pbadge = pd2.total ? `<span class="pday${pd2.ok ? ' on' : ''}">${pd2.ok ? '◆ Perfect day' : `◇ ${pd2.n} of ${pd2.total} for a perfect day`}${pc2.run > 1 ? ` · ${pc2.run} in a row` : ''}</span>` : '';
-    return `${hello}<p class="studied"><b>${tm2 ? esc(hm(tm2)) : '0 min'}</b> studied today${pbadge}</p><h1 class="lede exam" style="--c:${COLORS[exam.code] || '#f0b45a'}">${esc(head)}</h1><p class="under">${esc(lede)}${after ? ` ${after} more final${after === 1 ? '' : 's'} after it.` : ''}</p>${today.health ? `<p class="under hnote">${esc(today.health)}</p>` : ''}${card}`;
+    return `${hello}<p class="studied"><b>${tm2 ? esc(hm(tm2)) : '0 min'}</b> studied today${pbadge}</p><h1 class="lede exam" style="--c:${COLORS[exam.code] || '#f0b45a'}">${esc(head)}</h1><p class="under">${esc(lede)}${after ? ` ${after} more final${after === 1 ? '' : 's'} after it.` : ''}</p>${today.health ? `<p class="under hnote">${esc(today.health)}</p>` : ''}${card}${ascent}`;
   }
   const tm = todayMin(state, now);
   const cm = commitOf(state);
@@ -486,7 +490,7 @@ export function heroOf(tab, state) {
   const pc = perfectChain(state, now), pd = pc.today;
   const perfect = pd.total ? `<span class="pday${pd.ok ? ' on' : ''}" title="Perfect day: everything planned today done">${pd.ok ? '◆ Perfect day' : `◇ ${pd.n} of ${pd.total} for a perfect day`}${pc.run > 1 ? ` · ${pc.run} in a row` : ''}</span>` : '';
   const studied = `<p class="studied"><b>${tm ? esc(hm(tm)) : '0 min'}</b> studied today${cm && cm.total ? `<span class="wk"><b>${cm.n}</b> of ${cm.total} this week</span>` : ''}${perfect}</p>`;
-  return `${hello}<h1 class="lede">${esc(lede)}</h1>${studied}${hnote}${card}`;
+  return `${hello}<h1 class="lede">${esc(lede)}</h1>${studied}${hnote}${card}${ascent}`;
 }
 
 

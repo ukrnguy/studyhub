@@ -4,6 +4,7 @@ import { playDrop } from './drop.js';
 import { playChest, preloadChest } from './chest.js';
 import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts, torqueState, torqueAction, perfectToday, personalBests } from './render.js';
 import { scene, phaseOf } from './scene.js';
+import { fmtKm } from './ascent/core.js';
 
 const $ = (id) => document.getElementById(id);
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -172,11 +173,11 @@ export function mount(state, hooks) {
   fetch('/media/clips.json').then((r) => r.json()).then((j) => { clips = j.clips || []; state.clips = clips; pickClip(false); render(); }).catch(() => {});
   if (!store.get('clipDay') || store.get('clipDay') !== new Date().toDateString()) { clipAt += 1; store.set('clip', clipAt); store.set('clipDay', new Date().toDateString()); }
   // Stop decoding video when it cannot be seen.
-  document.addEventListener('visibilitychange', () => { if (document.hidden) film.pause(); else if (film.src && scrollY < innerHeight) film.play().catch(() => {}); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) film.pause(); else if (film.src && scrollY < innerHeight && !ascOn()) film.play().catch(() => {}); });
   let ticking = false;
   addEventListener('scroll', () => {
     if (ticking) return; ticking = true;
-    requestAnimationFrame(() => { ticking = false; if (!film.src) return; if (scrollY > innerHeight * 0.85) film.pause(); else if (film.paused && !document.hidden) film.play().catch(() => {}); });
+    requestAnimationFrame(() => { ticking = false; if (!film.src || ascOn()) return; if (scrollY > innerHeight * 0.85) film.pause(); else if (film.paused && !document.hidden) film.play().catch(() => {}); });
   }, { passive: true });
 
   const peek = (on) => {
@@ -226,7 +227,7 @@ export function mount(state, hooks) {
   }
   function checkStage() {
     if (!state.gotControls || !state.data.week) return;
-    if (document.body.classList.contains('intro') || store.get('focus')) return;
+    if (document.body.classList.contains('intro') || document.body.classList.contains('ascent') || store.get('focus')) return;
     const bp = buildProgress(state, state.now || Date.now()), n = bp.stage;
     const saved = store.get('buildStage');
     if (!saved) return store.set('buildStage', { month: bp.week, n });
@@ -299,7 +300,7 @@ export function mount(state, hooks) {
   let attendOpen = false, attendLater = 0;
   function checkAttend() {
     if (attendOpen || !state.gotControls || !state.data.week || state.denied) return;
-    if (document.body.classList.contains('quiz') || document.body.classList.contains('focus') || pendingFilm || $('stageshow') && !$('stageshow').hidden) return;
+    if (document.body.classList.contains('quiz') || document.body.classList.contains('focus') || document.body.classList.contains('ascent') || pendingFilm || $('stageshow') && !$('stageshow').hidden) return;
     const done = (state.controls && state.controls.attend) || {};
     const due = lecturesEnded(state, state.now || Date.now()).filter((l) => !done[l.id] && l.end > attendLater);
     if (!due.length) return;
@@ -307,7 +308,7 @@ export function mount(state, hooks) {
     setTimeout(() => openAttend(due), 900);
   }
   function openAttend(due) {
-    if (document.body.classList.contains('quiz') || document.body.classList.contains('focus')) { attendOpen = false; return; }
+    if (document.body.classList.contains('quiz') || document.body.classList.contains('focus') || document.body.classList.contains('ascent')) { attendOpen = false; return; }
     const esc2 = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     $('att-k').textContent = due.length > 1 ? `Roll call · ${due.length} lectures` : 'Roll call';
     $('att-h').textContent = due.length > 1 ? 'Were you at these?' : `Were you at ${due[0].code}?`;
@@ -354,7 +355,7 @@ export function mount(state, hooks) {
   }
 
   function checkWeek() {
-    if (!state.gotControls || !clips.length || saver) return;
+    if (!state.gotControls || !clips.length || saver || document.body.classList.contains('ascent')) return;
     const cm = commitOf(state); if (!cm || !cm.total || cm.n < cm.total) return;
     const log = (state.controls || {}).dropLog || [];
     if (log.some((d) => d.k === 'week' && d.id === cm.week) || store.get('weekBonus') === cm.week) return;
@@ -467,7 +468,7 @@ export function mount(state, hooks) {
     const closing = (wd === 5 && loc.getUTCHours() >= 20) || wd === 6;
     const fkey = new Date(loc.getTime() - (wd === 6 ? 86400e3 : 0)).toISOString().slice(0, 10);
     if (pendingFilm || calm || store.get('focus') || !closing || store.get('filmShown') === fkey) return false;
-    const busy = ['intro', 'quiz', 'focus', 'attend', 'film'].some((c) => document.body.classList.contains(c));
+    const busy = ['intro', 'quiz', 'focus', 'attend', 'film', 'ascent'].some((c) => document.body.classList.contains(c));
     if (busy) return false;
     // Marked as shown only once it actually plays: an app update reloads the page, and marking it here lost the film.
     filmKey = fkey; pendingFilm = true; return true;
@@ -705,6 +706,73 @@ export function mount(state, hooks) {
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && store.get('focus') && navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { wake = w; }).catch(() => {}); });
 
+  // ---------- Ascent: the memory game. Loaded on the first tap; the day's footage dissolves into the launch pad ----------
+  // body.ascent keeps roll call, the week film, stage shows and drops away while the picker or the game is open.
+  const ASC_MODES = { math100: { label: 'Math', course: 'MATH 100' }, chem103: { label: 'Chem', course: 'CHEM 103', note: 'Chem scene coming' } };
+  const ASC_FADE = calm ? 300 : 800;
+  let asc = null, ascLib = null, ascPickEl = null;
+  function ascOn() { return document.body.classList.contains('ascent-on'); }
+  const ascLoad = () => (ascLib ||= Promise.all([import('./ascent/game.js'), import('./ascent/rocket.js')])
+    .then(([g, r]) => ({ playAscent: g.playAscent, rocket: r.rocket }))
+    .catch((err) => { ascLib = null; throw err; }));
+  function ascentPick() {
+    if (asc) return;
+    asc = { mode: '', game: null, root: null };
+    ascLoad().catch(() => {});
+    if (!ascPickEl) {
+      ascPickEl = document.createElement('div'); ascPickEl.id = 'asc-pick'; ascPickEl.hidden = true;
+      ascPickEl.innerHTML = '<div class="ap-card" role="dialog" aria-labelledby="ap-h"><p class="ap-k">Ascent</p><h2 id="ap-h">Pick a deck</h2><div class="ap-modes"></div><div class="peek-actions"><button class="glass ap-back">Back</button></div></div>';
+      document.body.appendChild(ascPickEl);
+      ascPickEl.addEventListener('click', (e) => {
+        const m = e.target.closest('[data-mode]');
+        if (m) return ascentStart(m.dataset.mode);
+        if (e.target.closest('.ap-back') || e.target === ascPickEl) return ascentClose();
+      });
+      ascPickEl.addEventListener('keydown', (e) => { if (e.key === 'Escape') ascentClose(); });
+    }
+    const rec = (state.controls || {}).recall || {}, last = ASC_MODES[rec.last] ? rec.last : 'math100';
+    const deck = ((state.data.deck || {}).cards) || [];
+    ascPickEl.querySelector('.ap-modes').innerHTML = Object.entries(ASC_MODES).map(([id, m]) => {
+      const n = deck.filter((c) => c.course === m.course).length, best = (rec.best || {})[id];
+      return `<button class="ap-mode${id === last ? ' on' : ''}" data-mode="${id}"><b>${m.label}</b><span>${n ? `${n} cards` : 'No cards yet'}</span>${best > 0 ? `<span>Best ${esc(fmtKm(best))}</span>` : ''}${m.note ? `<em>${m.note}</em>` : ''}</button>`;
+    }).join('');
+    document.body.classList.remove('inbox', 'peek');
+    document.body.classList.add('ascent'); scrollTo(0, 0);
+    ascPickEl.hidden = false; void ascPickEl.offsetWidth; ascPickEl.classList.add('on');
+    const pre = ascPickEl.querySelector('.ap-mode.on'); if (pre) pre.focus({ preventScroll: true });
+  }
+  async function ascentStart(mode) {
+    if (!asc || asc.mode || !ASC_MODES[mode]) return;
+    asc.mode = mode;
+    let lib;
+    try { lib = await ascLoad(); } catch { ascentClose(); return banner('Could not load Ascent. Check the connection and try again.'); }
+    if (!asc || asc.mode !== mode) return;
+    const m = ASC_MODES[mode], rec = (state.controls || {}).recall || {};
+    const cards = (((state.data.deck || {}).cards) || []).filter((c) => c.course === m.course);
+    const root = document.createElement('div'); root.id = 'ascent';
+    document.body.appendChild(root);
+    ascPickEl.classList.remove('on'); setTimeout(() => { if (!ascPickEl.classList.contains('on')) ascPickEl.hidden = true; }, 350);
+    asc.root = root;
+    asc.game = lib.playAscent({
+      root, pack: { ...lib.rocket, title: m.label }, cards, boxes: rec.boxes || {}, best: (rec.best || {})[mode] || 0, reduced: calm,
+      onSave: (best, boxes) => hooks.saveRecall(mode, best, boxes),
+      onExit: (boxes) => { hooks.saveRecall(mode, null, boxes); ascentClose(); },
+    });
+    void root.offsetWidth; document.body.classList.add('ascent-on');
+    // the footage scales up and goes to black under the pad, then stops decoding while he plays
+    setTimeout(() => { if (asc && asc.root === root) film.pause(); }, ASC_FADE);
+  }
+  function ascentClose() {
+    const run = asc; if (!run) return;
+    asc = null;
+    if (ascPickEl) { ascPickEl.classList.remove('on'); setTimeout(() => { if (!ascPickEl.classList.contains('on')) ascPickEl.hidden = true; }, 350); }
+    document.body.classList.remove('ascent', 'ascent-on');
+    if (film.getAttribute('src') && !document.hidden) film.play().catch(() => {});
+    if (run.root) run.root.style.pointerEvents = 'none';
+    if (run.root) setTimeout(() => { if (run.game) run.game.stop(); run.root.remove(); }, ASC_FADE);
+    render();
+  }
+
   // ---------- tabs and controls ----------
   function go(tab) {
     if (!TABS[tab]) tab = 'home';
@@ -778,6 +846,7 @@ export function mount(state, hooks) {
     if (t.closest('#rev-got')) return practiceDone(true);
     if (t.closest('#rev-miss')) return practiceDone(false);
     if (t.closest('#quiz-skip')) return endQuiz();
+    if (t.closest('[data-act="ascent"]')) return ascentPick();
     const b = t.closest('button.act');
     if (!b) return;
     if (b.dataset.act === 'check') {
@@ -848,7 +917,7 @@ export function mount(state, hooks) {
     checkAttend();
     if (document.querySelector('[data-drop]') && !calm && !saver) preloadChest();
     if (!pendingFilm && state.gotControls) weekClose(Date.now());
-    if (pendingFilm && state.data.week && state.gotControls) {
+    if (pendingFilm && state.data.week && state.gotControls && !document.body.classList.contains('ascent')) {
       pendingFilm = false;
       const pr = premiere(focusStats(state, Date.now()));
       if (filmKey) store.set('filmShown', filmKey);
@@ -875,7 +944,7 @@ export function mount(state, hooks) {
   // Wins against yourself: a perfect day is stamped the moment it happens; a personal best is celebrated once.
   function checkWins() {
     if (state.denied || !state.gotControls || !state.data.week) return;
-    const busy = ['intro', 'quiz', 'focus', 'film'].some((c) => document.body.classList.contains(c));
+    const busy = ['intro', 'quiz', 'focus', 'film', 'ascent'].some((c) => document.body.classList.contains(c));
     const pd = perfectToday(state, state.now);
     const stamped = ((state.controls || {}).perfect || {})[pd.key];
     if (pd.ok && !stamped && hooks.savePerfect) {

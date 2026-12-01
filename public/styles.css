@@ -998,3 +998,35 @@ body.attend .att-card { transform: none; }
 #quiz-combo.go.hot { color: #fff1c8; text-shadow: 0 0 12px #ffcf5a; animation: combo 1.6s cubic-bezier(.2, 1.4, .4, 1) forwards, quake .35s 2; }
 @keyframes quake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px) rotate(-1deg); } 75% { transform: translateX(3px) rotate(1deg); } }
 @media (prefers-reduced-motion: reduce) { .days7 span.hit i, #focus-ring.full g, #quiz-combo.go.hot { animation: none !important; } .rcard .rbar span { transition: none; } }
+
+/* Ascent: a card under next-up on Today; a deck picker over the darkened footage; then the footage scales up into black under the launch pad */
+.ascent-card { margin-top: .55rem; padding: .55rem .7rem .55rem .7rem; border-radius: 16px; }
+.ascent-card b { font-size: .95rem; } .ascent-card .k { margin-top: .05rem; font-variant-numeric: tabular-nums; }
+#stage { transition: transform .8s cubic-bezier(.4, 0, .2, 1), filter .8s ease; transform-origin: 50% 40%; }
+body.ascent { overflow: hidden; }
+body.ascent .sheet { transform: translateY(110vh); } body.ascent nav { transform: translateY(180%); }
+body.ascent #hero-body, body.ascent .clip, body.ascent .topline { opacity: 0; pointer-events: none; }
+body.ascent #stage > #film { height: 100%; -webkit-mask-image: none; mask-image: none; }
+body.ascent #stage { filter: brightness(.55); }
+body.ascent-on #stage { transform: scale(1.08); filter: brightness(0); }
+#ascent { position: fixed; inset: 0; z-index: 80; background: #02040a; opacity: 0; transition: opacity .8s ease; }
+body.ascent-on #ascent { opacity: 1; }
+#asc-pick { position: fixed; inset: 0; z-index: 8; display: flex; align-items: flex-end; justify-content: center; padding: 1rem 1rem calc(env(safe-area-inset-bottom) + 1rem); color: #fff7ea;
+  background: linear-gradient(rgba(10, 8, 6, 0), rgba(10, 8, 6, .55)); opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+#asc-pick.on { opacity: 1; pointer-events: auto; }
+.ap-card { width: min(100%, 420px); background: rgba(31, 26, 22, .96); border: 1px solid rgba(255, 244, 225, .14); border-radius: 22px; padding: 1.1rem 1.1rem 1rem; box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+  transform: translateY(40px); transition: transform .45s cubic-bezier(.2, .9, .25, 1.15); }
+#asc-pick.on .ap-card { transform: none; }
+.ap-k { font-size: .78rem; color: #8fd3ff; font-weight: 600; }
+#ap-h { margin: .2rem 0 .85rem; font-size: 1.35rem; font-weight: 650; letter-spacing: -.015em; }
+.ap-modes { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
+.ap-mode { display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; text-align: left; padding: .8rem .85rem; border-radius: 14px; border: 1px solid rgba(255, 244, 225, .18); background: rgba(255, 244, 225, .06); color: inherit; }
+.ap-mode b { font: 650 1.3rem/1.1 var(--display); letter-spacing: -.01em; } .ap-mode span { font-size: .8rem; opacity: .75; font-variant-numeric: tabular-nums; }
+.ap-mode em { font-style: normal; font-size: .74rem; color: #8fd3ff; }
+.ap-mode.on { background: #f0b45a; border-color: transparent; color: #241a0f; } .ap-mode.on span { opacity: .8; } .ap-mode.on em { color: #5a3d10; }
+.ap-mode:active { transform: scale(.97); }
+#asc-pick .peek-actions { margin-top: .8rem; }
+@media (prefers-reduced-motion: reduce) {
+  #stage { transition: filter .3s ease; } body.ascent-on #stage { transform: none; }
+  #ascent { transition-duration: .3s; } .ap-card { transition: none; }
+}

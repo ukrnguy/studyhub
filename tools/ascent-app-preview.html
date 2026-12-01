@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ascent in the app (preview)</title>
+<!-- Dev harness, not deployed: the real app markup and ui.js with a fake state and fake hooks (no Firebase).
+     Serve the repo root (python3 -m http.server 8765) and run tools/ascent-app-check.py, which also maps the app's
+     absolute paths (/media, /fonts, /icons) to public/. Hook calls are recorded on window.__calls. -->
+<link rel="stylesheet" href="../public/styles.css">
+</head>
+<body>
+  <div id="app">
+    <div id="stage" aria-hidden="true">
+      <div id="scene"></div>
+      <video id="film" muted playsinline loop preload="none" disablepictureinpicture></video>
+      <div id="grade"></div>
+      <div id="wx"></div>
+    </div>
+    <header id="hero">
+      <p class="topline"><span id="dateline"></span><span class="tr"><span id="weather"></span><button id="bell" aria-label="Notifications"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6m4 9a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><i hidden></i></button></span></p>
+      <div id="hero-body"></div>
+      <button id="clip" class="clip" hidden><i></i><span id="clip-name"></span></button>
+    </header>
+    <div class="sheet">
+      <p id="banner" class="banner" hidden></p>
+      <main id="view"></main>
+      <footer class="foot">
+        <p id="synced">Synced never</p>
+        <p id="credit"></p>
+      </footer>
+    </div>
+    <div id="intro" hidden>
+      <h1 id="hello"></h1>
+      <p id="intro-clip"></p>
+      <i class="bar"></i>
+    </div>
+    <div id="inbox" hidden>
+      <div class="inbox-head"><h2 id="inbox-title">Notifications</h2><button id="inbox-close" class="glass">Close</button></div>
+      <div id="inbox-list"></div>
+    </div>
+    <div id="attend" hidden>
+      <div id="attend-sparks" aria-hidden="true"></div>
+      <div class="att-card" role="dialog" aria-labelledby="att-h">
+        <p class="att-k" id="att-k">Roll call</p>
+        <h2 id="att-h">Were you there?</h2>
+        <ul id="att-list"></ul>
+        <p id="att-streak" aria-live="polite"></p>
+        <div class="peek-actions"><button id="att-later" class="glass">Later</button></div>
+      </div>
+    </div>
+    <div id="quiz" hidden>
+      <div id="quiz-sparks" aria-hidden="true"></div>
+      <div id="quiz-run">
+        <div id="quiz-pips" aria-hidden="true"></div>
+        <p id="quiz-top"></p>
+        <p id="quiz-combo" aria-live="polite"></p>
+        <h2 id="quiz-q"></h2>
+        <div id="quiz-opts"></div>
+        <p id="quiz-exp"></p>
+        <div class="peek-actions"><button id="quiz-next" class="primary" hidden>Next</button><button id="quiz-skip" class="glass">Skip warm-up</button></div>
+      </div>
+      <div id="quiz-idea" hidden>
+        <p id="idea-k"></p>
+        <h2 id="idea-t"></h2>
+        <p id="idea-b"></p>
+        <div class="peek-actions"><button id="idea-next" class="primary">Next</button></div>
+      </div>
+      <div id="quiz-result" hidden>
+        <div class="qring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52"/><circle class="v" id="quiz-arc" cx="60" cy="60" r="52"/></svg><b id="quiz-score"></b></div>
+        <h2 id="quiz-verdict"></h2>
+        <ul id="quiz-lines"></ul>
+        <a id="res-slides" class="act" target="_blank" rel="noopener" hidden>Open the slides</a>
+        <div class="peek-actions"><button id="quiz-close" class="primary">Done</button></div>
+      </div>
+      <div id="quiz-rev" hidden>
+        <p id="rev-top"></p>
+        <h2 id="rev-h"></h2>
+        <ol id="rev-ideas"></ol>
+        <a id="rev-slides" class="act" target="_blank" rel="noopener" hidden>Open the slides</a>
+        <div id="rev-prac" hidden>
+          <p class="k">Practice problem <span id="rev-pn"></span></p>
+          <p id="rev-p"></p>
+          <button id="rev-show" class="glass">Show answer</button>
+          <div id="rev-ans" hidden><p id="rev-a"></p><p id="rev-s"></p>
+            <div class="peek-actions"><button id="rev-got" class="primary">Got it</button><button id="rev-miss" class="glass">Missed it</button></div></div>
+        </div>
+        <div class="peek-actions"><button id="rev-done" class="primary" hidden>Done</button></div>
+      </div>
+    </div>
+    <div id="focus" hidden>
+      <div id="focus-tq" class="tq-host focus" aria-hidden="true"></div>
+      <p id="focus-title"></p>
+      <h1 id="focus-time">00:00</h1>
+      <svg id="focus-ring" viewBox="0 0 100 100" aria-hidden="true"><g></g><circle class="hub" cx="50" cy="50" r="27"/></svg>
+      <p id="focus-sub"></p>
+      <div id="focus-check" hidden><p>Still working on this?</p><div class="peek-actions"><button id="focus-yes" class="primary">Yes, still working</button><button id="focus-no" class="glass"></button></div></div>
+      <div id="focus-away" hidden><p id="focus-away-q"></p><div class="peek-actions"><button id="focus-away-keep" class="primary">Yes, count it</button><button id="focus-away-cut" class="glass">No, remove it</button></div></div>
+      <button id="focus-pause" class="glass pausebtn">Pause</button>
+      <div class="peek-actions"><button id="focus-done" class="primary">Finished</button><button id="focus-stop" class="glass">Stop for now</button></div>
+    </div>
+    <aside id="peek" hidden>
+      <p class="where" id="peek-where"></p>
+      <h2 id="peek-title"></h2>
+      <p id="peek-fact"></p>
+      <p class="src"><a id="peek-src" target="_blank" rel="noopener"></a></p>
+      <div class="peek-actions"><button id="peek-next" class="primary">Next clip</button><button id="peek-close" class="glass">Back</button></div>
+    </aside>
+    <nav>
+      <button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Today</button>
+      <button data-tab="week"><svg viewBox="0 0 24 24"><path d="M5 5h14v15H5zM5 9h14M9 3v4m6-4v4" fill="none" stroke="currentColor" stroke-width="2"/></svg>Plan</button>
+      <button data-tab="grades"><svg viewBox="0 0 24 24"><path d="M5 20V10h3v10zm5.5 0V4h3v16zM16 20v-7h3v7z"/></svg>Grades</button>
+      <button data-tab="progress"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 01-10 0c0-2.4 1-3.8 2.2-5 .2 1.8 1 2.8 2 3.2C11 8.6 11.3 5 12 2z"/></svg>Progress</button>
+    </nav>
+  </div>
+
+<script type="module">
+import { mount } from '../public/ui.js';
+import { buildDeck } from '../scripts/deck.mjs';
+
+const now = Date.now(), H = 3600e3;
+const key = (ms) => new Date(ms - 6 * H).toISOString().slice(0, 10);
+const clock = (ms) => new Date(ms - 6 * H).toISOString().slice(11, 16);
+// Keep the app's own start-up extras quiet: fresh weather (no network call), this week's film already shown.
+const loc = new Date(now - 6 * H), wd = loc.getUTCDay();
+localStorage.setItem('wx', JSON.stringify({ at: now, day: key(now), temp: -8, code: 1, cloud: 20, wind: 9, windDir: 270, vis: 20000, rise: 8.4, set: 16.3, setText: '16:18' }));
+localStorage.setItem('filmShown', JSON.stringify(new Date(loc.getTime() - (wd === 6 ? 86400e3 : 0)).toISOString().slice(0, 10)));
+
+const seed = await (await fetch('../config/deck-seed.json')).text();
+const at = now + 40 * 60e3, end = at + 50 * 60e3;
+const state = {
+  tab: 'home', denied: false, canAlert: false, gotControls: true, email: 'preview@example.com',
+  controls: { recall: { best: { math100: 4200 }, last: 'math100' } },
+  data: {
+    week: {
+      days: [
+        { key: key(now), plannedMin: 50, items: [{ kind: 'block', id: 'blk-preview', title: 'MATH 100 review: chain rule', at, end, time: `${clock(at)}–${clock(end)}` }] },
+        { key: key(now + 24 * H), plannedMin: 0, items: [] },
+      ],
+      finals: [],
+    },
+    grades: null,
+    deck: { updatedAt: new Date(now).toISOString(), cards: buildDeck(seed, '', key(now)), added: [] },
+  },
+};
+const calls = [];
+const record = (name) => (...args) => { calls.push([name, JSON.parse(JSON.stringify(args))]); };
+// saveRecall also mimics Firestore's local write landing in the controls snapshot (merge), like app.js would see.
+const saveRecall = (mode, km, boxes) => {
+  calls.push(['saveRecall', JSON.parse(JSON.stringify([mode, km, boxes]))]);
+  const rec = state.controls.recall ||= {}, stored = (rec.best || {})[mode] || 0;
+  rec.boxes = { ...(rec.boxes || {}), ...(boxes || {}) }; rec.last = mode;
+  if (typeof km === 'number' && km > stored) rec.best = { ...(rec.best || {}), [mode]: km };
+  setTimeout(() => ui.render(), 0);
+};
+const hooks = Object.fromEntries(['act', 'logFocus', 'saveQuiz', 'saveDrop', 'saveAttend', 'saveTorque', 'savePerfect', 'focusNow', 'enableAlerts', 'signOut'].map((n) => [n, record(n)]));
+const ui = mount(state, { ...hooks, saveRecall });
+ui.render();
+window.__app = { state, ui, calls };
+</script>
+</body>
+</html>
