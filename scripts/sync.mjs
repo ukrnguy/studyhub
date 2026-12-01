@@ -8,6 +8,7 @@ import { getMessaging } from 'firebase-admin/messaging';
 import { JWT } from 'google-auth-library';
 import { buildWeek, buildSuggestions, buildHealthCard, bedtimePlan, dayKey, localHour, topicKey } from './plan.mjs';
 import { personalInsights } from './insights.mjs';
+import { buildDeck } from './deck.mjs';
 import IcalExpander from 'ical-expander';
 import cronParser from 'cron-parser';
 import { computeCourse, termGpa, submissionPatterns } from './grades.mjs';
@@ -295,6 +296,16 @@ async function syncTodoist(controls) {
   await db.doc('hub/quiz').set({ updatedAt: stamp, items: quiz });
   console.log(`checks: ${checks.length} lecture checks, ${checks.filter((ck) => ck.done).length} answered`);
   console.log(`quiz: ${quiz.length} questions`);
+  // Ascent memory deck: bundled seed cards plus lines from the Todoist deck task. Failure here never stops the sync.
+  try {
+    const deckTask = tasks.find((t) => t.content === 'StudyHub Memory Deck (do not complete)');
+    const cards = buildDeck(fs.readFileSync('config/deck-seed.json', 'utf8'), deckTask ? deckTask.description : '', todayK);
+    const known = new Set(Array.isArray(prev.deckIds) ? prev.deckIds : []);
+    const added = Array.isArray(prev.deckIds) ? cards.map((c) => c.id).filter((id) => !known.has(id)) : [];
+    await db.doc('hub/deck').set({ updatedAt: stamp, cards, added });
+    nextState.deckIds = cards.map((c) => c.id);
+    console.log(`deck: ${cards.length} cards, ${added.length} new`);
+  } catch (err) { console.log(`deck: ${err.message}`); }
   // Timed work goes to a Todoist note so the Sunday check-in can copy it into the Topic Ledger.
   const timing = tasks.find((t) => /^StudyHub Timings/.test(t.content));
   const timed = (Array.isArray(controls.focusLog) ? controls.focusLog : []).filter((e) => e && e.m > 0 && e.s).slice(-80);
