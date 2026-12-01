@@ -45,3 +45,18 @@ export function buildDeck(seedJson, todoistText, todayKey) {
   const seed = JSON.parse(seedJson).map((c) => ({ id: cardId(c.course, c.front), course: c.course, set: c.set, front: c.front, answer: c.answer, wrong: c.wrong, why: c.why }));
   return mergeDeck(seed, parseDeck(todoistText, todayKey));
 }
+
+// Alert for cards that arrived since the last sync. Returns null when nothing in `addedIds` is in `cards`.
+export function deckAlertOf(cards, addedIds) {
+  const ids = new Set(addedIds || []);
+  const fresh = (cards || []).filter((c) => ids.has(c.id));
+  if (!fresh.length) return null;
+  const n = fresh.length;
+  const pairs = [...new Set(fresh.map((c) => `${c.course} · ${c.set}`))];
+  return {
+    tag: 'deck',
+    title: `${n} new Ascent card${n === 1 ? '' : 's'}`,
+    body: pairs.slice(0, 4).join(', ') + (pairs.length > 4 ? ', …' : ''),
+    detail: 'New memorization cards are in Ascent. Open it from Today and pick the course to play them.',
+  };
+}

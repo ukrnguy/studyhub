@@ -56,6 +56,17 @@
       "lastRun": "2026-10-05T20:50:56Z",
       "lastStatus": "paused",
       "latest": "Paused on purpose. Daily quizzing was tried and dropped."
+    },
+    {
+      "id": "deck-refresh",
+      "name": "Weekly memory deck refresh",
+      "cron": "47 19 * * 5",
+      "tz": "Etc/GMT+6",
+      "enabled": true,
+      "controllable": true,
+      "lastRun": null,
+      "lastStatus": "",
+      "latest": ""
     }
   ]
 }

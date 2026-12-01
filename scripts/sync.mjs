@@ -8,7 +8,7 @@ import { getMessaging } from 'firebase-admin/messaging';
 import { JWT } from 'google-auth-library';
 import { buildWeek, buildSuggestions, buildHealthCard, bedtimePlan, dayKey, localHour, topicKey } from './plan.mjs';
 import { personalInsights } from './insights.mjs';
-import { buildDeck } from './deck.mjs';
+import { buildDeck, deckAlertOf } from './deck.mjs';
 import IcalExpander from 'ical-expander';
 import cronParser from 'cron-parser';
 import { computeCourse, termGpa, submissionPatterns } from './grades.mjs';
@@ -46,6 +46,7 @@ function torqueSays(a) {
 const suggestionSources = JSON.parse(fs.readFileSync('config/suggestions.json', 'utf8'));
 const alerts = [];
 let checkAlertQueue = [];
+let deckAlert = null; // set in syncTodoist, pushed with the other alerts in writeWeek
 let planNote = '';
 const internal = db.doc('internal/state');
 const prev = (await internal.get()).data() || {};
@@ -304,6 +305,7 @@ async function syncTodoist(controls) {
     const added = Array.isArray(prev.deckIds) ? cards.map((c) => c.id).filter((id) => !known.has(id)) : [];
     await db.doc('hub/deck').set({ updatedAt: stamp, cards, added });
     nextState.deckIds = cards.map((c) => c.id);
+    deckAlert = deckAlertOf(cards, added);
     console.log(`deck: ${cards.length} cards, ${added.length} new`);
   } catch (err) { console.log(`deck: ${err.message}`); }
   // Timed work goes to a Todoist note so the Sunday check-in can copy it into the Topic Ledger.
@@ -403,6 +405,7 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
     alerts.push({ tag: 'check', title: ready.length === 1 ? `Lecture check ready: ${ready[0].code}` : `${ready.length} lecture checks ready`, body: `${ready.reduce((n, ck) => n + ck.n, 0)} questions on today's lecture${ready.length === 1 ? '' : 's'}. About 10 minutes.`, detail: `Questions on today's ${ready.map((ck) => ck.code).join(' and ')} lecture${ready.length === 1 ? '' : 's'} are in the app, on today's plan.\n\nMultiple choice, the answer shows after each one, no retries. A miss puts that topic in a short review block tomorrow. Unanswered checks disappear after two days.` });
     nextState.checksTold = [...(Array.isArray(prev.checksTold) ? prev.checksTold : []), ...ready.map((ck) => ck.id)].slice(-60);
   }
+  if (deckAlert) { alerts.push(deckAlert); deckAlert = null; }
   const grades = (await db.doc('hub/grades').get()).data() || { courses: [] };
   const patterns = (await db.doc('hub/patterns').get()).data() || {};
   // Pace: each finished timer run nudges that course's padding toward measured minutes / planned minutes.

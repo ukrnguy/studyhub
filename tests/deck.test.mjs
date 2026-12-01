@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { validCard, parseDeck, mergeDeck, cardId, buildDeck } from '../scripts/deck.mjs';
+import { validCard, parseDeck, mergeDeck, cardId, buildDeck, deckAlertOf } from '../scripts/deck.mjs';
 
 const line = (o = {}) => ['MATH 100', 'trig', 'd/dx sin x', 'cos x', '−cos x', 'sin x', '−sin x', 'basic rule', '2026-11-01'].map((v, i) => Object.values(o)[0] !== undefined && o[i] !== undefined ? o[i] : v).join(' | ');
 const withField = (i, v) => { const f = line().split(' | '); f[i] = v; return f.join(' | '); };
@@ -61,4 +61,21 @@ test('every seed card passes the Todoist validation, ids unique', () => {
   }
   const ids = buildDeck(JSON.stringify(seed), '', '2026-12-01').map((c) => c.id);
   assert.equal(new Set(ids).size, seed.length, 'duplicate seed id');
+});
+
+const mk = (course, set, front) => ({ id: cardId(course, front), course, set, front, answer: 'a', wrong: ['b', 'c', 'd'], why: 'w' });
+test('deckAlertOf: empty or unknown ids give null', () => {
+  assert.equal(deckAlertOf([mk('MATH 100', 'trig', 'x')], []), null);
+  assert.equal(deckAlertOf([mk('MATH 100', 'trig', 'x')], ['nope']), null);
+});
+test('deckAlertOf: one card is singular', () => {
+  const a = deckAlertOf([mk('MATH 100', 'trig', 'x')], [cardId('MATH 100', 'x')]);
+  assert.equal(a.tag, 'deck'); assert.equal(a.title, '1 new Ascent card'); assert.equal(a.body, 'MATH 100 · trig');
+  assert.match(a.detail, /Open it from Today/);
+});
+test('deckAlertOf: distinct pairs, max 4 then ellipsis', () => {
+  const cards = ['a', 'b', 'c', 'd', 'e', 'f'].flatMap((s) => [mk('CHEM 103', s, s + '1'), mk('CHEM 103', s, s + '2')]);
+  const a = deckAlertOf(cards, cards.map((c) => c.id));
+  assert.equal(a.title, '12 new Ascent cards');
+  assert.equal(a.body, 'CHEM 103 · a, CHEM 103 · b, CHEM 103 · c, CHEM 103 · d, …');
 });
