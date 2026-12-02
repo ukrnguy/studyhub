@@ -234,8 +234,7 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     const total = Math.max(cfg.kind === 'study' ? 45 : 30, cfg.min - assigned.reduce((n, t) => n + taskMinutes(t), 0));
     const parts = cfg.kind === 'study' ? 2 : 1, dur = Math.ceil(total / parts / 15) * 15;
     const pool = cfg.kind === 'study' ? days.slice(Math.max(0, li - 3), li).reverse() : days.slice(Math.max(0, li - 1), li);
-    if (li === 0 || !pool.length) continue;
-    const mine = [];
+    const mine = [], missed = [];
     for (let part = 1; part <= parts; part++) {
       const id = `${base}-${part}`;
       if (doneSet.has(id)) continue;
@@ -244,7 +243,10 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
         slot = allocate(d, 13 * 60, 21 * 60, dur, 0, 0, true) || allocate(d, 9 * 60, 22 * 60, dur, 0, 60, true);
         if (slot) { mine.push({ day: d, slot, id }); break; }
       }
+      if (!slot && it.start.getTime() > now.getTime()) missed.push({ id, part });
     }
+    // Prep that found no slot (lab today or tomorrow, day already full or over) is never dropped: it goes to the free-time list.
+    for (const x of missed) extras.unshift({ id: x.id, title: `${code} ${cfg.kind === 'study' ? 'lab prep' : 'prelab'}${parts > 1 ? ` (part ${x.part} of ${parts})` : ''}`, sub: `Before the ${days[li].label.split(',')[0]} lab ${hm(it.start)} · no free slot left`, min: dur, course: code, prep: true, until: it.start.getTime() });
     mine.sort((a, b) => a.slot[0] - b.slot[0]).forEach((x, n) => x.day.items.push({ kind: 'block', lab: true, sort: x.slot[0].getTime(), time: `${hm(x.slot[0])}–${hm(x.slot[1])}`,
       title: cfg.kind === 'study' ? `${code} lab prep${mine.length > 1 ? ` (part ${n + 1} of ${mine.length})` : ''}` : `${code} prelab`,
       sub: `${cfg.kind === 'study' ? (assigned.length ? `Includes ${assigned[0].content.replace(/^[A-Z]+ \d{3}\s*[—:-]\s*/, '')}` : 'Lab assignment, then the lab topic') : 'Prep for the lab'} · lab ${days[li].label.split(',')[0]} ${hm(it.start)}`,
