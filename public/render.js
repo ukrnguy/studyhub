@@ -74,9 +74,9 @@ function pickFor(min, state, done) {
   const fit = todo.find((i) => minsOf(i) <= min + 5);
   const i = fit || todo[0];
   // Optional extra practice before a study lab: offered here only, never planned.
-  const xp = ((w.extras || []).filter((x) => x.until > Date.now() && !done.includes(x.id)))[0];
-  const tag = xp && xp.prep ? 'Lab prep, no slot left' : 'Optional';
-  const extra = xp && (xp.prep ? min >= 15 : min >= 30) ? `<div class="pick opt" style="--c:${COLORS[xp.course] || '#f0b45a'}"><span class="bar"></span><span class="nb"><span class="k">${tag}</span><b>${esc(xp.title)}</b><span class="sub">${esc(xp.sub)}</span></span>${startBtn({ id: xp.id, title: xp.title }, Math.min(min, xp.min), 'Start')}</div>` : '';
+  const live = (w.extras || []).filter((x) => x.until > Date.now() && !done.includes(x.id));
+  const xps = [...live.filter((x) => x.prep && min >= 15), ...live.filter((x) => !x.prep).slice(0, 1).filter(() => min >= 30)];
+  const extra = xps.map((xp) => `<div class="pick opt" style="--c:${COLORS[xp.course] || '#f0b45a'}"><span class="bar"></span><span class="nb"><span class="k">${xp.prep ? 'Lab prep, no slot left' : 'Optional'}</span><b>${esc(xp.title)}</b><span class="sub">${esc(xp.sub)}</span></span>${startBtn({ id: xp.id, title: xp.title }, Math.min(min, xp.min), 'Start')}</div>`).join('');
   return `<div class="pick" style="--c:${COLORS[courseOf(i.title)] || '#f0b45a'}"><span class="bar"></span><span class="nb"><span class="k">${fit ? `Fits in ${min} minutes` : `Does not fit whole. Do the first ${min} minutes.`}</span><b>${esc(i.title)}</b>${i.sub ? `<span class="sub">${esc(i.sub)}</span>` : ''}</span>${startBtn(i, fit ? minsOf(i) : min, 'Start')}</div>` + extra;
 }
 
