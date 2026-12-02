@@ -1,3 +1,4 @@
+@import url("../vendor/katex/katex.min.css");
 /* Ascent: rocket-launch memorization game. Scene is canvas; these are the HTML overlays. */
 @font-face { font-family: "Barlow Condensed"; src: url("../fonts/barlow-condensed-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
 @font-face { font-family: "Barlow Condensed"; src: url("../fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
@@ -62,7 +63,12 @@
 .asc .asc-set { font: 500 12px/1 var(--hud); letter-spacing: .2em; text-transform: uppercase; color: var(--dim); text-align: center; margin-bottom: 6px; }
 .asc .asc-ask { font: 500 clamp(13px, 3.6vw, 15px)/1 var(--txt); color: var(--ice); text-align: center; margin: 0 0 4px; opacity: .9; }
 .asc .asc-ask[hidden] { display: none; }
-.asc .asc-q { font: 700 clamp(26px, 8vw, 34px)/1.15 var(--txt); text-align: center; margin: 0 4px 14px; overflow-wrap: anywhere; }
+.asc .asc-q { font: 600 clamp(24px, 7.2vw, 30px)/1.35 var(--txt); text-align: center; margin: 0 4px 14px; overflow-wrap: anywhere; }
+.asc .asc-q.long { font-size: clamp(20px, 5.6vw, 25px); }
+.asc .asc-opts.wide { grid-template-columns: 1fr; gap: 7px; }
+.asc .asc-opts.wide .asc-opt { min-height: 50px; font-size: clamp(15px, 4.2vw, 19px); }
+.asc .katex { font-size: 1.12em; }
+.asc .asc-q .katex { font-size: 1.08em; }
 .asc .asc-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .asc .asc-opt { min-height: 62px; padding: 6px 8px; border-radius: 14px; text-align: center; overflow-wrap: anywhere; min-width: 0;
   font: 600 clamp(16px, 4.6vw, 21px)/1.18 var(--txt); background: rgba(255, 255, 255, .06);
@@ -80,7 +86,7 @@
 
 @media (min-width: 720px) and (min-height: 560px) {
   .asc .asc-card { padding: 16px 16px 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); }
-  .asc .asc-q { font-size: 36px; }
+  .asc .asc-q { font-size: 34px; }
   .asc .asc-opt { min-height: 68px; font-size: 22px; }
   .asc .asc-close { top: 16px; left: 16px; }
   .asc .asc-land { top: 18px; right: 18px; }

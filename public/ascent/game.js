@@ -1,6 +1,7 @@
 // Ascent engine: canvas renderer, HUD (telemetry + combo juice), effects and the answer pad.
 // The scene pack (e.g. rocket.js) supplies the look; core.js supplies the rules. This module never
 // writes to Firestore: results leave only through onSave / onExit.
+import { setTex, texReady, visLen } from './tex.js';
 import { MILESTONES, altKm, fmtKm, newRun, answer, pickNext, grade, shuffleOptions, cardSeconds, maxTier, promptOf } from './core.js';
 
 const TAU = Math.PI * 2, CAP = 250, SMOKE_CAP = 96, LIFT_MS = 2400, LIFT_P = .035;
@@ -133,16 +134,18 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     phase = 'lift'; liftT0 = gt; padUI.classList.add('off'); padUI.inert = true;
     el.style.setProperty('--asc-low', `${panelH + 20}px`);
     after(LIFT_MS * .36, () => climbTo(LIFT_P, LIFT_MS * .64));
-    after(LIFT_MS, () => { phase = 'fly'; run = { ...run, p: Math.max(run.p, LIFT_P) }; landBtn.hidden = false; ask(); });
+    after(LIFT_MS, () => { phase = 'fly'; run = { ...run, p: Math.max(run.p, LIFT_P) }; landBtn.hidden = false; texReady().then(ask); });
   }
   function ask() {
     if (dead || phase !== 'fly' || landing) return;
     const c = forced || pickNext(cards, boxes, recent, rnd, maxTier(run.ms)); forced = null;
     if (!c) { land(); return; }
-    card = c; setEl.textContent = c.set || ''; { const pr = promptOf(c); askEl.textContent = pr.ask; askEl.hidden = !pr.ask; qEl.textContent = pr.expr; }
+    card = c; setEl.textContent = c.set || ''; { const pr = promptOf(c); askEl.textContent = pr.ask; askEl.hidden = !pr.ask; setTex(qEl, pr.expr); qEl.classList.toggle('long', visLen(pr.expr) > 30); }
     limit = cardSeconds(run.ms); whyEl.textContent = ''; whyEl.classList.remove('on');
-    optsEl.replaceChildren(...shuffleOptions(c, rnd).map(o => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'asc-opt'; b.textContent = o;
+    const choices = shuffleOptions(c, rnd);
+    optsEl.classList.toggle('wide', choices.some(o => visLen(o) > 14));
+    optsEl.replaceChildren(...choices.map(o => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'asc-opt'; b.dataset.v = o; setTex(b, o);
       b.addEventListener('click', () => resolve(b, o === c.answer)); return b;
     }));
     showCard(true); cardEl.classList.remove('fresh'); void cardEl.offsetWidth; cardEl.classList.add('fresh');
@@ -152,7 +155,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     if (locked || !card) return; locked = true;
     const res = answer(run, ok, Math.min(limit, (gt - cardT0) / 1000), gt, limit);
     run = res.run; boxes = grade(boxes, card.id, ok); recent = [card.id, ...recent].slice(0, 10);
-    for (const b of optsEl.children) { b.disabled = true; if (b.textContent === card.answer) b.classList.add('ok'); }
+    for (const b of optsEl.children) { b.disabled = true; if (b.dataset.v === card.answer) b.classList.add('ok'); }
     if (btn && !ok) btn.classList.add('no');
     if (ok) {
       try { navigator.vibrate?.(15); } catch { /* not supported */ }

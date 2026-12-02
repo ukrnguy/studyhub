@@ -42,7 +42,7 @@ export function mergeDeck(seed, extra) {
 }
 
 export function buildDeck(seedJson, todoistText, todayKey) {
-  const seed = JSON.parse(seedJson).map((c) => ({ id: cardId(c.course, c.front), course: c.course, set: c.set, front: c.front, answer: c.answer, wrong: c.wrong, why: c.why }));
+  const seed = JSON.parse(seedJson).map((c) => ({ id: cardId(c.course, c.front), course: c.course, set: c.set, front: c.front, answer: c.answer, wrong: c.wrong, why: c.why, ...([1, 2, 3].includes(c.tier) ? { tier: c.tier } : {}) }));
   return mergeDeck(seed, parseDeck(todoistText, todayKey));
 }
 

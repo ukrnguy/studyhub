@@ -1,73 +1,2004 @@
 [
- {"course":"MATH 100","set":"trig","front":"d/dx sin x","answer":"cos x","wrong":["−cos x","−sin x","sin x"],"why":"sin′ = cos; only cos picks up a minus"},
- {"course":"MATH 100","set":"trig","front":"d/dx cos x","answer":"−sin x","wrong":["sin x","cos x","−cos x"],"why":"cos′ = −sin; the minus belongs to the co-function"},
- {"course":"MATH 100","set":"trig","front":"d/dx tan x","answer":"sec²x","wrong":["sec x tan x","−csc²x","sec x"],"why":"tan = sin/cos → quotient rule gives 1/cos²x = sec²x"},
- {"course":"MATH 100","set":"trig","front":"d/dx sec x","answer":"sec x tan x","wrong":["sec²x","−sec x tan x","−csc x cot x"],"why":"sec = 1/cos → −(−sin)/cos² = sec x tan x"},
- {"course":"MATH 100","set":"trig","front":"d/dx csc x","answer":"−csc x cot x","wrong":["csc x cot x","−csc²x","−sec x tan x"],"why":"csc = 1/sin → −cos/sin² = −csc x cot x"},
- {"course":"MATH 100","set":"trig","front":"d/dx cot x","answer":"−csc²x","wrong":["csc²x","−sec²x","−csc x cot x"],"why":"cot = cos/sin → quotient rule gives −1/sin²x"},
- {"course":"MATH 100","set":"trig","front":"d/dx sin(3x)","answer":"3cos(3x)","wrong":["cos(3x)","−3cos(3x)","3sin(3x)"],"why":"chain rule: outer derivative cos(3x) times inner 3"},
- {"course":"MATH 100","set":"trig","front":"d/dx cos(x²)","answer":"−2x sin(x²)","wrong":["−sin(x²)","2x sin(x²)","−2x cos(x²)"],"why":"chain rule: −sin(x²) times inner 2x"},
- {"course":"MATH 100","set":"trig","front":"d/dx tan(2x)","answer":"2sec²(2x)","wrong":["sec²(2x)","2sec(2x)tan(2x)","2sec²x"],"why":"chain rule: sec²(2x) times inner 2"},
- {"course":"MATH 100","set":"trig","front":"d/dx sin²x","answer":"2 sin x cos x","wrong":["2 sin x","cos²x","2 cos x"],"why":"power rule on the outside, then times inner cos x"},
- {"course":"MATH 100","set":"inverse trig","front":"d/dx arcsin x","answer":"1/√(1−x²)","wrong":["−1/√(1−x²)","1/(1+x²)","1/√(x²−1)"],"why":"arcsin′ = 1/√(1−x²), positive; arccos is its negative"},
- {"course":"MATH 100","set":"inverse trig","front":"d/dx arccos x","answer":"−1/√(1−x²)","wrong":["1/√(1−x²)","−1/(1+x²)","−1/√(x²−1)"],"why":"arccos′ = −arcsin′ since arcsin + arccos = π/2"},
- {"course":"MATH 100","set":"inverse trig","front":"d/dx arctan x","answer":"1/(1+x²)","wrong":["−1/(1+x²)","1/√(1−x²)","1/(1−x²)"],"why":"arctan′ = 1/(1+x²): no root, plus sign"},
- {"course":"MATH 100","set":"inverse trig","front":"d/dx arcsec x","answer":"1/(|x|√(x²−1))","wrong":["1/√(x²−1)","−1/(|x|√(x²−1))","1/(x²√(x²−1))"],"why":"arcsec′ = 1/(|x|√(x²−1)); the |x| keeps it positive"},
- {"course":"MATH 100","set":"inverse trig","front":"d/dx arctan(2x)","answer":"2/(1+4x²)","wrong":["1/(1+4x²)","2/(1+2x²)","2/(1+x²)"],"why":"chain rule: 1/(1+(2x)²) times inner 2"},
- {"course":"MATH 100","set":"inverse trig","front":"d/dx arcsin(3x)","answer":"3/√(1−9x²)","wrong":["1/√(1−9x²)","3/√(1−3x²)","−3/√(1−9x²)"],"why":"chain rule: 1/√(1−(3x)²) times inner 3"},
- {"course":"MATH 100","set":"exp-log","front":"d/dx eˣ","answer":"eˣ","wrong":["x eˣ⁻¹","eˣ⁺¹","ln x"],"why":"eˣ is its own derivative"},
- {"course":"MATH 100","set":"exp-log","front":"d/dx aˣ","answer":"aˣ ln a","wrong":["aˣ","x aˣ⁻¹","aˣ/ln a"],"why":"aˣ = e^(x ln a) → chain rule brings down ln a"},
- {"course":"MATH 100","set":"exp-log","front":"d/dx ln x","answer":"1/x","wrong":["1/x²","x","ln x"],"why":"ln is the inverse of eˣ → derivative 1/x"},
- {"course":"MATH 100","set":"exp-log","front":"d/dx logₐ x","answer":"1/(x ln a)","wrong":["ln a / x","1/(a ln x)","x ln a"],"why":"logₐx = ln x / ln a → constant 1/ln a times 1/x"},
- {"course":"MATH 100","set":"exp-log","front":"d/dx ln|x|","answer":"1/x","wrong":["−1/x","1/x²","ln|x|/x"],"why":"works for x<0 too: ln|x| = ln(−x) → (−1)/(−x) = 1/x"},
- {"course":"MATH 100","set":"exp-log","front":"d/dx e^(x²)","answer":"2x e^(x²)","wrong":["e^(x²)","2x eˣ","2x e^(x²−1)"],"why":"chain rule: e^(x²) times inner 2x"},
- {"course":"MATH 100","set":"exp-log","front":"d/dx e^(3x)","answer":"3e^(3x)","wrong":["e^(3x)","3x e^(3x−1)","3eˣ"],"why":"chain rule: e^(3x) times inner 3"},
- {"course":"MATH 100","set":"exp-log","front":"d/dx ln(cos x)","answer":"−tan x","wrong":["tan x","−cot x","1/cos x"],"why":"chain rule: (1/cos x)(−sin x) = −tan x"},
- {"course":"MATH 100","set":"exp-log","front":"d/dx ln(3x)","answer":"1/x","wrong":["3/x","1/(3x)","ln 3 / x"],"why":"ln(3x) = ln 3 + ln x → the constant dies; chain gives 3/(3x)"},
- {"course":"MATH 100","set":"exp-log","front":"d/dx ln(x²+1)","answer":"2x/(x²+1)","wrong":["1/(x²+1)","2x","1/(2x)"],"why":"chain rule: 1/(x²+1) times inner 2x"},
- {"course":"MATH 100","set":"rules","front":"d/dx [f(x)g(x)]","answer":"f′g + f g′","wrong":["f′g′","f′g − f g′","f g′"],"why":"product rule: derivative of each, the other one left alone"},
- {"course":"MATH 100","set":"rules","front":"d/dx [f(x)/g(x)]","answer":"(f′g − f g′)/g²","wrong":["(f g′ − f′g)/g²","(f′g + f g′)/g²","(f′g − f g′)/g"],"why":"quotient rule: low d-high minus high d-low, over low squared"},
- {"course":"MATH 100","set":"rules","front":"d/dx f(g(x))","answer":"f′(g(x))·g′(x)","wrong":["f′(x)·g′(x)","f′(g(x))","f′(g′(x))"],"why":"chain rule: outer derivative at the inner, times inner derivative"},
- {"course":"MATH 100","set":"rules","front":"d/dx [1/f(x)]","answer":"−f′/f²","wrong":["f′/f²","−1/f²","1/f′"],"why":"quotient rule with numerator 1 (or chain on 1/u)"},
- {"course":"MATH 100","set":"rules","front":"d/dx xⁿ","answer":"n xⁿ⁻¹","wrong":["xⁿ⁻¹","n xⁿ⁺¹","(n−1) xⁿ"],"why":"power rule: bring the exponent down, lower it by one"},
- {"course":"MATH 100","set":"rules","front":"d/dx [x sin x]","answer":"sin x + x cos x","wrong":["x cos x","sin x − x cos x","sin x + cos x"],"why":"product rule: 1·sin x + x·cos x"},
- {"course":"MATH 100","set":"rules","front":"d/dx [sin x / x]","answer":"(x cos x − sin x)/x²","wrong":["(sin x − x cos x)/x²","cos x / x²","(cos x − sin x)/x²"],"why":"quotient rule: (cos x·x − sin x·1)/x²"},
- {"course":"MATH 100","set":"rules","front":"d/dx [x² eˣ]","answer":"eˣ(x² + 2x)","wrong":["2x eˣ","x² eˣ","eˣ(x² + x)"],"why":"product rule: 2x·eˣ + x²·eˣ"},
- {"course":"MATH 100","set":"rules","front":"d/dx (2x+1)³","answer":"6(2x+1)²","wrong":["3(2x+1)²","6(2x+1)³","2(2x+1)²"],"why":"chain rule: 3(2x+1)² times inner 2"},
- {"course":"MATH 100","set":"limits","front":"lim x→0 sin x / x","answer":"1","wrong":["0","∞","does not exist"],"why":"standard limit (squeeze theorem); equals sin′(0) = 1"},
- {"course":"MATH 100","set":"limits","front":"lim x→0 (1 − cos x)/x","answer":"0","wrong":["1","1/2","∞"],"why":"top ~ x²/2, so over x it goes to 0 (the 1/2 is for x²)"},
- {"course":"MATH 100","set":"limits","front":"lim x→0 (1 − cos x)/x²","answer":"1/2","wrong":["0","1","2"],"why":"1 − cos x ≈ x²/2 for small x"},
- {"course":"MATH 100","set":"limits","front":"lim h→0 (eʰ − 1)/h","answer":"1","wrong":["0","e","∞"],"why":"this is the derivative of eˣ at 0, which is e⁰ = 1"},
- {"course":"MATH 100","set":"limits","front":"lim n→∞ (1 + 1/n)ⁿ","answer":"e","wrong":["1","∞","0"],"why":"definition of e: base → 1 but exponent → ∞, they balance at e"},
- {"course":"MATH 100","set":"limits","front":"lim x→∞ (1 + 2/x)ˣ","answer":"e²","wrong":["e","2e","1/e²"],"why":"general form (1 + a/x)ˣ → eᵃ, here a = 2"},
- {"course":"MATH 100","set":"limits","front":"lim x→0 sin(3x)/x","answer":"3","wrong":["1","1/3","0"],"why":"write as 3·sin(3x)/(3x) → 3·1"},
- {"course":"MATH 100","set":"limits","front":"lim x→0 (2ˣ − 1)/x","answer":"ln 2","wrong":["2","1","1/ln 2"],"why":"derivative of 2ˣ at 0 = 2⁰ ln 2 = ln 2"},
- {"course":"MATH 100","set":"limits","front":"lim x→0 ln(1+x)/x","answer":"1","wrong":["0","e","∞"],"why":"derivative of ln(1+x) at 0 = 1/(1+0) = 1"},
- {"course":"MATH 100","set":"limits","front":"lim x→0 (1+x)^(1/x)","answer":"e","wrong":["1","∞","0"],"why":"same as (1+1/n)ⁿ with n = 1/x"},
- {"course":"MATH 100","set":"limits","front":"lim x→0 tan x / x","answer":"1","wrong":["0","∞","−1"],"why":"tan x / x = (sin x / x)(1/cos x) → 1·1"},
- {"course":"CHEM 103","set":"ions","front":"ammonium","answer":"NH₄⁺","wrong":["NH₄⁻","NH₃⁺","NH₂⁺"],"why":"N with 4 H, charge +1 (a cation, like hydronium)"},
- {"course":"CHEM 103","set":"ions","front":"hydronium","answer":"H₃O⁺","wrong":["H₂O⁺","H₃O⁻","H₃O²⁺"],"why":"water plus H⁺: 3 H, 1 O, charge +1"},
- {"course":"CHEM 103","set":"ions","front":"hydroxide","answer":"OH⁻","wrong":["OH⁺","OH²⁻","H₂O⁻"],"why":"one O, one H, charge −1"},
- {"course":"CHEM 103","set":"ions","front":"nitrate","answer":"NO₃⁻","wrong":["NO₂⁻","NO₃²⁻","NO₄⁻"],"why":"-ate = more O than -ite (NO₂⁻); charge unchanged"},
- {"course":"CHEM 103","set":"ions","front":"nitrite","answer":"NO₂⁻","wrong":["NO₃⁻","NO₂²⁻","NO⁻"],"why":"-ite has one fewer O than -ate (NO₃⁻); charge unchanged"},
- {"course":"CHEM 103","set":"ions","front":"sulfate","answer":"SO₄²⁻","wrong":["SO₃²⁻","SO₄⁻","SO₄³⁻"],"why":"-ate has one more O than -ite; charge unchanged (2−)"},
- {"course":"CHEM 103","set":"ions","front":"sulfite","answer":"SO₃²⁻","wrong":["SO₄²⁻","SO₃⁻","SO₂²⁻"],"why":"-ite has one fewer O than sulfate; charge unchanged (2−)"},
- {"course":"CHEM 103","set":"ions","front":"hydrogen sulfate","answer":"HSO₄⁻","wrong":["SO₄²⁻","H₂SO₄⁻","HSO₃⁻"],"why":"sulfate + H⁺ → charge goes from 2− to 1−"},
- {"course":"CHEM 103","set":"ions","front":"phosphate","answer":"PO₄³⁻","wrong":["PO₃³⁻","PO₄²⁻","PO₄⁻"],"why":"4 O and a 3− charge"},
- {"course":"CHEM 103","set":"ions","front":"hydrogen phosphate","answer":"HPO₄²⁻","wrong":["H₂PO₄⁻","HPO₄³⁻","HPO₃²⁻"],"why":"phosphate + 1 H⁺ → charge 3− becomes 2−"},
- {"course":"CHEM 103","set":"ions","front":"dihydrogen phosphate","answer":"H₂PO₄⁻","wrong":["HPO₄²⁻","H₂PO₄²⁻","H₃PO₄⁻"],"why":"phosphate + 2 H⁺ → charge 3− becomes 1−"},
- {"course":"CHEM 103","set":"ions","front":"carbonate","answer":"CO₃²⁻","wrong":["CO₃⁻","CO₂²⁻","HCO₃⁻"],"why":"3 O and a 2− charge"},
- {"course":"CHEM 103","set":"ions","front":"hydrogen carbonate (bicarbonate)","answer":"HCO₃⁻","wrong":["CO₃²⁻","HCO₃²⁻","H₂CO₃⁻"],"why":"carbonate + H⁺ → charge 2− becomes 1−"},
- {"course":"CHEM 103","set":"ions","front":"acetate","answer":"CH₃COO⁻","wrong":["CH₃COO²⁻","CH₃COO⁺","CH₃CO⁻"],"why":"acetic acid CH₃COOH loses its acidic H⁺"},
- {"course":"CHEM 103","set":"ions","front":"cyanide","answer":"CN⁻","wrong":["CN²⁻","CN⁺","CN₂⁻"],"why":"one C, one N, charge −1"},
- {"course":"CHEM 103","set":"ions","front":"permanganate","answer":"MnO₄⁻","wrong":["MnO₄²⁻","MnO₃⁻","MnO₄⁺"],"why":"per- = the highest-O form; charge −1 (MnO₄²⁻ is manganate)"},
- {"course":"CHEM 103","set":"ions","front":"chromate","answer":"CrO₄²⁻","wrong":["Cr₂O₇²⁻","CrO₄⁻","CrO₃²⁻"],"why":"one Cr, four O, charge 2−"},
- {"course":"CHEM 103","set":"ions","front":"dichromate","answer":"Cr₂O₇²⁻","wrong":["CrO₄²⁻","Cr₂O₇⁻","Cr₂O₄²⁻"],"why":"di- = two Cr; 7 O; charge 2−"},
- {"course":"CHEM 103","set":"ions","front":"perchlorate","answer":"ClO₄⁻","wrong":["ClO₃⁻","ClO₄²⁻","ClO₅⁻"],"why":"per- = one more O than chlorate; charge stays 1−"},
- {"course":"CHEM 103","set":"ions","front":"chlorate","answer":"ClO₃⁻","wrong":["ClO₄⁻","ClO₂⁻","ClO₃²⁻"],"why":"the -ate reference: 3 O; charge 1−"},
- {"course":"CHEM 103","set":"ions","front":"chlorite","answer":"ClO₂⁻","wrong":["ClO₃⁻","ClO⁻","ClO₂²⁻"],"why":"-ite has one fewer O than chlorate; charge stays 1−"},
- {"course":"CHEM 103","set":"ions","front":"hypochlorite","answer":"ClO⁻","wrong":["ClO₂⁻","ClO⁺","ClO²⁻"],"why":"hypo- = one fewer O than chlorite; charge stays 1−"},
- {"course":"CHEM 103","set":"ions","front":"peroxide","answer":"O₂²⁻","wrong":["O²⁻","O₂⁻","O₃²⁻"],"why":"two O bonded together, charge 2− (O²⁻ is oxide)"},
- {"course":"CHEM 103","set":"ions","front":"thiosulfate","answer":"S₂O₃²⁻","wrong":["SO₃²⁻","S₂O₃⁻","S₂O₄²⁻"],"why":"thio- = one O of sulfate swapped for S"},
- {"course":"CHEM 103","set":"ions","front":"oxalate","answer":"C₂O₄²⁻","wrong":["CO₃²⁻","C₂O₄⁻","C₂O₃²⁻"],"why":"two C, four O, charge 2−"}
+ {
+  "course": "MATH 100",
+  "set": "derivatives",
+  "tier": 1,
+  "front": "Derivative: $\\sin x$",
+  "answer": "$\\cos x$",
+  "wrong": [
+   "$-\\cos x$",
+   "$-\\sin x$",
+   "$\\sin x$"
+  ],
+  "why": "sin goes to cos with no sign change; only cos picks up a minus"
+ },
+ {
+  "course": "MATH 100",
+  "set": "derivatives",
+  "tier": 1,
+  "front": "Derivative: $\\cos x$",
+  "answer": "$-\\sin x$",
+  "wrong": [
+   "$\\sin x$",
+   "$-\\cos x$",
+   "$\\cos x$"
+  ],
+  "why": "cos goes to minus sin; every \"co-\" function has a minus in its derivative"
+ },
+ {
+  "course": "MATH 100",
+  "set": "derivatives",
+  "tier": 1,
+  "front": "Derivative: $\\tan x$",
+  "answer": "$\\sec^2 x$",
+  "wrong": [
+   "$\\sec x\\tan x$",
+   "$-\\csc^2 x$",
+   "$\\cot x$"
+  ],
+  "why": "tan = sin/cos, quotient rule gives 1/cos² = sec²"
+ },
+ {
+  "course": "MATH 100",
+  "set": "derivatives",
+  "tier": 2,
+  "front": "Derivative: $\\sec x$",
+  "answer": "$\\sec x\\tan x$",
+  "wrong": [
+   "$\\sec^2 x$",
+   "$-\\sec x\\tan x$",
+   "$\\tan x$"
+  ],
+  "why": "sec = 1/cos, chain rule gives sin/cos² = sec x tan x"
+ },
+ {
+  "course": "MATH 100",
+  "set": "derivatives",
+  "tier": 2,
+  "front": "Derivative: $\\csc x$",
+  "answer": "$-\\csc x\\cot x$",
+  "wrong": [
+   "$\\csc x\\cot x$",
+   "$-\\csc^2 x$",
+   "$-\\sec x\\tan x$"
+  ],
+  "why": "The co-function of sec x tan x, with a minus"
+ },
+ {
+  "course": "MATH 100",
+  "set": "derivatives",
+  "tier": 2,
+  "front": "Derivative: $\\cot x$",
+  "answer": "$-\\csc^2 x$",
+  "wrong": [
+   "$\\csc^2 x$",
+   "$-\\sec^2 x$",
+   "$-\\csc x\\cot x$"
+  ],
+  "why": "The co-function of tan: sec² becomes −csc²"
+ },
+ {
+  "course": "MATH 100",
+  "set": "derivatives",
+  "tier": 2,
+  "front": "Derivative: $\\arcsin x$",
+  "answer": "$\\dfrac{1}{\\sqrt{1-x^2}}$",
+  "wrong": [
+   "$-\\dfrac{1}{\\sqrt{1-x^2}}$",
+   "$\\dfrac{1}{1+x^2}$",
+   "$\\dfrac{1}{\\sqrt{x^2-1}}$"
+  ],
+  "why": "arcsin has the square root of 1 − x²; arccos is the same with a minus"
+ },
+ {
+  "course": "MATH 100",
+  "set": "derivatives",
+  "tier": 2,
+  "front": "Derivative: $\\arccos x$",
+  "answer": "$-\\dfrac{1}{\\sqrt{1-x^2}}$",
+  "wrong": [
+   "$\\dfrac{1}{\\sqrt{1-x^2}}$",
+   "$-\\dfrac{1}{1+x^2}$",
+   "$-\\dfrac{1}{\\sqrt{x^2-1}}$"
+  ],
+  "why": "Same as arcsin but negative"
+ },
+ {
+  "course": "MATH 100",
+  "set": "derivatives",
+  "tier": 2,
+  "front": "Derivative: $\\arctan x$",
+  "answer": "$\\dfrac{1}{1+x^2}$",
+  "wrong": [
+   "$-\\dfrac{1}{1+x^2}$",
+   "$\\dfrac{1}{\\sqrt{1+x^2}}$",
+   "$\\dfrac{1}{1-x^2}$"
+  ],
+  "why": "arctan has 1 + x² with no square root"
+ },
+ {
+  "course": "MATH 100",
+  "set": "derivatives",
+  "tier": 3,
+  "front": "Derivative: $\\operatorname{arcsec} x$",
+  "answer": "$\\dfrac{1}{\\lvert x\\rvert\\sqrt{x^2-1}}$",
+  "wrong": [
+   "$\\dfrac{1}{\\lvert x\\rvert\\sqrt{1-x^2}}$",
+   "$-\\dfrac{1}{\\lvert x\\rvert\\sqrt{x^2-1}}$",
+   "$\\dfrac{1}{\\sqrt{x^2-1}}$"
+  ],
+  "why": "The only inverse trig derivative with an absolute value of x out front, and x² − 1 under the root"
+ },
+ {
+  "course": "MATH 100",
+  "set": "derivatives",
+  "tier": 1,
+  "front": "Derivative: $e^x$",
+  "answer": "$e^x$",
+  "wrong": [
+   "$xe^{x-1}$",
+   "$e^{x-1}$",
+   "$e^x\\ln x$"
+  ],
+  "why": "e^x is its own derivative"
+ },
+ {
+  "course": "MATH 100",
+  "set": "derivatives",
+  "tier": 2,
+  "front": "Derivative: $a^x$",
+  "answer": "$a^x\\ln a$",
+  "wrong": [
+   "$\\dfrac{a^x}{\\ln a}$",
+   "$xa^{x-1}$",
+   "$a^x$"
+  ],
+  "why": "a^x = e^(x ln a), so the chain rule leaves a factor ln a"
+ },
+ {
+  "course": "MATH 100",
+  "set": "derivatives",
+  "tier": 1,
+  "front": "Derivative: $\\ln x$",
+  "answer": "$\\dfrac1x$",
+  "wrong": [
+   "$x$",
+   "$\\dfrac{1}{x^2}$",
+   "$\\ln x$"
+  ],
+  "why": "ln x goes to 1/x"
+ },
+ {
+  "course": "MATH 100",
+  "set": "derivatives",
+  "tier": 2,
+  "front": "Derivative: $\\log_a x$",
+  "answer": "$\\dfrac{1}{x\\ln a}$",
+  "wrong": [
+   "$\\dfrac{\\ln a}{x}$",
+   "$\\dfrac1x$",
+   "$\\dfrac{x}{\\ln a}$"
+  ],
+  "why": "log_a x = ln x / ln a, and 1/ln a is a constant"
+ },
+ {
+  "course": "MATH 100",
+  "set": "derivatives",
+  "tier": 2,
+  "front": "Derivative: $\\ln\\lvert x\\rvert$",
+  "answer": "$\\dfrac1x$",
+  "wrong": [
+   "$\\dfrac{1}{\\lvert x\\rvert}$",
+   "$-\\dfrac1x$",
+   "$\\dfrac{1}{x^2}$"
+  ],
+  "why": "Same as ln x, and the absolute value costs nothing"
+ },
+ {
+  "course": "MATH 100",
+  "set": "derivatives",
+  "tier": 1,
+  "front": "Derivative: $x^n$",
+  "answer": "$nx^{n-1}$",
+  "wrong": [
+   "$\\dfrac{x^{n+1}}{n+1}$",
+   "$nx^n$",
+   "$(n-1)x^{n-1}$"
+  ],
+  "why": "Power rule: bring n down, lower the power by 1"
+ },
+ {
+  "course": "MATH 100",
+  "set": "derivatives",
+  "tier": 2,
+  "front": "Derivative: $\\sqrt{x}$",
+  "answer": "$\\dfrac{1}{2\\sqrt{x}}$",
+  "wrong": [
+   "$\\dfrac{1}{\\sqrt{x}}$",
+   "$2\\sqrt{x}$",
+   "$\\dfrac{\\sqrt{x}}{2}$"
+  ],
+  "why": "x^(1/2) goes to (1/2) x^(−1/2)"
+ },
+ {
+  "course": "MATH 100",
+  "set": "derivatives",
+  "tier": 2,
+  "front": "Derivative: $\\dfrac1x$",
+  "answer": "$-\\dfrac{1}{x^2}$",
+  "wrong": [
+   "$\\dfrac{1}{x^2}$",
+   "$\\ln x$",
+   "$-\\dfrac1x$"
+  ],
+  "why": "x^(−1) goes to −x^(−2)"
+ },
+ {
+  "course": "MATH 100",
+  "set": "derivatives",
+  "tier": 2,
+  "front": "Derivative: $\\sinh x$",
+  "answer": "$\\cosh x$",
+  "wrong": [
+   "$\\sinh x$",
+   "$-\\cosh x$",
+   "$\\tanh x$"
+  ],
+  "why": "sinh and cosh swap with no signs"
+ },
+ {
+  "course": "MATH 100",
+  "set": "derivatives",
+  "tier": 2,
+  "front": "Derivative: $\\cosh x$",
+  "answer": "$\\sinh x$",
+  "wrong": [
+   "$-\\sinh x$",
+   "$\\cosh x$",
+   "$\\tanh x$"
+  ],
+  "why": "Unlike cos, cosh has no minus"
+ },
+ {
+  "course": "MATH 100",
+  "set": "derivatives",
+  "tier": 3,
+  "front": "Derivative: $\\tanh x$",
+  "answer": "$\\operatorname{sech}^2 x$",
+  "wrong": [
+   "$\\operatorname{sech}x\\tanh x$",
+   "$-\\operatorname{sech}^2 x$",
+   "$\\cosh^2 x$"
+  ],
+  "why": "Like tan: tanh goes to sech² (quotient rule with cosh² − sinh² = 1)"
+ },
+ {
+  "course": "MATH 100",
+  "set": "rules",
+  "tier": 1,
+  "front": "Product rule: $(fg)^\\prime=$",
+  "answer": "$f'g+fg'$",
+  "wrong": [
+   "$f'g'$",
+   "$f'g-fg'$",
+   "$f'g'+fg$"
+  ],
+  "why": "Differentiate one factor at a time, then add"
+ },
+ {
+  "course": "MATH 100",
+  "set": "rules",
+  "tier": 1,
+  "front": "Quotient rule: $\\left(\\tfrac fg\\right)^\\prime=$",
+  "answer": "$\\dfrac{f'g-fg'}{g^2}$",
+  "wrong": [
+   "$\\dfrac{fg'-f'g}{g^2}$",
+   "$\\dfrac{f'g-fg'}{g}$",
+   "$\\dfrac{f'g+fg'}{g^2}$"
+  ],
+  "why": "Low d-high minus high d-low, over low squared: the numerator starts with f′g"
+ },
+ {
+  "course": "MATH 100",
+  "set": "rules",
+  "tier": 1,
+  "front": "Chain rule: $\\bigl(f(g(x))\\bigr)^\\prime=$",
+  "answer": "$f'(g(x))\\,g'(x)$",
+  "wrong": [
+   "$f'(x)\\,g'(x)$",
+   "$f'(g'(x))$",
+   "$f'(g(x))+g'(x)$"
+  ],
+  "why": "Outside derivative at the inside, times the inside derivative"
+ },
+ {
+  "course": "MATH 100",
+  "set": "rules",
+  "tier": 2,
+  "front": "Chain rule, Leibniz form: $\\dfrac{dy}{dx}=$",
+  "answer": "$\\dfrac{dy}{du}\\cdot\\dfrac{du}{dx}$",
+  "wrong": [
+   "$\\dfrac{dy}{du}+\\dfrac{du}{dx}$",
+   "$\\dfrac{du}{dy}\\cdot\\dfrac{du}{dx}$",
+   "$\\dfrac{dx}{du}\\cdot\\dfrac{dy}{du}$"
+  ],
+  "why": "The du cancels like fractions"
+ },
+ {
+  "course": "MATH 100",
+  "set": "rules",
+  "tier": 2,
+  "front": "Reciprocal rule: $\\left(\\tfrac1f\\right)^\\prime=$",
+  "answer": "$-\\dfrac{f'}{f^2}$",
+  "wrong": [
+   "$\\dfrac{f'}{f^2}$",
+   "$-\\dfrac{1}{f'}$",
+   "$-\\dfrac{f'}{f}$"
+  ],
+  "why": "Quotient rule with numerator 1"
+ },
+ {
+  "course": "MATH 100",
+  "set": "rules",
+  "tier": 1,
+  "front": "Definition: $f^\\prime(x)=$",
+  "answer": "$\\lim_{h\\to0}\\dfrac{f(x+h)-f(x)}{h}$",
+  "wrong": [
+   "$\\lim_{h\\to0}\\dfrac{f(x+h)+f(x)}{h}$",
+   "$\\lim_{h\\to\\infty}\\dfrac{f(x+h)-f(x)}{h}$",
+   "$\\lim_{h\\to0}\\dfrac{f(x)-f(x+h)}{h}$"
+  ],
+  "why": "Slope of the secant as h shrinks to 0; the new point comes first"
+ },
+ {
+  "course": "MATH 100",
+  "set": "rules",
+  "tier": 2,
+  "front": "Definition at a point: $f^\\prime(a)=$",
+  "answer": "$\\lim_{x\\to a}\\dfrac{f(x)-f(a)}{x-a}$",
+  "wrong": [
+   "$\\lim_{x\\to a}\\dfrac{f(x)-f(a)}{x+a}$",
+   "$\\lim_{x\\to a}\\dfrac{f(x)+f(a)}{x-a}$",
+   "$\\lim_{x\\to0}\\dfrac{f(x)-f(a)}{x-a}$"
+  ],
+  "why": "Same secant slope, with x approaching a"
+ },
+ {
+  "course": "MATH 100",
+  "set": "trig identities",
+  "tier": 1,
+  "front": "Complete: $\\sin^2x+\\cos^2x=$",
+  "answer": "$1$",
+  "wrong": [
+   "$0$",
+   "$2$",
+   "$\\cos 2x$"
+  ],
+  "why": "Unit circle: x² + y² = 1"
+ },
+ {
+  "course": "MATH 100",
+  "set": "trig identities",
+  "tier": 1,
+  "front": "Complete: $1+\\tan^2x=$",
+  "answer": "$\\sec^2x$",
+  "wrong": [
+   "$\\csc^2x$",
+   "$\\cot^2x$",
+   "$\\sec x$"
+  ],
+  "why": "Divide sin² + cos² = 1 by cos²"
+ },
+ {
+  "course": "MATH 100",
+  "set": "trig identities",
+  "tier": 2,
+  "front": "Complete: $1+\\cot^2x=$",
+  "answer": "$\\csc^2x$",
+  "wrong": [
+   "$\\sec^2x$",
+   "$\\tan^2x$",
+   "$\\csc x$"
+  ],
+  "why": "Divide sin² + cos² = 1 by sin²"
+ },
+ {
+  "course": "MATH 100",
+  "set": "trig identities",
+  "tier": 1,
+  "front": "Complete: $\\sin 2x=$",
+  "answer": "$2\\sin x\\cos x$",
+  "wrong": [
+   "$\\sin^2x$",
+   "$2\\sin x$",
+   "$\\cos^2x-\\sin^2x$"
+  ],
+  "why": "Double angle for sin: twice sin times cos"
+ },
+ {
+  "course": "MATH 100",
+  "set": "trig identities",
+  "tier": 1,
+  "front": "Complete: $\\cos 2x=$",
+  "answer": "$\\cos^2x-\\sin^2x$",
+  "wrong": [
+   "$\\sin^2x-\\cos^2x$",
+   "$2\\sin x\\cos x$",
+   "$\\cos^2x+\\sin^2x$"
+  ],
+  "why": "cos² first, minus sin²"
+ },
+ {
+  "course": "MATH 100",
+  "set": "trig identities",
+  "tier": 2,
+  "front": "$\\cos 2x$ using only $\\cos x$:",
+  "answer": "$2\\cos^2x-1$",
+  "wrong": [
+   "$2\\cos^2x+1$",
+   "$1-2\\cos^2x$",
+   "$1+2\\sin^2x$"
+  ],
+  "why": "Swap sin² = 1 − cos² into cos² − sin²"
+ },
+ {
+  "course": "MATH 100",
+  "set": "trig identities",
+  "tier": 2,
+  "front": "$\\cos 2x$ using only $\\sin x$:",
+  "answer": "$1-2\\sin^2x$",
+  "wrong": [
+   "$2\\sin^2x-1$",
+   "$1+2\\sin^2x$",
+   "$2\\sin^2x$"
+  ],
+  "why": "Swap cos² = 1 − sin² into cos² − sin²"
+ },
+ {
+  "course": "MATH 100",
+  "set": "trig identities",
+  "tier": 2,
+  "front": "Complete: $\\sin^2x=$",
+  "answer": "$\\dfrac{1-\\cos 2x}{2}$",
+  "wrong": [
+   "$\\dfrac{1+\\cos 2x}{2}$",
+   "$\\dfrac{1-\\cos x}{2}$",
+   "$1-\\cos 2x$"
+  ],
+  "why": "From cos 2x = 1 − 2 sin²x; used to integrate and simplify"
+ },
+ {
+  "course": "MATH 100",
+  "set": "trig identities",
+  "tier": 2,
+  "front": "Complete: $\\cos^2x=$",
+  "answer": "$\\dfrac{1+\\cos 2x}{2}$",
+  "wrong": [
+   "$\\dfrac{1-\\cos 2x}{2}$",
+   "$\\dfrac{1+\\cos x}{2}$",
+   "$1+\\cos 2x$"
+  ],
+  "why": "From cos 2x = 2 cos²x − 1"
+ },
+ {
+  "course": "MATH 100",
+  "set": "trig identities",
+  "tier": 2,
+  "front": "Complete: $\\sin(a+b)=$",
+  "answer": "$\\sin a\\cos b+\\cos a\\sin b$",
+  "wrong": [
+   "$\\sin a\\cos b-\\cos a\\sin b$",
+   "$\\sin a\\sin b+\\cos a\\cos b$",
+   "$\\sin a+\\sin b$"
+  ],
+  "why": "sin sum: sin·cos + cos·sin, both plus"
+ },
+ {
+  "course": "MATH 100",
+  "set": "trig identities",
+  "tier": 2,
+  "front": "Complete: $\\cos(a+b)=$",
+  "answer": "$\\cos a\\cos b-\\sin a\\sin b$",
+  "wrong": [
+   "$\\cos a\\cos b+\\sin a\\sin b$",
+   "$\\sin a\\cos b-\\cos a\\sin b$",
+   "$\\cos a+\\cos b$"
+  ],
+  "why": "cos sum: cos·cos minus sin·sin; the sign flips"
+ },
+ {
+  "course": "MATH 100",
+  "set": "trig identities",
+  "tier": 1,
+  "front": "Complete: $\\tan x=$",
+  "answer": "$\\dfrac{\\sin x}{\\cos x}$",
+  "wrong": [
+   "$\\dfrac{\\cos x}{\\sin x}$",
+   "$\\dfrac{1}{\\cos x}$",
+   "$\\dfrac{1}{\\sin x}$"
+  ],
+  "why": "tan is sin over cos"
+ },
+ {
+  "course": "MATH 100",
+  "set": "trig identities",
+  "tier": 1,
+  "front": "Complete: $\\sec x=$",
+  "answer": "$\\dfrac{1}{\\cos x}$",
+  "wrong": [
+   "$\\dfrac{1}{\\sin x}$",
+   "$\\dfrac{\\cos x}{\\sin x}$",
+   "$\\dfrac{\\sin x}{\\cos x}$"
+  ],
+  "why": "sec is the reciprocal of cos (the \"s\" does not mean sin)"
+ },
+ {
+  "course": "MATH 100",
+  "set": "trig identities",
+  "tier": 1,
+  "front": "Complete: $\\csc x=$",
+  "answer": "$\\dfrac{1}{\\sin x}$",
+  "wrong": [
+   "$\\dfrac{1}{\\cos x}$",
+   "$\\dfrac{\\sin x}{\\cos x}$",
+   "$\\dfrac{\\cos x}{\\sin x}$"
+  ],
+  "why": "csc is the reciprocal of sin (the \"c\" does not mean cos)"
+ },
+ {
+  "course": "MATH 100",
+  "set": "trig identities",
+  "tier": 1,
+  "front": "Complete: $\\cot x=$",
+  "answer": "$\\dfrac{\\cos x}{\\sin x}$",
+  "wrong": [
+   "$\\dfrac{\\sin x}{\\cos x}$",
+   "$\\dfrac{1}{\\cos x}$",
+   "$\\dfrac{1}{\\sin x}$"
+  ],
+  "why": "cot is 1/tan, so cos over sin"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 1,
+  "front": "Value: $\\sin\\frac{\\pi}{6}$",
+  "answer": "$\\dfrac12$",
+  "wrong": [
+   "$\\dfrac{\\sqrt3}{2}$",
+   "$\\dfrac{\\sqrt2}{2}$",
+   "$1$"
+  ],
+  "why": "30°: the short side of the 30-60-90 triangle is 1/2"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 1,
+  "front": "Value: $\\sin\\frac{\\pi}{4}$",
+  "answer": "$\\dfrac{\\sqrt2}{2}$",
+  "wrong": [
+   "$\\dfrac12$",
+   "$\\dfrac{\\sqrt3}{2}$",
+   "$1$"
+  ],
+  "why": "45°: both legs equal, 1/√2 = √2/2"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 1,
+  "front": "Value: $\\sin\\frac{\\pi}{3}$",
+  "answer": "$\\dfrac{\\sqrt3}{2}$",
+  "wrong": [
+   "$\\dfrac12$",
+   "$\\dfrac{\\sqrt2}{2}$",
+   "$\\dfrac{\\sqrt3}{3}$"
+  ],
+  "why": "60°: the long side of the 30-60-90 triangle"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 1,
+  "front": "Value: $\\cos\\frac{\\pi}{6}$",
+  "answer": "$\\dfrac{\\sqrt3}{2}$",
+  "wrong": [
+   "$\\dfrac12$",
+   "$\\dfrac{\\sqrt2}{2}$",
+   "$\\dfrac{\\sqrt3}{3}$"
+  ],
+  "why": "cos at 30° equals sin at 60°"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 1,
+  "front": "Value: $\\cos\\frac{\\pi}{4}$",
+  "answer": "$\\dfrac{\\sqrt2}{2}$",
+  "wrong": [
+   "$\\dfrac12$",
+   "$\\dfrac{\\sqrt3}{2}$",
+   "$1$"
+  ],
+  "why": "Same as sin at 45°"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 1,
+  "front": "Value: $\\cos\\frac{\\pi}{3}$",
+  "answer": "$\\dfrac12$",
+  "wrong": [
+   "$\\dfrac{\\sqrt3}{2}$",
+   "$\\dfrac{\\sqrt2}{2}$",
+   "$0$"
+  ],
+  "why": "cos at 60° equals sin at 30°"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 2,
+  "front": "Value: $\\tan\\frac{\\pi}{6}$",
+  "answer": "$\\dfrac{1}{\\sqrt3}$",
+  "wrong": [
+   "$\\sqrt3$",
+   "$1$",
+   "$\\dfrac12$"
+  ],
+  "why": "sin/cos = (1/2)/(√3/2) = 1/√3"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 1,
+  "front": "Value: $\\tan\\frac{\\pi}{4}$",
+  "answer": "$1$",
+  "wrong": [
+   "$0$",
+   "$\\sqrt2$",
+   "$\\dfrac{\\sqrt2}{2}$"
+  ],
+  "why": "sin = cos at 45°"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 2,
+  "front": "Value: $\\tan\\frac{\\pi}{3}$",
+  "answer": "$\\sqrt3$",
+  "wrong": [
+   "$\\dfrac{1}{\\sqrt3}$",
+   "$1$",
+   "$\\dfrac{\\sqrt3}{2}$"
+  ],
+  "why": "sin/cos = (√3/2)/(1/2) = √3"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 1,
+  "front": "Value: $\\sin\\frac{\\pi}{2}$",
+  "answer": "$1$",
+  "wrong": [
+   "$0$",
+   "$-1$",
+   "$\\dfrac12$"
+  ],
+  "why": "Top of the unit circle"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 1,
+  "front": "Value: $\\cos\\frac{\\pi}{2}$",
+  "answer": "$0$",
+  "wrong": [
+   "$1$",
+   "$-1$",
+   "$\\dfrac12$"
+  ],
+  "why": "Top of the unit circle: x = 0"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 1,
+  "front": "Value: $\\sin\\pi$",
+  "answer": "$0$",
+  "wrong": [
+   "$1$",
+   "$-1$",
+   "$\\pi$"
+  ],
+  "why": "Left of the unit circle: y = 0"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 1,
+  "front": "Value: $\\cos\\pi$",
+  "answer": "$-1$",
+  "wrong": [
+   "$1$",
+   "$0$",
+   "$\\pi$"
+  ],
+  "why": "Left of the unit circle: x = −1"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 2,
+  "front": "Value: $\\sin\\frac{3\\pi}{2}$",
+  "answer": "$-1$",
+  "wrong": [
+   "$1$",
+   "$0$",
+   "$-\\dfrac12$"
+  ],
+  "why": "Bottom of the unit circle"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 2,
+  "front": "Value: $\\arcsin\\frac12$",
+  "answer": "$\\dfrac{\\pi}{6}$",
+  "wrong": [
+   "$\\dfrac{\\pi}{3}$",
+   "$\\dfrac{\\pi}{4}$",
+   "$\\dfrac{\\pi}{2}$"
+  ],
+  "why": "sin(π/6) = 1/2"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 2,
+  "front": "Value: $\\arccos\\frac12$",
+  "answer": "$\\dfrac{\\pi}{3}$",
+  "wrong": [
+   "$\\dfrac{\\pi}{6}$",
+   "$\\dfrac{\\pi}{4}$",
+   "$\\dfrac{2\\pi}{3}$"
+  ],
+  "why": "cos(π/3) = 1/2"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 2,
+  "front": "Value: $\\arctan 1$",
+  "answer": "$\\dfrac{\\pi}{4}$",
+  "wrong": [
+   "$\\dfrac{\\pi}{6}$",
+   "$\\dfrac{\\pi}{3}$",
+   "$1$"
+  ],
+  "why": "tan(π/4) = 1"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 3,
+  "front": "Value: $\\arctan\\sqrt3$",
+  "answer": "$\\dfrac{\\pi}{3}$",
+  "wrong": [
+   "$\\dfrac{\\pi}{6}$",
+   "$\\dfrac{\\pi}{4}$",
+   "$\\sqrt3$"
+  ],
+  "why": "tan(π/3) = √3"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 1,
+  "front": "Value: $\\ln 1$",
+  "answer": "$0$",
+  "wrong": [
+   "$1$",
+   "$e$",
+   "$-1$"
+  ],
+  "why": "e⁰ = 1"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 1,
+  "front": "Value: $\\ln e$",
+  "answer": "$1$",
+  "wrong": [
+   "$0$",
+   "$e$",
+   "$\\dfrac1e$"
+  ],
+  "why": "e¹ = e"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 2,
+  "front": "Range of $\\arcsin x$:",
+  "answer": "$\\left[-\\dfrac\\pi2,\\dfrac\\pi2\\right]$",
+  "wrong": [
+   "$[0,\\pi]$",
+   "$\\left(-\\dfrac\\pi2,\\dfrac\\pi2\\right)$",
+   "$[-\\pi,\\pi]$"
+  ],
+  "why": "arcsin and arctan live on the right half; arccos lives on top, [0, π]"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 2,
+  "front": "Range of $\\arccos x$:",
+  "answer": "$[0,\\pi]$",
+  "wrong": [
+   "$\\left[-\\dfrac\\pi2,\\dfrac\\pi2\\right]$",
+   "$(0,\\pi)$",
+   "$[0,2\\pi]$"
+  ],
+  "why": "arccos covers the top half of the circle, endpoints included"
+ },
+ {
+  "course": "MATH 100",
+  "set": "special values",
+  "tier": 2,
+  "front": "Range of $\\arctan x$:",
+  "answer": "$\\left(-\\dfrac\\pi2,\\dfrac\\pi2\\right)$",
+  "wrong": [
+   "$\\left[-\\dfrac\\pi2,\\dfrac\\pi2\\right]$",
+   "$(0,\\pi)$",
+   "$(-\\pi,\\pi)$"
+  ],
+  "why": "The endpoints ±π/2 are never reached (they are the horizontal asymptotes)"
+ },
+ {
+  "course": "MATH 100",
+  "set": "hyperbolic",
+  "tier": 2,
+  "front": "Definition: $\\sinh x=$",
+  "answer": "$\\dfrac{e^x-e^{-x}}{2}$",
+  "wrong": [
+   "$\\dfrac{e^x+e^{-x}}{2}$",
+   "$\\dfrac{e^x-e^{-x}}{e^x+e^{-x}}$",
+   "$e^x-e^{-x}$"
+  ],
+  "why": "sinh is the odd half: minus sign"
+ },
+ {
+  "course": "MATH 100",
+  "set": "hyperbolic",
+  "tier": 2,
+  "front": "Definition: $\\cosh x=$",
+  "answer": "$\\dfrac{e^x+e^{-x}}{2}$",
+  "wrong": [
+   "$\\dfrac{e^x-e^{-x}}{2}$",
+   "$\\dfrac{2}{e^x+e^{-x}}$",
+   "$e^x+e^{-x}$"
+  ],
+  "why": "cosh is the even half: plus sign"
+ },
+ {
+  "course": "MATH 100",
+  "set": "hyperbolic",
+  "tier": 2,
+  "front": "Complete: $\\cosh^2x-\\sinh^2x=$",
+  "answer": "$1$",
+  "wrong": [
+   "$-1$",
+   "$0$",
+   "$\\cosh 2x$"
+  ],
+  "why": "Compare cos² + sin² = 1; the hyperbolic version has a minus"
+ },
+ {
+  "course": "MATH 100",
+  "set": "hyperbolic",
+  "tier": 3,
+  "front": "Definition: $\\tanh x=$",
+  "answer": "$\\dfrac{\\sinh x}{\\cosh x}$",
+  "wrong": [
+   "$\\dfrac{\\cosh x}{\\sinh x}$",
+   "$\\dfrac{1}{\\cosh x}$",
+   "$\\dfrac{1}{\\sinh x}$"
+  ],
+  "why": "Same pattern as tan"
+ },
+ {
+  "course": "MATH 100",
+  "set": "log laws",
+  "tier": 1,
+  "front": "Complete: $\\ln(ab)=$",
+  "answer": "$\\ln a+\\ln b$",
+  "wrong": [
+   "$\\ln a\\cdot\\ln b$",
+   "$\\ln a-\\ln b$",
+   "$\\ln(a+b)$"
+  ],
+  "why": "Logs turn products into sums"
+ },
+ {
+  "course": "MATH 100",
+  "set": "log laws",
+  "tier": 1,
+  "front": "Complete: $\\ln\\tfrac ab=$",
+  "answer": "$\\ln a-\\ln b$",
+  "wrong": [
+   "$\\dfrac{\\ln a}{\\ln b}$",
+   "$\\ln a+\\ln b$",
+   "$\\ln(a-b)$"
+  ],
+  "why": "Logs turn quotients into differences"
+ },
+ {
+  "course": "MATH 100",
+  "set": "log laws",
+  "tier": 1,
+  "front": "Complete: $\\ln(a^b)=$",
+  "answer": "$b\\ln a$",
+  "wrong": [
+   "$(\\ln a)^b$",
+   "$a\\ln b$",
+   "$b+\\ln a$"
+  ],
+  "why": "The exponent comes down in front (used in log differentiation)"
+ },
+ {
+  "course": "MATH 100",
+  "set": "log laws",
+  "tier": 2,
+  "front": "Complete: $\\log_a x=$",
+  "answer": "$\\dfrac{\\ln x}{\\ln a}$",
+  "wrong": [
+   "$\\dfrac{\\ln a}{\\ln x}$",
+   "$\\ln x\\cdot\\ln a$",
+   "$\\dfrac{\\ln x}{a}$"
+  ],
+  "why": "Change of base"
+ },
+ {
+  "course": "MATH 100",
+  "set": "log laws",
+  "tier": 2,
+  "front": "Complete: $a^x=$",
+  "answer": "$e^{x\\ln a}$",
+  "wrong": [
+   "$e^{a\\ln x}$",
+   "$e^{ax}$",
+   "$x\\ln a$"
+  ],
+  "why": "Take e to the power of the log; used to differentiate a^x and x^x"
+ },
+ {
+  "course": "MATH 100",
+  "set": "log laws",
+  "tier": 1,
+  "front": "Complete: $e^{\\ln x}=$",
+  "answer": "$x$",
+  "wrong": [
+   "$\\ln x$",
+   "$\\dfrac1x$",
+   "$e$"
+  ],
+  "why": "e^ and ln undo each other"
+ },
+ {
+  "course": "MATH 100",
+  "set": "log laws",
+  "tier": 1,
+  "front": "Complete: $e^{a+b}=$",
+  "answer": "$e^a e^b$",
+  "wrong": [
+   "$e^a+e^b$",
+   "$e^{ab}$",
+   "$ae^b$"
+  ],
+  "why": "Adding exponents multiplies powers"
+ },
+ {
+  "course": "MATH 100",
+  "set": "limits",
+  "tier": 1,
+  "front": "Limit: $\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin x}{x}$",
+  "answer": "$1$",
+  "wrong": [
+   "$0$",
+   "$\\infty$",
+   "$\\text{does not exist}$"
+  ],
+  "why": "The key limit: sin x ≈ x near 0"
+ },
+ {
+  "course": "MATH 100",
+  "set": "limits",
+  "tier": 1,
+  "front": "Limit: $\\displaystyle\\lim_{x\\to0}\\dfrac{\\tan x}{x}$",
+  "answer": "$1$",
+  "wrong": [
+   "$0$",
+   "$\\infty$",
+   "$\\dfrac12$"
+  ],
+  "why": "tan x ≈ x near 0 as well"
+ },
+ {
+  "course": "MATH 100",
+  "set": "limits",
+  "tier": 2,
+  "front": "Limit: $\\displaystyle\\lim_{x\\to0}\\dfrac{1-\\cos x}{x}$",
+  "answer": "$0$",
+  "wrong": [
+   "$1$",
+   "$\\dfrac12$",
+   "$\\infty$"
+  ],
+  "why": "1 − cos x ≈ x²/2, so dividing by x leaves 0"
+ },
+ {
+  "course": "MATH 100",
+  "set": "limits",
+  "tier": 2,
+  "front": "Limit: $\\displaystyle\\lim_{x\\to0}\\dfrac{1-\\cos x}{x^2}$",
+  "answer": "$\\dfrac12$",
+  "wrong": [
+   "$0$",
+   "$1$",
+   "$2$"
+  ],
+  "why": "1 − cos x ≈ x²/2"
+ },
+ {
+  "course": "MATH 100",
+  "set": "limits",
+  "tier": 2,
+  "front": "Limit: $\\displaystyle\\lim_{x\\to0}\\dfrac{e^x-1}{x}$",
+  "answer": "$1$",
+  "wrong": [
+   "$0$",
+   "$e$",
+   "$\\infty$"
+  ],
+  "why": "It is the derivative of e^x at 0"
+ },
+ {
+  "course": "MATH 100",
+  "set": "limits",
+  "tier": 2,
+  "front": "Limit: $\\displaystyle\\lim_{x\\to0}\\dfrac{\\ln(1+x)}{x}$",
+  "answer": "$1$",
+  "wrong": [
+   "$0$",
+   "$e$",
+   "$\\infty$"
+  ],
+  "why": "It is the derivative of ln(1 + x) at 0"
+ },
+ {
+  "course": "MATH 100",
+  "set": "limits",
+  "tier": 3,
+  "front": "Limit: $\\displaystyle\\lim_{x\\to0}\\dfrac{a^x-1}{x}$",
+  "answer": "$\\ln a$",
+  "wrong": [
+   "$1$",
+   "$a$",
+   "$\\dfrac{1}{\\ln a}$"
+  ],
+  "why": "It is the derivative of a^x at 0"
+ },
+ {
+  "course": "MATH 100",
+  "set": "limits",
+  "tier": 2,
+  "front": "Limit: $\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin kx}{x}$",
+  "answer": "$k$",
+  "wrong": [
+   "$1$",
+   "$\\dfrac1k$",
+   "$0$"
+  ],
+  "why": "sin kx ≈ kx near 0"
+ },
+ {
+  "course": "MATH 100",
+  "set": "limits",
+  "tier": 1,
+  "front": "Limit: $\\displaystyle\\lim_{n\\to\\infty}\\left(1+\\tfrac1n\\right)^n$",
+  "answer": "$e$",
+  "wrong": [
+   "$1$",
+   "$\\infty$",
+   "$e^2$"
+  ],
+  "why": "The definition of e"
+ },
+ {
+  "course": "MATH 100",
+  "set": "limits",
+  "tier": 3,
+  "front": "Limit: $\\displaystyle\\lim_{x\\to\\infty}\\left(1+\\tfrac kx\\right)^x$",
+  "answer": "$e^k$",
+  "wrong": [
+   "$e^{1/k}$",
+   "$ke$",
+   "$k$"
+  ],
+  "why": "Let u = x/k and use the limit that defines e"
+ },
+ {
+  "course": "MATH 100",
+  "set": "limits",
+  "tier": 3,
+  "front": "Limit: $\\displaystyle\\lim_{x\\to0}(1+x)^{1/x}$",
+  "answer": "$e$",
+  "wrong": [
+   "$1$",
+   "$\\dfrac1e$",
+   "$\\infty$"
+  ],
+  "why": "The same limit as (1 + 1/n)ⁿ, written with x = 1/n"
+ },
+ {
+  "course": "MATH 100",
+  "set": "limits",
+  "tier": 2,
+  "front": "Limit: $\\displaystyle\\lim_{x\\to\\infty}\\dfrac{x^n}{e^x}$ (any $n$)",
+  "answer": "$0$",
+  "wrong": [
+   "$\\infty$",
+   "$1$",
+   "$n$"
+  ],
+  "why": "Exponentials beat every power"
+ },
+ {
+  "course": "MATH 100",
+  "set": "limits",
+  "tier": 2,
+  "front": "Limit: $\\displaystyle\\lim_{x\\to\\infty}\\dfrac{\\ln x}{x}$",
+  "answer": "$0$",
+  "wrong": [
+   "$\\infty$",
+   "$1$",
+   "$e$"
+  ],
+  "why": "Every power beats the log"
+ },
+ {
+  "course": "MATH 100",
+  "set": "limits",
+  "tier": 3,
+  "front": "Limit: $\\displaystyle\\lim_{x\\to0^+}x\\ln x$",
+  "answer": "$0$",
+  "wrong": [
+   "$-\\infty$",
+   "$1$",
+   "$-1$"
+  ],
+  "why": "x beats ln x at 0⁺: a 0·∞ form that goes to 0"
+ },
+ {
+  "course": "MATH 100",
+  "set": "limits",
+  "tier": 2,
+  "front": "Limit: $\\displaystyle\\lim_{x\\to\\infty}\\dfrac{\\sin x}{x}$",
+  "answer": "$0$",
+  "wrong": [
+   "$1$",
+   "$\\infty$",
+   "$\\text{does not exist}$"
+  ],
+  "why": "Squeeze: the top is bounded, the bottom grows"
+ },
+ {
+  "course": "MATH 100",
+  "set": "approximation",
+  "tier": 1,
+  "front": "Linearization: $L(x)=$",
+  "answer": "$f(a)+f'(a)(x-a)$",
+  "wrong": [
+   "$f(a)+f'(x)(x-a)$",
+   "$f'(a)+f(a)(x-a)$",
+   "$f(a)+f'(a)(x+a)$"
+  ],
+  "why": "The tangent line at a"
+ },
+ {
+  "course": "MATH 100",
+  "set": "approximation",
+  "tier": 1,
+  "front": "Differential: $dy=$",
+  "answer": "$f'(x)\\,dx$",
+  "wrong": [
+   "$f(x)\\,dx$",
+   "$\\dfrac{f'(x)}{dx}$",
+   "$f''(x)\\,dx$"
+  ],
+  "why": "Change in y along the tangent line"
+ },
+ {
+  "course": "MATH 100",
+  "set": "approximation",
+  "tier": 2,
+  "front": "Taylor polynomial of degree $n$ at $a$:",
+  "answer": "$\\displaystyle\\sum_{k=0}^{n}\\dfrac{f^{(k)}(a)}{k!}(x-a)^k$",
+  "wrong": [
+   "$\\displaystyle\\sum_{k=0}^{n}f^{(k)}(a)(x-a)^k$",
+   "$\\displaystyle\\sum_{k=0}^{n}\\dfrac{f^{(k)}(a)}{k}(x-a)^k$",
+   "$\\displaystyle\\sum_{k=0}^{n}\\dfrac{f^{(k)}(x)}{k!}(x-a)^k$"
+  ],
+  "why": "The k-th derivative at a, over k factorial, times (x − a) to the k"
+ },
+ {
+  "course": "MATH 100",
+  "set": "approximation",
+  "tier": 1,
+  "front": "A Maclaurin polynomial is a Taylor polynomial centred at",
+  "answer": "$a=0$",
+  "wrong": [
+   "$a=1$",
+   "$a=\\pi$",
+   "$a=x$"
+  ],
+  "why": "Maclaurin means centre 0"
+ },
+ {
+  "course": "MATH 100",
+  "set": "approximation",
+  "tier": 1,
+  "front": "Maclaurin series: $e^x=$",
+  "answer": "$1+x+\\dfrac{x^2}{2!}+\\dfrac{x^3}{3!}+\\cdots$",
+  "wrong": [
+   "$1+x+x^2+x^3+\\cdots$",
+   "$1+x+\\dfrac{x^2}{2}+\\dfrac{x^3}{3}+\\cdots$",
+   "$x+\\dfrac{x^2}{2!}+\\dfrac{x^3}{3!}+\\cdots$"
+  ],
+  "why": "Every derivative of e^x at 0 is 1, so the coefficients are 1/k!"
+ },
+ {
+  "course": "MATH 100",
+  "set": "approximation",
+  "tier": 1,
+  "front": "Maclaurin series: $\\sin x=$",
+  "answer": "$x-\\dfrac{x^3}{3!}+\\dfrac{x^5}{5!}-\\cdots$",
+  "wrong": [
+   "$1-\\dfrac{x^2}{2!}+\\dfrac{x^4}{4!}-\\cdots$",
+   "$x+\\dfrac{x^3}{3!}+\\dfrac{x^5}{5!}+\\cdots$",
+   "$x-\\dfrac{x^3}{3}+\\dfrac{x^5}{5}-\\cdots$"
+  ],
+  "why": "Odd powers only, signs alternate, factorials underneath"
+ },
+ {
+  "course": "MATH 100",
+  "set": "approximation",
+  "tier": 1,
+  "front": "Maclaurin series: $\\cos x=$",
+  "answer": "$1-\\dfrac{x^2}{2!}+\\dfrac{x^4}{4!}-\\cdots$",
+  "wrong": [
+   "$x-\\dfrac{x^3}{3!}+\\dfrac{x^5}{5!}-\\cdots$",
+   "$1+\\dfrac{x^2}{2!}+\\dfrac{x^4}{4!}+\\cdots$",
+   "$1-\\dfrac{x^2}{2}+\\dfrac{x^4}{4}-\\cdots$"
+  ],
+  "why": "Even powers only, signs alternate, factorials underneath"
+ },
+ {
+  "course": "MATH 100",
+  "set": "approximation",
+  "tier": 2,
+  "front": "Maclaurin series: $\\ln(1+x)=$",
+  "answer": "$x-\\dfrac{x^2}{2}+\\dfrac{x^3}{3}-\\cdots$",
+  "wrong": [
+   "$x-\\dfrac{x^2}{2!}+\\dfrac{x^3}{3!}-\\cdots$",
+   "$x+\\dfrac{x^2}{2}+\\dfrac{x^3}{3}+\\cdots$",
+   "$1-x+x^2-x^3+\\cdots$"
+  ],
+  "why": "Alternating signs, plain denominators (no factorials)"
+ },
+ {
+  "course": "MATH 100",
+  "set": "approximation",
+  "tier": 1,
+  "front": "Maclaurin series: $\\dfrac{1}{1-x}=$",
+  "answer": "$1+x+x^2+x^3+\\cdots$",
+  "wrong": [
+   "$1-x+x^2-x^3+\\cdots$",
+   "$1+x+\\dfrac{x^2}{2!}+\\cdots$",
+   "$x+x^2+x^3+\\cdots$"
+  ],
+  "why": "Geometric series with ratio x"
+ },
+ {
+  "course": "MATH 100",
+  "set": "approximation",
+  "tier": 3,
+  "front": "Maclaurin series: $\\arctan x=$",
+  "answer": "$x-\\dfrac{x^3}{3}+\\dfrac{x^5}{5}-\\cdots$",
+  "wrong": [
+   "$x+\\dfrac{x^3}{3}+\\dfrac{x^5}{5}+\\cdots$",
+   "$x-\\dfrac{x^3}{3!}+\\dfrac{x^5}{5!}-\\cdots$",
+   "$1-x^2+x^4-\\cdots$"
+  ],
+  "why": "Odd powers, alternating signs, plain denominators; it integrates 1/(1+x²)"
+ },
+ {
+  "course": "MATH 100",
+  "set": "approximation",
+  "tier": 3,
+  "front": "$(1+x)^k\\approx$ (to second order)",
+  "answer": "$1+kx+\\dfrac{k(k-1)}{2}x^2$",
+  "wrong": [
+   "$1+kx+\\dfrac{k^2}{2}x^2$",
+   "$1+kx+k(k-1)x^2$",
+   "$1+kx+\\dfrac{k(k+1)}{2}x^2$"
+  ],
+  "why": "Second derivative at 0 is k(k−1), divided by 2!"
+ },
+ {
+  "course": "MATH 100",
+  "set": "theorems",
+  "tier": 1,
+  "front": "Mean Value Theorem: some $c\\in(a,b)$ has $f'(c)=$",
+  "answer": "$\\dfrac{f(b)-f(a)}{b-a}$",
+  "wrong": [
+   "$\\dfrac{f(b)+f(a)}{b+a}$",
+   "$\\dfrac{f'(b)-f'(a)}{b-a}$",
+   "$\\dfrac{b-a}{f(b)-f(a)}$"
+  ],
+  "why": "Some point has the same slope as the secant line"
+ },
+ {
+  "course": "MATH 100",
+  "set": "theorems",
+  "tier": 2,
+  "front": "Rolle's Theorem adds one condition to the MVT:",
+  "answer": "$f(a)=f(b)$",
+  "wrong": [
+   "$f(a)=0$",
+   "$f'(a)=f'(b)$",
+   "$f(a)=-f(b)$"
+  ],
+  "why": "Equal endpoint values"
+ },
+ {
+  "course": "MATH 100",
+  "set": "theorems",
+  "tier": 1,
+  "front": "Rolle's Theorem concludes some $c$ has",
+  "answer": "$f'(c)=0$",
+  "wrong": [
+   "$f(c)=0$",
+   "$f''(c)=0$",
+   "$f'(c)=1$"
+  ],
+  "why": "A flat tangent between two equal heights"
+ },
+ {
+  "course": "MATH 100",
+  "set": "theorems",
+  "tier": 1,
+  "front": "A continuous function on $[a,b]$ always has",
+  "answer": "an absolute max and an absolute min",
+  "wrong": [
+   "a local max only",
+   "a point where f′ = 0",
+   "no extreme values"
+  ],
+  "why": "Extreme Value Theorem: closed interval + continuous"
+ },
+ {
+  "course": "MATH 100",
+  "set": "theorems",
+  "tier": 1,
+  "front": "A critical number $c$ has",
+  "answer": "$f'(c)=0\\ \\text{or}\\ f'(c)\\ \\text{does not exist}$",
+  "wrong": [
+   "$f'(c)=0\\ \\text{only}$",
+   "$f''(c)=0$",
+   "$f(c)=0$"
+  ],
+  "why": "Corners and cusps count as well as flat spots"
+ },
+ {
+  "course": "MATH 100",
+  "set": "theorems",
+  "tier": 1,
+  "front": "$f'(c)=0$ and $f''(c)>0$ means",
+  "answer": "local minimum",
+  "wrong": [
+   "local maximum",
+   "inflection point",
+   "the test fails"
+  ],
+  "why": "Concave up at a flat spot is a valley"
+ },
+ {
+  "course": "MATH 100",
+  "set": "theorems",
+  "tier": 1,
+  "front": "$f'(c)=0$ and $f''(c)<0$ means",
+  "answer": "local maximum",
+  "wrong": [
+   "local minimum",
+   "inflection point",
+   "the test fails"
+  ],
+  "why": "Concave down at a flat spot is a hill"
+ },
+ {
+  "course": "MATH 100",
+  "set": "theorems",
+  "tier": 2,
+  "front": "$f'(c)=0$ and $f''(c)=0$ means",
+  "answer": "the test is inconclusive",
+  "wrong": [
+   "inflection point",
+   "local minimum",
+   "local maximum"
+  ],
+  "why": "Use the first derivative test instead"
+ },
+ {
+  "course": "MATH 100",
+  "set": "theorems",
+  "tier": 1,
+  "front": "$f^{\\prime\\prime}>0$ on an interval means $f$ is",
+  "answer": "concave up",
+  "wrong": [
+   "concave down",
+   "increasing",
+   "decreasing"
+  ],
+  "why": "f″ describes concavity; f′ describes increasing or decreasing"
+ },
+ {
+  "course": "MATH 100",
+  "set": "theorems",
+  "tier": 2,
+  "front": "An inflection point is where",
+  "answer": "concavity changes",
+  "wrong": [
+   "f′(x) = 0",
+   "f″(x) = 0 (always)",
+   "f(x) = 0"
+  ],
+  "why": "f″ = 0 is only a candidate; the sign of f″ must actually change"
+ },
+ {
+  "course": "MATH 100",
+  "set": "theorems",
+  "tier": 1,
+  "front": "L'Hôpital: for $\\frac00$ or $\\frac\\infty\\infty$, $\\lim\\dfrac fg=$",
+  "answer": "$\\lim\\dfrac{f'}{g'}$",
+  "wrong": [
+   "$\\lim\\left(\\dfrac fg\\right)^\\prime$",
+   "$\\lim\\dfrac{f}{g'}$",
+   "$\\lim\\dfrac{f'g-fg'}{g^2}$"
+  ],
+  "why": "Differentiate top and bottom separately; no quotient rule"
+ },
+ {
+  "course": "MATH 100",
+  "set": "theorems",
+  "tier": 2,
+  "front": "Which is an indeterminate form?",
+  "answer": "$0\\cdot\\infty$",
+  "wrong": [
+   "$\\infty+\\infty$",
+   "$0^{\\infty}$",
+   "$\\dfrac{1}{\\infty}$"
+  ],
+  "why": "The other three are determinate: ∞, 0 and 0"
+ },
+ {
+  "course": "MATH 100",
+  "set": "theorems",
+  "tier": 3,
+  "front": "Which is NOT an indeterminate form?",
+  "answer": "$\\infty+\\infty$",
+  "wrong": [
+   "$\\infty-\\infty$",
+   "$0^0$",
+   "$1^{\\infty}$"
+  ],
+  "why": "Two big positives just add to ∞"
+ },
+ {
+  "course": "MATH 100",
+  "set": "theorems",
+  "tier": 3,
+  "front": "Slant asymptote $y=mx+b$: $m=$",
+  "answer": "$\\lim_{x\\to\\infty}\\dfrac{f(x)}{x}$",
+  "wrong": [
+   "$\\lim_{x\\to\\infty}f(x)$",
+   "$\\lim_{x\\to\\infty}xf(x)$",
+   "$\\lim_{x\\to0}\\dfrac{f(x)}{x}$"
+  ],
+  "why": "The slope is how fast f grows relative to x"
+ },
+ {
+  "course": "MATH 100",
+  "set": "theorems",
+  "tier": 3,
+  "front": "Slant asymptote $y=mx+b$: $b=$",
+  "answer": "$\\lim_{x\\to\\infty}\\bigl(f(x)-mx\\bigr)$",
+  "wrong": [
+   "$\\lim_{x\\to\\infty}\\bigl(f(x)+mx\\bigr)$",
+   "$\\lim_{x\\to\\infty}\\dfrac{f(x)}{m}$",
+   "$\\lim_{x\\to\\infty}\\bigl(f(x)-m\\bigr)$"
+  ],
+  "why": "What is left after removing the slope part"
+ },
+ {
+  "course": "MATH 100",
+  "set": "theorems",
+  "tier": 3,
+  "front": "Clairaut: $f_{xy}=$ (continuous second partials)",
+  "answer": "$f_{yx}$",
+  "wrong": [
+   "$f_{xx}$",
+   "$f_{yy}$",
+   "$-f_{yx}$"
+  ],
+  "why": "Mixed partials do not depend on the order"
+ },
+ {
+  "course": "MATH 100",
+  "set": "theorems",
+  "tier": 3,
+  "front": "Notation: $f_x=$",
+  "answer": "$\\dfrac{\\partial f}{\\partial x}$",
+  "wrong": [
+   "$\\dfrac{\\partial f}{\\partial y}$",
+   "$\\dfrac{\\partial^2 f}{\\partial x^2}$",
+   "$\\partial f\\,\\partial x$"
+  ],
+  "why": "Subscript x means differentiate with respect to x, holding the others fixed"
+ },
+ {
+  "course": "MATH 100",
+  "set": "geometry",
+  "tier": 1,
+  "front": "Area of a circle",
+  "answer": "$\\pi r^2$",
+  "wrong": [
+   "$2\\pi r$",
+   "$\\pi r$",
+   "$\\dfrac{\\pi r^2}{2}$"
+  ],
+  "why": "Circumference is 2πr; area is πr²"
+ },
+ {
+  "course": "MATH 100",
+  "set": "geometry",
+  "tier": 1,
+  "front": "Circumference of a circle",
+  "answer": "$2\\pi r$",
+  "wrong": [
+   "$\\pi r^2$",
+   "$\\pi r$",
+   "$4\\pi r$"
+  ],
+  "why": "Its derivative with respect to r is 2π"
+ },
+ {
+  "course": "MATH 100",
+  "set": "geometry",
+  "tier": 1,
+  "front": "Volume of a sphere",
+  "answer": "$\\dfrac43\\pi r^3$",
+  "wrong": [
+   "$4\\pi r^2$",
+   "$\\dfrac13\\pi r^3$",
+   "$\\dfrac43\\pi r^2$"
+  ],
+  "why": "Its derivative is the surface area 4πr²"
+ },
+ {
+  "course": "MATH 100",
+  "set": "geometry",
+  "tier": 1,
+  "front": "Surface area of a sphere",
+  "answer": "$4\\pi r^2$",
+  "wrong": [
+   "$\\dfrac43\\pi r^3$",
+   "$2\\pi r^2$",
+   "$\\pi r^2$"
+  ],
+  "why": "The derivative of the volume"
+ },
+ {
+  "course": "MATH 100",
+  "set": "geometry",
+  "tier": 1,
+  "front": "Volume of a cylinder",
+  "answer": "$\\pi r^2h$",
+  "wrong": [
+   "$2\\pi rh$",
+   "$\\dfrac13\\pi r^2h$",
+   "$\\pi rh^2$"
+  ],
+  "why": "Base area times height"
+ },
+ {
+  "course": "MATH 100",
+  "set": "geometry",
+  "tier": 2,
+  "front": "Total surface area of a closed cylinder",
+  "answer": "$2\\pi r^2+2\\pi rh$",
+  "wrong": [
+   "$\\pi r^2+2\\pi rh$",
+   "$2\\pi r^2+\\pi rh$",
+   "$2\\pi rh$"
+  ],
+  "why": "Two circular ends plus the side that unrolls to a 2πr by h rectangle"
+ },
+ {
+  "course": "MATH 100",
+  "set": "geometry",
+  "tier": 1,
+  "front": "Volume of a cone",
+  "answer": "$\\dfrac13\\pi r^2h$",
+  "wrong": [
+   "$\\pi r^2h$",
+   "$\\dfrac12\\pi r^2h$",
+   "$\\dfrac13\\pi rh^2$"
+  ],
+  "why": "One third of the cylinder"
+ },
+ {
+  "course": "MATH 100",
+  "set": "geometry",
+  "tier": 3,
+  "front": "Lateral surface area of a cone",
+  "answer": "$\\pi r\\sqrt{r^2+h^2}$",
+  "wrong": [
+   "$\\pi r h$",
+   "$2\\pi r\\sqrt{r^2+h^2}$",
+   "$\\pi r^2\\sqrt{r^2+h^2}$"
+  ],
+  "why": "π times r times the slant length"
+ },
+ {
+  "course": "MATH 100",
+  "set": "geometry",
+  "tier": 1,
+  "front": "Pythagorean theorem for a right triangle with legs $a,b$ and hypotenuse $c$",
+  "answer": "$a^2+b^2=c^2$",
+  "wrong": [
+   "$a+b=c$",
+   "$a^2-b^2=c^2$",
+   "$a^2+b^2=c$"
+  ],
+  "why": "The hypotenuse is the longest side, squared"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 1,
+  "front": "ammonium",
+  "answer": "NH₄⁺",
+  "wrong": [
+   "NH₄⁻",
+   "NH₃⁺",
+   "NH₂⁺"
+  ],
+  "why": "N with 4 H, charge +1 (a cation, like hydronium)"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 2,
+  "front": "hydronium",
+  "answer": "H₃O⁺",
+  "wrong": [
+   "H₂O⁺",
+   "H₃O⁻",
+   "H₃O²⁺"
+  ],
+  "why": "water plus H⁺: 3 H, 1 O, charge +1"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 1,
+  "front": "hydroxide",
+  "answer": "OH⁻",
+  "wrong": [
+   "OH⁺",
+   "OH²⁻",
+   "H₂O⁻"
+  ],
+  "why": "one O, one H, charge −1"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 1,
+  "front": "nitrate",
+  "answer": "NO₃⁻",
+  "wrong": [
+   "NO₂⁻",
+   "NO₃²⁻",
+   "NO₄⁻"
+  ],
+  "why": "-ate = more O than -ite (NO₂⁻); charge unchanged"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 2,
+  "front": "nitrite",
+  "answer": "NO₂⁻",
+  "wrong": [
+   "NO₃⁻",
+   "NO₂²⁻",
+   "NO⁻"
+  ],
+  "why": "-ite has one fewer O than -ate (NO₃⁻); charge unchanged"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 1,
+  "front": "sulfate",
+  "answer": "SO₄²⁻",
+  "wrong": [
+   "SO₃²⁻",
+   "SO₄⁻",
+   "SO₄³⁻"
+  ],
+  "why": "-ate has one more O than -ite; charge unchanged (2−)"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 2,
+  "front": "sulfite",
+  "answer": "SO₃²⁻",
+  "wrong": [
+   "SO₄²⁻",
+   "SO₃⁻",
+   "SO₂²⁻"
+  ],
+  "why": "-ite has one fewer O than sulfate; charge unchanged (2−)"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 2,
+  "front": "hydrogen sulfate",
+  "answer": "HSO₄⁻",
+  "wrong": [
+   "SO₄²⁻",
+   "H₂SO₄⁻",
+   "HSO₃⁻"
+  ],
+  "why": "sulfate + H⁺ → charge goes from 2− to 1−"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 1,
+  "front": "phosphate",
+  "answer": "PO₄³⁻",
+  "wrong": [
+   "PO₃³⁻",
+   "PO₄²⁻",
+   "PO₄⁻"
+  ],
+  "why": "4 O and a 3− charge"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 3,
+  "front": "hydrogen phosphate",
+  "answer": "HPO₄²⁻",
+  "wrong": [
+   "H₂PO₄⁻",
+   "HPO₄³⁻",
+   "HPO₃²⁻"
+  ],
+  "why": "phosphate + 1 H⁺ → charge 3− becomes 2−"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 3,
+  "front": "dihydrogen phosphate",
+  "answer": "H₂PO₄⁻",
+  "wrong": [
+   "HPO₄²⁻",
+   "H₂PO₄²⁻",
+   "H₃PO₄⁻"
+  ],
+  "why": "phosphate + 2 H⁺ → charge 3− becomes 1−"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 1,
+  "front": "carbonate",
+  "answer": "CO₃²⁻",
+  "wrong": [
+   "CO₃⁻",
+   "CO₂²⁻",
+   "HCO₃⁻"
+  ],
+  "why": "3 O and a 2− charge"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 2,
+  "front": "hydrogen carbonate (bicarbonate)",
+  "answer": "HCO₃⁻",
+  "wrong": [
+   "CO₃²⁻",
+   "HCO₃²⁻",
+   "H₂CO₃⁻"
+  ],
+  "why": "carbonate + H⁺ → charge 2− becomes 1−"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 1,
+  "front": "acetate",
+  "answer": "CH₃COO⁻",
+  "wrong": [
+   "CH₃COO²⁻",
+   "CH₃COO⁺",
+   "CH₃CO⁻"
+  ],
+  "why": "acetic acid CH₃COOH loses its acidic H⁺"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 2,
+  "front": "cyanide",
+  "answer": "CN⁻",
+  "wrong": [
+   "CN²⁻",
+   "CN⁺",
+   "CN₂⁻"
+  ],
+  "why": "one C, one N, charge −1"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 2,
+  "front": "permanganate",
+  "answer": "MnO₄⁻",
+  "wrong": [
+   "MnO₄²⁻",
+   "MnO₃⁻",
+   "MnO₄⁺"
+  ],
+  "why": "per- = the highest-O form; charge −1 (MnO₄²⁻ is manganate)"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 2,
+  "front": "chromate",
+  "answer": "CrO₄²⁻",
+  "wrong": [
+   "Cr₂O₇²⁻",
+   "CrO₄⁻",
+   "CrO₃²⁻"
+  ],
+  "why": "one Cr, four O, charge 2−"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 3,
+  "front": "dichromate",
+  "answer": "Cr₂O₇²⁻",
+  "wrong": [
+   "CrO₄²⁻",
+   "Cr₂O₇⁻",
+   "Cr₂O₄²⁻"
+  ],
+  "why": "di- = two Cr; 7 O; charge 2−"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 2,
+  "front": "perchlorate",
+  "answer": "ClO₄⁻",
+  "wrong": [
+   "ClO₃⁻",
+   "ClO₄²⁻",
+   "ClO₅⁻"
+  ],
+  "why": "per- = one more O than chlorate; charge stays 1−"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 2,
+  "front": "chlorate",
+  "answer": "ClO₃⁻",
+  "wrong": [
+   "ClO₄⁻",
+   "ClO₂⁻",
+   "ClO₃²⁻"
+  ],
+  "why": "the -ate reference: 3 O; charge 1−"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 3,
+  "front": "chlorite",
+  "answer": "ClO₂⁻",
+  "wrong": [
+   "ClO₃⁻",
+   "ClO⁻",
+   "ClO₂²⁻"
+  ],
+  "why": "-ite has one fewer O than chlorate; charge stays 1−"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 3,
+  "front": "hypochlorite",
+  "answer": "ClO⁻",
+  "wrong": [
+   "ClO₂⁻",
+   "ClO⁺",
+   "ClO²⁻"
+  ],
+  "why": "hypo- = one fewer O than chlorite; charge stays 1−"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 3,
+  "front": "peroxide",
+  "answer": "O₂²⁻",
+  "wrong": [
+   "O²⁻",
+   "O₂⁻",
+   "O₃²⁻"
+  ],
+  "why": "two O bonded together, charge 2− (O²⁻ is oxide)"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 3,
+  "front": "thiosulfate",
+  "answer": "S₂O₃²⁻",
+  "wrong": [
+   "SO₃²⁻",
+   "S₂O₃⁻",
+   "S₂O₄²⁻"
+  ],
+  "why": "thio- = one O of sulfate swapped for S"
+ },
+ {
+  "course": "CHEM 103",
+  "set": "ions",
+  "tier": 3,
+  "front": "oxalate",
+  "answer": "C₂O₄²⁻",
+  "wrong": [
+   "CO₃²⁻",
+   "C₂O₄⁻",
+   "C₂O₃²⁻"
+  ],
+  "why": "two C, four O, charge 2−"
+ }
 ]

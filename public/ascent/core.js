@@ -79,23 +79,17 @@ export function answer(run, ok, dtSec, nowMs, limitSec = CARD_SECONDS) {
   };
 }
 
-// Difficulty tiers by card front (1 core, 2 common, 3 niche). Unlisted cards, such as new weekly ones, count as 2.
-const TIER_1 = ['d/dx sin x', 'd/dx cos x', 'd/dx tan x', 'd/dx eˣ', 'd/dx ln x', 'd/dx xⁿ', 'd/dx [f(x)g(x)]', 'd/dx [f(x)/g(x)]', 'd/dx f(g(x))',
-  'lim x→0 sin x / x', 'lim x→0 tan x / x', 'ammonium', 'hydroxide', 'nitrate', 'sulfate', 'phosphate', 'carbonate', 'acetate'];
-const TIER_3 = ['d/dx sin²x', 'd/dx cos(x²)', 'd/dx arcsec x', 'd/dx arcsin(3x)', 'd/dx arctan(2x)', 'd/dx e^(x²)', 'd/dx ln(cos x)', 'd/dx ln(x²+1)',
-  'd/dx [x sin x]', 'd/dx [sin x / x]', 'd/dx [x² eˣ]', 'lim x→0 (1 − cos x)/x', 'lim x→0 (1 − cos x)/x²', 'lim n→∞ (1 + 1/n)ⁿ', 'lim x→∞ (1 + 2/x)ˣ',
-  'lim x→0 (2ˣ − 1)/x', 'lim x→0 (1+x)^(1/x)', 'dichromate', 'chlorite', 'hypochlorite', 'peroxide', 'thiosulfate', 'oxalate', 'hydrogen phosphate', 'dihydrogen phosphate'];
-const TIER = new Map([...TIER_1.map(f => [f, 1]), ...TIER_3.map(f => [f, 3])]);
-export const tierOf = card => TIER.get(card.front) ?? 2;
+// Difficulty tier of a card: 1 core, 2 common, 3 niche. Cards without one (new weekly cards) count as 2.
+export const tierOf = card => ([1, 2, 3].includes(card.tier) ? card.tier : 2);
 
 // Hardest tier allowed once the rocket has reached milestone index ms.
 export const maxTier = ms => (ms >= 3 ? 3 : ms >= 1 ? 2 : 1);
 
-// What the card is asking, split into a short instruction and the thing itself.
+// What the card is asking, split into a short instruction and the thing itself ("Derivative: $\sin x$").
 export function promptOf(card) {
   const f = card.front;
-  if (f.startsWith('d/dx ')) return { ask: 'Derivative of', expr: f.slice(5) };
-  if (f.startsWith('lim ')) return { ask: 'Limit', expr: f.slice(4) };
+  const i = f.indexOf(': ');
+  if (i > 0 && i <= 24 && !f.slice(0, i).includes('$')) return { ask: f.slice(0, i), expr: f.slice(i + 2) };
   if (card.set === 'ions') return { ask: 'Formula of', expr: f };
   return { ask: '', expr: f };
 }

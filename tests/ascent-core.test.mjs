@@ -187,19 +187,13 @@ test('speed bonus is relative to the card limit', () => {
   assert.ok(answer(newRun(), true, 7, 0, 15).run.p > answer(newRun(), true, 7, 0, 6).run.p);
 });
 
-test('every seed card has tier 1-3, and the pad deck has enough easy cards per course', () => {
-  for (const c of seed) assert.ok([1, 2, 3].includes(tierOf(c)), c.front);
+test('every seed card has a tier 1-3, and each course has enough easy cards for the pad', () => {
+  for (const c of seed) assert.ok([1, 2, 3].includes(c.tier), c.front);
   for (const course of ['MATH 100', 'CHEM 103']) {
     assert.ok(seed.filter(c => c.course === course && tierOf(c) === 1).length >= 7, course);
   }
   assert.equal(tierOf({ front: 'brand new card' }), 2);
-});
-
-test('tier lists name real cards (a typo would silently demote a card to tier 2)', () => {
-  const fronts = new Set(seed.map(c => c.front));
-  const tiered = seed.filter(c => tierOf(c) !== 2).length;
-  assert.equal(tiered, 18 + 25);
-  assert.ok([...fronts].length === seed.length);
+  assert.equal(tierOf({ tier: 3 }), 3);
 });
 
 test('maxTier opens up with height', () => {
@@ -207,16 +201,38 @@ test('maxTier opens up with height', () => {
 });
 
 test('pickNext respects the tier cap and opens the deck when too few easy cards', () => {
-  const mk = (id, front) => ({ id, front, answer: 'x', wrong: ['a', 'b', 'c'] });
-  const deck = [mk('a', 'ammonium'), mk('b', 'nitrate'), mk('c', 'sulfate'), mk('d', 'oxalate'), mk('e', 'peroxide')];
+  const mk = (id, tier) => ({ id, tier, front: id, answer: 'x', wrong: ['a', 'b', 'c'] });
+  const deck = [mk('a', 1), mk('b', 1), mk('c', 1), mk('d', 3), mk('e', 3)];
   for (const r of [0, 0.3, 0.6, 0.99]) assert.ok(['a', 'b', 'c'].includes(pickNext(deck, {}, [], () => r, 1).id));
-  const sparse = [deck[0], deck[1], deck[3], deck[4], mk('f', 'thiosulfate')]; // only 2 easy cards
+  const sparse = [mk('a', 1), mk('b', 1), mk('d', 3), mk('e', 3), mk('f', 3)]; // only 2 easy cards
   assert.equal(pickNext(sparse, {}, [], () => 0.99, 1).id, 'f');
 });
 
 test('promptOf splits instruction from expression', () => {
-  assert.deepEqual(promptOf({ front: 'd/dx sin x', set: 'trig' }), { ask: 'Derivative of', expr: 'sin x' });
-  assert.deepEqual(promptOf({ front: 'lim x→0 sin x / x', set: 'limits' }), { ask: 'Limit', expr: 'x→0 sin x / x' });
+  assert.deepEqual(promptOf({ front: 'Derivative: $\\sin x$', set: 'derivatives' }), { ask: 'Derivative', expr: '$\\sin x$' });
+  assert.deepEqual(promptOf({ front: 'Value: $\\sin\\frac{\\pi}{6}$', set: 'special values' }), { ask: 'Value', expr: '$\\sin\\frac{\\pi}{6}$' });
   assert.deepEqual(promptOf({ front: 'nitrate', set: 'ions' }), { ask: 'Formula of', expr: 'nitrate' });
-  assert.deepEqual(promptOf({ front: 'other', set: 'x' }), { ask: '', expr: 'other' });
+  assert.deepEqual(promptOf({ front: 'Rolle: a $b$: c', set: 'x' }), { ask: 'Rolle', expr: 'a $b$: c' });
+  assert.deepEqual(promptOf({ front: 'A critical number $c$ has', set: 'theorems' }), { ask: '', expr: 'A critical number $c$ has' });
+});
+
+// ---- card text: every $-segment is valid LaTeX, and nothing breaks the Todoist line format ----
+import vm from 'node:vm';
+// The bundled KaTeX is a browser UMD script (it sets self.katex), so run it the way a page would.
+const sandbox = { self: {} };
+vm.runInNewContext(readFileSync(new URL('../public/vendor/katex/katex.min.js', import.meta.url), 'utf8'), sandbox);
+const katex = sandbox.self.katex;
+const segs = text => String(text).split('$').filter((_, i) => i % 2 === 1);
+
+test('every seed card renders in KaTeX with no errors', () => {
+  for (const c of seed) {
+    for (const t of [c.front, c.answer, ...c.wrong]) {
+      assert.equal(String(t).split('$').length % 2, 1, `unbalanced $ in ${c.front}`);
+      for (const m of segs(t)) katex.renderToString(m, { throwOnError: true, strict: 'error' });
+    }
+  }
+});
+
+test('seed card text never contains a pipe or a newline', () => {
+  for (const c of seed) for (const t of [c.front, c.answer, c.why, ...c.wrong]) assert.ok(!/[|\n]/.test(t), `${c.front}: ${t}`);
 });
