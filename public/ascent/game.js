@@ -39,19 +39,19 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
 <p class="asc-hint">Right answers climb, fast ones climb higher. Two misses in a row and you crash.</p>
 <button type="button" class="asc-go">Begin ascent</button></div>
 <section class="asc-card off" aria-label="Question" inert><div class="asc-bar"><i></i></div>
-<p class="asc-set"></p><p class="asc-ask"></p><p class="asc-q"></p><div class="asc-opts"></div><p class="asc-why"></p></section>`;
+<p class="asc-set"></p><p class="asc-ask"></p><p class="asc-q"></p><div class="asc-opts"></div><p class="asc-why"></p><p class="asc-next">Tap anywhere to continue</p></section>`;
   const $ = s => el.querySelector(s);
   const cv = $('.asc-cv'), ctx = cv.getContext('2d'), safeEl = $('.asc-safe');
   const landBtn = $('.asc-land'), warnEl = $('.asc-warn'), toastEl = $('.asc-toast'), padUI = $('.asc-padui');
   const goBtn = $('.asc-go'), cardEl = $('.asc-card'), barEl = $('.asc-bar i'), setEl = $('.asc-set'), askEl = $('.asc-ask');
-  const qEl = $('.asc-q'), optsEl = $('.asc-opts'), whyEl = $('.asc-why');
+  const qEl = $('.asc-q'), optsEl = $('.asc-opts'), whyEl = $('.asc-why'), nextEl = $('.asc-next');
   $('.asc-kicker span').textContent = pack.title || '';
   root.append(el);
 
   let W = 0, H = 0, dpr = 1, sat = 0, sab = 0, sal = 0, sar = 0, hs = 1, U = 1;
   let gt = 0, last = performance.now(), raf = 0, paused = document.hidden, dead = false, hudReady = false;
   let phase = 'pad', run = newRun(), q = 0, tw = null, vel = 0, liftT0 = 0, arms = 0, landing = false;
-  let card = null, cardT0 = 0, locked = true, recent = [], forced = null, hold = false, limit = cardSeconds(0), peakKm = 0, scored = false;
+  let card = null, cardT0 = 0, locked = true, recent = [], forced = null, hold = false, limit = cardSeconds(0), peakKm = 0, scored = false, waiting = false, readyAt = 0, creepOn = false, creepLeft = 0;
   let boost = 0, thrS = 0, shakeA = 0, flash = 0, popT = -1e9, hide = false, hudA = 0, sink = 0;
   let msShown = 0, toastUntil = 0, whyUntil = 0, starShift = 0, flyY = 0, shift = 0, panelH = 250, padH = 170;
   let emitAcc = 0, spr = null, comboC = null, rx = 0, ry = 0, rh = 120;
@@ -95,7 +95,13 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   ro.observe(el); ro.observe(cardEl); ro.observe(padUI);
 
   // ---------- clock ----------
+  const CREEP_RATE = .0004, CREEP_MAX = .006; // after a right answer the rocket keeps climbing slowly while you review (p per second, and the most it adds per card)
   const after = (ms, fn) => timers.push({ at: gt + ms, fn });
+  function wait(minMs, creep) { waiting = true; readyAt = gt + minMs; creepOn = creep; creepLeft = CREEP_MAX; nextEl.classList.add('on'); }
+  function proceed() {
+    if (!waiting || gt < readyAt || phase !== 'fly' || landing || dead) return;
+    waiting = false; creepOn = false; nextEl.classList.remove('on'); ask();
+  }
   const climbTo = (p, dur, ease = inOut) => { tw = { from: q, to: p, t0: gt, dur, ease }; };
   const fadeTo = (to, dur) => { fade = { a: fade.a, from: fade.a, to, t0: gt, dur }; };
   function onVis() {
@@ -105,6 +111,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   document.addEventListener('visibilitychange', onVis);
   function onKey(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (waiting && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); proceed(); return; }
     const i = '1234'.indexOf(e.key);
     if (i >= 0 && !locked && optsEl.children[i]) { e.preventDefault(); optsEl.children[i].click(); }
   }
@@ -149,32 +156,32 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
       b.addEventListener('click', () => resolve(b, o === c.answer)); return b;
     }));
     showCard(true); cardEl.classList.remove('fresh'); void cardEl.offsetWidth; cardEl.classList.add('fresh');
-    cardT0 = gt; locked = false; whyUntil = 0;
+    cardT0 = gt; locked = false; whyUntil = 0; waiting = false; creepOn = false; nextEl.classList.remove('on'); optsEl.classList.remove('done');
   }
   function resolve(btn, ok) {
     if (locked || !card) return; locked = true;
     const res = answer(run, ok, Math.min(limit, (gt - cardT0) / 1000), gt, limit);
     run = res.run; boxes = grade(boxes, card.id, ok); recent = [card.id, ...recent].slice(0, 10);
-    for (const b of optsEl.children) { b.disabled = true; if (b.dataset.v === card.answer) b.classList.add('ok'); }
+    optsEl.classList.add('done'); for (const b of optsEl.children) { b.setAttribute('aria-disabled', 'true'); b.tabIndex = -1; if (b.dataset.v === card.answer) b.classList.add('ok'); }
     if (btn && !ok) btn.classList.add('no');
     if (ok) {
       try { navigator.vibrate?.(15); } catch { /* not supported */ }
       scored = true; peakKm = Math.max(peakKm, altKm(run.p)); // the run's peak survives a later crash
-      correctFx(res.gainKm); climbTo(run.p, 1050); after(650, ask); return;
+      correctFx(res.gainKm); climbTo(run.p, 1050);
+      whyEl.textContent = 'Why: ' + card.why; whyEl.classList.add('on'); wait(450, true); return;
     }
-    whyEl.textContent = 'Why: ' + card.why; whyEl.classList.add('on'); whyUntil = gt + 1200;
+    whyEl.textContent = 'Why: ' + card.why; whyEl.classList.add('on'); whyUntil = 0; // stays until you tap
     if (res.crash) { crash(); return; }
     if (!reduced) shakeA = 3;
-    after(Math.max(1200, run.stallUntil - gt), ask);
+    wait(Math.max(600, run.stallUntil - gt), false);
   }
   function crash() {
     const back = MILESTONES[run.ms];
     hide = true; explode(rx, ry); toast(`Crashed. Back to ${lowerName(back.n)}.`, 2800);
-    after(1200, () => showCard(false));
     after(1260, () => fadeTo(.85, 240));
     after(1520, () => { q = run.p; tw = null; vel = 0; msShown = run.ms; for (let i = parts.length - 1; i >= 0; i--) if (parts[i].w) parts.splice(i, 1); fadeTo(0, 420); });
     after(1600, () => { hide = false; rings.push({ r: rh * .2, v: 160, l: 1, d: 1.6, c: '143,211,255', w: 2 }); });
-    after(2150, ask);
+    wait(2150, false);
   }
   function saveBest() { // best = the run's peak, counted only once a card has been answered right
     if (scored) best = Math.max(best, peakKm);
@@ -182,7 +189,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   }
   function land() {
     if (phase !== 'fly' || landing) return;
-    landing = true; locked = true; saveBest();
+    landing = true; locked = true; waiting = false; creepOn = false; saveBest();
     showCard(false); landBtn.hidden = true; timers.length = 0; fadeTo(1, 420);
     after(460, () => {
       phase = 'pad'; run = newRun(); q = 0; tw = null; vel = 0; arms = 0; msShown = 0; card = null; hide = false; hudA = 0; peakKm = 0; scored = false;
@@ -342,7 +349,12 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     for (let i = 0; i < timers.length;) { if (timers[i].at <= gt) { const f = timers[i].fn; timers.splice(i, 1); f(); } else i++; }
     if (dead) return;
     if (tw) { const k = Math.min(1, (gt - tw.t0) / tw.dur), nq = lerp(tw.from, tw.to, tw.ease(k)); vel = (nq - q) / Math.max(dt, 1e-3); q = nq; if (k >= 1) tw = null; }
-    else vel *= Math.exp(-dt * 6);
+    else if (creepOn && waiting && phase === 'fly' && !hide && !landing && creepLeft > 0) {
+      const dp = Math.min(CREEP_RATE * dt, creepLeft, 1 - run.p); creepLeft -= dp;
+      run = { ...run, p: run.p + dp }; q = run.p; vel = CREEP_RATE;
+      while (run.ms + 1 < MILESTONES.length && run.p >= MILESTONES[run.ms + 1].p) run = { ...run, ms: run.ms + 1 };
+      if (scored) peakKm = Math.max(peakKm, altKm(run.p));
+    } else vel *= Math.exp(-dt * 6);
     while (msShown + 1 < MILESTONES.length && q >= MILESTONES[msShown + 1].p - 1e-9) milestone(++msShown);
     if (card && !locked) {
       if (hold) cardT0 += dtMs;
@@ -373,7 +385,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     const stalled = phase === 'fly' && gt < run.stallUntil;
     sink = lerp(sink, stalled ? 10 : 0, Math.min(1, dt * 4));
     rx = W / 2; ry = lerp(padRY, flyY, e) + (phase === 'fly' ? Math.sin(t * 1.6) * 2.5 * e : 0) + sink;
-    const thr = phase === 'lift' ? .95 * ss(0, .3, (gt - liftT0) / LIFT_MS) : phase === 'fly' ? (tw ? .95 : .62 + .35 * boost) : 0;
+    const thr = phase === 'lift' ? .95 * ss(0, .3, (gt - liftT0) / LIFT_MS) : phase === 'fly' ? (tw ? .95 : creepOn && waiting ? .8 : .62 + .35 * boost) : 0;
     thrS = lerp(thrS, thr, Math.min(1, dt * 6));
     let th = thrS, tilt = 0;
     if (stalled) { th = vr() < .3 ? .12 + .3 * vr() : .04; tilt = Math.sin(t * 9) * (reduced ? .015 : .045); }
@@ -444,18 +456,20 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   }
 
   // ---------- wiring ----------
+  el.addEventListener('click', e => { if (!e.target.closest('button')) proceed(); });
   goBtn.addEventListener('click', begin);
   landBtn.addEventListener('click', land);
   $('.asc-close').addEventListener('click', () => { if (phase !== 'pad' && !landing) saveBest(); onExit(boxes); }); // in flight: save, then leave
   fit(); padView(); raf = requestAnimationFrame(frame);
   if (debug) Object.assign(debug, {
     begin,
-    answer(ok) { if (locked || !card) return false; resolve([...optsEl.children].find(b => (b.textContent === card.answer) === !!ok), !!ok); return true; },
+    answer(ok) { if (locked || !card) return false; resolve([...optsEl.children].find(b => (b.dataset.v === card.answer) === !!ok), !!ok); return true; },
+    next() { proceed(); return !waiting; },
     setCombo(n) { run = { ...run, combo: n }; },
     jumpTo(p) { let ms = 0; while (ms + 1 < MILESTONES.length && p >= MILESTONES[ms + 1].p) ms++; run = { ...run, p, ms }; q = p; tw = null; msShown = ms; },
     showCard(match) { const c = cards.find(c => c.id === match || c.answer === match || c.front === match); if (c && phase === 'fly') { forced = c; ask(); } return !!c; },
     hold(on) { hold = !!on; },
-    state: () => ({ phase, q, p: run.p, peakKm, scored, combo: run.combo, wrongRun: run.wrongRun, card: card && card.id, locked, parts: parts.length,
+    state: () => ({ phase, q, p: run.p, peakKm, scored, combo: run.combo, wrongRun: run.wrongRun, card: card && card.id, locked, waiting, readyIn: Math.max(0, readyAt - gt), parts: parts.length,
       remaining: card ? limit * 1000 - (gt - cardT0) : null, gt }),
   });
   function stop() {

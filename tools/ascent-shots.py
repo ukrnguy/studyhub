@@ -70,7 +70,8 @@ def main():
                 print('saved', path)
 
             def wait_card(page):
-                page.wait_for_function('(() => { const s = __ascent.state(); return s.phase === "fly" && s.card && !s.locked; })()', timeout=8000)
+                # after an answer the game waits for a tap; next() is that tap
+                page.wait_for_function('(() => { if (__ascent.state().waiting) __ascent.next(); const s = __ascent.state(); return s.phase === "fly" && s.card && !s.locked; })()', timeout=8000)
                 page.wait_for_timeout(350)
 
             page, errors = open_page('?best=4200')
