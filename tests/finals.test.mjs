@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { qState, packStats, nextQuestion, topicStats, timedOpen, campaign, daysLeft, countdown, clock, scoreOf, parseScan, markPrompt } from '../public/finals/core.js';
+import { qState, packStats, nextQuestion, topicStats, timedOpen, campaign, daysLeft, countdown, clock, scoreOf, parseScan, markPrompt , tryNextModel } from '../public/finals/core.js';
 import { loadPacks } from '../scripts/finals.mjs';
 
 const [pack] = loadPacks();
@@ -53,4 +53,9 @@ test('scan replies: good ones tick lines, bad ones throw', () => {
   assert.throws(() => parseScan('sorry', q1));
   assert.throws(() => parseScan('{"total":7}', q1));
   assert.match(markPrompt(q1), /PAST practice exam/);
+});
+
+test('a slow, full or missing model falls through to the next; a refused one does not', () => {
+  for (const m of ['Request aborted', 'signal is aborted without reason', 'timeout', '[429] quota', '[404] model not found', '[503] overloaded']) assert.equal(tryNextModel(m), true, m);
+  assert.equal(tryNextModel('[401] Firebase App Check token is invalid'), false);
 });

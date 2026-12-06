@@ -1,9 +1,11 @@
 // Photo marking through Firebase AI Logic (Gemini Developer API, no-cost tier). No key of ours is involved:
 // it uses the app's public Firebase config. Only the question, the scheme and the chosen photos are sent.
-import { markPrompt, parseScan } from './core.js';
+import { markPrompt, parseScan, tryNextModel } from './core.js';
 
 const SDK = 'https://www.gstatic.com/firebasejs/13.4.0';
-const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'];
+// Fastest good marker first: on 2026-12-05 the same photo took 3 s on 3.5-flash (low thinking) and over 60 s on 3.8-flash.
+const MODELS = ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+const WAIT_MS = 45000;
 // Public reCAPTCHA Enterprise site key for App Check (not a secret; it only works on this app's addresses).
 const APP_CHECK_SITE_KEY = '6LdJW0AuAAAAAAUNv0mHKCX1d_1hwqxxRV_3Y2-h';
 let sdk = null;
@@ -30,6 +32,7 @@ export function friendly(err) {
   const m = String((err && (err.message || err.code)) || err);
   if (/app.?check|401|unauthenticated/i.test(m)) return 'In-app scanning needs one more setup step (App Check). Use school Gemini or tick the lines yourself.';
   if (/429|quota|exhausted/i.test(m)) return 'Today\'s free Gemini quota is used up. Mark it yourself or use school Gemini.';
+  if (/abort|time(d )?.?out/i.test(m)) return 'Gemini took too long. Try again, or mark it yourself.';
   if (/fetch|network|offline/i.test(m)) return 'No connection to Gemini. Check the internet and try again.';
   if (/unreadable|JSON/i.test(m)) return 'Gemini sent a reply I could not read. Try again.';
   return 'Scan failed: ' + m.slice(0, 160);
@@ -41,12 +44,14 @@ export async function scan(config, photos, q) {
   let last;
   for (const name of MODELS) {
     try {
-      const model = ai.getGenerativeModel(handle, { model: name, generationConfig: { responseMimeType: 'application/json', temperature: 0 } });
+      const generationConfig = { responseMimeType: 'application/json', temperature: 0 };
+      if (!name.endsWith('lite')) generationConfig.thinkingConfig = { thinkingLevel: 'LOW' };
+      const model = ai.getGenerativeModel(handle, { model: name, generationConfig }, { timeout: WAIT_MS });
       const res = await model.generateContent(parts);
       return { ...parseScan(res.response.text(), q), model: name };
     } catch (e) {
       last = e;
-      if (!/404|not found|not supported|retired|429|quota/i.test(String(e.message))) break;   // only a missing or full model is worth another try
+      if (!tryNextModel(e.message)) break;
     }
   }
   throw last;

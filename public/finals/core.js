@@ -91,3 +91,8 @@ export function parseScan(text, q) {
   }
   return { ticks, why, advice: String(j.advice || '').slice(0, 400), unreadable: String(j.unreadable || '').slice(0, 200) };
 }
+
+// Photo marking: is this failure worth trying the next Gemini model (missing, full, busy or too slow)?
+export function tryNextModel(message) {
+  return /404|not found|not supported|retired|429|quota|503|overloaded|abort|time(d )?.?out/i.test(String(message));
+}
