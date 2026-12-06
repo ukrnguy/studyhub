@@ -1,4 +1,13 @@
 // Pure view code: takes state, returns HTML strings. No network, so it can be tested with mock data.
+// The way into Finals Mode, shown while any final is still ahead.
+function finalsDoor(state) {
+  const key = new Date((state.now || Date.now()) - 6 * 3600e3).toISOString().slice(0, 10);
+  const f = (((state.data.week || {}).finals) || []).filter((x) => x.date >= key).sort((a, b) => a.date.localeCompare(b.date))[0];
+  if (!f) return '';
+  const n = Math.round((Date.parse(f.date) - Date.parse(key)) / 86400e3);
+  return `<button class="fm-door" data-open="fmode"><span><b>Finals Mode</b><small>${String(f.code).replace(/[<>&]/g, '')} ${n === 0 ? 'is today' : `in ${n} day${n === 1 ? '' : 's'}`}</small></span><i></i></button>`;
+}
+
 export const TABS = { home: 'Today', week: 'Plan', grades: 'Grades', progress: 'Progress' };
 
 // The month's build film: four stages, each a quarter of the month's blocks.
@@ -520,6 +529,10 @@ function healthCard(h, now) {
 
 const views = {
   home(state) {
+    return finalsDoor(state) + views.homeBody(state);
+  },
+
+  homeBody(state) {
     const g = state.data.grades;
     const w = state.data.week;
     const a = state.data.agents;
@@ -701,7 +714,7 @@ const views = {
       const day = (f, long) => new Date(f.date + 'T12:00:00Z').toLocaleDateString('en-CA', long ? { month: 'short', day: 'numeric', timeZone: 'UTC' } : { day: 'numeric', timeZone: 'UTC' });
       top += `<section class="sec"><div class="head"><h3>Finals</h3><span>First in ${esc(first)} days</span></div>
         <div class="timeline">${w.finals.map((f, i) => `<i style="left:${pos(f)}%;--c:${COLORS[f.code] || '#a89a88'}"></i><span style="left:${pos(f)}%">${esc(day(f, i === 0))}</span>`).join('')}</div>
-        <p class="muted">${w.finals.map((f) => f.topics ? `${esc(f.code)}: ${esc(f.never)} of ${esc(f.topics)} topics not reviewed` : '').filter(Boolean).slice(0, 2).join('. ')}</p><button class="act" data-open="finals">Open finals mode</button></section>`;
+        <p class="muted">${w.finals.map((f) => f.topics ? `${esc(f.code)}: ${esc(f.never)} of ${esc(f.topics)} topics not reviewed` : '').filter(Boolean).slice(0, 2).join('. ')}</p><button class="act" data-open="fmode">Enter Finals Mode</button> <button class="act ghost" data-open="finals">Topic checklist</button></section>`;
     }
 
     const selKey = wk.some((x) => x.key === state.planDay) ? state.planDay : wk[0].key;

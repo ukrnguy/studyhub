@@ -55,6 +55,7 @@ export function greeting(name, now, lastVisit) {
   return pick([`Good evening, ${name}.`, `Evening, ${name}.`]);
 }
 
+const inMode = () => document.body.classList.contains('ascent') || document.body.classList.contains('fm');
 export function mount(state, hooks) {
   state.ideaDay = store.get('ideaDay');
   // The page shell and the scripts must be the same version. If the shell is older, fetch it again once.
@@ -227,7 +228,7 @@ export function mount(state, hooks) {
   }
   function checkStage() {
     if (!state.gotControls || !state.data.week) return;
-    if (document.body.classList.contains('intro') || document.body.classList.contains('ascent') || store.get('focus')) return;
+    if (document.body.classList.contains('intro') || inMode() || store.get('focus')) return;
     const bp = buildProgress(state, state.now || Date.now()), n = bp.stage;
     const saved = store.get('buildStage');
     if (!saved) return store.set('buildStage', { month: bp.week, n });
@@ -300,7 +301,7 @@ export function mount(state, hooks) {
   let attendOpen = false, attendLater = 0;
   function checkAttend() {
     if (attendOpen || !state.gotControls || !state.data.week || state.denied) return;
-    if (document.body.classList.contains('quiz') || document.body.classList.contains('focus') || document.body.classList.contains('ascent') || pendingFilm || $('stageshow') && !$('stageshow').hidden) return;
+    if (document.body.classList.contains('quiz') || document.body.classList.contains('focus') || inMode() || pendingFilm || $('stageshow') && !$('stageshow').hidden) return;
     const done = (state.controls && state.controls.attend) || {};
     const due = lecturesEnded(state, state.now || Date.now()).filter((l) => !done[l.id] && l.end > attendLater);
     if (!due.length) return;
@@ -308,7 +309,7 @@ export function mount(state, hooks) {
     setTimeout(() => openAttend(due), 900);
   }
   function openAttend(due) {
-    if (document.body.classList.contains('quiz') || document.body.classList.contains('focus') || document.body.classList.contains('ascent')) { attendOpen = false; return; }
+    if (document.body.classList.contains('quiz') || document.body.classList.contains('focus') || inMode()) { attendOpen = false; return; }
     const esc2 = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     $('att-k').textContent = due.length > 1 ? `Roll call · ${due.length} lectures` : 'Roll call';
     $('att-h').textContent = due.length > 1 ? 'Were you at these?' : `Were you at ${due[0].code}?`;
@@ -355,7 +356,7 @@ export function mount(state, hooks) {
   }
 
   function checkWeek() {
-    if (!state.gotControls || !clips.length || saver || document.body.classList.contains('ascent')) return;
+    if (!state.gotControls || !clips.length || saver || inMode()) return;
     const cm = commitOf(state); if (!cm || !cm.total || cm.n < cm.total) return;
     const log = (state.controls || {}).dropLog || [];
     if (log.some((d) => d.k === 'week' && d.id === cm.week) || store.get('weekBonus') === cm.week) return;
@@ -468,7 +469,7 @@ export function mount(state, hooks) {
     const closing = (wd === 5 && loc.getUTCHours() >= 20) || wd === 6;
     const fkey = new Date(loc.getTime() - (wd === 6 ? 86400e3 : 0)).toISOString().slice(0, 10);
     if (pendingFilm || calm || store.get('focus') || !closing || store.get('filmShown') === fkey) return false;
-    const busy = ['intro', 'quiz', 'focus', 'attend', 'film', 'ascent'].some((c) => document.body.classList.contains(c));
+    const busy = ['intro', 'quiz', 'focus', 'attend', 'film', 'ascent', 'fm'].some((c) => document.body.classList.contains(c));
     if (busy) return false;
     // Marked as shown only once it actually plays: an app update reloads the page, and marking it here lost the film.
     filmKey = fkey; pendingFilm = true; return true;
@@ -775,6 +776,26 @@ export function mount(state, hooks) {
     render();
   }
 
+  // ---------- Finals Mode: the whole app switches into the operations console. Loaded on first use. ----------
+  let fmRun = null, fmBusy = false;
+  async function finalsMode() {
+    if (fmRun || fmBusy) return;
+    if (!state.gotControls) return banner('Still loading. Try again in a moment.');
+    fmBusy = true;
+    try {
+      const m = await import('./finals/finals.js');
+      document.body.classList.remove('inbox', 'peek');
+      $('inbox').hidden = true;
+      document.body.classList.add('fm'); film.pause();
+      store.set('fmOpen', true);
+      fmRun = m.openFinals({
+        getState: () => state, save: hooks.saveFinals, config: hooks.config, reduced: calm,
+        onExit: () => { fmRun = null; store.set('fmOpen', false); document.body.classList.remove('fm'); if (film.getAttribute('src') && !document.hidden) film.play().catch(() => {}); render(); },
+      });
+    } catch (err) { console.error(err); document.body.classList.remove('fm'); store.set('fmOpen', false); banner('Could not open Finals Mode. Check the connection and try again.'); }
+    fmBusy = false;
+  }
+
   // ---------- tabs and controls ----------
   function go(tab) {
     if (!TABS[tab]) tab = 'home';
@@ -788,6 +809,7 @@ export function mount(state, hooks) {
     const t = e.target;
     const openPanel = (mode) => { panel = mode; lastNotes = ''; $('inbox').hidden = false; $('inbox').scrollTop = 0; document.body.classList.add('inbox'); render(); };
     if (t.closest('#bell')) { store.set('inboxSeen', Date.now()); return openPanel('notes'); }
+    if (t.closest('[data-open="fmode"]')) return finalsMode();
     if (t.closest('[data-open="finals"]')) return openPanel('finals');
     if (t.closest('[data-open="stats"]')) return openPanel('stats');
     if (t.closest('[data-open="film"]')) return playFilm();
@@ -901,6 +923,8 @@ export function mount(state, hooks) {
   }
 
   function render() {
+    if (fmRun) fmRun.update();
+    else if (state.gotControls && state.data.week && store.get('fmOpen')) finalsMode();
     state.now = (state.debug && state.debug.now) || Date.now();
     const fresh = shownTab !== state.tab;
     document.body.dataset.tab = state.tab;
@@ -919,7 +943,7 @@ export function mount(state, hooks) {
     checkAttend();
     if (document.querySelector('[data-drop]') && !calm && !saver) preloadChest();
     if (!pendingFilm && state.gotControls) weekClose(Date.now());
-    if (pendingFilm && state.data.week && state.gotControls && !document.body.classList.contains('ascent')) {
+    if (pendingFilm && state.data.week && state.gotControls && !inMode()) {
       pendingFilm = false;
       const pr = premiere(focusStats(state, Date.now()));
       if (filmKey) store.set('filmShown', filmKey);
@@ -946,7 +970,7 @@ export function mount(state, hooks) {
   // Wins against yourself: a perfect day is stamped the moment it happens; a personal best is celebrated once.
   function checkWins() {
     if (state.denied || !state.gotControls || !state.data.week) return;
-    const busy = ['intro', 'quiz', 'focus', 'film', 'ascent'].some((c) => document.body.classList.contains(c));
+    const busy = ['intro', 'quiz', 'focus', 'film', 'ascent', 'fm'].some((c) => document.body.classList.contains(c));
     const pd = perfectToday(state, state.now);
     const stamped = ((state.controls || {}).perfect || {})[pd.key];
     if (pd.ok && !stamped && hooks.savePerfect) {

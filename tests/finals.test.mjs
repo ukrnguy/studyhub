@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { qState, packStats, nextQuestion, topicStats, timedOpen, campaign, daysLeft, countdown, clock, scoreOf, parseScan, markPrompt } from '../public/finals/core.js';
+import { loadPacks } from '../scripts/finals.mjs';
+
+const [pack] = loadPacks();
+const q1 = pack.questions[0];
+const at = Date.parse('2026-12-05T20:00:00-06:00');
+
+test('mock 1 has 20 parts worth 100 and every scheme adds up', () => {
+  assert.equal(pack.questions.length, 20);
+  assert.equal(pack.questions.reduce((n, q) => n + q.marks, 0), 100);
+  for (const q of pack.questions) assert.ok(q.review.length && q.tips.length && q.solution.length && q.answer, q.id);
+});
+test('every question has balanced $ math', () => {
+  for (const q of pack.questions) for (const t of [q.q, q.answer, q.trap, q.keyfix || '', ...q.review, ...q.tips, ...q.solution, ...q.scheme.map((l) => l.t)]) assert.equal((t.split('$').length - 1) % 2, 0, q.id + ' ' + t);
+});
+test('question states', () => {
+  assert.equal(qState(q1), 'open');
+  assert.equal(qState(q1, { s: 3, h: 0 }), 'lost');
+  assert.equal(qState(q1, { s: 7, h: 2 }), 'assisted');
+  assert.equal(qState(q1, { s: 7, h: 0 }), 'secured');
+});
+test('stats and next move', () => {
+  assert.equal(nextQuestion(pack, {}).id, 'q1');
+  const all = Object.fromEntries(pack.questions.map((q) => [q.id, { s: q.marks, h: 0 }]));
+  assert.equal(nextQuestion(pack, all), null);
+  assert.equal(packStats(pack, all).allSecured, true);
+  const some = { ...all, q1: { s: 6, h: 0 }, q7: { s: 2, h: 0 } };
+  assert.equal(nextQuestion(pack, some).id, 'q7');
+  assert.equal(packStats(pack, some).banked, 94);
+  assert.equal(packStats(pack, some).secured, 86);
+  assert.equal(topicStats(pack, some)[0].topic, 'Sigma notation');
+});
+test('dates run on Edmonton time', () => {
+  assert.equal(daysLeft('2026-12-09', at), 4);
+  assert.equal(countdown(at + 90061e3, at).d, 1);
+  assert.equal(clock(7200e3), '2:00:00');
+  const c = campaign('2026-12-09', at);
+  assert.equal(c.length, 5);
+  assert.equal(c[0].today, true);
+  assert.equal(c.at(-1).order, 'Exam day');
+});
+test('timed runs open when secured or two days out', () => {
+  assert.equal(timedOpen({ allSecured: false }, 4), false);
+  assert.equal(timedOpen({ allSecured: false }, 2), true);
+  assert.equal(timedOpen({ allSecured: true }, 9), true);
+});
+test('scan replies: good ones tick lines, bad ones throw', () => {
+  const r = parseScan('```json\n{"lines":[{"line":1,"awarded":true},{"line":2,"awarded":"yes"},{"line":99,"awarded":true}]}\n```', q1);
+  assert.deepEqual(r.ticks, [true, false, false, false, false, false]);
+  assert.equal(scoreOf(q1, r.ticks), 1);
+  assert.throws(() => parseScan('sorry', q1));
+  assert.throws(() => parseScan('{"total":7}', q1));
+  assert.match(markPrompt(q1), /PAST practice exam/);
+});

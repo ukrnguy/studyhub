@@ -1,0 +1,807 @@
+{
+ "id": "math100-mock1",
+ "course": "MATH 100",
+ "n": 1,
+ "title": "2020 Mock Final",
+ "code": "OP. FIRST LIGHT",
+ "minutes": 120,
+ "total": 100,
+ "source": "Engineering Student Success Centre, 2020 version (student-made mock)",
+ "specifics": [
+  "10 questions, 100 points, 2 hours",
+  "Questions 1 to 9 need justification; the short answers do not",
+  "Closed book: no notes, no calculator",
+  "On the real exam, nothing on the back of a page is marked",
+  "Your final: Wed Dec 9, 8:30, 3 h, Van Vliet Complex Pavilion"
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "n": "1",
+   "marks": 7,
+   "topic": "Optimization",
+   "q": "A right circular cylinder is inscribed in a cone with height $h$ and base radius $r$. Find the largest possible volume of such a cylinder.",
+   "review": [
+    "Optimization: write the quantity to maximize, use a constraint to leave one variable, differentiate, then prove it is a maximum.",
+    "A cross-section turns a cone into a triangle, so the constraint comes from similar triangles.",
+    "Cylinder volume: $V=\\pi x^2 H$."
+   ],
+   "tips": [
+    "Draw the side view. Call the cylinder radius $x$.",
+    "The small cone above the cylinder is similar to the big cone: $\\dfrac{y}{x}=\\dfrac{h}{r}$, where $y$ is its height.",
+    "The cylinder height is $h-y$. Now $V$ depends only on $x$, with $0\\le x\\le r$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Labelled diagram with your variables defined"
+    },
+    {
+     "m": 2,
+     "t": "Similar triangles give the cylinder height $h-\\frac{h}{r}x$"
+    },
+    {
+     "m": 1,
+     "t": "$V(x)$ in one variable, with domain $0\\le x\\le r$"
+    },
+    {
+     "m": 1,
+     "t": "Correct $V'(x)$ and critical point $x=\\frac{2r}{3}$"
+    },
+    {
+     "m": 1,
+     "t": "Shown that this is the absolute maximum (endpoints or sign of V')"
+    },
+    {
+     "m": 1,
+     "t": "Final volume $\\frac{4}{27}\\pi r^2h$"
+    }
+   ],
+   "solution": [
+    "Let $x$ be the cylinder radius and $y$ the height of the small cone above it.",
+    "Similar triangles: $\\dfrac{y}{x}=\\dfrac{h}{r}$, so the cylinder height is $h-\\dfrac{h}{r}x$.",
+    "$V(x)=\\pi x^2\\left(h-\\dfrac{h}{r}x\\right)=\\pi h x^2-\\dfrac{\\pi h}{r}x^3,\\quad 0\\le x\\le r$.",
+    "$V'(x)=\\pi h x\\left(2-\\dfrac{3x}{r}\\right)=0$ gives $x=0$ or $x=\\dfrac{2r}{3}$.",
+    "$V(0)=V(r)=0$ and $V\\left(\\dfrac{2r}{3}\\right)>0$, so by the closed interval method this is the maximum.",
+    "$V_{max}=\\pi\\cdot\\dfrac{4r^2}{9}\\cdot\\dfrac{h}{3}=\\dfrac{4\\pi r^2h}{27}$."
+   ],
+   "answer": "$\\dfrac{4}{27}\\pi r^2 h$",
+   "trap": "Stopping at the critical point. Say why it is a maximum and give the volume, not just the radius."
+  },
+  {
+   "id": "q2",
+   "n": "2",
+   "marks": 3,
+   "topic": "Fundamental theorem",
+   "q": "On what intervals is $\\displaystyle f(x)=\\int_0^{\\sinh x}(1-t^2)\\left(e^{t^3}-1\\right)dt$ decreasing?",
+   "review": [
+    "Fundamental theorem with the chain rule: $\\dfrac{d}{dx}\\int_0^{g(x)}h(t)\\,dt=h(g(x))\\,g'(x)$.",
+    "$f$ is decreasing where $f'<0$.",
+    "$\\cosh x>0$ for every $x$."
+   ],
+   "tips": [
+    "Do not integrate. Differentiate.",
+    "Put $s=\\sinh x$. The sign of $f'$ is the sign of $(1-s^2)(e^{s^3}-1)$.",
+    "Make a sign chart in $s$ at $-1, 0, 1$, then convert back with $\\sinh^{-1}(1)=\\ln(1+\\sqrt2)$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$f'(x)=(1-\\sinh^2x)(e^{\\sinh^3x}-1)\\cosh x$"
+    },
+    {
+     "m": 1,
+     "t": "Critical points $x=0,\\ \\pm\\ln(1+\\sqrt2)$"
+    },
+    {
+     "m": 1,
+     "t": "Correct DECREASING intervals from a sign chart"
+    }
+   ],
+   "solution": [
+    "$f'(x)=(1-\\sinh^2x)\\left(e^{\\sinh^3x}-1\\right)\\cosh x$, and $\\cosh x>0$.",
+    "$f'=0$ when $\\sinh x=-1,0,1$, that is $x=-\\ln(1+\\sqrt2),\\,0,\\,\\ln(1+\\sqrt2)$.",
+    "With $s=\\sinh x$: $s<-1$ gives $(-)(-)>0$; $-1<s<0$ gives $(+)(-)<0$; $0<s<1$ gives $(+)(+)>0$; $s>1$ gives $(-)(+)<0$.",
+    "$f$ is decreasing on $\\left(-\\ln(1+\\sqrt2),\\,0\\right)$ and $\\left(\\ln(1+\\sqrt2),\\,\\infty\\right)$."
+   ],
+   "answer": "$(-\\ln(1+\\sqrt2),0)\\cup(\\ln(1+\\sqrt2),\\infty)$",
+   "trap": "The question asks where it DECREASES.",
+   "keyfix": "The posted 2020 solutions answer with intervals of increase, and list $(\\ln(1+\\sqrt2),\\infty)$ among them. $f$ is decreasing there, and the question asks for decreasing. This answer was re-derived and checked numerically."
+  },
+  {
+   "id": "q3",
+   "n": "3",
+   "marks": 7,
+   "topic": "Definition of the integral",
+   "q": "Use the definition of a definite integral to show that $\\displaystyle\\int_a^b x\\,dx=\\dfrac{b^2-a^2}{2}$. (No marks if the definition is not used.)",
+   "review": [
+    "Definition: $\\displaystyle\\int_a^bf(x)\\,dx=\\lim_{n\\to\\infty}\\sum_{i=1}^nf(x_i)\\,\\Delta x$.",
+    "Right endpoints: $\\Delta x=\\dfrac{b-a}{n}$ and $x_i=a+i\\,\\Delta x$.",
+    "$\\displaystyle\\sum_{i=1}^n1=n$ and $\\displaystyle\\sum_{i=1}^ni=\\dfrac{n(n+1)}{2}$."
+   ],
+   "tips": [
+    "Write $\\Delta x$ and $x_i$ first.",
+    "Split the sum into a constant part and an $i$ part. Everything without $i$ comes out.",
+    "Take the limit: $\\dfrac{n(n+1)}{n^2}\\to1$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\Delta x$ and sample points $x_i$"
+    },
+    {
+     "m": 1,
+     "t": "Riemann sum limit written as the definition"
+    },
+    {
+     "m": 2,
+     "t": "Sum split and constants taken out correctly"
+    },
+    {
+     "m": 1,
+     "t": "Summation formulas used"
+    },
+    {
+     "m": 1,
+     "t": "Limit evaluated"
+    },
+    {
+     "m": 1,
+     "t": "Algebra finished to $\\frac{b^2-a^2}{2}$"
+    }
+   ],
+   "solution": [
+    "$f(x)=x$ is continuous, so use right endpoints: $\\Delta x=\\dfrac{b-a}{n}$, $x_i=a+\\dfrac{(b-a)i}{n}$.",
+    "$\\displaystyle\\int_a^bx\\,dx=\\lim_{n\\to\\infty}\\sum_{i=1}^n\\left(a+\\dfrac{(b-a)i}{n}\\right)\\dfrac{b-a}{n}$",
+    "$\\displaystyle=\\lim_{n\\to\\infty}\\left[\\dfrac{a(b-a)}{n}\\sum_{i=1}^n1+\\dfrac{(b-a)^2}{n^2}\\sum_{i=1}^ni\\right]$",
+    "$\\displaystyle=\\lim_{n\\to\\infty}\\left[a(b-a)+\\dfrac{(b-a)^2}{2}\\cdot\\dfrac{n(n+1)}{n^2}\\right]$",
+    "$=a(b-a)+\\dfrac{(b-a)^2}{2}=\\dfrac{(b-a)(a+b)}{2}=\\dfrac{b^2-a^2}{2}.\\ \\blacksquare$"
+   ],
+   "answer": "Proof ends at $\\dfrac{b^2-a^2}{2}$",
+   "trap": "Keep writing $\\lim$ on every line until you actually take it."
+  },
+  {
+   "id": "q4a",
+   "n": "4a",
+   "marks": 3,
+   "topic": "Limits",
+   "q": "Evaluate $\\displaystyle\\lim_{n\\to\\infty}\\dfrac1n\\sum_{i=1}^n\\dfrac{1}{1+(i/n)^2}$ or explain why it does not exist.",
+   "review": [
+    "A limit of a sum with $\\dfrac1n$ and $\\dfrac in$ is a Riemann sum.",
+    "Here $\\Delta x=\\dfrac1n$ and $x_i=\\dfrac in$ run from 0 to 1.",
+    "$\\displaystyle\\int\\dfrac{dx}{1+x^2}=\\arctan x+C$."
+   ],
+   "tips": [
+    "Match it to $\\sum f(x_i)\\Delta x$.",
+    "$f(x)=\\dfrac1{1+x^2}$ on $[0,1]$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Recognised as a Riemann sum with Δx = 1/n"
+    },
+    {
+     "m": 1,
+     "t": "Written as $\\int_0^1\\frac{dx}{1+x^2}$"
+    },
+    {
+     "m": 1,
+     "t": "Value $\\frac{\\pi}{4}$"
+    }
+   ],
+   "solution": [
+    "With $\\Delta x=\\dfrac1n$ and $x_i=\\dfrac in$, this is a right Riemann sum for $f(x)=\\dfrac1{1+x^2}$ on $[0,1]$.",
+    "$\\displaystyle\\lim=\\int_0^1\\dfrac{dx}{1+x^2}=\\arctan1-\\arctan0=\\dfrac\\pi4$."
+   ],
+   "answer": "$\\dfrac\\pi4$",
+   "trap": "Check the bounds: i from 1 to n means 0 to 1."
+  },
+  {
+   "id": "q4b",
+   "n": "4b",
+   "marks": 3,
+   "topic": "Limits",
+   "q": "Evaluate $\\displaystyle\\lim_{x\\to0}x^{-4}\\int_0^{3x}\\dfrac{t-\\sin t}{1+t^2}\\,dt$ or explain why it does not exist.",
+   "review": [
+    "Form $\\tfrac00$: L'Hospital's rule.",
+    "Differentiate the integral with the fundamental theorem and the chain rule (the factor 3).",
+    "Useful limit: $\\dfrac{u-\\sin u}{u^3}\\to\\dfrac16$."
+   ],
+   "tips": [
+    "Write it as one fraction over $x^4$.",
+    "After one L'Hospital step: $\\dfrac{3(3x-\\sin3x)}{4x^3(1+9x^2)}$.",
+    "Apply L'Hospital again to $\\dfrac{3x-\\sin3x}{x^3}$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "0/0 stated and L'Hospital applied with the fundamental theorem and chain rule"
+    },
+    {
+     "m": 1,
+     "t": "Remaining 0/0 handled correctly"
+    },
+    {
+     "m": 1,
+     "t": "Value $\\frac{27}{8}$"
+    }
+   ],
+   "solution": [
+    "This is $\\tfrac00$. By L'Hospital and the FTC: $\\displaystyle\\lim_{x\\to0}\\dfrac{3\\,(3x-\\sin3x)}{4x^3\\,(1+9x^2)}$.",
+    "Since $\\dfrac1{1+9x^2}\\to1$, we need $\\dfrac34\\displaystyle\\lim_{x\\to0}\\dfrac{3x-\\sin3x}{x^3}$.",
+    "L'Hospital: $\\dfrac{3-3\\cos3x}{3x^2}$, still $\\tfrac00$. Again: $\\dfrac{9\\sin3x}{6x}\\to\\dfrac92$.",
+    "Value: $\\dfrac34\\cdot\\dfrac92=\\dfrac{27}8$."
+   ],
+   "answer": "$\\dfrac{27}{8}$",
+   "trap": "Forgetting the chain rule factor 3."
+  },
+  {
+   "id": "q5",
+   "n": "5",
+   "marks": 5,
+   "topic": "Hyperbolic functions",
+   "q": "Prove that $(\\cosh x+\\sinh x)^7=\\cosh7x+\\sinh7x$.",
+   "review": [
+    "$\\cosh x=\\dfrac{e^x+e^{-x}}2,\\quad\\sinh x=\\dfrac{e^x-e^{-x}}2$.",
+    "So $\\cosh u+\\sinh u=e^u$ for any $u$."
+   ],
+   "tips": [
+    "Go back to exponentials.",
+    "Simplify the left side and the right side separately, then compare."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Exponential definitions stated"
+    },
+    {
+     "m": 2,
+     "t": "Left side simplified to $e^{7x}$"
+    },
+    {
+     "m": 1,
+     "t": "Right side simplified to $e^{7x}$"
+    },
+    {
+     "m": 1,
+     "t": "Clear conclusion that both sides are equal"
+    }
+   ],
+   "solution": [
+    "By definition $\\cosh u+\\sinh u=\\dfrac{e^u+e^{-u}}2+\\dfrac{e^u-e^{-u}}2=e^u$.",
+    "Left side: $(\\cosh x+\\sinh x)^7=(e^x)^7=e^{7x}$.",
+    "Right side (take $u=7x$): $\\cosh7x+\\sinh7x=e^{7x}$.",
+    "Both sides equal $e^{7x}$ for all $x$. $\\blacksquare$"
+   ],
+   "answer": "Both sides equal $e^{7x}$",
+   "trap": "In a proof, never start by assuming the two sides are equal."
+  },
+  {
+   "id": "q6a",
+   "n": "6a",
+   "marks": 5,
+   "topic": "Integrals",
+   "q": "Evaluate $\\displaystyle\\int\\dfrac{\\sin(\\ln x)\\,\\sec^3(\\ln x)}{x}\\,dx$.",
+   "review": [
+    "An inside function with its derivative present: substitute.",
+    "$\\sin u\\sec u=\\tan u$ and $\\dfrac d{du}\\tan u=\\sec^2u$."
+   ],
+   "tips": [
+    "Let $u=\\ln x$.",
+    "Rewrite $\\sin u\\sec^3u=\\tan u\\sec^2u$.",
+    "Substitute again with $v=\\tan u$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Substitution $u=\\ln x$, $du=dx/x$"
+    },
+    {
+     "m": 1,
+     "t": "Rewritten as $\\tan u\\sec^2u$"
+    },
+    {
+     "m": 1,
+     "t": "Second substitution $v=\\tan u$"
+    },
+    {
+     "m": 1,
+     "t": "Antiderivative $\\frac{v^2}{2}$"
+    },
+    {
+     "m": 1,
+     "t": "Back in $x$, with $+C$"
+    }
+   ],
+   "solution": [
+    "Let $u=\\ln x$, $du=\\dfrac{dx}x$: $\\displaystyle\\int\\sin u\\sec^3u\\,du=\\int\\tan u\\sec^2u\\,du$.",
+    "Let $v=\\tan u$, $dv=\\sec^2u\\,du$: $\\displaystyle\\int v\\,dv=\\dfrac{v^2}2+C$.",
+    "$=\\dfrac{\\tan^2(\\ln x)}2+C$."
+   ],
+   "answer": "$\\dfrac12\\tan^2(\\ln x)+C$",
+   "trap": "Losing the +C."
+  },
+  {
+   "id": "q6b",
+   "n": "6b",
+   "marks": 5,
+   "topic": "Integrals",
+   "q": "Evaluate $\\displaystyle\\int_0^4\\Big|\\,|x-1|-|x-2|\\,\\Big|\\,dx$.",
+   "review": [
+    "Absolute values: split where each inside expression changes sign.",
+    "Work from the inside out. The outer bars can add another split point."
+   ],
+   "tips": [
+    "Split at $x=1$ and $x=2$.",
+    "On $[1,2]$ the inside is $2x-3$. Split again at $\\tfrac32$.",
+    "Or picture the graph: rectangles and two small triangles."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Splits at x = 1 and x = 2"
+    },
+    {
+     "m": 1,
+     "t": "Integrand is 1 on [0,1] and on [2,4]"
+    },
+    {
+     "m": 1,
+     "t": "$|2x-3|$ on $[1,2]$, split at $\\frac32$"
+    },
+    {
+     "m": 1,
+     "t": "Pieces integrated correctly"
+    },
+    {
+     "m": 1,
+     "t": "Value $\\frac72$"
+    }
+   ],
+   "solution": [
+    "$[0,1]$: $|(1-x)-(2-x)|=1$.",
+    "$[1,2]$: $|(x-1)-(2-x)|=|2x-3|$.",
+    "$[2,4]$: $|(x-1)-(x-2)|=1$.",
+    "$\\displaystyle\\int_0^11\\,dx+\\int_1^{3/2}(3-2x)\\,dx+\\int_{3/2}^2(2x-3)\\,dx+\\int_2^41\\,dx$",
+    "$=1+\\dfrac14+\\dfrac14+2=\\dfrac72$."
+   ],
+   "answer": "$\\dfrac72$",
+   "trap": "Missing the extra split at 3/2."
+  },
+  {
+   "id": "q6c",
+   "n": "6c",
+   "marks": 5,
+   "topic": "Integrals",
+   "q": "Evaluate $\\displaystyle\\int_{-1}^1\\sqrt{\\dfrac{1+x}{1-x}}\\,dx$.",
+   "review": [
+    "The integrand blows up at $x=1$: this is an improper integral.",
+    "Multiply top and bottom inside the root by $1+x$.",
+    "$\\displaystyle\\int\\dfrac{dx}{\\sqrt{1-x^2}}=\\arcsin x+C$."
+   ],
+   "tips": [
+    "$\\sqrt{\\dfrac{1+x}{1-x}}=\\dfrac{1+x}{\\sqrt{1-x^2}}$ on $(-1,1)$.",
+    "Split into two integrals. One of them is odd.",
+    "Write the limit at the endpoints."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Rewritten as $\\frac{1+x}{\\sqrt{1-x^2}}$"
+    },
+    {
+     "m": 1,
+     "t": "Treated as improper (limits at the endpoints)"
+    },
+    {
+     "m": 1,
+     "t": "First part gives $\\arcsin x$"
+    },
+    {
+     "m": 1,
+     "t": "Second part gives $0$ (odd, or $-\\sqrt{1-x^2}$)"
+    },
+    {
+     "m": 1,
+     "t": "Value $\\pi$"
+    }
+   ],
+   "solution": [
+    "For $-1<x<1$: $\\sqrt{\\dfrac{1+x}{1-x}}=\\dfrac{1+x}{\\sqrt{1-x^2}}$.",
+    "It is improper at $x=1$, so evaluate with limits: antiderivative $F(x)=\\arcsin x-\\sqrt{1-x^2}$.",
+    "$\\displaystyle\\lim_{b\\to1^-}F(b)-F(-1)=\\dfrac\\pi2-\\left(-\\dfrac\\pi2\\right)=\\pi$."
+   ],
+   "answer": "$\\pi$",
+   "trap": "Not noticing the integral is improper."
+  },
+  {
+   "id": "q7",
+   "n": "7",
+   "marks": 7,
+   "topic": "Sigma notation",
+   "q": "Evaluate $\\displaystyle\\sum_{i=3}^n(i^2+2i-7)$.",
+   "review": [
+    "$\\displaystyle\\sum_{i=1}^ni=\\dfrac{n(n+1)}2$, $\\displaystyle\\sum_{i=1}^ni^2=\\dfrac{n(n+1)(2n+1)}6$, $\\displaystyle\\sum_{i=1}^n7=7n$.",
+    "Sum from 3 = sum from 1 minus the first two terms."
+   ],
+   "tips": [
+    "Find the terms at $i=1$ and $i=2$.",
+    "They are $-4$ and $1$. Subtract their total.",
+    "Check your formula at $n=3$: the sum must equal $8$."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Rewritten as $\\sum_{1}^{n}$ minus the $i=1,2$ terms"
+    },
+    {
+     "m": 2,
+     "t": "Summation formulas applied correctly (including 7n)"
+    },
+    {
+     "m": 1,
+     "t": "Removed terms total $-3$, so $+3$"
+    },
+    {
+     "m": 2,
+     "t": "Correct simplified expression"
+    }
+   ],
+   "solution": [
+    "$\\displaystyle\\sum_{i=3}^n=\\sum_{i=1}^n(i^2+2i-7)-\\big[(-4)+(1)\\big]$",
+    "$=\\dfrac{n(n+1)(2n+1)}6+n(n+1)-7n+3$",
+    "$=\\dfrac{2n^3+9n^2-35n+18}6$",
+    "Check $n=3$: $\\dfrac{54+81-105+18}6=8=9+6-7$."
+   ],
+   "answer": "$\\dfrac{2n^3+9n^2-35n+18}{6}$",
+   "trap": "Dropping the denominator 6 at the end.",
+   "keyfix": "The posted 2020 solutions end with $2n^3+9n^2-35n+18$, which is 6 times too big. Test $n=3$: the sum is 8, not 48."
+  },
+  {
+   "id": "q8",
+   "n": "8",
+   "marks": 5,
+   "topic": "Mean value theorem",
+   "q": "Show that $\\sin x\\le x$ for $x\\ge0$ using the Mean Value Theorem, and show that $\\displaystyle\\int_0^1\\sin(x^2)\\,dx\\le\\dfrac13$ without evaluating the integral.",
+   "review": [
+    "MVT: if $f$ is continuous on $[a,b]$ and differentiable on $(a,b)$, then $f'(c)=\\dfrac{f(b)-f(a)}{b-a}$ for some $c$ in $(a,b)$.",
+    "If $g\\le h$ on $[a,b]$ then $\\int_a^bg\\le\\int_a^bh$."
+   ],
+   "tips": [
+    "Apply MVT to $\\sin t$ on $[0,x]$.",
+    "Use $\\cos c\\le1$. Treat $x=0$ separately.",
+    "Replace $x$ by $x^2$ and integrate."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "MVT conditions stated"
+    },
+    {
+     "m": 1,
+     "t": "$\\sin x = x\\cos c$ for some $c\\in(0,x)$"
+    },
+    {
+     "m": 1,
+     "t": "$\\cos c\\le1$ and $x>0$, plus the case $x=0$"
+    },
+    {
+     "m": 1,
+     "t": "$\\sin(x^2)\\le x^2$"
+    },
+    {
+     "m": 1,
+     "t": "Comparison property gives $\\int_0^1 x^2\\,dx=\\frac13$"
+    }
+   ],
+   "solution": [
+    "At $x=0$: $\\sin0=0\\le0$.",
+    "For $x>0$, $\\sin t$ is continuous on $[0,x]$ and differentiable on $(0,x)$. By MVT some $c\\in(0,x)$ has $\\dfrac{\\sin x-\\sin0}{x-0}=\\cos c$.",
+    "$\\cos c\\le1$ and $x>0$, so $\\sin x=x\\cos c\\le x$.",
+    "Since $x^2\\ge0$, $\\sin(x^2)\\le x^2$.",
+    "$\\displaystyle\\int_0^1\\sin(x^2)\\,dx\\le\\int_0^1x^2\\,dx=\\dfrac13.\\ \\blacksquare$"
+   ],
+   "answer": "Both inequalities proved",
+   "trap": "Using the MVT without stating its conditions."
+  },
+  {
+   "id": "q9a",
+   "n": "9a",
+   "marks": 5,
+   "topic": "Curve sketching",
+   "q": "$f(x)=\\dfrac{x^3}{x^2-9}$, with $f'(x)=\\dfrac{x^2(x^2-27)}{(x^2-9)^2}$ and $f''(x)=\\dfrac{18x(x^2+27)}{(x^2-9)^3}$. Find all asymptotes of $f$.",
+   "review": [
+    "Vertical: denominator zero with nonzero numerator; confirm with one-sided limits.",
+    "Degree of top is one more than bottom: slant asymptote by long division."
+   ],
+   "tips": [
+    "Where is $x^2-9=0$?",
+    "Divide: $\\dfrac{x^3}{x^2-9}=x+\\dfrac{9x}{x^2-9}$."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Vertical asymptotes $x=3$ and $x=-3$"
+    },
+    {
+     "m": 1,
+     "t": "One-sided limits shown"
+    },
+    {
+     "m": 1,
+     "t": "Long division shown, remainder goes to 0"
+    },
+    {
+     "m": 1,
+     "t": "Slant asymptote $y=x$ (no horizontal)"
+    }
+   ],
+   "solution": [
+    "$\\displaystyle\\lim_{x\\to3^-}f=-\\infty,\\ \\lim_{x\\to3^+}f=\\infty,\\ \\lim_{x\\to-3^-}f=-\\infty,\\ \\lim_{x\\to-3^+}f=\\infty$.",
+    "So $x=\\pm3$ are vertical asymptotes.",
+    "$f(x)=x+\\dfrac{9x}{x^2-9}$ and $\\dfrac{9x}{x^2-9}\\to0$ as $x\\to\\pm\\infty$.",
+    "So $y=x$ is a slant asymptote, and there is no horizontal one."
+   ],
+   "answer": "$x=\\pm3,\\ y=x$",
+   "trap": "Forgetting the slant asymptote."
+  },
+  {
+   "id": "q9b",
+   "n": "9b",
+   "marks": 5,
+   "topic": "Curve sketching",
+   "q": "$f(x)=\\dfrac{x^3}{x^2-9}$, with $f'(x)=\\dfrac{x^2(x^2-27)}{(x^2-9)^2}$ and $f''(x)=\\dfrac{18x(x^2+27)}{(x^2-9)^3}$. Find where $f$ increases and decreases, and all local maximum and minimum values.",
+   "review": [
+    "Sign of $f'$. Squares never change sign.",
+    "Local VALUES means $y$ values, not just $x$."
+   ],
+   "tips": [
+    "Sign of $f'$ is the sign of $x^2-27$ (away from $0,\\pm3$).",
+    "$\\sqrt{27}=3\\sqrt3$.",
+    "No extremum at $x=0$: no sign change."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Critical numbers $0,\\pm3\\sqrt3$ and breaks at $\\pm3$"
+    },
+    {
+     "m": 1,
+     "t": "Increasing on $(-\\infty,-3\\sqrt3)$ and $(3\\sqrt3,\\infty)$"
+    },
+    {
+     "m": 1,
+     "t": "Decreasing intervals, broken at ±3"
+    },
+    {
+     "m": 1,
+     "t": "Local max value $-\\frac{9\\sqrt3}{2}$"
+    },
+    {
+     "m": 1,
+     "t": "Local min value $\\frac{9\\sqrt3}{2}$"
+    }
+   ],
+   "solution": [
+    "$f'=0$ at $x=0,\\pm3\\sqrt3$; $f$ is undefined at $\\pm3$.",
+    "Increasing on $(-\\infty,-3\\sqrt3)$ and $(3\\sqrt3,\\infty)$.",
+    "Decreasing on $(-3\\sqrt3,-3)$, $(-3,3)$ and $(3,3\\sqrt3)$.",
+    "Local max: $f(-3\\sqrt3)=-\\dfrac{9\\sqrt3}2$. Local min: $f(3\\sqrt3)=\\dfrac{9\\sqrt3}2$."
+   ],
+   "answer": "max $-\\dfrac{9\\sqrt3}{2}$, min $\\dfrac{9\\sqrt3}{2}$",
+   "trap": "Giving only x locations. The question asks for the values.",
+   "keyfix": "The posted solutions give where the max and min occur but not their values, which the question asks for."
+  },
+  {
+   "id": "q9c",
+   "n": "9c",
+   "marks": 5,
+   "topic": "Curve sketching",
+   "q": "$f(x)=\\dfrac{x^3}{x^2-9}$, with $f'(x)=\\dfrac{x^2(x^2-27)}{(x^2-9)^2}$ and $f''(x)=\\dfrac{18x(x^2+27)}{(x^2-9)^3}$. Find where $f$ is concave up and concave down, and the inflection points.",
+   "review": [
+    "Sign of $f''$: here $x^2+27>0$, so look at $x$ and $(x^2-9)^3$.",
+    "An inflection point must be a point on the curve."
+   ],
+   "tips": [
+    "Breakpoints: $-3, 0, 3$.",
+    "$x=\\pm3$ are not in the domain."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Breakpoints $-3,0,3$"
+    },
+    {
+     "m": 2,
+     "t": "Concave up on $(-3,0)$ and $(3,\\infty)$"
+    },
+    {
+     "m": 1,
+     "t": "Concave down on $(-\\infty,-3)$ and $(0,3)$"
+    },
+    {
+     "m": 1,
+     "t": "Inflection point $(0,0)$ only"
+    }
+   ],
+   "solution": [
+    "Sign of $f''$ equals the sign of $\\dfrac{x}{(x^2-9)^3}$.",
+    "Concave up on $(-3,0)$ and $(3,\\infty)$. Concave down on $(-\\infty,-3)$ and $(0,3)$.",
+    "Only inflection point: $(0,0)$. At $\\pm3$ the function is undefined."
+   ],
+   "answer": "inflection at $(0,0)$",
+   "trap": "Calling x = ±3 inflection points."
+  },
+  {
+   "id": "q9d",
+   "n": "9d",
+   "marks": 5,
+   "topic": "Curve sketching",
+   "q": "$f(x)=\\dfrac{x^3}{x^2-9}$, with $f'(x)=\\dfrac{x^2(x^2-27)}{(x^2-9)^2}$ and $f''(x)=\\dfrac{18x(x^2+27)}{(x^2-9)^3}$. Use parts (a) to (c) to sketch the graph.",
+   "review": [
+    "Draw asymptotes first (dashed), then key points, then each branch.",
+    "$f$ is odd: symmetric about the origin."
+   ],
+   "tips": [
+    "Plot $(0,0)$, $\\left(\\pm3\\sqrt3,\\pm\\tfrac{9\\sqrt3}2\\right)$.",
+    "At $(0,0)$ the tangent is flat."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Asymptotes $x=\\pm3$ and $y=x$ drawn and labelled"
+    },
+    {
+     "m": 1,
+     "t": "Left and right branches with correct max and min"
+    },
+    {
+     "m": 1,
+     "t": "Middle branch falls from +∞ to −∞"
+    },
+    {
+     "m": 1,
+     "t": "Flat tangent and inflection at the origin"
+    },
+    {
+     "m": 1,
+     "t": "Concavity and symmetry look right"
+    }
+   ],
+   "solution": [
+    "Compare your sketch with the plot below.",
+    "Left branch: rises to $\\left(-3\\sqrt3,-\\tfrac{9\\sqrt3}2\\right)$, then falls to $-\\infty$.",
+    "Middle: falls from $\\infty$ to $-\\infty$ through $(0,0)$ with a flat tangent.",
+    "Right: falls from $\\infty$ to $\\left(3\\sqrt3,\\tfrac{9\\sqrt3}2\\right)$, then rises along $y=x$."
+   ],
+   "answer": "See the plot",
+   "trap": "Unlabelled asymptotes and points.",
+   "plot": true
+  },
+  {
+   "id": "si",
+   "n": "i",
+   "marks": 5,
+   "topic": "Short answer",
+   "q": "What value of $a$ makes $\\displaystyle6+\\int_a^x\\dfrac{f(t)}{t^2}\\,dt=2\\sqrt x$ true?",
+   "review": [
+    "Differentiate both sides to find $f$.",
+    "Plug in $x=a$: the integral vanishes."
+   ],
+   "tips": [
+    "Set $x=a$ right away."
+   ],
+   "scheme": [
+    {
+     "m": 5,
+     "t": "$a=9$"
+    }
+   ],
+   "solution": [
+    "At $x=a$ the integral is $0$, so $6=2\\sqrt a$.",
+    "$\\sqrt a=3$, so $a=9$."
+   ],
+   "answer": "$a=9$",
+   "trap": "You do not even need f."
+  },
+  {
+   "id": "sii",
+   "n": "ii",
+   "marks": 5,
+   "topic": "Short answer",
+   "q": "What is the value of $\\displaystyle\\int_{-2}^2\\dfrac{2x(\\arctan x)^2}{1+x^2}\\,dx$?",
+   "review": [
+    "Check symmetry before integrating."
+   ],
+   "tips": [
+    "What is $f(-x)$?"
+   ],
+   "scheme": [
+    {
+     "m": 5,
+     "t": "$0$"
+    }
+   ],
+   "solution": [
+    "$2x$ is odd; $(\\arctan x)^2$ and $1+x^2$ are even. So the integrand is odd.",
+    "An odd function over $[-2,2]$ integrates to $0$."
+   ],
+   "answer": "$0$",
+   "trap": "Spending five minutes on a substitution."
+  },
+  {
+   "id": "siii",
+   "n": "iii",
+   "marks": 5,
+   "topic": "Short answer",
+   "q": "What is $\\displaystyle\\lim_{x\\to0}\\dfrac1{x^6}\\int_0^{x^2}\\sin(t^2)\\,dt$?",
+   "review": [
+    "$\\tfrac00$: L'Hospital with the chain rule."
+   ],
+   "tips": [
+    "Derivative of the top: $2x\\sin(x^4)$."
+   ],
+   "scheme": [
+    {
+     "m": 5,
+     "t": "$\\frac13$"
+    }
+   ],
+   "solution": [
+    "L'Hospital: $\\dfrac{2x\\sin(x^4)}{6x^5}=\\dfrac13\\cdot\\dfrac{\\sin(x^4)}{x^4}\\to\\dfrac13$."
+   ],
+   "answer": "$\\dfrac13$",
+   "trap": "The inside becomes sin(x⁴), not sin(x²)."
+  },
+  {
+   "id": "siv",
+   "n": "iv",
+   "marks": 5,
+   "topic": "Short answer",
+   "q": "What is $\\displaystyle\\int_{-2}^2\\sqrt{4-x^2}\\,dx$?",
+   "review": [
+    "Some integrals are areas you already know."
+   ],
+   "tips": [
+    "Which curve is $y=\\sqrt{4-x^2}$?"
+   ],
+   "scheme": [
+    {
+     "m": 5,
+     "t": "$2\\pi$"
+    }
+   ],
+   "solution": [
+    "It is the upper half of a circle of radius $2$: area $\\dfrac12\\pi\\cdot2^2=2\\pi$."
+   ],
+   "answer": "$2\\pi$",
+   "trap": "Using the full circle."
+  },
+  {
+   "id": "sv",
+   "n": "v",
+   "marks": 5,
+   "topic": "Short answer",
+   "q": "How many roots does the equation $ex=e^{-x}$ have?",
+   "review": [
+    "At least one: Intermediate Value Theorem. At most one: monotonic function."
+   ],
+   "tips": [
+    "Let $g(x)=ex-e^{-x}$.",
+    "Is $g'$ ever zero?"
+   ],
+   "scheme": [
+    {
+     "m": 5,
+     "t": "Exactly one root"
+    }
+   ],
+   "solution": [
+    "$g(x)=ex-e^{-x}$ has $g(0)=-1<0$ and $g(1)=e-\\dfrac1e>0$, so there is a root.",
+    "$g'(x)=e+e^{-x}>0$, so $g$ is increasing: exactly one root."
+   ],
+   "answer": "One",
+   "trap": "Reading ex as eˣ: the left side is e times x."
+  }
+ ]
+}
