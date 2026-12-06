@@ -5,7 +5,7 @@ import { markPrompt, parseScan } from './core.js';
 const SDK = 'https://www.gstatic.com/firebasejs/13.4.0';
 const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'];
 // Public reCAPTCHA Enterprise site key for App Check (not a secret; it only works on this app's addresses).
-const APP_CHECK_SITE_KEY = '';
+const APP_CHECK_SITE_KEY = '6LdJW0AuAAAAAAUNv0mHKCX1d_1hwqxxRV_3Y2-h';
 let sdk = null;
 async function load(config) {
   if (!sdk) {
