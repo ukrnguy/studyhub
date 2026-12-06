@@ -112,7 +112,7 @@ export function mount(state, hooks) {
       lastPhase = ph + kind;
       const { hour, month } = edm(now);
       const fake = { night: 23, dawn: 7, day: 12, dusk: 17.5 }[ph];
-      $('scene').innerHTML = scene({ hour: state.debug && state.debug.phase ? fake : hour, month, workLeft: true, books: ['#8fb3c9', '#e3c06a', '#c9a0c4', '#9fc5a1', '#e89a78'] });
+      $('scene').innerHTML = scene({ hour: state.debug && state.debug.phase ? fake : hour, month, workLeft: true, books: ['#7e9db1', '#c8a85e', '#a48fb0', '#84a889', '#cc8d72'] });
       // the sky over the footage: clouds and fog as layers, the footage dulled under cloud, then whatever is falling
       const n = calm ? 0 : sky.n, slow = sky.k === 'snow' || sky.k === 'grains';
       const dur = (i) => (sky.k === 'snow' ? 7 + (i % 6) : sky.k === 'grains' ? 3 + (i % 4) * 0.4 : sky.k === 'drizzle' ? 1.1 + (i % 5) / 8 : 0.62 + (i % 5) / 12);
@@ -313,7 +313,7 @@ export function mount(state, hooks) {
     const esc2 = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     $('att-k').textContent = due.length > 1 ? `Roll call · ${due.length} lectures` : 'Roll call';
     $('att-h').textContent = due.length > 1 ? 'Were you at these?' : `Were you at ${due[0].code}?`;
-    $('att-list').innerHTML = due.map((l, n) => `<li data-att="${esc2(l.id)}" style="--c:${({ 'ENGG 130': '#8fb3c9', 'MATH 100': '#e3c06a', 'PHYS 130': '#c9a0c4', 'CHEM 103': '#9fc5a1', 'ENCMP 100': '#e89a78' })[l.code] || '#a89a88'};--n:${n}">
+    $('att-list').innerHTML = due.map((l, n) => `<li data-att="${esc2(l.id)}" style="--c:${({ 'ENGG 130': '#7e9db1', 'MATH 100': '#c8a85e', 'PHYS 130': '#a48fb0', 'CHEM 103': '#84a889', 'ENCMP 100': '#cc8d72' })[l.code] || '#a89a88'};--n:${n}">
       <span class="att-l"><b>${esc2(l.code)}</b><span>${esc2(l.time)}</span></span>
       <span class="att-b"><button data-v="y" class="yes">Was there</button><button data-v="r">Recording</button><button data-v="n">Missed</button></span><i class="stamp" aria-hidden="true"></i></li>`).join('');
     paintAttendStreak();

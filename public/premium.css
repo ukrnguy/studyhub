@@ -1,0 +1,194 @@
+/* StudyHub premium pass (2026-12-05).
+   Same warm lamp-lit idea, built like an instrument: a tight grotesque, flat hairline surfaces, small radii,
+   one muted gold accent, no glows. Loaded after styles.css. Every rule starts with #app so it cannot reach
+   Finals Mode (#fm sits outside #app) or the Ascent overlay. */
+@font-face { font-family: "InterTight"; src: url("/fonts/inter-tight.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --bg: #100f0d; --panel: #171512; --panel2: #1f1c18; --line: rgba(255, 238, 210, .085); --rule: rgba(255, 238, 210, .15);
+  --text: #eee8de; --muted: #9a9387; --lamp: #d4a559; --accent: #d4a559; --good: #8fae92; --warn: #d4a559; --bad: #cf7f6e;
+  --display: "InterTight", "Instrument", system-ui, sans-serif; --body: "Instrument", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r: 12px; --r-s: 8px;
+}
+:root[data-theme="day"] {
+  --bg: #f3f0ea; --panel: #faf8f4; --panel2: #ebe7de; --line: rgba(40, 30, 15, .1); --rule: rgba(40, 30, 15, .18);
+  --text: #211d17; --muted: #70685c; --lamp: #94640f; --accent: #94640f; --good: #4f7a58; --warn: #94640f; --bad: #a94b3a;
+}
+html { background: #0c0b09; }
+#stage { background: #0c0b09; }
+#app { font-feature-settings: "tnum" 0, "cv11"; -webkit-font-smoothing: antialiased; }
+#app h1, #app h2, #app h3 { font-family: var(--display); letter-spacing: -.02em; }
+#app h2 { font-weight: 600; } #app h3 { font-size: .8rem; font-weight: 600; color: var(--muted); letter-spacing: .01em; }
+#app .muted, #app .sub, #app .label { color: var(--muted); }
+#app .big, #app .cnum, #app .stats3 b, #app .ring text, #app .course .val, #app .comp2 b, #app .comp b { font-family: var(--display); font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+#app a { color: var(--lamp); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+/* Buttons: small, square-ish, quiet. One filled style for the main action. */
+#app .primary, #app .next .act.start, #app .pick .act.start, #app .mockrow .act, #app .chip.on, #app .act.start {
+  background: var(--lamp); color: #17110a; border: 0; border-radius: 9px; font-weight: 600; letter-spacing: -.005em; box-shadow: none; }
+:root[data-theme="day"] #app .primary, :root[data-theme="day"] #app .act.start { background: #1f1b15; color: #f3f0ea; }
+#app .act, #app .glass, #app .next .act, #app .link-btn {
+  background: transparent; border: 1px solid var(--rule); border-radius: 9px; color: var(--text); font-weight: 500; letter-spacing: -.005em; }
+#app .act:hover, #app .glass:hover { background: var(--panel2); }
+#app .act.start { padding: .4rem .85rem; font-size: .8rem; }
+#app .link { color: var(--lamp); font-weight: 500; }
+#app .chip { border-radius: 9px; border-color: var(--rule); padding: .45rem .8rem; font-weight: 500; }
+#app .pill { border-radius: 7px; background: transparent; border: 1px solid var(--line); }
+#app :focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; border-radius: 6px; }
+
+/* Surfaces: hairlines instead of boxes and shadows */
+#app .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: none; }
+#app .card.idea { border-left: 1px solid var(--line); border-radius: var(--r); }
+#app .card.alert { background: color-mix(in srgb, var(--bad) 9%, var(--panel)); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
+#app .card.alert h2 { color: var(--bad); font-size: .95rem; }
+#app .banner { border-radius: var(--r-s); background: var(--panel2); color: var(--text); border: 1px solid var(--line); }
+#app .fold > summary { border-radius: var(--r); border-color: var(--line); background: transparent; }
+#app .fold > summary::after { color: var(--muted); }
+#app .sec > .head, #app .dhead { border-bottom: 1px solid var(--line); }
+#app .sec > .head h3, #app .dhead h2 { font-weight: 600; }
+#app .group { font-size: 1.15rem; font-weight: 600; letter-spacing: -.02em; }
+
+/* Sheet: a flat panel, not a pulled-up paper sheet */
+#app .sheet { border-radius: 18px 18px 0 0; box-shadow: 0 -1px 0 var(--line); }
+#app .sheet::before { display: none; }
+body[data-tab="home"] #app .sheet { box-shadow: none; border-radius: 0; }
+body[data-tab="home"] #app .sheet { --text: #efe9df; --muted: #a79f92; --line: rgba(255, 238, 210, .13); --rule: rgba(255, 238, 210, .22);
+  --panel: rgba(255, 238, 210, .05); --panel2: rgba(255, 238, 210, .09); --lamp: #d4a559; --accent: #d4a559; --good: #98b79b; --warn: #d4a559; --bad: #d98b79; --bg: #131210; }
+body[data-tab="home"] #app .sheet .act { background: transparent; border-color: rgba(255, 238, 210, .22); }
+body[data-tab="home"] #app .sheet .act.start { background: var(--lamp); border: 0; }
+body[data-tab="home"] #app .sheet .card { background: none; border-color: transparent; }
+
+/* Header and hero text */
+#app header .topline { font-size: .84rem; letter-spacing: 0; }
+#app .hero .date, #app .topline { color: rgba(255, 244, 225, .82); }
+#app .lede { font-family: var(--display); font-weight: 600; letter-spacing: -.028em; line-height: 1.07; }
+#app .lede.exam { text-decoration: none; }
+#app .hello { font-weight: 500; }
+#hero-body .num, #app #hero-body .big { font-family: var(--display); font-weight: 600; letter-spacing: -.035em; }
+#app .clip { border-radius: 8px; background: rgba(12, 11, 9, .4); border: 1px solid rgba(255, 238, 210, .16); }
+#app .clip i { box-shadow: none; }
+
+/* Next-up and cards sitting on the footage */
+#app .next, #app .ascent-card, #app .drop, #app .pick { border-radius: var(--r); }
+#app .next { background: rgba(14, 13, 11, .62); border: 1px solid rgba(255, 238, 210, .14); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+#app .next .bar, #app .pick .bar { width: 2px; border-radius: 2px; box-shadow: none; }
+#app .next b { font-family: var(--display); font-weight: 600; letter-spacing: -.015em; }
+#app .ascent-card { background: rgba(14, 13, 11, .5); border: 1px solid rgba(255, 238, 210, .12); }
+#app .pick { background: var(--panel); border: 1px solid var(--line); }
+#app .drop { border-style: solid; border-color: var(--line); background: var(--panel); }
+#app .drop.ready { border-color: color-mix(in srgb, var(--lamp) 55%, transparent); background: color-mix(in srgb, var(--lamp) 8%, var(--panel)); }
+#app .drop.ready .crate { animation: none; }
+
+/* Timeline: thin rail, small square markers, no glow */
+#app .tl .rail::before { width: 1px; left: 8px; background: var(--line); }
+#app .tl .rail i { width: 9px; height: 9px; left: 4px; top: .4rem; border-width: 0; border-radius: 2px; background: var(--c); box-shadow: none; }
+#app .tl.k-event .rail i { background: transparent; border: 1px solid var(--muted); }
+#app .tl.k-task .rail i { border-radius: 50%; transform: none; }
+#app .tl.k-block .b, #app .tl.k-review .b { background: color-mix(in srgb, var(--c) 8%, var(--panel)); border: 1px solid color-mix(in srgb, var(--c) 22%, transparent); border-radius: var(--r-s); }
+#app .tl .b b { font-weight: 550; letter-spacing: -.01em; }
+#app .tl .t, #app .list .t { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+#app .nowline { color: var(--lamp); font-weight: 600; }
+#app .nowline::after { height: 1px; box-shadow: none; background: var(--lamp); }
+#app .timeline i { width: 7px; height: 7px; border-radius: 2px; box-shadow: none; }
+#app .k-block .b > span, #app .k-review .b > span { border-left: 1px solid var(--lamp); }
+
+/* Course rings: thinner, quieter numerals */
+#app .ring .track { stroke-width: 3; stroke: var(--line); }
+#app .ring .arc { stroke-width: 3; stroke-linecap: butt; }
+#app .ring text { font-weight: 500; font-size: 18px; }
+#app .ring .code { font-weight: 600; letter-spacing: 0; }
+
+/* Grades */
+#app .gauge { height: 4px; border-radius: 2px; background: var(--panel2); margin-top: 2.8rem; }
+#app .gauge .fill { border-radius: 2px; background: var(--lamp); }
+#app .gauge .tick { top: -7px; bottom: -7px; width: 1px; margin-left: 0; background: var(--muted); opacity: .8; }
+#app .gauge .you { width: 12px; height: 12px; margin: -6px 0 0 -6px; border-width: 2px; box-shadow: none; }
+#app .gauge .you b { bottom: 20px; font-size: 1.5rem; font-weight: 600; letter-spacing: -.04em; }
+#app .gkey b { font-weight: 600; }
+#app .course2 { border-top: 1px solid var(--rule); padding-top: 1.1rem; }
+#app .course2 .chead h2 { display: flex; align-items: center; gap: .6rem; font-size: 1.1rem; }
+#app .course2 .chead h2::before { content: ""; width: 3px; height: 1.05em; border-radius: 1px; background: var(--c); }
+#app .cnum { font-size: 2.1rem; font-weight: 600; }
+#app .spark .ln { stroke-width: 1.5; } #app .spark .area { fill: color-mix(in srgb, var(--c) 9%, transparent); }
+#app .spark circle { stroke-width: 2; r: 3; }
+#app .stack { gap: 2px; height: 4px; } #app .stack span { border-radius: 1px; }
+#app .need span { background: transparent; border: 1px solid var(--line); border-radius: var(--r-s); }
+#app .cbar, #app .rbar { height: 4px; border-radius: 2px; } #app .cbar span, #app .rbar span { border-radius: 2px; }
+#app .mark input { border-radius: 7px; background: transparent; border-color: var(--rule); }
+#app .lev li, #app .pstats span { border-radius: var(--r-s); }
+
+/* Plan */
+#app .dstrip .ds, #app .ds { border-radius: var(--r-s); }
+#app .ds.on { background: var(--text); color: var(--bg); border-color: transparent; }
+#app .day.today h2 { color: var(--text); }
+#app .profile .trace { filter: none; stroke-width: 1.5; }
+#app .profile .pt { stroke-width: 1.2; }
+#app .tlist li, #app .clist li { border-radius: 0; }
+#app .tlist li { border-top: 1px solid var(--line); }
+
+/* Progress */
+#app .stats3 b { font-size: 2rem; }
+#app .days7 span::before { border-radius: 3px; background: var(--panel); }
+#app .days7 i { border-radius: 3px; width: 50%; }
+#app .days7 .hit i { box-shadow: none; }
+#app .stages li { border-top-width: 2px; }
+#app .bstrip { border-radius: var(--r); }
+#app .bs-bar { height: 3px; } #app .bs-bar i { box-shadow: none; }
+#app .tq-bat { border-radius: 3px; }
+#app .meter i { border-radius: 2px; }
+#app .agent.ok .status { animation: none; box-shadow: none; }
+#app .dot, #app .status { box-shadow: none; }
+
+/* Bottom bar: flat, one line marks where you are */
+#app nav { left: 0; right: 0; bottom: 0; max-width: none; margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 4px max(8px, calc((100vw - 640px) / 2)) env(safe-area-inset-bottom);
+  background: rgba(14, 13, 11, .86); box-shadow: none; -webkit-backdrop-filter: blur(24px) saturate(1.2); backdrop-filter: blur(24px) saturate(1.2); }
+:root[data-theme="day"] #app nav { background: rgba(243, 240, 234, .88); box-shadow: none; }
+#app nav button { border-radius: 0; position: relative; padding: .55rem 0 .5rem; font-size: .7rem; font-weight: 500; letter-spacing: .01em; color: var(--muted); }
+#app nav svg { width: 20px; height: 20px; opacity: .9; }
+#app nav button.on { background: none; color: var(--text); }
+#app nav button.on svg { color: var(--lamp); }
+#app nav button.on::before { content: ""; position: absolute; top: -5px; left: 30%; right: 30%; height: 1px; background: var(--lamp); }
+#app nav button:active { transform: none; opacity: .7; }
+
+/* Notifications and overlays that live inside #app */
+#app #inbox .glass, #app .peek-actions .glass { border-radius: 9px; }
+#app .foot { color: var(--muted); }
+
+@media (min-width: 900px) { #app .sheet { border-radius: 20px 20px 0 0; } }
+@media (prefers-reduced-motion: reduce) { #app * { scroll-behavior: auto; } }
+
+/* Plan day grid */
+#app .ds { border-radius: var(--r-s); background: transparent; }
+#app .ds i { height: 2px; border-radius: 1px; }
+#app .ds.on { background: var(--text); border-color: transparent; color: var(--bg); }
+#app .ds.on span, #app .ds.on em { color: color-mix(in srgb, var(--bg) 70%, transparent); }
+#app .ds.on b { color: var(--bg); }
+#app .gb { border-radius: 6px; background: color-mix(in srgb, var(--c) 10%, var(--bg)); border-color: color-mix(in srgb, var(--c) 28%, transparent); }
+#app .gb::before { width: 2px; }
+#app .gb.g-cls { background: color-mix(in srgb, var(--c) 24%, var(--bg)); }
+#app .gb.on { box-shadow: 0 0 0 1px var(--lamp); }
+#app .gb.g-meal { background: none; border: 1px dashed var(--line); }
+#app .gl { opacity: .5; }
+#app .gp { border-top-width: 1px; }
+#app .gp span { border-radius: 4px; font-weight: 600; }
+#app .gnow { border-top-width: 1px; } #app .gnow::before { width: 7px; height: 7px; border-radius: 50%; }
+#app .gall li { border-radius: 6px; border-color: color-mix(in srgb, var(--c) 45%, transparent); }
+
+/* Grades extras, Progress extras */
+#app .lev li { border-left-width: 2px; padding-left: .8rem; }
+#app .pstats b, #app .payline b { font-weight: 600; letter-spacing: -.02em; }
+#app .crack { border-radius: var(--r-s); background: color-mix(in srgb, var(--bad) 9%, transparent); border: 1px solid color-mix(in srgb, var(--bad) 26%, transparent); font-size: .86rem; }
+#app .cc { border-radius: 8px; }
+#app .coll { gap: .35rem; }
+#app .tq-bat { height: 3px; border-radius: 2px; background: var(--line); }
+#app .tq-bat i, #app .tq-bat.full i, #app .tq-bat.low i { border-radius: 2px; background: var(--lamp); }
+#app .tq-bat.low i { background: var(--bad); }
+#app .tq-bubble { border-radius: var(--r); background: var(--panel2); border: 1px solid var(--line); font-weight: 500; }
+#app .tq-bubble .act, #app .tq-bubble button { border-radius: 8px; }
+#app .mc.help { border-radius: 6px; }
+#app .adots i { border-radius: 2px; }
+#app .qring, #app .rline b { font-family: var(--display); }
+#app .what input[type=range] { accent-color: var(--lamp); }
+
+/* Today keeps its blocks flat on the footage */
+body[data-tab="home"] #app .tl.k-block .b, body[data-tab="home"] #app .tl.k-review .b { background: none; border: 0; border-radius: 0; padding: 0 0 .9rem; margin-bottom: 0; }

@@ -22,7 +22,7 @@ export const when = (iso) => {
   return isNaN(d) ? 'never' : d.toLocaleString('en-CA', { timeZone: 'Etc/GMT+6', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 };
 const empty = (what) => `<p class="empty">No ${what} yet.<br>It appears here after the next sync.</p>`;
-const COLORS = { 'ENGG 130': '#8fb3c9', 'MATH 100': '#e3c06a', 'PHYS 130': '#c9a0c4', 'CHEM 103': '#9fc5a1', 'ENCMP 100': '#e89a78', 'ENGG 100': '#a89a88' };
+const COLORS = { 'ENGG 130': '#7e9db1', 'MATH 100': '#c8a85e', 'PHYS 130': '#a48fb0', 'CHEM 103': '#84a889', 'ENCMP 100': '#cc8d72', 'ENGG 100': '#a89a88' };
 const courseOf = (title) => { const m = String(title).match(/(ENGG ?130|ENGG ?100|MATH ?100|PHYS ?130|CHEM ?103|ENCMP ?100)/i); return m ? m[1].toUpperCase().replace(/ ?(\d)/, ' $1') : ''; };
 const dot = (title) => `<i class="dot" style="background:${COLORS[courseOf(title)] || '#5a4e42'}"></i>`;
 const tone = (v) => (v == null ? '' : v >= 85 ? 'good' : v >= 73 ? 'warn' : 'bad');
