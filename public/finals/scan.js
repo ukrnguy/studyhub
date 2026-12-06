@@ -4,11 +4,14 @@ import { markPrompt, parseScan } from './core.js';
 
 const SDK = 'https://www.gstatic.com/firebasejs/13.4.0';
 const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'];
+// Public reCAPTCHA Enterprise site key for App Check (not a secret; it only works on this app's addresses).
+const APP_CHECK_SITE_KEY = '';
 let sdk = null;
 async function load(config) {
   if (!sdk) {
-    sdk = Promise.all([import(`${SDK}/firebase-app.js`), import(`${SDK}/firebase-ai.js`)]).then(([a, ai]) => {
-      const app = a.initializeApp(config, 'finals-ai');
+    sdk = Promise.all([import(`${SDK}/firebase-app.js`), import(`${SDK}/firebase-ai.js`), APP_CHECK_SITE_KEY ? import(`${SDK}/firebase-app-check.js`) : null]).then(([a, ai, check]) => {
+      const app = a.getApps().find((x) => x.name === 'finals-ai') || a.initializeApp(config, 'finals-ai');
+      if (check) check.initializeAppCheck(app, { provider: new check.ReCaptchaEnterpriseProvider(APP_CHECK_SITE_KEY), isTokenAutoRefreshEnabled: true });
       return { ai, handle: ai.getAI(app, { backend: new ai.GoogleAIBackend() }) };
     }).catch((e) => { sdk = null; throw e; });
   }
@@ -25,7 +28,7 @@ export async function shrink(file) {
 }
 export function friendly(err) {
   const m = String((err && (err.message || err.code)) || err);
-  if (/app.?check|401|unauthenticated/i.test(m)) return 'Gemini refused the request: App Check is blocking this app.';
+  if (/app.?check|401|unauthenticated/i.test(m)) return 'In-app scanning needs one more setup step (App Check). Use school Gemini or tick the lines yourself.';
   if (/429|quota|exhausted/i.test(m)) return 'Today\'s free Gemini quota is used up. Mark it yourself or use school Gemini.';
   if (/fetch|network|offline/i.test(m)) return 'No connection to Gemini. Check the internet and try again.';
   if (/unreadable|JSON/i.test(m)) return 'Gemini sent a reply I could not read. Try again.';
