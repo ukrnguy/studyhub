@@ -163,6 +163,9 @@ async function logFocus(entry, doneId) {
   } catch (err) { banner('Could not save: ' + (err.code || 'error')); }
 }
 
+// Time spent in Finals Mode, saved quietly as a focus-log entry so it counts toward study time.
+function logTime(entry) { return setDoc(doc(db, 'controls', 'state'), { focusLog: arrayUnion(entry) }, { merge: true }).catch(() => {}); }
+
 async function saveDrop(list) {
   try { await setDoc(doc(db, 'controls', 'state'), { dropLog: arrayUnion(...list) }, { merge: true }); } catch (err) { banner('Could not save: ' + (err.code || 'error')); }
 }
@@ -197,6 +200,6 @@ function saveFinals(patch, extra) {
 // The running timer is mirrored to the database so the sync can send a "still working?" alert when the app is closed.
 function focusNow(f) { setDoc(doc(db, 'controls', 'state'), { focusNow: f ? { start: f.start, planned: f.planned || 0, title: String(f.title || '').slice(0, 80), check: f.check || 0 } : null }, { merge: true }).catch(() => {}); }
 
-const ui = mount(state, { act, logFocus, saveQuiz, saveDrop, saveAttend, saveRecall, saveFinals, config: firebaseConfig, saveTorque, savePerfect, focusNow, enableAlerts, signOut: () => signOut(auth) });
+const ui = mount(state, { act, logFocus, saveQuiz, saveDrop, saveAttend, saveRecall, saveFinals, logTime, config: firebaseConfig, saveTorque, savePerfect, focusNow, enableAlerts, signOut: () => signOut(auth) });
 function render() { ui.render(); }
 function banner(text) { ui.banner(text); }

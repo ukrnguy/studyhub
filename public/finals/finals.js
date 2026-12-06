@@ -19,7 +19,7 @@ const btn = (label, on, cls = 'fm-btn', attrs = {}) => el('button', { class: cls
 const panel = (title, code, ...body) => el('section', { class: 'fm-panel' }, el('header', {}, el('h3', {}, title), code ? el('span', {}, code) : null), el('div', { class: 'fm-in' }, ...body));
 const STATE = { open: 'Untouched', lost: 'Marks lost', assisted: 'Full, with hints', secured: 'Secured' };
 
-export function openFinals({ getState, save, onExit, config, reduced }) {
+export function openFinals({ getState, save, onExit, config, reduced, logTime }) {
   const root = el('div', { id: 'fm', role: 'dialog', 'aria-label': 'Finals Mode' });
   const page = el('div', { class: 'fm-page' });
   const toastEl = el('p', { class: 'fm-toast', role: 'status', hidden: true });
@@ -34,6 +34,20 @@ export function openFinals({ getState, save, onExit, config, reduced }) {
   const finals = () => (((S().data.week || {}).finals) || []).filter((f) => C.daysLeft(f.date, Date.now()) >= 0).sort((a, b) => a.date.localeCompare(b.date));
   const packFor = (course) => packs().filter((p) => p.course === course);
   const packById = (id) => packs().find((p) => p.id === id);
+
+  // Study time: every minute spent in Finals Mode (screen visible) is logged like a focus block, so it counts in the study stats.
+  let acc = 0, lastBeat = Date.now(), began = Date.now(), finished = 0;
+  function beat() { const now = Date.now(); if (!document.hidden && !dead) acc += Math.min(now - lastBeat, 3000); lastBeat = now; if (acc >= 10 * 60e3) flushTime(); }
+  function flushTime() {
+    const m = Math.floor(acc / 60e3);
+    if (m < 1 || !logTime) return;
+    acc -= m * 60e3;
+    const f = finished ? 1 : 0; finished = 0;
+    logTime({ s: began, m, p: 0, c: view.course || '', t: 'Finals Mode', f });
+    began = Date.now();
+  }
+  const onHide = () => { beat(); if (document.hidden) flushTime(); };
+  document.addEventListener('visibilitychange', onHide); window.addEventListener('pagehide', onHide);
 
   function toast(msg) { toastEl.textContent = msg; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, 4200); }
   async function put(patch, extra) { try { await save(patch, extra); return true; } catch (e) { toast('Could not save: ' + (e.code || 'error')); return false; } }
@@ -52,7 +66,8 @@ export function openFinals({ getState, save, onExit, config, reduced }) {
 
   function leave(rewind) {
     if (dead) return;
-    dead = true; clearInterval(timer);
+    beat(); flushTime(); dead = true; clearInterval(timer);
+    document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', onHide);
     window.removeEventListener('popstate', onPop); window.removeEventListener('keydown', onKey);
     if (rewind) history.go(-n);                              // drop the entries this mode added
     root.classList.remove('on');
@@ -72,7 +87,7 @@ export function openFinals({ getState, save, onExit, config, reduced }) {
     return box;
   }
   function tick() {
-    const now = Date.now();
+    const now = Date.now(); beat();
     for (const box of page.querySelectorAll('.fm-count')) {
       const c = C.countdown(Number(box.dataset.target), now);
       [c.d, c.h, c.m, c.s].forEach((v, i) => { box.children[i].firstChild.textContent = String(v).padStart(2, '0'); });
@@ -216,23 +231,30 @@ export function openFinals({ getState, save, onExit, config, reduced }) {
     }
     if (w.phase === 'check') {
       const score = C.scoreOf(q, w.ticks);
-      const pick = el('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true });
-      pick.addEventListener('change', async () => {
-        const { shrink } = await import('./scan.js');
-        try { w.photos = await Promise.all([...pick.files].slice(0, 3).map(shrink)); w.note = ''; } catch { w.note = 'Could not open that photo.'; }
-        paint();
-      });
       const runScan = async () => {
-        if (w.busy) return;
-        w.busy = true; w.note = ''; paint();
-        const mod = await import('./scan.js').catch(() => null);
+        if (w.busy || !w.photos.length) return;
+        w.busy = true; w.note = 'Scanning your page… this takes a few seconds.'; paint();
         try {
-          if (!mod) throw new Error('network');
+          const mod = await import('./scan.js');
           const res = await mod.scan(config, w.photos, q);
           Object.assign(w, { ticks: res.ticks, why: res.why, advice: res.advice, via: 'scan', note: res.unreadable ? 'Unreadable: ' + res.unreadable : 'Scanned. Check each line and correct anything it misread.' });
-        } catch (e) { w.note = mod ? mod.friendly(e) : 'Could not load the scanner. Check the connection.'; }
+        } catch (e) {
+          let mod = null; try { mod = await import('./scan.js'); } catch { /* offline */ }
+          w.note = mod ? mod.friendly(e) : 'Could not load the scanner. Check the connection.';
+        }
         w.busy = false; if (!dead && work === w) paint();
       };
+      const pick = el('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true });
+      pick.addEventListener('change', async () => {
+        const files = [...pick.files].slice(0, 3);
+        if (!files.length) return;
+        w.note = 'Photo received. Preparing it…'; w.busy = true; paint();
+        try {
+          const { shrink } = await import('./scan.js');
+          w.photos = await Promise.all(files.map(shrink));
+        } catch { w.photos = []; w.busy = false; w.note = 'Could not open that photo. Try a screenshot or take it again.'; paint(); return; }
+        w.busy = false; paint(); runScan();
+      });
       const school = async () => {
         let copied = true;
         try { await navigator.clipboard.writeText(C.markPrompt(q)); } catch { copied = false; }
@@ -253,7 +275,7 @@ export function openFinals({ getState, save, onExit, config, reduced }) {
         el('p', { class: 'fm-sub' }, 'Scheme written for StudyHub, not by your instructor.')),
       btn(`Lock verdict · ${score}/${q.marks}`, async () => {
         const rec = { s: score, h: w.hints, at: Date.now(), via: w.via };
-        w.final = rec; phase('full');
+        w.final = rec; finished++; phase('full');
         await put({ q: { [p.id]: { [q.id]: rec } } });
       }));
     }
@@ -302,6 +324,7 @@ export function openFinals({ getState, save, onExit, config, reduced }) {
       file.disabled = true;
       const at = Date.now(), q = {};
       for (const x of p.questions) q[x.id] = { s: C.scoreOf(x, marking.ticks[x.id] || []), h: 0, at, via: 'timed' };
+      finished++;
       put({ q: { [p.id]: q }, run: null }, { run: { p: p.id, at, score: total, used }, course: p.course });   // saves offline too
       toast(`Report filed: ${total}/100 in ${used} min.`); marking = null;
       swap({ name: 'war', course: p.course });

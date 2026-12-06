@@ -21,7 +21,12 @@ async function load(config) {
 }
 // Phone photos are large: shrink to 1600 px before sending.
 export async function shrink(file) {
-  const img = await createImageBitmap(file);
+  let img;
+  try { img = await createImageBitmap(file); } catch {
+    const url = URL.createObjectURL(file);
+    try { img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('image')); i.src = url; }); }
+    finally { URL.revokeObjectURL(url); }
+  }
   const k = Math.min(1, 1600 / Math.max(img.width, img.height));
   const c = document.createElement('canvas');
   c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);

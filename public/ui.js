@@ -789,7 +789,7 @@ export function mount(state, hooks) {
       document.body.classList.add('fm'); film.pause();
       store.set('fmOpen', true);
       fmRun = m.openFinals({
-        getState: () => state, save: hooks.saveFinals, config: hooks.config, reduced: calm,
+        getState: () => state, save: hooks.saveFinals, logTime: hooks.logTime, config: hooks.config, reduced: calm,
         onExit: () => { fmRun = null; store.set('fmOpen', false); document.body.classList.remove('fm'); if (film.getAttribute('src') && !document.hidden) film.play().catch(() => {}); render(); },
       });
     } catch (err) { console.error(err); document.body.classList.remove('fm'); store.set('fmOpen', false); banner('Could not open Finals Mode. Check the connection and try again.'); }
