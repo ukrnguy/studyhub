@@ -101,3 +101,14 @@ test('backfill turns lock times into sessions and does not double count', () => 
   const again = C2.backfillPlan(stamps, [{ t: 'Finals Mode', s: t0 - 20 * m, m: plan[0].m }, { t: 'Finals Mode', s: t0 + 580 * m, m: plan[1].m }]);
   assert.equal(again.length, 0);
 });
+
+test('packs: drills carry their source exam, seen tags are plain strings', async () => {
+  const { loadPacks } = await import('../scripts/finals.mjs');
+  const packs = loadPacks();
+  assert.ok(packs.some((p) => p.kind === 'drill'));
+  for (const p of packs) for (const q of p.questions) {
+    if (p.kind === 'drill') assert.ok(q.from, `${p.id} ${q.id} needs from`);
+    for (const s of q.seen || []) assert.equal(typeof s, 'string');
+  }
+  const ids = packs.map((p) => p.id); assert.equal(new Set(ids).size, ids.length);
+});

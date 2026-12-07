@@ -222,4 +222,8 @@ body.fm { overflow: hidden; }
 #fm .fm-lapbar .fm-btn { width: auto; padding: 10px 16px; }
 #fm .fm-problem.now { border-color: var(--am); box-shadow: inset 3px 0 0 var(--am); } #fm .fm-problem header { cursor: pointer; }
 @keyframes fm-rise { from { opacity: 0; transform: translateY(14px); } }
+#fm .fm-seen { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 11px; color: var(--mu); }
+#fm .fm-seen span { font-size: 11px; }
+#fm .fm-seen b { font: 700 11px var(--cond); text-transform: uppercase; letter-spacing: .14em; color: var(--am); }
+#fm .fm-seenN { margin-left: 6px; font: 700 11px var(--cond); font-style: normal; letter-spacing: .06em; color: var(--am); border: 1px solid rgba(240, 180, 90, .45); padding: 0 5px; }
 @media (prefers-reduced-motion: reduce) { #fm, #fm * { animation: none !important; transition: none !important; } }

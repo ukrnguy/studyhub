@@ -16,6 +16,11 @@ const el = (tag, attrs = {}, ...kids) => {
   return n;
 };
 const btn = (label, on, cls = 'fm-btn', attrs = {}) => el('button', { class: cls, type: 'button', on, ...attrs }, label);
+// Where else a question has appeared on real finals (content: q.from for drills, q.seen for the rest).
+const seenN = (q) => (q.seen ? q.seen.length : 0) + 1;
+const prov = (q) => (q.from || (q.seen && q.seen.length)
+  ? el('p', { class: 'fm-seen' }, el('b', {}, q.from ? `From the ${q.from}` : `Seen in ${seenN(q)} exams`), q.seen && q.seen.length ? el('span', {}, `${q.from ? 'also' : 'also on'}: ${q.seen.join(' · ')}`) : null)
+  : null);
 const panel = (title, code, ...body) => el('section', { class: 'fm-panel' }, el('header', {}, el('h3', {}, title), code ? el('span', {}, code) : null), el('div', { class: 'fm-in' }, ...body));
 const st0 = (score, q) => score >= q.marks;
 const STATE = { open: 'Untouched', lost: 'Marks lost', assisted: 'Full, with hints', secured: 'Secured' };
@@ -166,7 +171,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
     const left = C.daysLeft(f.date, Date.now()), mine = packFor(f.code);
     // The active mock: the one picked, else the first that is not fully secured, else the newest.
     const pack = mine.find((p) => p.id === view.pack) || mine.find((p) => !C.packStats(p, recs(p.id)).allSecured) || mine[mine.length - 1];
-    const sisterSecured = !!pack && mine.some((p) => p.id !== pack.id && C.packStats(p, recs(p.id)).allSecured);
+    const sisterSecured = !!pack && pack.kind !== 'drill' && mine.some((p) => p.kind !== 'drill' && p.id !== pack.id && C.packStats(p, recs(p.id)).allSecured);
     const r = pack ? recs(pack.id) : {}, st = pack ? C.packStats(pack, r) : null;
     const run = fm().run;
 
@@ -217,7 +222,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
 
     const packRail = mine.length > 1 ? el('div', { class: 'fm-rail fm-packs' }, mine.map((p) => {
       const s = C.packStats(p, recs(p.id));
-      return el('button', { type: 'button', class: pack && p.id === pack.id ? 'on' : '', 'aria-selected': pack && p.id === pack.id ? 'true' : 'false', on: () => swap({ name: 'war', course: f.code, pack: p.id }) }, el('b', {}, `Mock ${p.n}`), el('span', {}, `${s.banked}/${s.total} · ${s.secured} secured`));
+      return el('button', { type: 'button', class: pack && p.id === pack.id ? 'on' : '', 'aria-selected': pack && p.id === pack.id ? 'true' : 'false', on: () => swap({ name: 'war', course: f.code, pack: p.id }) }, el('b', {}, p.kind === 'drill' ? 'Drill' : `Mock ${p.n}`), el('span', {}, `${s.banked}/${s.total} · ${s.secured} secured`));
     })) : null;
     return [top('War room'), rail, hero, rankStrip(), packRail, el('div', { class: 'fm-cols' }, el('div', {}, colA), el('div', {}, colB))];
   }
@@ -226,7 +231,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
   function brief() {
     const p = packById(view.pack); if (!p) return [top('Briefing', true), el('p', { class: 'fm-empty' }, 'Loading…')];
     const r = recs(p.id), st = C.packStats(p, r), f = finals().find((x) => x.code === p.course);
-    const left = f ? C.daysLeft(f.date, Date.now()) : 0, sister = packFor(p.course).some((x) => x.id !== p.id && C.packStats(x, recs(x.id)).allSecured), open = C.timedOpen(st, left) || sister, nx = C.nextQuestion(p, r), run = fm().run;
+    const left = f ? C.daysLeft(f.date, Date.now()) : 0, sister = p.kind !== 'drill' && packFor(p.course).some((x) => x.kind !== 'drill' && x.id !== p.id && C.packStats(x, recs(x.id)).allSecured), open = C.timedOpen(st, left) || sister, nx = C.nextQuestion(p, r), run = fm().run;
     const fixes = p.questions.filter((q) => q.keyfix);
     let early = false;
     const timedBtn = btn(open ? 'Start timed run' : `Timed run locked · ${st.done}/${st.count} secured`, () => {
@@ -245,7 +250,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
           run && run.p === p.id ? btn('Return to timed run', () => go({ name: 'run', pack: p.id })) : null,
           nx ? btn(`Engage Q${nx.n} · ${nx.topic}`, () => openQ(p, nx)) : null,
           run ? null : timedBtn,
-          el('ul', { class: 'fm-qs' }, p.questions.map((q) => el('li', {}, btn([el('b', {}, q.n), el('span', {}, q.topic), el('em', { class: `s-${C.qState(q, r[q.id])}` }, r[q.id] ? `${r[q.id].s}/${q.marks}` : `${q.marks} pts`)], () => openQ(p, q), 'fm-qrow')))))),
+          el('ul', { class: 'fm-qs' }, p.questions.map((q) => el('li', {}, btn([el('b', {}, q.n), el('span', {}, q.topic, q.seen && q.seen.length ? el('i', { class: 'fm-seenN', title: `Seen in ${seenN(q)} exams` }, `×${seenN(q)}`) : null), el('em', { class: `s-${C.qState(q, r[q.id])}` }, r[q.id] ? `${r[q.id].s}/${q.marks}` : `${q.marks} pts`)], () => openQ(p, q), 'fm-qrow')))))),
     ];
   }
 
@@ -310,7 +315,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
     const at = STEPS.findIndex((s) => s[0] === w.phase);
     const out = [top(`Q${q.n} · ${i + 1} of ${p.questions.length}`, true),
       el('ol', { class: 'fm-steps' }, STEPS.map(([, label], k) => el('li', { class: k < at ? 'past' : k === at ? 'now' : '' }, label))),
-      el('section', { class: 'fm-problem' }, el('header', {}, el('span', {}, q.topic), el('b', {}, `${q.marks} marks`)), el('p', { class: 'fm-tex', tex: q.q }))];
+      el('section', { class: 'fm-problem' }, el('header', {}, el('span', {}, q.topic), el('b', {}, `${q.marks} marks`)), el('p', { class: 'fm-tex', tex: q.q }), prov(q))];
     if (w.phase === 'review') {
       out.push(panel('Review', 'Know this first', el('ul', { class: 'fm-list' }, q.review.map((t) => el('li', { class: 'fm-tex', tex: t })))),
         btn('I am ready. Start solving', () => { w.since = Date.now(); phase('solve'); }),

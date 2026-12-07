@@ -61,7 +61,13 @@
     "$=\\lim_{n\\to\\infty}\\left(36-36\\left(1+\\dfrac1n\\right)+\\dfrac92\\left(1+\\dfrac1n\\right)\\left(2+\\dfrac1n\\right)\\right)=36-36+9=9$."
    ],
    "answer": "$9$",
-   "trap": "Dropping the limit symbol too early, or forgetting the $-4x$ term when expanding."
+   "trap": "Dropping the limit symbol too early, or forgetting the $-4x$ term when expanding.",
+   "seen": [
+    "2011 Q2a",
+    "2015 Q5",
+    "2017 Q5",
+    "2020 Q3"
+   ]
   },
   {
    "id": "q2a",
@@ -97,7 +103,12 @@
     "$\\displaystyle\\int\\dfrac{x\\sin(x^2)}{1+\\cos^2(x^2)}dx=-\\dfrac12\\int\\dfrac{du}{1+u^2}=-\\dfrac12\\arctan u+C$."
    ],
    "answer": "$-\\dfrac12\\arctan\\!\\big(\\cos(x^2)\\big)+C$",
-   "trap": "Losing the minus sign from $du$, or the $+C$."
+   "trap": "Losing the minus sign from $du$, or the $+C$.",
+   "seen": [
+    "2011 Q8c",
+    "2013 Q3a",
+    "2017 Q6a"
+   ]
   },
   {
    "id": "q2b",
@@ -144,7 +155,11 @@
     "Total $=6+\\dfrac32+\\dfrac52=10$."
    ],
    "answer": "$10$",
-   "trap": "Missing the split at $x=2$ that the OUTER bars create."
+   "trap": "Missing the split at $x=2$ that the OUTER bars create.",
+   "seen": [
+    "2011 Q8b",
+    "2020 Q6b"
+   ]
   },
   {
    "id": "q3a",
@@ -180,7 +195,14 @@
     "$\\displaystyle\\lim_{x\\to\\pm\\infty}\\dfrac{x^3}{x^3+2}=\\lim\\dfrac1{1+2/x^3}=1$, so $y=1$ is a horizontal asymptote."
    ],
    "answer": "Domain $(-\\infty,-\\sqrt[3]2)\\cup(-\\sqrt[3]2,\\infty)$; VA $x=-\\sqrt[3]2$; HA $y=1$",
-   "trap": "Stating an asymptote without the limit that proves it."
+   "trap": "Stating an asymptote without the limit that proves it.",
+   "seen": [
+    "2011 Q7",
+    "2013 Q9",
+    "2015 Q9",
+    "2017 Q7",
+    "2020 Q9"
+   ]
   },
   {
    "id": "q3b",
@@ -220,7 +242,14 @@
     "$f'$ does not change sign at $0$, so there is no local maximum or minimum."
    ],
    "answer": "Increasing on $(-\\infty,-\\sqrt[3]2)$ and $(-\\sqrt[3]2,\\infty)$; no local extrema",
-   "trap": "Calling $x=0$ a minimum because $f'(0)=0$. The sign must change."
+   "trap": "Calling $x=0$ a minimum because $f'(0)=0$. The sign must change.",
+   "seen": [
+    "2011 Q7",
+    "2013 Q9",
+    "2015 Q9",
+    "2017 Q7",
+    "2020 Q9"
+   ]
   },
   {
    "id": "q3c",
@@ -260,7 +289,14 @@
     "Concavity changes at $0$ and $1$, and $f(0)=0$, $f(1)=\\tfrac13$: inflection points $(0,0)$ and $(1,\\tfrac13)$."
    ],
    "answer": "Up on $(-\\infty,-\\sqrt[3]2)\\cup(0,1)$, down on $(-\\sqrt[3]2,0)\\cup(1,\\infty)$; inflection $(0,0)$, $(1,\\frac13)$",
-   "trap": "Making $x=-\\sqrt[3]2$ an inflection point. It is not in the domain."
+   "trap": "Making $x=-\\sqrt[3]2$ an inflection point. It is not in the domain.",
+   "seen": [
+    "2011 Q7",
+    "2013 Q9",
+    "2015 Q9",
+    "2017 Q7",
+    "2020 Q9"
+   ]
   },
   {
    "id": "q3d",
@@ -299,7 +335,14 @@
    ],
    "answer": "See the plot",
    "trap": "Labelling nothing. Mark asymptotes and inflection points.",
-   "plot": "q3d21"
+   "plot": "q3d21",
+   "seen": [
+    "2011 Q7",
+    "2013 Q9",
+    "2015 Q9",
+    "2017 Q7",
+    "2020 Q9"
+   ]
   },
   {
    "id": "q4a",
@@ -384,7 +427,12 @@
     "$T_n(x)=\\displaystyle\\sum_{k=1}^n\\dfrac{(-1)^{k-1}2^k}{k}\\,x^k=2x-2x^2+\\dfrac83x^3-\\cdots$"
    ],
    "answer": "$T_n(x)=\\displaystyle\\sum_{k=1}^n\\dfrac{(-1)^{k-1}2^k}{k}x^k$",
-   "trap": "Starting the sum at $k=0$ with a nonzero constant."
+   "trap": "Starting the sum at $k=0$ with a nonzero constant.",
+   "seen": [
+    "2011 Q1a",
+    "2013 Q1",
+    "2017 Q2"
+   ]
   },
   {
    "id": "q5a",
@@ -538,7 +586,11 @@
     "At $c$ the function $\\dfrac1f$ is undefined, so it is not continuous on the whole real line."
    ],
    "answer": "No. $\\frac1f$ is discontinuous at some $c\\in(0,1)$",
-   "trap": "Not naming the theorem, or not stating that $f$ is continuous first."
+   "trap": "Not naming the theorem, or not stating that $f$ is continuous first.",
+   "seen": [
+    "2011 Q4",
+    "2020 MC v"
+   ]
   },
   {
    "id": "q6b",
@@ -582,7 +634,11 @@
     "$\\dfrac{g(2)+4}{2}\\ge2\\ \\Rightarrow\\ g(2)+4\\ge4\\ \\Rightarrow\\ g(2)\\ge0$."
    ],
    "answer": "$g(2)\\ge0$",
-   "trap": "Dividing by $2$ and forgetting to multiply back."
+   "trap": "Dividing by $2$ and forgetting to multiply back.",
+   "seen": [
+    "2013 Q5",
+    "2020 Q8"
+   ]
   },
   {
    "id": "q7a",
@@ -629,7 +685,12 @@
     "Limit $=\\dfrac{2}{-2\\pi}=-\\dfrac1\\pi$."
    ],
    "answer": "$-\\dfrac1\\pi$",
-   "trap": "Dropping the minus from $\\frac{d}{dx}(1-x)$, which flips the answer."
+   "trap": "Dropping the minus from $\\frac{d}{dx}(1-x)$, which flips the answer.",
+   "seen": [
+    "2013 Q4",
+    "2015 Q7a",
+    "2020 MC iii"
+   ]
   },
   {
    "id": "q7b",
@@ -724,7 +785,12 @@
     "$\\cos u-5$ is even and $\\arctan(u^3)$ is odd, so the product is odd. Over $[-1,1]$ it is $0$."
    ],
    "answer": "(D) 0",
-   "trap": "Starting a long computation before checking symmetry."
+   "trap": "Starting a long computation before checking symmetry.",
+   "seen": [
+    "2011 Q8d",
+    "2013 Q3b",
+    "2020 MC ii"
+   ]
   },
   {
    "id": "m3",
@@ -777,7 +843,13 @@
     "$=\\dfrac14\\displaystyle\\int_1^2\\dfrac{du}u=\\dfrac14\\ln2$."
    ],
    "answer": "(A) $\\frac14\\ln2$",
-   "trap": "Forgetting the $\\frac14$ from $du=4x^3dx$."
+   "trap": "Forgetting the $\\frac14$ from $du=4x^3dx$.",
+   "seen": [
+    "2015 MC iii",
+    "2013 MC i",
+    "2017 MC ii",
+    "2020 Q4a"
+   ]
   }
  ]
 }

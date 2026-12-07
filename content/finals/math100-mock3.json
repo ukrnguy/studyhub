@@ -1,0 +1,498 @@
+{
+ "id": "math100-gap",
+ "course": "MATH 100",
+ "n": 3,
+ "kind": "drill",
+ "title": "Gap drill: older-exam topics",
+ "code": "OP. BLIND SPOT",
+ "minutes": 85,
+ "total": 71,
+ "source": "Questions taken from the real U of A MATH 100 finals of Fall 2011, 2013, 2015 and 2017 (posted with solutions)",
+ "specifics": [
+  "Topics the 2020 and 2021 papers skipped but every older final tested: absolute extrema, optimization, linearization and Taylor, slant asymptote, tricky limits",
+  "10 parts, 71 marks, about 85 minutes at exam pace",
+  "Closed book: no notes, no calculator",
+  "All answers were checked by computation. Mark breakdown inside each question is StudyHub's own split of the official totals",
+  "Your final: Wed Dec 9, 8:30, 3 h, Van Vliet Complex Pavilion"
+ ],
+ "questions": [
+  {
+   "id": "d1",
+   "n": "1",
+   "marks": 9,
+   "topic": "Absolute extrema",
+   "seen": [
+    "2011 Q5",
+    "2013 Q6",
+    "2015 Q4"
+   ],
+   "q": "Find the absolute maximum and absolute minimum values of $f(x)=(2\\cos x-1)^{2/3}$ on the interval $\\left[-\\dfrac{\\pi}{2},\\,\\pi\\right]$.",
+   "review": [
+    "Closed interval method: evaluate $f$ at the endpoints and at every critical number.",
+    "A critical number is where $f'=0$ or where $f'$ does not exist.",
+    "$(\\text{negative})^{2/3}$ is fine: take the real cube root first, then square."
+   ],
+   "tips": [
+    "Chain rule: $f'(x)=\\tfrac23(2\\cos x-1)^{-1/3}\\cdot(-2\\sin x)$.",
+    "$f'=0$ when $\\sin x=0$. $f'$ is undefined when $2\\cos x-1=0$.",
+    "List every candidate: $-\\tfrac\\pi2,\\ -\\tfrac\\pi3,\\ 0,\\ \\tfrac\\pi3,\\ \\pi$. Then compare values."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Derivative $f'(x)=-\\dfrac{4\\sin x}{3(2\\cos x-1)^{1/3}}$"
+    },
+    {
+     "m": 1,
+     "t": "$f'=0$ gives $x=0$ and $x=\\pi$ in the interval"
+    },
+    {
+     "m": 2,
+     "t": "$f'$ undefined at $\\cos x=\\tfrac12$: $x=\\pm\\tfrac\\pi3$ are critical numbers"
+    },
+    {
+     "m": 2,
+     "t": "Values at all five candidates: $1,\\ 0,\\ 1,\\ 0,\\ 3^{2/3}$"
+    },
+    {
+     "m": 2,
+     "t": "Maximum $3^{2/3}$ at $x=\\pi$, minimum $0$ at $x=\\pm\\tfrac\\pi3$"
+    }
+   ],
+   "solution": [
+    "$f'(x)=\\tfrac23(2\\cos x-1)^{-1/3}(-2\\sin x)=-\\dfrac{4\\sin x}{3(2\\cos x-1)^{1/3}}$.",
+    "$f'=0$: $\\sin x=0$, so $x=0$ and $x=\\pi$ (both in $[-\\tfrac\\pi2,\\pi]$).",
+    "$f'$ undefined: $2\\cos x-1=0$, so $x=\\pm\\tfrac\\pi3$. These are in the domain of $f$, so they are critical numbers.",
+    "Values: $f(-\\tfrac\\pi2)=(-1)^{2/3}=1$, $f(-\\tfrac\\pi3)=0$, $f(0)=1$, $f(\\tfrac\\pi3)=0$, $f(\\pi)=(-3)^{2/3}=3^{2/3}$."
+   ],
+   "answer": "Absolute maximum $3^{2/3}\\approx2.08$ at $x=\\pi$; absolute minimum $0$ at $x=\\pm\\dfrac\\pi3$.",
+   "trap": "Forgetting the points where $f'$ does not exist. They give the minimum here.",
+   "from": "Fall 2017 final, Q4"
+  },
+  {
+   "id": "d2",
+   "n": "2",
+   "marks": 9,
+   "topic": "Optimization",
+   "seen": [
+    "2013 Q7",
+    "2015 Q1",
+    "2020 Q1"
+   ],
+   "q": "A cylindrical can must hold $\\dfrac{\\pi}{9}\\ \\text{m}^3$. The material for the top and bottom costs $\\$15/\\text{m}^2$ and the material for the side costs $\\$10/\\text{m}^2$. Find the radius $r$ and height $h$ of the most economical can.",
+   "review": [
+    "Optimization recipe: write the cost, use the constraint to get one variable, differentiate, then prove it is a minimum.",
+    "Top and bottom area $=2\\pi r^2$. Side area $=2\\pi rh$."
+   ],
+   "tips": [
+    "Cost $C=15(2\\pi r^2)+10(2\\pi rh)=30\\pi r^2+20\\pi rh$.",
+    "Volume: $\\pi r^2h=\\tfrac\\pi9$, so $h=\\dfrac1{9r^2}$.",
+    "Substitute: $C(r)=30\\pi r^2+\\dfrac{20\\pi}{9r}$ on $r>0$. Then $C'(r)=0$."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Cost function $C=30\\pi r^2+20\\pi rh$"
+    },
+    {
+     "m": 1,
+     "t": "Constraint gives $h=\\dfrac1{9r^2}$"
+    },
+    {
+     "m": 1,
+     "t": "$C(r)=30\\pi r^2+\\dfrac{20\\pi}{9r}$, domain $r>0$"
+    },
+    {
+     "m": 2,
+     "t": "$C'(r)=60\\pi r-\\dfrac{20\\pi}{9r^2}=0$ gives $r^3=\\dfrac1{27}$, so $r=\\dfrac13$"
+    },
+    {
+     "m": 2,
+     "t": "Justified minimum: $C'$ changes sign from $-$ to $+$, or $C''>0$"
+    },
+    {
+     "m": 1,
+     "t": "$h=\\dfrac{1}{9\\cdot\\frac19}=1$"
+    }
+   ],
+   "solution": [
+    "$C=30\\pi r^2+20\\pi rh$ and $\\pi r^2h=\\tfrac\\pi9$, so $h=\\dfrac1{9r^2}$.",
+    "$C(r)=30\\pi r^2+\\dfrac{20\\pi}{9r}$, $r>0$.",
+    "$C'(r)=60\\pi r-\\dfrac{20\\pi}{9r^2}=0\\ \\Rightarrow\\ r^3=\\dfrac1{27}\\ \\Rightarrow\\ r=\\dfrac13$.",
+    "$C''(r)=60\\pi+\\dfrac{40\\pi}{9r^3}>0$ for $r>0$, so this is the absolute minimum (no endpoints to check on $(0,\\infty)$).",
+    "$h=\\dfrac1{9r^2}=\\dfrac1{9\\cdot\\frac19}=1$."
+   ],
+   "answer": "$r=\\dfrac13\\ \\text{m},\\quad h=1\\ \\text{m}$",
+   "trap": "Skipping the minimum check. Say why it is a minimum, in words or with $C''>0$.",
+   "from": "Fall 2017 final, Q1"
+  },
+  {
+   "id": "d3",
+   "n": "3a",
+   "marks": 6,
+   "topic": "Taylor and linearization",
+   "seen": [
+    "2013 Q1",
+    "2017 Q2",
+    "2021 Q4"
+   ],
+   "q": "Find the second-degree Taylor polynomial of $f(x)=\\ln(1+\\sin x)$ centered at $x=0$.",
+   "review": [
+    "$T_2(x)=f(a)+f'(a)(x-a)+\\dfrac{f''(a)}{2}(x-a)^2$.",
+    "Do not forget the $\\tfrac12$ on the second derivative term."
+   ],
+   "tips": [
+    "$f'(x)=\\dfrac{\\cos x}{1+\\sin x}$.",
+    "Quotient rule: numerator of $f''$ is $-\\sin x(1+\\sin x)-\\cos^2x=-\\sin x-1$.",
+    "So $f''(x)=-\\dfrac1{1+\\sin x}$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$f(0)=0$"
+    },
+    {
+     "m": 2,
+     "t": "$f'(x)=\\dfrac{\\cos x}{1+\\sin x}$ and $f'(0)=1$"
+    },
+    {
+     "m": 2,
+     "t": "$f''(x)=-\\dfrac1{1+\\sin x}$ and $f''(0)=-1$"
+    },
+    {
+     "m": 1,
+     "t": "$T_2(x)=x-\\dfrac{x^2}{2}$"
+    }
+   ],
+   "solution": [
+    "$f(0)=\\ln1=0$.",
+    "$f'(x)=\\dfrac{\\cos x}{1+\\sin x}$, so $f'(0)=1$.",
+    "$f''(x)=\\dfrac{-\\sin x(1+\\sin x)-\\cos^2x}{(1+\\sin x)^2}=\\dfrac{-\\sin x-1}{(1+\\sin x)^2}=-\\dfrac1{1+\\sin x}$, so $f''(0)=-1$.",
+    "$T_2(x)=0+x+\\dfrac{-1}{2}x^2$."
+   ],
+   "answer": "$T_2(x)=x-\\dfrac{x^2}{2}$",
+   "trap": "Using $\\sin^2x+\\cos^2x=1$ to simplify $f''$. Without it the quotient rule becomes a mess.",
+   "from": "Fall 2011 final, Q1a"
+  },
+  {
+   "id": "d4",
+   "n": "3b",
+   "marks": 6,
+   "topic": "Taylor and linearization",
+   "seen": [
+    "2015 Q2"
+   ],
+   "q": "Use a linearization of $f(x)=(8+x)^{4/3}$ to estimate $(8.03)^{4/3}$.",
+   "review": [
+    "Pick the centre where $f$ is easy: $8+x$ should be a perfect cube, so $x=0$.",
+    "$L(x)=f(a)+f'(a)(x-a)$."
+   ],
+   "tips": [
+    "$f(0)=8^{4/3}=16$.",
+    "$f'(x)=\\tfrac43(8+x)^{1/3}$, so $f'(0)=\\tfrac43\\cdot2=\\tfrac83$.",
+    "Plug in $x=0.03$."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Centre $a=0$ and $f(0)=8^{4/3}=16$"
+    },
+    {
+     "m": 2,
+     "t": "$f'(x)=\\tfrac43(8+x)^{1/3}$ and $f'(0)=\\tfrac83$"
+    },
+    {
+     "m": 1,
+     "t": "$L(x)=16+\\tfrac83x$"
+    },
+    {
+     "m": 1,
+     "t": "$L(0.03)=16.08$"
+    }
+   ],
+   "solution": [
+    "$f(0)=8^{4/3}=(8^{1/3})^4=2^4=16$.",
+    "$f'(x)=\\tfrac43(8+x)^{1/3}$, so $f'(0)=\\tfrac43\\cdot2=\\tfrac83$.",
+    "$L(x)=16+\\tfrac83x$.",
+    "$(8.03)^{4/3}=f(0.03)\\approx L(0.03)=16+\\tfrac83(0.03)=16.08$."
+   ],
+   "answer": "$(8.03)^{4/3}\\approx16.08$",
+   "trap": "Centring at $x=0.03$ or at a number whose value you cannot compute. Always centre where $f$ is exact.",
+   "from": "Fall 2011 final, Q1b"
+  },
+  {
+   "id": "d5",
+   "n": "4",
+   "marks": 9,
+   "topic": "Asymptotes",
+   "seen": [
+    "2017 MC iv"
+   ],
+   "q": "Find the slant asymptote of the graph of $f(x)=\\sqrt{x^2+2x+3}+2x$ as $x\\to-\\infty$.",
+   "review": [
+    "Slant asymptote $y=mx+b$ with $m=\\lim\\dfrac{f(x)}{x}$ and $b=\\lim\\big(f(x)-mx\\big)$, both as $x\\to-\\infty$.",
+    "As $x\\to-\\infty$, $\\sqrt{x^2}=|x|=-x$. This is where the signs go wrong."
+   ],
+   "tips": [
+    "$\\dfrac{\\sqrt{x^2+2x+3}}{x}=-\\sqrt{1+\\tfrac2x+\\tfrac3{x^2}}$ for $x<0$, so $m=-1+2=1$.",
+    "$b=\\lim\\big(\\sqrt{x^2+2x+3}+x\\big)$ is $\\infty-\\infty$. Multiply by the conjugate $\\sqrt{x^2+2x+3}-x$.",
+    "Numerator becomes $2x+3$. Divide top and bottom by $x$ and keep $x<0$."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "$m=\\lim_{x\\to-\\infty}\\dfrac{f(x)}{x}=-1+2=1$ with the sign of $x$ handled correctly"
+    },
+    {
+     "m": 2,
+     "t": "$b=\\lim\\big(f(x)-x\\big)=\\lim\\big(\\sqrt{x^2+2x+3}+x\\big)$ and multiplies by the conjugate"
+    },
+    {
+     "m": 2,
+     "t": "Reaches $\\dfrac{2x+3}{\\sqrt{x^2+2x+3}-x}$"
+    },
+    {
+     "m": 1,
+     "t": "Limit is $\\dfrac{2}{-1-1}=-1$"
+    },
+    {
+     "m": 1,
+     "t": "Asymptote $y=x-1$"
+    }
+   ],
+   "solution": [
+    "$m=\\lim_{x\\to-\\infty}\\dfrac{\\sqrt{x^2+2x+3}+2x}{x}=\\lim\\left(-\\sqrt{1+\\tfrac2x+\\tfrac3{x^2}}+2\\right)=-1+2=1$, because $\\sqrt{x^2}=-x$ for $x<0$.",
+    "$b=\\lim_{x\\to-\\infty}\\big(f(x)-x\\big)=\\lim\\big(\\sqrt{x^2+2x+3}+x\\big)$.",
+    "Multiply by $\\dfrac{\\sqrt{x^2+2x+3}-x}{\\sqrt{x^2+2x+3}-x}$: $b=\\lim\\dfrac{2x+3}{\\sqrt{x^2+2x+3}-x}$.",
+    "Divide by $x<0$: $\\dfrac{2+\\frac3x}{-\\sqrt{1+\\frac2x+\\frac3{x^2}}-1}\\to\\dfrac{2}{-2}=-1$."
+   ],
+   "answer": "$y=x-1$",
+   "trap": "Treating $\\sqrt{x^2}$ as $x$ when $x\\to-\\infty$. It is $-x$, and that changes $m$ from 3 to 1.",
+   "from": "Fall 2015 final, Q8"
+  },
+  {
+   "id": "d6a",
+   "n": "5a",
+   "marks": 5,
+   "topic": "Limits",
+   "seen": [
+    "2017 MC vii"
+   ],
+   "q": "Evaluate $\\displaystyle\\lim_{x\\to\\infty}\\left(1+\\dfrac3x\\right)^{2x}$.",
+   "review": [
+    "Form $1^\\infty$. Take $\\ln$ first: $\\ln L=\\lim 2x\\ln\\!\\left(1+\\tfrac3x\\right)$.",
+    "That is $\\infty\\cdot0$. Write it as a fraction for L'Hôpital."
+   ],
+   "tips": [
+    "$2x\\ln\\!\\left(1+\\tfrac3x\\right)=\\dfrac{2\\ln(1+3/x)}{1/x}$, which is $\\tfrac00$.",
+    "Or recall $\\left(1+\\tfrac ax\\right)^x\\to e^a$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Identifies $1^\\infty$ and takes $\\ln$"
+    },
+    {
+     "m": 1,
+     "t": "Rewrites as $\\dfrac{2\\ln(1+3/x)}{1/x}$ ($\\tfrac00$)"
+    },
+    {
+     "m": 2,
+     "t": "L'Hôpital: derivative ratio gives $\\dfrac{2\\cdot\\frac{-3/x^2}{1+3/x}}{-1/x^2}=\\dfrac{6}{1+3/x}\\to6$"
+    },
+    {
+     "m": 1,
+     "t": "$L=e^6$"
+    }
+   ],
+   "solution": [
+    "Let $L$ be the limit. $\\ln L=\\lim_{x\\to\\infty}2x\\ln\\!\\left(1+\\tfrac3x\\right)=\\lim\\dfrac{2\\ln(1+3/x)}{1/x}$, form $\\tfrac00$.",
+    "L'Hôpital: $\\lim\\dfrac{2\\cdot\\frac{1}{1+3/x}\\cdot\\left(-\\frac{3}{x^2}\\right)}{-\\frac1{x^2}}=\\lim\\dfrac{6}{1+3/x}=6$.",
+    "$\\ln L=6$, so $L=e^6$."
+   ],
+   "answer": "$e^6$",
+   "trap": "Stopping at $\\ln L=6$ and writing $6$. Undo the $\\ln$.",
+   "from": "Fall 2011 final, Q6a"
+  },
+  {
+   "id": "d6b",
+   "n": "5b",
+   "marks": 5,
+   "topic": "Limits",
+   "seen": [
+    "2017 MC v"
+   ],
+   "q": "Evaluate $\\displaystyle\\lim_{x\\to1}\\left(\\dfrac1{\\ln x}-\\dfrac1{x-1}\\right)$.",
+   "review": [
+    "Form $\\infty-\\infty$. Combine into one fraction, then use L'Hôpital.",
+    "Both $\\ln x\\to0$ and $x-1\\to0$ as $x\\to1$."
+   ],
+   "tips": [
+    "$\\dfrac1{\\ln x}-\\dfrac1{x-1}=\\dfrac{x-1-\\ln x}{(x-1)\\ln x}$, form $\\tfrac00$.",
+    "Differentiate top and bottom. You will need L'Hôpital twice, or simplify after the first."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Combines: $\\dfrac{x-1-\\ln x}{(x-1)\\ln x}$"
+    },
+    {
+     "m": 1,
+     "t": "Checks $\\tfrac00$ before using L'Hôpital"
+    },
+    {
+     "m": 2,
+     "t": "First L'Hôpital: $\\dfrac{1-\\frac1x}{\\ln x+\\frac{x-1}{x}}$, still $\\tfrac00$"
+    },
+    {
+     "m": 1,
+     "t": "Second L'Hôpital: $\\dfrac{1/x^2}{1/x+1/x^2}\\to\\dfrac12$"
+    }
+   ],
+   "solution": [
+    "$\\dfrac1{\\ln x}-\\dfrac1{x-1}=\\dfrac{x-1-\\ln x}{(x-1)\\ln x}$, form $\\tfrac00$ at $x=1$.",
+    "L'Hôpital: $\\dfrac{1-\\frac1x}{\\ln x+\\frac{x-1}{x}}$. Still $\\tfrac00$.",
+    "L'Hôpital again: $\\dfrac{\\frac1{x^2}}{\\frac1x+\\frac1{x^2}}\\to\\dfrac{1}{1+1}=\\dfrac12$."
+   ],
+   "answer": "$\\dfrac12$",
+   "trap": "Applying L'Hôpital to each fraction separately. Combine first.",
+   "from": "Fall 2011 final, Q6b"
+  },
+  {
+   "id": "d7",
+   "n": "6",
+   "marks": 6,
+   "topic": "FTC and implicit derivative",
+   "seen": [
+    "2020 Q2"
+   ],
+   "q": "A function $y=y(x)$ is given implicitly by $\\displaystyle1+\\int_{y}^{\\sinh(x-1)}e^{t^2}\\,dt=x^{\\,y+3}$. Find $y'$ at the point $x=1$, $y=0$.",
+   "review": [
+    "FTC with a variable limit: $\\dfrac{d}{dx}\\int_a^{g(x)}h(t)\\,dt=h(g(x))\\,g'(x)$.",
+    "A variable lower limit flips the sign. Here the lower limit is $y(x)$.",
+    "For $x^{y+3}$ rewrite as $e^{(y+3)\\ln x}$ before differentiating."
+   ],
+   "tips": [
+    "Left side derivative: $e^{\\sinh^2(x-1)}\\cosh(x-1)-e^{y^2}y'$.",
+    "Right side: $e^{(y+3)\\ln x}\\left(y'\\ln x+\\dfrac{y+3}{x}\\right)$.",
+    "At $(1,0)$: $\\ln1=0$, $\\cosh0=1$, $\\sinh0=0$."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Left side: $e^{\\sinh^2(x-1)}\\cosh(x-1)-e^{y^2}y'$ with the lower limit handled"
+    },
+    {
+     "m": 2,
+     "t": "Right side: $x^{y+3}\\left(y'\\ln x+\\dfrac{y+3}{x}\\right)$"
+    },
+    {
+     "m": 1,
+     "t": "Substitutes $x=1$, $y=0$: $1-y'=3$"
+    },
+    {
+     "m": 1,
+     "t": "$y'=-2$"
+    }
+   ],
+   "solution": [
+    "Differentiate the left side: $\\dfrac{d}{dx}\\int_y^{\\sinh(x-1)}e^{t^2}dt=e^{\\sinh^2(x-1)}\\cosh(x-1)-e^{y^2}\\,y'$.",
+    "Right side: $x^{y+3}=e^{(y+3)\\ln x}$, so its derivative is $x^{y+3}\\left(y'\\ln x+\\dfrac{y+3}{x}\\right)$.",
+    "At $x=1$, $y=0$: $e^0\\cdot1-e^0y'=1\\cdot(0+3)$, so $1-y'=3$."
+   ],
+   "answer": "$y'=-2$",
+   "trap": "Missing the minus sign from the lower limit $y$.",
+   "from": "Fall 2011 final, Q3b"
+  },
+  {
+   "id": "d8",
+   "n": "7",
+   "marks": 7,
+   "topic": "Optimization",
+   "q": "Find the slope of the line through the point $(1,2)$ that cuts off the least area from the first quadrant.",
+   "review": [
+    "The line $y-2=m(x-1)$ with $m<0$ meets both axes in the first quadrant. The area cut off is a right triangle.",
+    "Find the intercepts first, then write the area as a function of $m$."
+   ],
+   "tips": [
+    "$x$-intercept: $x=1-\\dfrac2m$. $y$-intercept: $y=2-m$.",
+    "$A(m)=\\tfrac12\\left(1-\\dfrac2m\\right)(2-m)=\\tfrac12\\left(4-m-\\dfrac4m\\right)$ for $m<0$.",
+    "Set $A'(m)=0$: $-1+\\dfrac4{m^2}=0$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Line $y-2=m(x-1)$ and notes $m<0$"
+    },
+    {
+     "m": 2,
+     "t": "Intercepts $\\left(1-\\tfrac2m,\\,0\\right)$ and $(0,\\,2-m)$"
+    },
+    {
+     "m": 1,
+     "t": "$A(m)=\\tfrac12\\left(4-m-\\tfrac4m\\right)$"
+    },
+    {
+     "m": 1,
+     "t": "$A'(m)=\\tfrac12\\left(-1+\\tfrac4{m^2}\\right)=0$ gives $m=-2$ (reject $+2$)"
+    },
+    {
+     "m": 2,
+     "t": "Justifies minimum ($A''>0$ or sign change) and states $m=-2$"
+    }
+   ],
+   "solution": [
+    "Line: $y=2+m(x-1)$, $m<0$. Intercepts: $x=1-\\dfrac2m$ and $y=2-m$.",
+    "$A(m)=\\tfrac12\\left(1-\\dfrac2m\\right)(2-m)=\\tfrac12\\left(4-m-\\dfrac4m\\right)$.",
+    "$A'(m)=\\tfrac12\\left(-1+\\dfrac4{m^2}\\right)=0\\Rightarrow m^2=4\\Rightarrow m=-2$ since $m<0$.",
+    "$A''(m)=-\\dfrac4{m^3}>0$ for $m<0$, so it is a minimum. The area is $A(-2)=4$."
+   ],
+   "answer": "$m=-2$ (the least area is $4$)",
+   "trap": "Keeping $m=+2$. A positive slope never cuts a triangle from the first quadrant.",
+   "from": "Fall 2013 final, Q7"
+  },
+  {
+   "id": "d9",
+   "n": "8",
+   "marks": 9,
+   "topic": "Absolute extrema",
+   "q": "Find the maximum and minimum values of $f(x)=\\cos(\\pi\\cos x)+\\pi\\cos x$ on the interval $\\left[-\\dfrac\\pi2,\\dfrac\\pi2\\right]$.",
+   "review": [
+    "Closed interval method again. Look for a substitution that makes it simple: $u=\\cos x$.",
+    "On this interval $\\cos x$ runs from $0$ to $1$."
+   ],
+   "tips": [
+    "$f'(x)=-\\sin x\\,\\big[-\\pi\\sin(\\pi\\cos x)+\\pi\\big]=-\\pi\\sin x\\,\\big(1-\\sin(\\pi\\cos x)\\big)$.",
+    "Careful: the factor $1-\\sin(\\pi\\cos x)$ is $\\ge0$ and is zero at $\\cos x=\\tfrac12$. The sign of $f'$ does not change there.",
+    "Compare $f$ at $x=0$ and $x=\\pm\\tfrac\\pi2$."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "$f'(x)=-\\pi\\sin x\\,\\big(1-\\sin(\\pi\\cos x)\\big)$ (chain rule done correctly)"
+    },
+    {
+     "m": 2,
+     "t": "Critical numbers: $\\sin x=0$ gives $x=0$, and $\\sin(\\pi\\cos x)=1$ gives $x=\\pm\\tfrac\\pi3$"
+    },
+    {
+     "m": 2,
+     "t": "Values: $f(0)=\\pi-1$, $f(\\pm\\tfrac\\pi2)=1$, $f(\\pm\\tfrac\\pi3)=\\tfrac{\\pi}{2}$"
+    },
+    {
+     "m": 2,
+     "t": "Maximum $\\pi-1$ at $x=0$; minimum $1$ at $x=\\pm\\tfrac\\pi2$"
+    }
+   ],
+   "solution": [
+    "$f'(x)=-\\sin(\\pi\\cos x)\\cdot(-\\pi\\sin x)-\\pi\\sin x=\\pi\\sin x\\,\\big(\\sin(\\pi\\cos x)-1\\big)$.",
+    "$f'=0$: $\\sin x=0\\Rightarrow x=0$. Or $\\sin(\\pi\\cos x)=1\\Rightarrow\\pi\\cos x=\\tfrac\\pi2\\Rightarrow\\cos x=\\tfrac12\\Rightarrow x=\\pm\\tfrac\\pi3$.",
+    "Values: $f(0)=\\cos\\pi+\\pi=\\pi-1\\approx2.14$. $f(\\pm\\tfrac\\pi3)=\\cos\\tfrac\\pi2+\\tfrac\\pi2=\\tfrac\\pi2\\approx1.57$. $f(\\pm\\tfrac\\pi2)=\\cos0+0=1$.",
+    "Compare: the largest is $\\pi-1$, the smallest is $1$."
+   ],
+   "answer": "Maximum $\\pi-1$ at $x=0$; minimum $1$ at $x=\\pm\\dfrac\\pi2$.",
+   "trap": "Stopping after finding $x=\\pm\\tfrac\\pi3$ and calling them extrema. Always compare the values.",
+   "from": "Fall 2015 final, Q4"
+  }
+ ]
+}
