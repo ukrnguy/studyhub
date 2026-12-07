@@ -141,7 +141,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
     const h = Math.floor(mins / 60), m = mins % 60;
     return el('section', { class: 'fm-strip', 'aria-label': 'Operator status' },
       el('div', { class: 'fm-badge', 'aria-hidden': 'true' }, el('b', {}, String(rk.i + 1))),
-      el('div', { class: 'fm-rk' }, el('small', {}, `Rank · ${rk.xp} XP`), el('strong', {}, rk.name), el('i', {}, el('u', { style: `width:${rk.pct}%` })), el('em', {}, rk.next ? `${rk.toNext} XP to ${rk.next}` : 'Top rank')),
+      el('div', { class: 'fm-rk' }, el('small', {}, `${rk.xp} XP`), el('strong', {}, rk.name), el('i', {}, el('u', { style: `width:${rk.pct}%` })), el('em', {}, rk.next ? `${rk.toNext} XP to ${rk.next}` : 'Top level')),
       el('div', { class: 'fm-kv' },
         el('span', { class: chain >= 2 ? 'hot' : '' }, el('small', {}, 'Chain'), `×${chain}`),
         el('span', { class: streak >= 2 ? 'hot' : '' }, el('small', {}, 'Streak'), `${streak} d`),
@@ -296,9 +296,9 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
     const xp = el('b', { class: 'fm-xp' }, '+0'); countUp(xp, d.gain);
     const paceCls = d.sec <= d.par ? 'good' : d.sec > d.par * 1.5 ? 'slow' : '';
     return el('section', { class: `fm-deb${d.up ? ' up' : ''}` },
-      d.up ? el('p', { class: 'fm-promo' }, el('i', {}), `Promoted · ${d.rank.name}`) : null,
+      d.up ? el('p', { class: 'fm-promo' }, el('i', {}), `Level up · ${d.rank.name}`) : null,
       el('div', { class: 'fm-debtop' }, xp, el('span', {}, 'XP')),
-      el('div', { class: 'fm-rankbar' }, el('div', {}, el('b', {}, d.rank.name), el('em', {}, d.rank.next ? `${d.rank.toNext} XP to ${d.rank.next}` : 'Top rank')), el('i', {}, el('u', { style: `width:${d.rank.pct}%` }))),
+      el('div', { class: 'fm-rankbar' }, el('div', {}, el('b', {}, d.rank.name), el('em', {}, d.rank.next ? `${d.rank.toNext} XP to ${d.rank.next}` : 'Top level')), el('i', {}, el('u', { style: `width:${d.rank.pct}%` }))),
       el('div', { class: 'fm-stats' },
         el('span', { class: paceCls }, el('small', {}, 'Time'), C.fmtSec(d.sec), el('em', {}, `par ${C.fmtSec(d.par)}`)),
         el('span', {}, el('small', {}, 'Attempt'), `#${d.tries}`),

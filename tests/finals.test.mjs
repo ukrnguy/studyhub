@@ -69,10 +69,10 @@ test('pace, xp and rank come out of the saved records', () => {
   assert.deepEqual(C2.medalsOf(q, { ...full, tries: 2, sec: par + 50 }, par).map((m) => m.id), ['comeback']);
   assert.ok(C2.xpOfQuestion(pack, q, full) > C2.xpOfQuestion(pack, q, { s: q.marks, h: 2, at }));
   assert.equal(C2.xpOfQuestion(pack, q, undefined), 0);
-  assert.equal(C2.rankOf(0).name, 'Recruit');
-  assert.equal(C2.rankOf(1400).name, 'Sergeant');
+  assert.equal(C2.rankOf(0).name, 'Level 1');
+  assert.equal(C2.rankOf(1400).name, 'Level 4');
   assert.equal(C2.rankOf(99999).next, null);
-  const r = C2.rankOf(500); assert.equal(r.name, 'Operator'); assert.equal(r.toNext, 300);
+  const r = C2.rankOf(500); assert.equal(r.name, 'Level 2'); assert.equal(r.toNext, 300);
 });
 test('chain breaks on the first slip; streak counts days back from today', () => {
   const [a, b, c] = pack.questions;

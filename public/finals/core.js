@@ -125,7 +125,7 @@ export function xpTotal(packs, runs = []) {
   for (const r of runs) xp += Math.round((r.score || 0) * 6);
   return xp;
 }
-export const RANKS = [[0, 'Recruit'], [300, 'Operator'], [800, 'Specialist'], [1400, 'Sergeant'], [2100, 'Lieutenant'], [2900, 'Captain'], [3800, 'Major'], [4800, 'Colonel'], [6000, 'Commander']];
+export const RANKS = [[0, 'Level 1'], [300, 'Level 2'], [800, 'Level 3'], [1400, 'Level 4'], [2100, 'Level 5'], [2900, 'Level 6'], [3800, 'Level 7'], [4800, 'Level 8'], [6000, 'Level 9']];
 export function rankOf(xp) {
   let i = 0;
   while (i + 1 < RANKS.length && xp >= RANKS[i + 1][0]) i++;
