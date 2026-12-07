@@ -1,0 +1,783 @@
+{
+ "id": "math100-mock2",
+ "course": "MATH 100",
+ "n": 2,
+ "title": "2021 Final Exam (v1)",
+ "code": "OP. IRON TIDE",
+ "minutes": 120,
+ "total": 100,
+ "source": "U of A MATH 100 final, December 11, 2021, version 1 (real exam, posted with solutions)",
+ "specifics": [
+  "7 long answers (84 pts) and 4 multiple choice (16 pts), 2 hours",
+  "Long answers need justification; multiple choice does not",
+  "Closed book: no notes, no calculator",
+  "Official posted answers were checked by computation and all agree",
+  "Mark breakdown inside each question is StudyHub's own split of the official totals",
+  "Your final: Wed Dec 9, 8:30, 3 h, Van Vliet Complex Pavilion"
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "n": "1",
+   "marks": 10,
+   "topic": "Definition of the integral",
+   "q": "Evaluate $\\displaystyle\\int_{-2}^{1}(x^2-4x)\\,dx$ as a limit of Riemann sums with right endpoints. (No marks if Riemann sums are not used.)",
+   "review": [
+    "Definition: $\\displaystyle\\int_a^bf=\\lim_{n\\to\\infty}\\sum_{i=1}^nf(x_i)\\Delta x$.",
+    "Right endpoints: $\\Delta x=\\dfrac{b-a}{n}$, $x_i=a+i\\Delta x$.",
+    "$\\sum_{i=1}^n1=n,\\ \\sum i=\\dfrac{n(n+1)}2,\\ \\sum i^2=\\dfrac{n(n+1)(2n+1)}6$."
+   ],
+   "tips": [
+    "Here $\\Delta x=\\dfrac3n$ and $x_i=-2+\\dfrac{3i}n$.",
+    "Expand $f(x_i)$ first. The $i$ terms cancel to leave $12-\\dfrac{24i}{n}+\\dfrac{9i^2}{n^2}$.",
+    "Pull constants out of each sum, then rewrite $\\dfrac{n+1}n=1+\\dfrac1n$ before taking the limit."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "$\\Delta x=\\frac3n$ and $x_i=-2+\\frac{3i}{n}$"
+    },
+    {
+     "m": 2,
+     "t": "Riemann sum written with $f(x_i)\\Delta x$"
+    },
+    {
+     "m": 2,
+     "t": "$f(x_i)$ expanded to $12-\\frac{24i}{n}+\\frac{9i^2}{n^2}$"
+    },
+    {
+     "m": 2,
+     "t": "Three sums evaluated with the summation formulas"
+    },
+    {
+     "m": 2,
+     "t": "Limit taken and value $9$"
+    }
+   ],
+   "solution": [
+    "$\\Delta x=\\dfrac3n,\\ x_i=-2+\\dfrac{3i}n$.",
+    "$\\displaystyle\\int_{-2}^1(x^2-4x)dx=\\lim_{n\\to\\infty}\\sum_{i=1}^n\\left(12-\\dfrac{24i}n+\\dfrac{9i^2}{n^2}\\right)\\dfrac3n$.",
+    "$=\\lim_{n\\to\\infty}\\left(36-\\dfrac{72}{n^2}\\cdot\\dfrac{n(n+1)}2+\\dfrac{27}{n^3}\\cdot\\dfrac{n(n+1)(2n+1)}6\\right)$.",
+    "$=\\lim_{n\\to\\infty}\\left(36-36\\left(1+\\dfrac1n\\right)+\\dfrac92\\left(1+\\dfrac1n\\right)\\left(2+\\dfrac1n\\right)\\right)=36-36+9=9$."
+   ],
+   "answer": "$9$",
+   "trap": "Dropping the limit symbol too early, or forgetting the $-4x$ term when expanding."
+  },
+  {
+   "id": "q2a",
+   "n": "2a",
+   "marks": 6,
+   "topic": "Integrals",
+   "q": "Evaluate $\\displaystyle\\int\\dfrac{x\\sin(x^2)}{1+\\cos^2(x^2)}\\,dx$.",
+   "review": [
+    "Look for an inside function whose derivative is also present.",
+    "$\\dfrac d{dx}\\cos(x^2)=-2x\\sin(x^2)$.",
+    "$\\displaystyle\\int\\dfrac{du}{1+u^2}=\\arctan u+C$."
+   ],
+   "tips": [
+    "Try $u=\\cos(x^2)$.",
+    "$du=-2x\\sin(x^2)\\,dx$, so $x\\sin(x^2)\\,dx=-\\tfrac12du$."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Substitution $u=\\cos(x^2)$ with $du$ correct"
+    },
+    {
+     "m": 2,
+     "t": "Integral becomes $-\\frac12\\int\\frac{du}{1+u^2}$"
+    },
+    {
+     "m": 2,
+     "t": "$-\\frac12\\arctan u$ and back in $x$ with $+C$"
+    }
+   ],
+   "solution": [
+    "Let $u=\\cos(x^2)$, so $du=-2x\\sin(x^2)\\,dx$.",
+    "$\\displaystyle\\int\\dfrac{x\\sin(x^2)}{1+\\cos^2(x^2)}dx=-\\dfrac12\\int\\dfrac{du}{1+u^2}=-\\dfrac12\\arctan u+C$."
+   ],
+   "answer": "$-\\dfrac12\\arctan\\!\\big(\\cos(x^2)\\big)+C$",
+   "trap": "Losing the minus sign from $du$, or the $+C$."
+  },
+  {
+   "id": "q2b",
+   "n": "2b",
+   "marks": 6,
+   "topic": "Integrals",
+   "q": "Evaluate $\\displaystyle\\int_0^4\\Big|\\,|2x-6|-x\\,\\Big|\\,dx$.",
+   "review": [
+    "Absolute values: split where each inside expression changes sign.",
+    "Work from the inside out. The outer bars can add another split point.",
+    "Draw it: it is piecewise linear, so areas of triangles also work."
+   ],
+   "tips": [
+    "$|2x-6|=6-2x$ for $x<3$ and $2x-6$ for $x\\ge3$.",
+    "On $[0,3]$ the inside is $6-3x$, which changes sign at $x=2$. On $[3,4]$ it is $x-6<0$.",
+    "So split at $2$ and $3$: $\\int_0^2(6-3x)+\\int_2^3(3x-6)+\\int_3^4(6-x)$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$|2x-6|$ written piecewise"
+    },
+    {
+     "m": 2,
+     "t": "Inner expression on each piece, with the sign change at $x=2$"
+    },
+    {
+     "m": 1,
+     "t": "Three integrals set up with the right signs"
+    },
+    {
+     "m": 1,
+     "t": "Antiderivatives evaluated"
+    },
+    {
+     "m": 1,
+     "t": "Value $10$"
+    }
+   ],
+   "solution": [
+    "$|2x-6|-x=6-3x$ on $[0,3]$ and $x-6$ on $[3,4]$.",
+    "$6-3x\\ge0$ for $x\\le2$, so the absolute value is $6-3x$ on $[0,2]$, $3x-6$ on $[2,3]$, $6-x$ on $[3,4]$.",
+    "$\\displaystyle\\int_0^2(6-3x)dx=6,\\quad\\int_2^3(3x-6)dx=\\dfrac32,\\quad\\int_3^4(6-x)dx=\\dfrac52$.",
+    "Total $=6+\\dfrac32+\\dfrac52=10$."
+   ],
+   "answer": "$10$",
+   "trap": "Missing the split at $x=2$ that the OUTER bars create."
+  },
+  {
+   "id": "q3a",
+   "n": "3a",
+   "marks": 4,
+   "topic": "Curve sketching",
+   "q": "$f(x)=\\dfrac{x^3}{x^3+2}$, with $f'(x)=\\dfrac{6x^2}{(x^3+2)^2}$ and $f''(x)=\\dfrac{-24x(x^3-1)}{(x^3+2)^3}$. Find the domain of $f$ (interval form) and all asymptotes.",
+   "review": [
+    "Domain: the denominator cannot be $0$.",
+    "Vertical asymptote: a one-sided limit is infinite. Horizontal: limits at $\\pm\\infty$."
+   ],
+   "tips": [
+    "$x^3+2=0$ at $x=-\\sqrt[3]2$.",
+    "Check both one-sided limits at $-\\sqrt[3]2$, then divide top and bottom by $x^3$ for $x\\to\\pm\\infty$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Domain $(-\\infty,-\\sqrt[3]2)\\cup(-\\sqrt[3]2,\\infty)$"
+    },
+    {
+     "m": 1,
+     "t": "Vertical asymptote $x=-\\sqrt[3]2$ justified with a limit"
+    },
+    {
+     "m": 2,
+     "t": "Horizontal asymptote $y=1$ at both ends, with limits"
+    }
+   ],
+   "solution": [
+    "$x^3+2=0\\iff x=-\\sqrt[3]2$, so the domain is $(-\\infty,-\\sqrt[3]2)\\cup(-\\sqrt[3]2,\\infty)$.",
+    "As $x\\to-\\sqrt[3]2^+$, $f\\to-\\infty$; as $x\\to-\\sqrt[3]2^-$, $f\\to+\\infty$. So $x=-\\sqrt[3]2$ is a vertical asymptote.",
+    "$\\displaystyle\\lim_{x\\to\\pm\\infty}\\dfrac{x^3}{x^3+2}=\\lim\\dfrac1{1+2/x^3}=1$, so $y=1$ is a horizontal asymptote."
+   ],
+   "answer": "Domain $(-\\infty,-\\sqrt[3]2)\\cup(-\\sqrt[3]2,\\infty)$; VA $x=-\\sqrt[3]2$; HA $y=1$",
+   "trap": "Stating an asymptote without the limit that proves it."
+  },
+  {
+   "id": "q3b",
+   "n": "3b",
+   "marks": 5,
+   "topic": "Curve sketching",
+   "q": "$f(x)=\\dfrac{x^3}{x^3+2}$, with $f'(x)=\\dfrac{6x^2}{(x^3+2)^2}$ and $f''(x)=\\dfrac{-24x(x^3-1)}{(x^3+2)^3}$. Find where $f$ increases and decreases, and all local maximum and minimum values.",
+   "review": [
+    "Sign of $f'$ decides. Critical points: $f'=0$ or undefined (but in the domain)."
+   ],
+   "tips": [
+    "$f'=0$ only at $x=0$. $f'$ is undefined at $-\\sqrt[3]2$, which is not in the domain.",
+    "$6x^2\\ge0$ and $(x^3+2)^2>0$: what does that say about the sign of $f'$?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Critical numbers $x=0$ and the break at $-\\sqrt[3]2$"
+    },
+    {
+     "m": 1,
+     "t": "$f'\\ge0$ everywhere on the domain, with reasoning"
+    },
+    {
+     "m": 2,
+     "t": "Increasing on $(-\\infty,-\\sqrt[3]2)$ and $(-\\sqrt[3]2,\\infty)$"
+    },
+    {
+     "m": 1,
+     "t": "No local maximum or minimum, because $f'$ does not change sign at $0$"
+    }
+   ],
+   "solution": [
+    "$f'(x)=\\dfrac{6x^2}{(x^3+2)^2}$ is $0$ at $x=0$ and undefined at $-\\sqrt[3]2$.",
+    "Numerator $\\ge0$ and denominator $>0$, so $f'>0$ on $(-\\infty,-\\sqrt[3]2)$, $(-\\sqrt[3]2,0)$ and $(0,\\infty)$.",
+    "$f$ is continuous at $0$, so the last two merge: increasing on $(-\\sqrt[3]2,\\infty)$.",
+    "$f'$ does not change sign at $0$, so there is no local maximum or minimum."
+   ],
+   "answer": "Increasing on $(-\\infty,-\\sqrt[3]2)$ and $(-\\sqrt[3]2,\\infty)$; no local extrema",
+   "trap": "Calling $x=0$ a minimum because $f'(0)=0$. The sign must change."
+  },
+  {
+   "id": "q3c",
+   "n": "3c",
+   "marks": 5,
+   "topic": "Curve sketching",
+   "q": "$f(x)=\\dfrac{x^3}{x^3+2}$, with $f'(x)=\\dfrac{6x^2}{(x^3+2)^2}$ and $f''(x)=\\dfrac{-24x(x^3-1)}{(x^3+2)^3}$. Find where $f$ is concave up and concave down, and all inflection points.",
+   "review": [
+    "Concavity: sign of $f''$. Inflection: concavity changes at a point of the domain."
+   ],
+   "tips": [
+    "$f''=0$ at $x=0$ and $x=1$. Undefined at $-\\sqrt[3]2$.",
+    "Sign chart on four intervals. Careful: $-24x$ and $(x^3+2)^3$ both change sign."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Points $x=-\\sqrt[3]2,\\ 0,\\ 1$ found"
+    },
+    {
+     "m": 2,
+     "t": "Sign chart of $f''$ on the four intervals"
+    },
+    {
+     "m": 1,
+     "t": "Concave up on $(-\\infty,-\\sqrt[3]2)$ and $(0,1)$; down on $(-\\sqrt[3]2,0)$ and $(1,\\infty)$"
+    },
+    {
+     "m": 1,
+     "t": "Inflection points $(0,0)$ and $(1,\\frac13)$"
+    }
+   ],
+   "solution": [
+    "$f''=0$ at $x=0,1$ and is undefined at $x=-\\sqrt[3]2$.",
+    "Test points: $f''(-2)>0$, $f''(-1)<0$, $f''(\\tfrac12)>0$, $f''(2)<0$.",
+    "Concave up on $(-\\infty,-\\sqrt[3]2)\\cup(0,1)$, concave down on $(-\\sqrt[3]2,0)\\cup(1,\\infty)$.",
+    "Concavity changes at $0$ and $1$, and $f(0)=0$, $f(1)=\\tfrac13$: inflection points $(0,0)$ and $(1,\\tfrac13)$."
+   ],
+   "answer": "Up on $(-\\infty,-\\sqrt[3]2)\\cup(0,1)$, down on $(-\\sqrt[3]2,0)\\cup(1,\\infty)$; inflection $(0,0)$, $(1,\\frac13)$",
+   "trap": "Making $x=-\\sqrt[3]2$ an inflection point. It is not in the domain."
+  },
+  {
+   "id": "q3d",
+   "n": "3d",
+   "marks": 4,
+   "topic": "Curve sketching",
+   "q": "$f(x)=\\dfrac{x^3}{x^3+2}$, with $f'(x)=\\dfrac{6x^2}{(x^3+2)^2}$ and $f''(x)=\\dfrac{-24x(x^3-1)}{(x^3+2)^3}$. Use parts (a) to (c) to sketch the graph of $f$.",
+   "review": [
+    "Draw the asymptotes first, then the inflection points, then connect with the right concavity."
+   ],
+   "tips": [
+    "Branch left of $x=-\\sqrt[3]2$: rises to $+\\infty$ at the asymptote, flattens to $y=1$ far left.",
+    "Right branch: from $-\\infty$, up through the flat spot at $(0,0)$ and $(1,\\frac13)$, then leveling off at $y=1$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Both asymptotes drawn and labelled"
+    },
+    {
+     "m": 1,
+     "t": "Inflection points $(0,0)$ and $(1,\\frac13)$ marked, flat at the origin"
+    },
+    {
+     "m": 1,
+     "t": "Left branch correct (increasing, concave up, to $+\\infty$)"
+    },
+    {
+     "m": 1,
+     "t": "Right branch correct (increasing, concavity changes, approaches $y=1$)"
+    }
+   ],
+   "solution": [
+    "See the plot: vertical asymptote $x=-\\sqrt[3]2\\approx-1.26$, horizontal asymptote $y=1$.",
+    "The curve is increasing everywhere on its domain, with a horizontal tangent at the inflection point $(0,0)$."
+   ],
+   "answer": "See the plot",
+   "trap": "Labelling nothing. Mark asymptotes and inflection points.",
+   "plot": "q3d21"
+  },
+  {
+   "id": "q4a",
+   "n": "4a",
+   "marks": 6,
+   "topic": "Induction and Taylor",
+   "q": "Let $f(x)=\\ln(1+2x)$. Use induction to show that $f^{(n)}(x)=(-1)^{n-1}(n-1)!\\,2^n(1+2x)^{-n}$ for $n\\ge1$.",
+   "review": [
+    "Induction: base case, assume for $k$, prove for $k+1$ by differentiating $f^{(k)}$.",
+    "$f^{(k+1)}=\\dfrac d{dx}f^{(k)}$, and the chain rule gives a factor $2$."
+   ],
+   "tips": [
+    "Base case: $f'(x)=\\dfrac2{1+2x}$, and $(-1)^0\\,0!\\,2^1(1+2x)^{-1}$ matches.",
+    "Differentiate $(1+2x)^{-k}$: $-k(1+2x)^{-k-1}\\cdot2$.",
+    "Collect: $(-1)^{k-1}\\cdot(-1)=(-1)^k$ and $(k-1)!\\cdot k=k!$ and $2^k\\cdot2=2^{k+1}$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Base case $n=1$ checked"
+    },
+    {
+     "m": 1,
+     "t": "Induction hypothesis stated"
+    },
+    {
+     "m": 2,
+     "t": "Derivative of $f^{(k)}$ computed with the chain rule"
+    },
+    {
+     "m": 1,
+     "t": "Result matched to the formula for $k+1$"
+    },
+    {
+     "m": 1,
+     "t": "Conclusion by induction"
+    }
+   ],
+   "solution": [
+    "Base case: $f'(x)=\\dfrac2{1+2x}=(-1)^0\\,0!\\,2^1(1+2x)^{-1}$. True for $n=1$.",
+    "Assume $f^{(k)}(x)=(-1)^{k-1}(k-1)!\\,2^k(1+2x)^{-k}$ for some $k\\ge1$.",
+    "$f^{(k+1)}(x)=(-1)^{k-1}(k-1)!\\,2^k\\cdot\\big(-k(1+2x)^{-k-1}\\cdot2\\big)=(-1)^k\\,k!\\,2^{k+1}(1+2x)^{-(k+1)}$.",
+    "This is the formula for $k+1$, so by induction it holds for all $n\\ge1$."
+   ],
+   "answer": "$f^{(n)}(x)=(-1)^{n-1}(n-1)!\\,2^n(1+2x)^{-n}$",
+   "trap": "Forgetting the factor $2$ from the chain rule, or skipping the base case."
+  },
+  {
+   "id": "q4b",
+   "n": "4b",
+   "marks": 4,
+   "topic": "Induction and Taylor",
+   "q": "Find the Taylor polynomial of degree $n\\ge1$ of $f(x)=\\ln(1+2x)$ centered at $x=0$.",
+   "review": [
+    "$T_n(x)=\\displaystyle\\sum_{k=0}^n\\dfrac{f^{(k)}(0)}{k!}x^k$.",
+    "Use the formula for $f^{(k)}$ from part (a). Note $f(0)=0$."
+   ],
+   "tips": [
+    "$\\dfrac{f^{(k)}(0)}{k!}=\\dfrac{(-1)^{k-1}(k-1)!\\,2^k}{k!}$.",
+    "$\\dfrac{(k-1)!}{k!}=\\dfrac1k$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Taylor formula written; $f(0)=0$"
+    },
+    {
+     "m": 1,
+     "t": "$f^{(k)}(0)=(-1)^{k-1}(k-1)!\\,2^k$"
+    },
+    {
+     "m": 1,
+     "t": "Coefficient simplified to $\\frac{(-1)^{k-1}2^k}{k}$"
+    },
+    {
+     "m": 1,
+     "t": "$T_n(x)=\\sum_{k=1}^n\\frac{(-1)^{k-1}2^k}{k}x^k$"
+    }
+   ],
+   "solution": [
+    "$f(0)=\\ln1=0$, and for $k\\ge1$: $\\dfrac{f^{(k)}(0)}{k!}=\\dfrac{(-1)^{k-1}(k-1)!\\,2^k}{k!}=\\dfrac{(-1)^{k-1}2^k}{k}$.",
+    "$T_n(x)=\\displaystyle\\sum_{k=1}^n\\dfrac{(-1)^{k-1}2^k}{k}\\,x^k=2x-2x^2+\\dfrac83x^3-\\cdots$"
+   ],
+   "answer": "$T_n(x)=\\displaystyle\\sum_{k=1}^n\\dfrac{(-1)^{k-1}2^k}{k}x^k$",
+   "trap": "Starting the sum at $k=0$ with a nonzero constant."
+  },
+  {
+   "id": "q5a",
+   "n": "5a",
+   "marks": 3,
+   "topic": "Inverse functions",
+   "q": "Let $f(x)=1+\\ln\\!\\left(\\dfrac{1-x}{1+x}\\right)$. Find the domain of $f$.",
+   "review": [
+    "The argument of $\\ln$ must be positive."
+   ],
+   "tips": [
+    "Solve $\\dfrac{1-x}{1+x}>0$ with a sign chart at $x=-1$ and $x=1$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Condition $\\frac{1-x}{1+x}>0$"
+    },
+    {
+     "m": 1,
+     "t": "Sign analysis at $-1$ and $1$"
+    },
+    {
+     "m": 1,
+     "t": "Domain $(-1,1)$"
+    }
+   ],
+   "solution": [
+    "We need $\\dfrac{1-x}{1+x}>0$. The sign changes only at $x=-1$ (undefined) and $x=1$ (zero).",
+    "Positive for $-1<x<1$, negative outside. Domain: $(-1,1)$."
+   ],
+   "answer": "$(-1,1)$",
+   "trap": "Including an endpoint. Both are excluded."
+  },
+  {
+   "id": "q5b",
+   "n": "5b",
+   "marks": 6,
+   "topic": "Inverse functions",
+   "q": "Find $f^{-1}$ for $f(x)=1+\\ln\\!\\left(\\dfrac{1-x}{1+x}\\right)$.",
+   "review": [
+    "Set $y=f(x)$, solve for $x$, then swap the letters.",
+    "Undo $\\ln$ with $e^{(\\cdot)}$."
+   ],
+   "tips": [
+    "$y-1=\\ln\\dfrac{1-x}{1+x}$, so $e^{y-1}=\\dfrac{1-x}{1+x}$.",
+    "Clear the denominator, collect the $x$ terms on one side, and factor."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Isolate $\\ln$: $y-1=\\ln\\frac{1-x}{1+x}$"
+    },
+    {
+     "m": 1,
+     "t": "Exponentiate: $e^{y-1}=\\frac{1-x}{1+x}$"
+    },
+    {
+     "m": 1,
+     "t": "Denominator cleared"
+    },
+    {
+     "m": 2,
+     "t": "Solved for $x=\\frac{1-e^{y-1}}{1+e^{y-1}}$"
+    },
+    {
+     "m": 1,
+     "t": "Letters swapped: $f^{-1}(x)=\\frac{1-e^{x-1}}{1+e^{x-1}}$"
+    }
+   ],
+   "solution": [
+    "$y=1+\\ln\\dfrac{1-x}{1+x}\\ \\Rightarrow\\ e^{y-1}=\\dfrac{1-x}{1+x}$.",
+    "$e^{y-1}(1+x)=1-x\\ \\Rightarrow\\ x\\left(e^{y-1}+1\\right)=1-e^{y-1}$.",
+    "$x=\\dfrac{1-e^{y-1}}{1+e^{y-1}}$. Swap: $f^{-1}(x)=\\dfrac{1-e^{x-1}}{1+e^{x-1}}$."
+   ],
+   "answer": "$f^{-1}(x)=\\dfrac{1-e^{x-1}}{1+e^{x-1}}$",
+   "trap": "A sign slip when moving $x$ terms across."
+  },
+  {
+   "id": "q5c",
+   "n": "5c",
+   "marks": 3,
+   "topic": "Inverse functions",
+   "q": "Find the range of $f(x)=1+\\ln\\!\\left(\\dfrac{1-x}{1+x}\\right)$.",
+   "review": [
+    "The range of $f$ is the domain of $f^{-1}$."
+   ],
+   "tips": [
+    "Is there any real $x$ where $1+e^{x-1}=0$?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Range of $f$ = domain of $f^{-1}$"
+    },
+    {
+     "m": 1,
+     "t": "$1+e^{x-1}>0$ for every real $x$"
+    },
+    {
+     "m": 1,
+     "t": "Range $(-\\infty,\\infty)$"
+    }
+   ],
+   "solution": [
+    "$R_f=D_{f^{-1}}$, and $f^{-1}(x)=\\dfrac{1-e^{x-1}}{1+e^{x-1}}$ is defined for every real $x$ because $1+e^{x-1}>0$.",
+    "So $R_f=(-\\infty,\\infty)$."
+   ],
+   "answer": "$(-\\infty,\\infty)$",
+   "trap": "Guessing a restricted range from the domain."
+  },
+  {
+   "id": "q6a",
+   "n": "6a",
+   "marks": 5,
+   "topic": "IVT and MVT",
+   "q": "Let $f(x)=4\\arctan x-2^x-1$. Is $\\dfrac1{f(x)}$ continuous on the whole real line? Justify fully.",
+   "review": [
+    "$\\dfrac1f$ fails to be continuous exactly where $f=0$.",
+    "Is there a zero? Intermediate Value Theorem: continuous $f$ with a sign change."
+   ],
+   "tips": [
+    "Evaluate $f(0)$ and $f(1)$. Look at the signs.",
+    "$f(0)=-2$ and $f(1)=\\pi-3$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$f$ is continuous (built from continuous functions)"
+    },
+    {
+     "m": 1,
+     "t": "$f(0)=-2<0$"
+    },
+    {
+     "m": 1,
+     "t": "$f(1)=\\pi-3>0$"
+    },
+    {
+     "m": 1,
+     "t": "IVT gives $c\\in(0,1)$ with $f(c)=0$"
+    },
+    {
+     "m": 1,
+     "t": "So $\\frac1f$ is not defined at $c$: NOT continuous on $\\mathbb R$"
+    }
+   ],
+   "solution": [
+    "$f$ is continuous on $\\mathbb R$. $f(0)=0-1-1=-2<0$ and $f(1)=\\pi-2-1=\\pi-3>0$.",
+    "By the Intermediate Value Theorem there is $c\\in(0,1)$ with $f(c)=0$.",
+    "At $c$ the function $\\dfrac1f$ is undefined, so it is not continuous on the whole real line."
+   ],
+   "answer": "No. $\\frac1f$ is discontinuous at some $c\\in(0,1)$",
+   "trap": "Not naming the theorem, or not stating that $f$ is continuous first."
+  },
+  {
+   "id": "q6b",
+   "n": "6b",
+   "marks": 5,
+   "topic": "IVT and MVT",
+   "q": "Let $g$ be differentiable with $g(0)=-4$ and $g'(x)\\ge2$ for all real $x$. Show that $g(2)\\ge0$.",
+   "review": [
+    "Mean Value Theorem: $\\dfrac{g(b)-g(a)}{b-a}=g'(c)$ for some $c$.",
+    "Differentiable implies continuous, so the MVT applies on $[0,2]$."
+   ],
+   "tips": [
+    "Apply the MVT to $g$ on $[0,2]$.",
+    "Use $g'(c)\\ge2$ and $g(0)=-4$ to bound $g(2)$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Hypotheses checked (differentiable so continuous)"
+    },
+    {
+     "m": 1,
+     "t": "MVT stated on $[0,2]$"
+    },
+    {
+     "m": 1,
+     "t": "$\\frac{g(2)-g(0)}{2}=g'(c)\\ge2$"
+    },
+    {
+     "m": 1,
+     "t": "Substituted $g(0)=-4$: $g(2)+4\\ge4$"
+    },
+    {
+     "m": 1,
+     "t": "Conclusion $g(2)\\ge0$"
+    }
+   ],
+   "solution": [
+    "$g$ is differentiable, hence continuous on $[0,2]$ and differentiable on $(0,2)$.",
+    "By the MVT there is $c\\in(0,2)$ with $\\dfrac{g(2)-g(0)}{2-0}=g'(c)\\ge2$.",
+    "$\\dfrac{g(2)+4}{2}\\ge2\\ \\Rightarrow\\ g(2)+4\\ge4\\ \\Rightarrow\\ g(2)\\ge0$."
+   ],
+   "answer": "$g(2)\\ge0$",
+   "trap": "Dividing by $2$ and forgetting to multiply back."
+  },
+  {
+   "id": "q7a",
+   "n": "7a",
+   "marks": 6,
+   "topic": "Limits",
+   "q": "Evaluate $\\displaystyle\\lim_{x\\to0}\\dfrac{(\\arctan x)^2}{\\displaystyle\\int_1^{1-x}\\sin(\\pi t^2)\\,dt}$.",
+   "review": [
+    "Check the form: top $\\to0$, bottom $\\to0$. L'Hospital.",
+    "Derivative of an integral with a variable upper limit: FTC and the chain rule, $\\dfrac d{dx}(1-x)=-1$."
+   ],
+   "tips": [
+    "Top derivative: $\\dfrac{2\\arctan x}{1+x^2}$. Bottom derivative: $-\\sin\\big(\\pi(1-x)^2\\big)$.",
+    "The new limit is $\\dfrac00$ again. Apply L'Hospital a second time.",
+    "At the end, $\\cos(\\pi)=-1$ and the factor $-2\\pi$ come from the chain rule."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\frac00$ form stated"
+    },
+    {
+     "m": 1,
+     "t": "Top derivative $\\frac{2\\arctan x}{1+x^2}$"
+    },
+    {
+     "m": 2,
+     "t": "Bottom derivative $-\\sin(\\pi(1-x)^2)$ with the chain-rule sign"
+    },
+    {
+     "m": 1,
+     "t": "Second L'Hospital step"
+    },
+    {
+     "m": 1,
+     "t": "Value $-\\frac1\\pi$"
+    }
+   ],
+   "solution": [
+    "Both numerator and denominator tend to $0$. L'Hospital with the FTC and the chain rule:",
+    "$\\displaystyle\\lim_{x\\to0}\\dfrac{\\dfrac{2\\arctan x}{1+x^2}}{-\\sin\\!\\big(\\pi(1-x)^2\\big)}$, which is again $\\tfrac00$.",
+    "Differentiate again: the top gives $\\dfrac2{1+x^2}\\to2$ (the $\\frac1{1+x^2}$ factor tends to $1$).",
+    "The bottom gives $-\\cos\\!\\big(\\pi(1-x)^2\\big)\\cdot\\pi\\cdot2(1-x)\\cdot(-1)\\to\\cos(\\pi)\\cdot2\\pi=-2\\pi$.",
+    "Limit $=\\dfrac{2}{-2\\pi}=-\\dfrac1\\pi$."
+   ],
+   "answer": "$-\\dfrac1\\pi$",
+   "trap": "Dropping the minus from $\\frac{d}{dx}(1-x)$, which flips the answer."
+  },
+  {
+   "id": "q7b",
+   "n": "7b",
+   "marks": 6,
+   "topic": "Limits",
+   "q": "Evaluate $\\displaystyle\\lim_{n\\to\\infty}\\dfrac{\\cosh(2n)\\sinh(3n)}{(\\tanh(5n)+1)\\,e^{5n}}$.",
+   "review": [
+    "No L'Hospital needed. Use the exponential definitions and compare sizes.",
+    "$e^{kn}$ dominates $e^{-kn}$, and $e^{-n}\\to0$."
+   ],
+   "tips": [
+    "$\\cosh(2n)\\sinh(3n)\\approx\\dfrac{e^{2n}}2\\cdot\\dfrac{e^{3n}}2=\\dfrac{e^{5n}}4$ for large $n$.",
+    "$\\tanh(5n)\\to1$, so $\\tanh(5n)+1\\to2$.",
+    "Then the limit is $\\dfrac{e^{5n}/4}{2e^{5n}}$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Exponential definitions of cosh, sinh, tanh used"
+    },
+    {
+     "m": 2,
+     "t": "Numerator reduced to $\\frac{e^{5n}}{4}(1+\\text{terms}\\to0)$"
+    },
+    {
+     "m": 1,
+     "t": "$\\tanh(5n)+1\\to2$ justified"
+    },
+    {
+     "m": 1,
+     "t": "Terms with $e^{-n}$ shown to vanish"
+    },
+    {
+     "m": 1,
+     "t": "Value $\\frac18$"
+    }
+   ],
+   "solution": [
+    "$\\cosh2n\\sinh3n=\\dfrac{(e^{2n}+e^{-2n})(e^{3n}-e^{-3n})}{4}=\\dfrac{e^{5n}}4\\big(1+e^{-4n}-e^{-6n}-e^{-10n}\\big)$.",
+    "$\\tanh5n+1=\\dfrac{2e^{5n}}{e^{5n}+e^{-5n}}=\\dfrac{2}{1+e^{-10n}}$.",
+    "The expression equals $\\dfrac14\\big(1+e^{-4n}-e^{-6n}-e^{-10n}\\big)\\cdot\\dfrac{1+e^{-10n}}2\\to\\dfrac14\\cdot\\dfrac12=\\dfrac18$."
+   ],
+   "answer": "$\\dfrac18$",
+   "trap": "Treating $\\tanh(5n)$ as $5n$, or forgetting the $+1$."
+  },
+  {
+   "id": "m1",
+   "n": "i",
+   "marks": 4,
+   "topic": "Limits",
+   "q": "What is $\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin(x^3)\\tan^2(2x)\\,e^{x^7}}{x^4\\sin x+x^5\\cos x}$?  (A) 0  (B) 1  (C) 2  (D) $\\infty$  (E) none",
+   "review": [
+    "Replace each factor by its leading behaviour near $0$: $\\sin u\\approx u$, $\\tan u\\approx u$."
+   ],
+   "tips": [
+    "Top $\\approx x^3\\cdot4x^2$. Bottom $\\approx x^5+x^5$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Choice (C): 2"
+    }
+   ],
+   "solution": [
+    "Top $\\approx x^3\\cdot(2x)^2\\cdot1=4x^5$. Bottom $=x^5\\left(\\dfrac{\\sin x}x+\\cos x\\right)\\approx2x^5$.",
+    "Limit $=\\dfrac42=2$."
+   ],
+   "answer": "(C) 2",
+   "trap": "Forgetting the square on $\\tan(2x)$, which gives the 4."
+  },
+  {
+   "id": "m2",
+   "n": "ii",
+   "marks": 4,
+   "topic": "Integrals",
+   "q": "What is $\\displaystyle\\int_2^4(\\cos(x-3)-5)\\arctan\\!\\big((x-3)^3\\big)\\,dx$?  (A) $\\pi/4$  (B) $-3$  (C) 1  (D) 0  (E) none",
+   "review": [
+    "Shift $u=x-3$ and check the symmetry of the interval."
+   ],
+   "tips": [
+    "After the shift the bounds are $-1$ and $1$. Is the integrand odd?"
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Choice (D): 0"
+    }
+   ],
+   "solution": [
+    "$u=x-3$: $\\displaystyle\\int_{-1}^1(\\cos u-5)\\arctan(u^3)\\,du$.",
+    "$\\cos u-5$ is even and $\\arctan(u^3)$ is odd, so the product is odd. Over $[-1,1]$ it is $0$."
+   ],
+   "answer": "(D) 0",
+   "trap": "Starting a long computation before checking symmetry."
+  },
+  {
+   "id": "m3",
+   "n": "iii",
+   "marks": 4,
+   "topic": "Integrals",
+   "q": "An object has $a(t)=4\\cos(2t)+6t$, $v(0)=\\pi^2$, $s(0)=0$. What is $s(\\pi)$?  (A) 0  (B) 1  (C) $\\pi^3$  (D) $2\\pi^3$  (E) none",
+   "review": [
+    "Integrate twice, fixing each constant with its initial condition."
+   ],
+   "tips": [
+    "$v(t)=2\\sin2t+3t^2+\\pi^2$.",
+    "$s(t)=-\\cos2t+t^3+\\pi^2t+K$ with $s(0)=0$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Choice (D): $2\\pi^3$"
+    }
+   ],
+   "solution": [
+    "$v(t)=2\\sin(2t)+3t^2+C$, $v(0)=\\pi^2\\Rightarrow C=\\pi^2$.",
+    "$s(t)=-\\cos(2t)+t^3+\\pi^2t+K$, $s(0)=-1+K=0\\Rightarrow K=1$.",
+    "$s(\\pi)=-\\cos2\\pi+\\pi^3+\\pi^3+1=2\\pi^3$."
+   ],
+   "answer": "(D) $2\\pi^3$",
+   "trap": "Forgetting the $\\pi^2t$ term, which comes from the constant in $v$."
+  },
+  {
+   "id": "m4",
+   "n": "iv",
+   "marks": 4,
+   "topic": "Definition of the integral",
+   "q": "What integral equals $\\displaystyle\\lim_{n\\to\\infty}\\dfrac1n\\sum_{i=1}^n\\dfrac{(i/n)^3}{1+(i/n)^4}$?  (A) $\\frac14\\ln2$  (B) $\\ln2$  (C) $\\frac13\\arctan2$  (D) $\\arctan2$  (E) none",
+   "review": [
+    "Match to $\\sum f(x_i)\\Delta x$ with $\\Delta x=\\frac1n$, $x_i=\\frac in$."
+   ],
+   "tips": [
+    "$f(x)=\\dfrac{x^3}{1+x^4}$ on $[0,1]$.",
+    "Substitute $u=1+x^4$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Choice (A): $\\frac14\\ln2$"
+    }
+   ],
+   "solution": [
+    "It is $\\displaystyle\\int_0^1\\dfrac{x^3}{1+x^4}dx$. Let $u=1+x^4$, $du=4x^3dx$.",
+    "$=\\dfrac14\\displaystyle\\int_1^2\\dfrac{du}u=\\dfrac14\\ln2$."
+   ],
+   "answer": "(A) $\\frac14\\ln2$",
+   "trap": "Forgetting the $\\frac14$ from $du=4x^3dx$."
+  }
+ ]
+}

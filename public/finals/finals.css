@@ -179,4 +179,47 @@ body.fm { overflow: hidden; }
 @keyframes fm-flip { from { opacity: 0; transform: perspective(500px) rotateX(-70deg); } }
 @keyframes fm-scan { from { top: 0; } to { top: calc(100% - 2px); } }
 @keyframes fm-slam { from { opacity: 0; transform: scale(1.5); } }
+
+/* ---- operator status, debrief, pace, mistakes, laps ---- */
+#fm .fm-page.enter > * { animation: fm-rise .42s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 50ms); }
+#fm .fm-strip { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--ln); background: rgba(14, 19, 23, .85); flex-wrap: wrap; }
+#fm .fm-badge { flex: 0 0 46px; height: 52px; display: grid; place-items: center; background: linear-gradient(160deg, var(--am), #9a6a22); clip-path: polygon(50% 0, 100% 22%, 100% 78%, 50% 100%, 0 78%, 0 22%); box-shadow: 0 0 18px rgba(240, 180, 90, .35); }
+#fm .fm-badge b { font: 700 24px var(--cond); color: #1a1205; }
+#fm .fm-rk { flex: 1 1 160px; min-width: 0; display: grid; gap: 2px; }
+#fm .fm-rk small, #fm .fm-kv small, #fm .fm-stats small { font-size: 9px; text-transform: uppercase; letter-spacing: .16em; color: var(--mu); }
+#fm .fm-rk strong { font: 700 22px/1 var(--cond); text-transform: uppercase; letter-spacing: .06em; }
+#fm .fm-rk i, #fm .fm-rankbar > i { display: block; height: 5px; background: var(--ln); overflow: hidden; }
+#fm .fm-rk u, #fm .fm-rankbar u { display: block; height: 100%; background: var(--am); box-shadow: 0 0 8px rgba(240, 180, 90, .7); transform-origin: left; animation: fm-grow 1s cubic-bezier(.2, .8, .2, 1) both; text-decoration: none; }
+#fm .fm-rk em, #fm .fm-rankbar em { font-style: normal; font-size: 10.5px; color: var(--mu); }
+#fm .fm-kv { display: flex; gap: 8px; flex: 0 1 auto; }
+#fm .fm-kv span, #fm .fm-stats span { display: grid; gap: 1px; border: 1px solid var(--ln); background: #0d1114; padding: 5px 10px; font: 700 18px/1.1 var(--cond); min-width: 62px; }
+#fm .fm-kv .hot, #fm .fm-stats .hot { border-color: var(--am); color: var(--am); box-shadow: 0 0 12px rgba(240, 180, 90, .25); }
+#fm .fm-packs button { text-align: left; }
+#fm .fm-deb { display: grid; gap: 10px; border: 1px solid rgba(240, 180, 90, .45); background: linear-gradient(180deg, rgba(240, 180, 90, .09), rgba(14, 19, 23, .9)); padding: 12px; animation: fm-in .5s .15s both; }
+#fm .fm-deb.up { border-color: var(--am); box-shadow: 0 0 26px rgba(240, 180, 90, .3); }
+#fm .fm-promo { margin: 0; display: flex; align-items: center; gap: 8px; font: 700 15px var(--cond); text-transform: uppercase; letter-spacing: .2em; color: #1a1205; background: var(--am); padding: 6px 10px; animation: fm-slam .6s .5s cubic-bezier(.2, 1.5, .4, 1) both; }
+#fm .fm-promo i { width: 8px; height: 8px; background: #1a1205; transform: rotate(45deg); }
+#fm .fm-debtop { display: flex; align-items: baseline; gap: 8px; }
+#fm .fm-xp { font: 700 56px/1 var(--cond); color: var(--am); font-variant-numeric: tabular-nums; text-shadow: 0 0 18px rgba(240, 180, 90, .45); }
+#fm .fm-debtop span { font: 700 18px var(--cond); letter-spacing: .2em; color: var(--mu); }
+#fm .fm-rankbar { display: grid; gap: 4px; } #fm .fm-rankbar > div { display: flex; justify-content: space-between; align-items: baseline; } #fm .fm-rankbar b { font: 700 18px var(--cond); text-transform: uppercase; letter-spacing: .08em; }
+#fm .fm-stats { display: flex; gap: 8px; flex-wrap: wrap; } #fm .fm-stats span { flex: 1 1 0; } #fm .fm-stats em { font: 400 10px var(--mono); font-style: normal; color: var(--mu); }
+#fm .fm-stats .good { color: var(--gr); border-color: rgba(143, 208, 160, .5); } #fm .fm-stats .slow { color: var(--rd); border-color: rgba(255, 138, 115, .5); }
+#fm .fm-medals { display: flex; gap: 8px; flex-wrap: wrap; }
+#fm .fm-medals span { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--am); color: var(--am); padding: 4px 10px; font: 700 13px var(--cond); text-transform: uppercase; letter-spacing: .14em; animation: fm-slam .5s both; }
+#fm .fm-medals span:nth-child(2) { animation-delay: .15s; } #fm .fm-medals span:nth-child(3) { animation-delay: .3s; }
+#fm .fm-medals i { width: 8px; height: 8px; background: var(--am); transform: rotate(45deg); box-shadow: 0 0 8px var(--am); }
+#fm .fm-mist, #fm .fm-pace { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+#fm .fm-mist button, #fm .fm-pace button { display: grid; grid-template-columns: 38px 1fr auto; gap: 8px; align-items: center; width: 100%; border: 1px solid var(--ln); background: rgba(18, 23, 27, .6); padding: 8px 10px; color: var(--ink); }
+#fm .fm-mist b, #fm .fm-pace b { font: 700 16px var(--cond); color: var(--am); } #fm .fm-mist em, #fm .fm-pace em { font-style: normal; font-size: 11px; color: var(--rd); white-space: nowrap; }
+#fm .fm-mist span { font-size: 12px; min-width: 0; overflow: hidden; }
+#fm .fm-pace button { grid-template-columns: 38px 1fr 90px auto; } #fm .fm-pace span { font-size: 11.5px; color: var(--mu); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#fm .fm-pace i { position: relative; display: block; height: 6px; background: var(--ln); } #fm .fm-pace u { display: block; height: 100%; background: var(--am); text-decoration: none; }
+#fm .fm-pace i.ok u { background: var(--gr); } #fm .fm-pace i.bad u { background: var(--rd); } #fm .fm-pace s { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--ink); opacity: .7; }
+#fm .fm-pace em { color: var(--ink); }
+#fm .fm-lapbar { position: sticky; top: 186px; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border: 1px solid var(--ln); background: rgba(8, 10, 12, .96); }
+#fm .fm-lapbar > span { display: flex; align-items: baseline; gap: 8px; font: 700 26px var(--cond); } #fm .fm-lapbar small { font: 400 10px var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--mu); } #fm .fm-lapbar em { font: 700 18px var(--cond); font-style: normal; color: var(--am); font-variant-numeric: tabular-nums; }
+#fm .fm-lapbar .fm-btn { width: auto; padding: 10px 16px; }
+#fm .fm-problem.now { border-color: var(--am); box-shadow: inset 3px 0 0 var(--am); } #fm .fm-problem header { cursor: pointer; }
+@keyframes fm-rise { from { opacity: 0; transform: translateY(14px); } }
 @media (prefers-reduced-motion: reduce) { #fm, #fm * { animation: none !important; transition: none !important; } }

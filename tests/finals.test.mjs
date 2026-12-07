@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { qState, packStats, nextQuestion, topicStats, timedOpen, campaign, daysLeft, countdown, clock, scoreOf, parseScan, markPrompt , tryNextModel } from '../public/finals/core.js';
+import * as C2 from '../public/finals/core.js';
 import { loadPacks } from '../scripts/finals.mjs';
 
 const [pack] = loadPacks();
@@ -58,4 +59,45 @@ test('scan replies: good ones tick lines, bad ones throw', () => {
 test('a slow, full or missing model falls through to the next; a refused one does not', () => {
   for (const m of ['Request aborted', 'signal is aborted without reason', 'timeout', '[429] quota', '[404] model not found', '[503] overloaded']) assert.equal(tryNextModel(m), true, m);
   assert.equal(tryNextModel('[401] Firebase App Check token is invalid'), false);
+});
+
+test('pace, xp and rank come out of the saved records', () => {
+  const q = pack.questions[0], par = C2.parSec(pack, q);
+  assert.equal(par, q.marks * 72);
+  const full = { s: q.marks, h: 0, at, tries: 1, sec: par - 5 };
+  assert.deepEqual(C2.medalsOf(q, full, par).map((m) => m.id), ['flawless', 'fast']);
+  assert.deepEqual(C2.medalsOf(q, { ...full, tries: 2, sec: par + 50 }, par).map((m) => m.id), ['comeback']);
+  assert.ok(C2.xpOfQuestion(pack, q, full) > C2.xpOfQuestion(pack, q, { s: q.marks, h: 2, at }));
+  assert.equal(C2.xpOfQuestion(pack, q, undefined), 0);
+  assert.equal(C2.rankOf(0).name, 'Recruit');
+  assert.equal(C2.rankOf(1400).name, 'Sergeant');
+  assert.equal(C2.rankOf(99999).next, null);
+  const r = C2.rankOf(500); assert.equal(r.name, 'Operator'); assert.equal(r.toNext, 300);
+});
+test('chain breaks on the first slip; streak counts days back from today', () => {
+  const [a, b, c] = pack.questions;
+  const items = [{ q: a, rec: { s: a.marks, h: 0, at: 1000 } }, { q: b, rec: { s: 0, h: 0, at: 2000 } }, { q: c, rec: { s: c.marks, h: 0, at: 3000 } }];
+  assert.equal(C2.chainOf(items), 1);
+  const day = 86400e3;
+  assert.equal(C2.streakDays([at, at - day, at - 2 * day], at), 3);
+  assert.equal(C2.streakDays([at - day, at - 2 * day], at), 2);
+  assert.equal(C2.streakDays([at - 3 * day], at), 0);
+});
+test('mistake log keeps the lines lost most often', () => {
+  const q = pack.questions[0];
+  const log = C2.mistakeLog(pack, { [q.id]: { s: 0, lc: { 0: 3, 1: 1 }, lost: [0] } });
+  assert.equal(log[0].count, 3); assert.equal(log[0].idx, 0); assert.equal(log.length, 2);
+});
+test('lap marks turn into seconds per question', () => {
+  const secs = C2.lapSecs({ 0: { q: 'q1', at: 1e3 }, 1: { q: 'q2', at: 61e3 }, 2: { q: 'q3', at: 151e3 } }, 211e3);
+  assert.deepEqual(secs, { q1: 60, q2: 90, q3: 60 });
+});
+test('backfill turns lock times into sessions and does not double count', () => {
+  const m = 60e3, t0 = at;
+  const stamps = [t0, t0 + 20 * m, t0 + 45 * m, t0 + 600 * m];   // one session of about 45 min, then one alone later
+  const plan = C2.backfillPlan(stamps, []);
+  assert.equal(plan.length, 2);
+  assert.ok(plan[0].m >= 60 && plan[0].m <= 75, String(plan[0].m));
+  const again = C2.backfillPlan(stamps, [{ t: 'Finals Mode', s: t0 - 20 * m, m: plan[0].m }, { t: 'Finals Mode', s: t0 + 580 * m, m: plan[1].m }]);
+  assert.equal(again.length, 0);
 });

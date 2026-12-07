@@ -17,6 +17,7 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 const btn = (label, on, cls = 'fm-btn', attrs = {}) => el('button', { class: cls, type: 'button', on, ...attrs }, label);
 const panel = (title, code, ...body) => el('section', { class: 'fm-panel' }, el('header', {}, el('h3', {}, title), code ? el('span', {}, code) : null), el('div', { class: 'fm-in' }, ...body));
+const st0 = (score, q) => score >= q.marks;
 const STATE = { open: 'Untouched', lost: 'Marks lost', assisted: 'Full, with hints', secured: 'Secured' };
 
 export function openFinals({ getState, save, onExit, config, reduced, logTime }) {
@@ -26,18 +27,32 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
   root.append(el('div', { class: 'fm-grid', 'aria-hidden': 'true' }), page, toastEl);
   document.body.appendChild(root);
 
-  let view = { name: 'war', course: null }, n = 1, work = null, timer = 0, toastT = 0, dead = false, seen = '';
+  let enter = true, view = { name: 'war', course: null }, n = 1, work = null, timer = 0, toastT = 0, dead = false, seen = '';
   const S = () => getState();
   const packs = () => ((S().data.finals || {}).packs) || [];
   const fm = () => (S().controls || {}).fm || {};
-  const recs = (id) => (fm().q || {})[id] || {};
+  const over = {};                                   // answers locked here and not yet echoed back by the database
+  const recs = (id) => {
+    const base = (fm().q || {})[id] || {}, mine = over[id];
+    if (!mine) return base;
+    const out = { ...base };
+    for (const [k, v] of Object.entries(mine)) if (!out[k] || (out[k].at || 0) < v.at) out[k] = v;
+    return out;
+  };
   const finals = () => (((S().data.week || {}).finals) || []).filter((f) => C.daysLeft(f.date, Date.now()) >= 0).sort((a, b) => a.date.localeCompare(b.date));
   const packFor = (course) => packs().filter((p) => p.course === course);
   const packById = (id) => packs().find((p) => p.id === id);
 
   // Study time: every minute spent in Finals Mode (screen visible) is logged like a focus block, so it counts in the study stats.
   let acc = 0, lastBeat = Date.now(), began = Date.now(), finished = 0;
-  function beat() { const now = Date.now(); if (!document.hidden && !dead) acc += Math.min(now - lastBeat, 3000); lastBeat = now; if (acc >= 10 * 60e3) flushTime(); }
+  // Paper work leaves the screen off for long stretches, so that time counts too: while a question is being solved or a timed
+  // run is live, a gap is trusted up to 90 minutes. Anywhere else a gap of more than a few minutes is treated as time away.
+  const onPaper = () => (view.name === 'q' && work && (work.phase === 'solve' || work.phase === 'check')) || (view.name === 'run' && fm().run && !fm().run.stop);
+  function beat() {
+    const now = Date.now(), gap = now - lastBeat; lastBeat = now;
+    if (!dead) acc += Math.min(gap, onPaper() ? 90 * 60e3 : document.hidden ? 4 * 60e3 : 4000);
+    if (acc >= 5 * 60e3) flushTime();
+  }
   function flushTime() {
     const m = Math.floor(acc / 60e3);
     if (m < 1 || !logTime) return;
@@ -52,13 +67,30 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
   function toast(msg) { toastEl.textContent = msg; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, 4200); }
   async function put(patch, extra) { try { await save(patch, extra); return true; } catch (e) { toast('Could not save: ' + (e.code || 'error')); return false; } }
 
+  // Rank and chain are derived from every saved answer, across all mocks.
+  const everyPack = () => packs().map((p) => ({ pack: p, recs: recs(p.id) }));
+  const xpNow = () => C.xpTotal(everyPack(), fm().runs || []);
+  const chainNow = () => C.chainOf(everyPack().flatMap(({ pack, recs: r }) => pack.questions.map((q) => ({ q, rec: r[q.id] }))));
+  const stampsNow = () => [...everyPack().flatMap(({ recs: r }) => Object.values(r).map((x) => x && x.at)), ...(fm().runs || []).map((x) => x.at)];
+  const loggedMin = () => ((S().controls || {}).focusLog || []).filter((e) => e && e.t === 'Finals Mode').reduce((n, e) => n + (e.m || 0), 0);
+  // One-time catch-up for answers locked before minutes were tracked properly (estimated from the lock times).
+  let caught = false;
+  function catchUp() {
+    if (caught || !logTime || !S().gotControls || !packs().length || fm().bf) return;
+    caught = true;
+    const plan = C.backfillPlan(stampsNow(), ((S().controls || {}).focusLog || []));
+    for (const e of plan) logTime(e);
+    put({ bf: Date.now() });
+    if (plan.length) toast(`Added ${plan.reduce((n, e) => n + e.m, 0)} min of earlier work to your study time.`);
+  }
+
   function go(next, push = true) {
     view = { course: view.course, ...next };
     if (push) history.pushState({ fm: view, n: ++n }, '');
-    paint(); root.scrollTop = 0;
+    enter = true; paint(); root.scrollTop = 0;
   }
-  const swap = (next) => { view = next; history.replaceState({ fm: view, n }, ''); paint(); root.scrollTop = 0; };
-  const onPop = (e) => { if (e.state && e.state.fm) { view = e.state.fm; n = e.state.n; paint(); } else leave(false); };
+  const swap = (next) => { view = next; history.replaceState({ fm: view, n }, ''); enter = true; paint(); root.scrollTop = 0; };
+  const onPop = (e) => { if (e.state && e.state.fm) { view = e.state.fm; n = e.state.n; enter = true; paint(); } else leave(false); };
   window.addEventListener('popstate', onPop);
   const onKey = (e) => { if (e.key === 'Escape') { if (view.name === 'war') leave(true); else history.back(); } };
   window.addEventListener('keydown', onKey);
@@ -99,6 +131,17 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
   }
 
   // ---------- war room ----------
+  function rankStrip() {
+    const rk = C.rankOf(xpNow()), chain = chainNow(), streak = C.streakDays(stampsNow(), Date.now()), mins = loggedMin();
+    const h = Math.floor(mins / 60), m = mins % 60;
+    return el('section', { class: 'fm-strip', 'aria-label': 'Operator status' },
+      el('div', { class: 'fm-badge', 'aria-hidden': 'true' }, el('b', {}, String(rk.i + 1))),
+      el('div', { class: 'fm-rk' }, el('small', {}, `Rank · ${rk.xp} XP`), el('strong', {}, rk.name), el('i', {}, el('u', { style: `width:${rk.pct}%` })), el('em', {}, rk.next ? `${rk.toNext} XP to ${rk.next}` : 'Top rank')),
+      el('div', { class: 'fm-kv' },
+        el('span', { class: chain >= 2 ? 'hot' : '' }, el('small', {}, 'Chain'), `×${chain}`),
+        el('span', { class: streak >= 2 ? 'hot' : '' }, el('small', {}, 'Streak'), `${streak} d`),
+        el('span', {}, el('small', {}, 'Logged'), h ? `${h} h ${m} m` : `${m} m`)));
+  }
   function ring(pct) {
     const NS = 'http://www.w3.org/2000/svg', R = 52, L = 2 * Math.PI * R;
     const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 120 120'); svg.setAttribute('class', 'fm-ring'); svg.setAttribute('aria-hidden', 'true');
@@ -120,7 +163,10 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
     if (!list.length) return [top('War room'), el('p', { class: 'fm-empty' }, S().data.week ? 'No finals ahead. Stand down.' : 'Loading the exam schedule…')];
     const f = list.find((x) => x.code === view.course) || list[0];
     view.course = f.code;
-    const left = C.daysLeft(f.date, Date.now()), mine = packFor(f.code), pack = mine[0];
+    const left = C.daysLeft(f.date, Date.now()), mine = packFor(f.code);
+    // The active mock: the one picked, else the first that is not fully secured, else the newest.
+    const pack = mine.find((p) => p.id === view.pack) || mine.find((p) => !C.packStats(p, recs(p.id)).allSecured) || mine[mine.length - 1];
+    const sisterSecured = !!pack && mine.some((p) => p.id !== pack.id && C.packStats(p, recs(p.id)).allSecured);
     const r = pack ? recs(pack.id) : {}, st = pack ? C.packStats(pack, r) : null;
     const run = fm().run;
 
@@ -140,6 +186,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
     }
     if (pack) {
       const nx = C.nextQuestion(pack, r);
+      if (!st.attempted && sisterSecured && !run) colA.push(btn([el('span', {}, el('small', {}, 'You have already worked a full mock'), el('strong', {}, `Run Mock ${pack.n} cold, against the clock`), el('small', {}, 'Learn mode stays open if you want it')), el('em', {}, '›››')], () => go({ name: 'brief', pack: pack.id }), 'fm-order hot'));
       colA.push(nx
         ? btn([el('span', {}, el('small', {}, st.attempted ? 'Next move' : 'First move'), el('strong', {}, `Q${nx.n} · ${nx.topic}`), el('small', {}, `${nx.marks} marks · ${STATE[C.qState(nx, r[nx.id])]}`)), el('em', {}, '›››')], () => openQ(pack, nx), 'fm-order')
         : btn([el('span', {}, el('small', {}, 'Every mark secured'), el('strong', {}, 'Run it against the clock')), el('em', {}, '›››')], () => go({ name: 'brief', pack: pack.id }), 'fm-order'));
@@ -151,6 +198,13 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
       })));
       colB.push(panel('Where the marks are', 'Most to gain first', el('ul', { class: 'fm-topics' }, C.topicStats(pack, r).map((t) => el('li', {}, el('button', { type: 'button', on: () => openQ(pack, pack.questions.find((q) => q.id === (t.open || t.first))) },
         el('span', {}, t.topic), el('b', {}, `${t.got}/${t.marks}`), el('i', {}, el('u', { style: `width:${(t.got / t.marks) * 100}%` }))))))));
+      const mist = mine.flatMap((p) => C.mistakeLog(p, recs(p.id), 8).map((x) => ({ ...x, p }))).sort((a, b) => b.count - a.count).slice(0, 6);
+      if (mist.length) colB.push(panel('Mistake log', `${mist.length} repeat lines`, el('ul', { class: 'fm-mist' }, mist.map((x) => el('li', {}, el('button', { type: 'button', on: () => openQ(x.p, x.q) },
+        el('b', {}, `Q${x.q.n}`), el('span', { class: 'fm-tex', tex: x.line.t }), el('em', {}, `lost ${x.count}×${x.now ? ' · open' : ''}`)))))));
+      const pace = C.paceStats(pack, r);
+      if (pace.rows.length) colB.push(panel('Pace', `${C.fmtSec(pace.total)} on this mock`, el('p', { class: 'fm-sub' }, `${pace.fast} inside par · ${pace.slow} well over. Par = the exam clock share of its marks.`),
+        el('ul', { class: 'fm-pace' }, pace.rows.slice(0, 6).map((x) => el('li', {}, el('button', { type: 'button', on: () => openQ(pack, x.q) },
+          el('b', {}, `Q${x.q.n}`), el('span', {}, x.q.topic), el('i', { class: x.sec <= x.par ? 'ok' : x.sec > x.par * 1.5 ? 'bad' : '' }, el('u', { style: `width:${Math.min(100, (x.sec / (x.par * 3)) * 100)}%` }), el('s', { style: `left:${100 / 3}%` })), el('em', {}, C.fmtSec(x.sec))))))));
       const runs = (fm().runs || []).filter((x) => mine.some((p) => p.id === x.p));
       if (runs.length) colB.push(panel('Timed results', `${runs.length} run${runs.length === 1 ? '' : 's'}`, el('div', { class: 'fm-bars' }, runs.slice(-8).map((x) => el('div', {}, el('i', { style: `height:${x.score}%` }), el('b', {}, String(x.score)))))));
     } else {
@@ -161,14 +215,18 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
     colB.push(panel('Campaign', `To ${f.code}`, el('ol', { class: 'fm-plan' }, C.campaign(f.date, Date.now()).map((d) => el('li', { class: `${d.today ? 'now' : ''}${d.left === 0 ? ' zero' : ''}` }, el('b', {}, d.label), el('span', {}, pack ? d.order : d.left === 0 ? 'Exam day' : 'Review topics'))))));
     colB.push(panel('Exam sequence', `${list.length} targets`, el('ul', { class: 'fm-seq' }, list.map((x) => el('li', { class: x.code === f.code ? 'on' : '' }, el('b', {}, new Date(x.date + 'T12:00:00Z').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' })), el('span', {}, x.code), el('em', {}, x.start))))));
 
-    return [top('War room'), rail, hero, el('div', { class: 'fm-cols' }, el('div', {}, colA), el('div', {}, colB))];
+    const packRail = mine.length > 1 ? el('div', { class: 'fm-rail fm-packs' }, mine.map((p) => {
+      const s = C.packStats(p, recs(p.id));
+      return el('button', { type: 'button', class: pack && p.id === pack.id ? 'on' : '', 'aria-selected': pack && p.id === pack.id ? 'true' : 'false', on: () => swap({ name: 'war', course: f.code, pack: p.id }) }, el('b', {}, `Mock ${p.n}`), el('span', {}, `${s.banked}/${s.total} · ${s.secured} secured`));
+    })) : null;
+    return [top('War room'), rail, hero, rankStrip(), packRail, el('div', { class: 'fm-cols' }, el('div', {}, colA), el('div', {}, colB))];
   }
 
   // ---------- briefing ----------
   function brief() {
     const p = packById(view.pack); if (!p) return [top('Briefing', true), el('p', { class: 'fm-empty' }, 'Loading…')];
     const r = recs(p.id), st = C.packStats(p, r), f = finals().find((x) => x.code === p.course);
-    const left = f ? C.daysLeft(f.date, Date.now()) : 0, open = C.timedOpen(st, left), nx = C.nextQuestion(p, r), run = fm().run;
+    const left = f ? C.daysLeft(f.date, Date.now()) : 0, sister = packFor(p.course).some((x) => x.id !== p.id && C.packStats(x, recs(x.id)).allSecured), open = C.timedOpen(st, left) || sister, nx = C.nextQuestion(p, r), run = fm().run;
     const fixes = p.questions.filter((q) => q.keyfix);
     let early = false;
     const timedBtn = btn(open ? 'Start timed run' : `Timed run locked · ${st.done}/${st.count} secured`, () => {
@@ -193,7 +251,8 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
 
   // ---------- one question ----------
   function openQ(p, q) { work = { id: p.id + q.id, phase: 'review', hints: 0, ticks: q.scheme.map(() => false), why: null, advice: '', photos: [], since: Date.now(), via: 'self', busy: false, note: '' }; go({ name: 'q', pack: p.id, q: q.id }); }
-  function plot() {
+  function plot(kind) {
+    if (kind === 'q3d21') return plot2021();
     const NS = 'http://www.w3.org/2000/svg', W = 320, H = 300, X = (x) => W / 2 + x * 14, Y = (y) => H / 2 - y * 7;
     const mk = (t, a) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
     const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, class: 'fm-plot', role: 'img', 'aria-label': 'Graph of x cubed over x squared minus nine' });
@@ -207,12 +266,46 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
     for (const [x, y] of [[0, 0], [-k, -v], [k, v]]) svg.append(mk('circle', { cx: X(x), cy: Y(y), r: 3.5, class: 'pt' }));
     return svg;
   }
+  function plot2021() {
+    const NS = 'http://www.w3.org/2000/svg', W = 320, H = 300, X = (x) => W / 2 + x * 38, Y = (y) => H / 2 - y * 36;
+    const mk = (t, a) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+    const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, class: 'fm-plot', role: 'img', 'aria-label': 'Graph of x cubed over x cubed plus two' });
+    const va = -Math.cbrt(2);
+    svg.append(mk('path', { d: `M0 ${H / 2}H${W}M${W / 2} 0V${H}`, class: 'axis' }), mk('path', { d: `M${X(va)} 0V${H}M0 ${Y(1)}H${W}`, class: 'asym' }));
+    for (const [a, b] of [[-4.1, va - 0.01], [va + 0.01, 4.1]]) {
+      let d = '', pen = false;
+      for (let i = 0; i <= 400; i++) { const x = a + ((b - a) * i) / 400, y = x ** 3 / (x ** 3 + 2); if (Math.abs(y) > 3.6) { pen = false; continue; } d += `${pen ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`; pen = true; }
+      svg.append(mk('path', { d, class: 'curve' }));
+    }
+    for (const [x, y] of [[0, 0], [1, 1 / 3]]) svg.append(mk('circle', { cx: X(x), cy: Y(y), r: 3.5, class: 'pt' }));
+    return svg;
+  }
+  // After each verdict: XP gained, rank progress, medals, pace and the running chain.
+  function countUp(node, to) {
+    if (reduced || to <= 0) { node.textContent = `+${to}`; return; }
+    const t0 = performance.now();
+    const step = (now) => { const k = Math.min(1, (now - t0) / 900); node.textContent = `+${Math.round(to * (1 - (1 - k) ** 3))}`; if (k < 1 && !dead) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  function debrief(d) {
+    const xp = el('b', { class: 'fm-xp' }, '+0'); countUp(xp, d.gain);
+    const paceCls = d.sec <= d.par ? 'good' : d.sec > d.par * 1.5 ? 'slow' : '';
+    return el('section', { class: `fm-deb${d.up ? ' up' : ''}` },
+      d.up ? el('p', { class: 'fm-promo' }, el('i', {}), `Promoted · ${d.rank.name}`) : null,
+      el('div', { class: 'fm-debtop' }, xp, el('span', {}, 'XP')),
+      el('div', { class: 'fm-rankbar' }, el('div', {}, el('b', {}, d.rank.name), el('em', {}, d.rank.next ? `${d.rank.toNext} XP to ${d.rank.next}` : 'Top rank')), el('i', {}, el('u', { style: `width:${d.rank.pct}%` }))),
+      el('div', { class: 'fm-stats' },
+        el('span', { class: paceCls }, el('small', {}, 'Time'), C.fmtSec(d.sec), el('em', {}, `par ${C.fmtSec(d.par)}`)),
+        el('span', {}, el('small', {}, 'Attempt'), `#${d.tries}`),
+        el('span', { class: d.chain >= 2 ? 'hot' : '' }, el('small', {}, 'Chain'), `×${d.chain}`)),
+      d.medals.length ? el('div', { class: 'fm-medals' }, d.medals.map((m) => el('span', { title: m.why }, el('i', {}), m.name))) : null);
+  }
   function question() {
     const p = packById(view.pack), q = p && p.questions.find((x) => x.id === view.q);
     if (!q) return [top('Question', true), el('p', { class: 'fm-empty' }, 'Loading…')];
     if (!work || work.id !== p.id + q.id) work = { id: p.id + q.id, phase: 'review', hints: 0, ticks: q.scheme.map(() => false), why: null, advice: '', photos: [], since: Date.now(), via: 'self', busy: false, note: '' };
-    const w = work, i = p.questions.indexOf(q), next = p.questions[i + 1];
-    const phase = (n) => { w.phase = n; paint(); root.scrollTop = 0; };
+    const w = work, i = p.questions.indexOf(q), next = C.nextQuestion(p, recs(p.id), q.id) || p.questions[i + 1] || null;
+    const phase = (n) => { w.phase = n; enter = true; paint(); root.scrollTop = 0; };
     const STEPS = [['review', 'Review'], ['solve', 'Solve'], ['check', 'Check'], ['full', 'Full marks']];
     const at = STEPS.findIndex((s) => s[0] === w.phase);
     const out = [top(`Q${q.n} · ${i + 1} of ${p.questions.length}`, true),
@@ -233,7 +326,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
       const score = C.scoreOf(q, w.ticks);
       const runScan = async () => {
         if (w.busy || !w.photos.length) return;
-        w.busy = true; w.note = 'Scanning your page… this takes a few seconds.'; paint();
+        w.busy = true; w.note = 'Scanning your page… this takes a few seconds.'; repaint();
         try {
           const mod = await import('./scan.js');
           const res = await mod.scan(config, w.photos, q);
@@ -242,18 +335,18 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
           let mod = null; try { mod = await import('./scan.js'); } catch { /* offline */ }
           w.note = mod ? mod.friendly(e) : 'Could not load the scanner. Check the connection.';
         }
-        w.busy = false; if (!dead && work === w) paint();
+        w.busy = false; if (!dead && work === w) repaint();
       };
       const pick = el('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true });
       pick.addEventListener('change', async () => {
         const files = [...pick.files].slice(0, 3);
         if (!files.length) return;
-        w.note = 'Photo received. Preparing it…'; w.busy = true; paint();
+        w.note = 'Photo received. Preparing it…'; w.busy = true; repaint();
         try {
           const { shrink } = await import('./scan.js');
           w.photos = await Promise.all(files.map(shrink));
-        } catch { w.photos = []; w.busy = false; w.note = 'Could not open that photo. Try a screenshot or take it again.'; paint(); return; }
-        w.busy = false; paint(); runScan();
+        } catch { w.photos = []; w.busy = false; w.note = 'Could not open that photo. Try a screenshot or take it again.'; repaint(); return; }
+        w.busy = false; repaint(); runScan();
       });
       const school = async () => {
         let copied = true;
@@ -274,21 +367,35 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
           el('i', {}), el('span', {}, el('span', { class: 'fm-tex', tex: l.t }), w.why && w.why[k] ? el('small', {}, w.why[k]) : null), el('b', {}, `+${l.m}`))))),
         el('p', { class: 'fm-sub' }, 'Scheme written for StudyHub, not by your instructor.')),
       btn(`Lock verdict · ${score}/${q.marks}`, async () => {
-        const rec = { s: score, h: w.hints, at: Date.now(), via: w.via };
-        w.final = rec; finished++; phase('full');
+        const prev = recs(p.id)[q.id] || {}, now = Date.now();
+        const sec = Math.min(5400, Math.max(1, Math.round((now - w.since) / 1000)));
+        const lost = q.scheme.map((_, k) => k).filter((k) => !w.ticks[k]);
+        const lc = { ...(prev.lc || {}) }; for (const k of lost) lc[k] = (lc[k] || 0) + 1;
+        const rec = { s: score, h: w.hints, at: now, via: w.via, sec, tot: (prev.tot || 0) + sec, tries: (prev.tries || 0) + 1, lost, lc };
+        const before = { xp: xpNow(), rank: C.rankOf(xpNow()).name, chain: chainNow() };
+        w.final = rec; finished++;
+        (over[p.id] ||= {})[q.id] = rec;               // visible at once, so the debrief below already counts it
+        const after = xpNow();
+        w.deb = { gain: after - before.xp, xp: after, rank: C.rankOf(after), up: C.rankOf(after).name !== before.rank, chain: chainNow(), medals: C.medalsOf(q, rec, C.parSec(p, q)), sec, par: C.parSec(p, q), tries: rec.tries };
+        try { navigator.vibrate && navigator.vibrate(st0(score, q) ? [30, 40, 30] : 20); } catch { /* no haptics */ }
+        phase('full');
         await put({ q: { [p.id]: { [q.id]: rec } } });
       }));
     }
     if (w.phase === 'full') {
       const rec = w.final, st = C.qState(q, rec), lost = q.scheme.filter((_, k) => !w.ticks[k]);
-      out.splice(2, 0, el('section', { class: `fm-verdict s-${st}` }, el('b', {}, `${rec.s}/${q.marks}`), el('span', {}, STATE[st])));
+      out.splice(2, 0, el('section', { class: `fm-verdict s-${st}` }, el('b', {}, `${rec.s}/${q.marks}`), el('span', {}, STATE[st])), w.deb ? debrief(w.deb) : null);
       if (lost.length) out.push(panel('Marks you left', `-${q.marks - rec.s}`, el('ul', { class: 'fm-list bad' }, lost.map((l) => el('li', { class: 'fm-tex', tex: l.t })))));
       if (q.keyfix) out.push(panel('Answer key warning', 'Verified', el('p', { class: 'fm-tex', tex: q.keyfix })));
-      out.push(panel('Full-mark solution', `${q.marks}/${q.marks}`, el('ol', { class: 'fm-sol' }, q.solution.map((s) => el('li', { class: 'fm-tex', tex: s }))), q.plot ? plot() : null,
+      out.push(panel('Full-mark solution', `${q.marks}/${q.marks}`, el('ol', { class: 'fm-sol' }, q.solution.map((s) => el('li', { class: 'fm-tex', tex: s }))), q.plot ? plot(q.plot) : null,
         el('p', { class: 'fm-answer' }, el('span', {}, 'Answer'), el('b', { class: 'fm-tex', tex: q.answer }))),
       panel('Trap', 'Remember', el('p', { class: 'fm-tex', tex: q.trap })),
-      next ? btn(`Next: Q${next.n} · ${next.topic}`, () => { work = null; swap({ ...view, q: next.id }); }) : null,
-      el('div', { class: 'fm-two' }, btn('Redo this one', () => { work = null; paint(); root.scrollTop = 0; }, 'fm-btn ghost'), btn('War room', () => { work = null; swap({ name: 'war', course: p.course }); }, 'fm-btn ghost')));
+      ...(st === 'secured'
+        ? [next ? btn(`Next target · Q${next.n} ${next.topic}`, () => { work = null; swap({ ...view, q: next.id }); }) : btn('Every mark secured. War room', () => { work = null; swap({ name: 'war', course: p.course, pack: p.id }); }),
+          btn('Redo this one', () => { work = null; paint(); root.scrollTop = 0; }, 'fm-link')]
+        : [btn('Secure it now. Redo with no hints', () => { work = null; paint(); root.scrollTop = 0; }),
+          next ? btn(`Next target · Q${next.n} ${next.topic}`, () => { work = null; swap({ ...view, q: next.id }); }, 'fm-btn ghost') : null]),
+      btn('War room', () => { work = null; swap({ name: 'war', course: p.course, pack: p.id }); }, 'fm-link'));
     }
     return out;
   }
@@ -312,9 +419,18 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
       });
       let drop = false;
       const abort = btn('Abort run', () => { if (!drop) { drop = true; abort.textContent = 'Tap again to discard it'; return; } put({ run: null }); history.back(); }, 'fm-link');
+      // Lap marks: tap when you start each question, so the report knows where the time went.
+      const laps = Object.entries(run.laps || {}).sort((a, b) => Number(a[0]) - Number(b[0])).map(([, v]) => v).filter(Boolean);
+      const curId = laps.length ? laps[laps.length - 1].q : null, curI = curId ? p.questions.findIndex((x) => x.id === curId) : -1;
+      const nxtQ = p.questions[curI + 1];
+      const lap = (id) => { if (id === curId) return; put({ run: { laps: { [laps.length]: { q: id, at: Date.now() } } } }); };
+      const lapBar = el('div', { class: 'fm-lapbar' },
+        el('span', {}, curId ? el('small', {}, 'On question') : el('small', {}, 'Not started'), curId ? `Q${p.questions[curI].n}` : '—', laps.length ? el('em', { 'data-since': laps[laps.length - 1].at }, '0:00:00') : null),
+        nxtQ ? btn(curId ? `Done. Start Q${nxtQ.n}` : `Start Q${nxtQ.n}`, () => lap(nxtQ.id), 'fm-btn') : el('span', { class: 'fm-sub' }, 'Last question'));
       return [top(p.code, true),
         el('section', { class: 'fm-clock' }, el('span', {}, 'Time remaining'), el('b', { 'data-deadline': run.start + p.minutes * 60e3 }, '0:00:00'), el('small', {}, 'Paper and pen only. No hints, no calculator.')),
-        el('div', { class: 'fm-sheet' }, p.questions.map((q) => el('section', { class: 'fm-problem' }, el('header', {}, el('span', {}, `Question ${q.n}`), el('b', {}, `${q.marks} marks`)), el('p', { class: 'fm-tex', tex: q.q })))),
+        lapBar,
+        el('div', { class: 'fm-sheet' }, p.questions.map((q) => el('section', { class: `fm-problem${q.id === curId ? ' now' : ''}` }, el('header', { on: () => lap(q.id) }, el('span', {}, `Question ${q.n}`), el('b', {}, `${q.marks} marks`)), el('p', { class: 'fm-tex', tex: q.q })))),
         down, abort];
     }
     if (!marking || marking.start !== run.start) marking = { start: run.start, ticks: {} };
@@ -323,7 +439,14 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
     const file = btn(`File report · ${total}/100`, () => {
       file.disabled = true;
       const at = Date.now(), q = {};
-      for (const x of p.questions) q[x.id] = { s: C.scoreOf(x, marking.ticks[x.id] || []), h: 0, at, via: 'timed' };
+      const secs = C.lapSecs(run.laps, run.stop), base = recs(p.id);
+      for (const x of p.questions) {
+        const t = marking.ticks[x.id] || [], prev = base[x.id] || {}, sec = secs[x.id] || 0;
+        const lost = x.scheme.map((_, k) => k).filter((k) => !t[k]), lc = { ...(prev.lc || {}) };
+        for (const k of lost) lc[k] = (lc[k] || 0) + 1;
+        q[x.id] = { s: C.scoreOf(x, t), h: 0, at, via: 'timed', tries: (prev.tries || 0) + 1, lost, lc, ...(sec ? { sec, tot: (prev.tot || 0) + sec } : {}) };
+        (over[p.id] ||= {})[x.id] = q[x.id];
+      }
       finished++;
       put({ q: { [p.id]: q }, run: null }, { run: { p: p.id, at, score: total, used }, course: p.course });   // saves offline too
       toast(`Report filed: ${total}/100 in ${used} min.`); marking = null;
@@ -340,14 +463,19 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
   }
 
   const VIEWS = { war, brief, q: question, run: runView };
+  const repaint = () => { const y = root.scrollTop; paint(); root.scrollTop = y; };
   function paint() {
     if (dead) return;
     page.dataset.view = view.name;
     page.replaceChildren(...VIEWS[view.name]().flat().filter(Boolean));
+    page.classList.toggle('enter', enter && !reduced);
+    if (enter) [...page.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 9)));
+    enter = false;
     tick();
   }
   // Called whenever app data changes. A question in progress is left alone so ticks and photos never jump.
   function update() {
+    catchUp();
     const sig = JSON.stringify([S().data.finals && S().data.finals.updatedAt, finals().map((f) => f.code + f.date), fm(), !!S().data.week]);
     if (sig === seen) return;
     seen = sig;
