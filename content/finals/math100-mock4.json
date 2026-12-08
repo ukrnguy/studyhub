@@ -1,0 +1,801 @@
+{
+ "id": "math100-mock4",
+ "course": "MATH 100",
+ "n": 4,
+ "title": "2015 Final Exam (V1)",
+ "code": "OP. DEEP WATER",
+ "minutes": 120,
+ "total": 100,
+ "source": "U of A MATH 100 final, December 12, 2015, version 1 (real exam, posted with solutions)",
+ "specifics": [
+  "10 questions: 9 long answers (88 pts) and 3 multiple choice (12 pts), 2 hours, 100 marks",
+  "Covers optimization, linearization, extrema, definition of the integral, integrals, limits, slant asymptote and curve sketching",
+  "Closed book: no notes, no calculator. Memorize the summation formulas",
+  "Official answers were checked by computation and all agree (6b uses |cos x|, as the posted solution does)",
+  "Mark breakdown inside each question is StudyHub's own split of the official totals",
+  "Your final: Wed Dec 9, 8:30 to 11:30 (3 h), Pavilion"
+ ],
+ "questions": [
+  {
+   "id": "m1",
+   "n": "1",
+   "marks": 9,
+   "topic": "Optimization",
+   "seen": [
+    "2013 Q7",
+    "2017 Q1",
+    "2020 Q1"
+   ],
+   "q": "Find the dimensions of the right circular cylinder of largest volume that can be inscribed in a sphere of radius $6$.",
+   "review": [
+    "Draw the cross-section: a rectangle inside a circle of radius $6$. Its half-diagonal is the radius.",
+    "Cylinder volume is $V=\\pi r^2h$. Use the sphere to eliminate $r$ (or $h$), then differentiate and prove it is a maximum."
+   ],
+   "tips": [
+    "Pythagoras on the cross-section: $r^2+\\left(\\dfrac h2\\right)^2=36$, so $r^2=36-\\dfrac{h^2}{4}$.",
+    "$V(h)=\\pi\\left(36h-\\dfrac{h^3}{4}\\right)$ on the domain $0<h<12$.",
+    "$V'(h)=0$ gives $h^2=48$. Then $r^2=36-12$."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Relation $r^2+\\dfrac{h^2}{4}=36$"
+    },
+    {
+     "m": 2,
+     "t": "$V(h)=\\pi\\left(36h-\\dfrac{h^3}{4}\\right)$ with domain $(0,12)$"
+    },
+    {
+     "m": 2,
+     "t": "$V'(h)=\\pi\\left(36-\\dfrac{3h^2}{4}\\right)=0$ gives $h=4\\sqrt3$"
+    },
+    {
+     "m": 2,
+     "t": "Justified maximum: $V'$ changes from $+$ to $-$, or $V''<0$"
+    },
+    {
+     "m": 1,
+     "t": "$r=2\\sqrt6$ and the dimensions stated"
+    }
+   ],
+   "solution": [
+    "Cross-section: $r^2+\\left(\\tfrac h2\\right)^2=6^2$, so $r^2=36-\\tfrac{h^2}{4}$.",
+    "$V=\\pi r^2h=\\pi\\left(36h-\\tfrac{h^3}{4}\\right)$, $0<h<12$.",
+    "$V'(h)=\\pi\\left(36-\\tfrac34h^2\\right)=0\\Rightarrow h^2=48\\Rightarrow h=4\\sqrt3$.",
+    "$V'>0$ on $(0,4\\sqrt3)$ and $V'<0$ on $(4\\sqrt3,12)$, so this is the maximum.",
+    "$r^2=36-\\tfrac{48}{4}=24$, so $r=2\\sqrt6$."
+   ],
+   "answer": "$h=4\\sqrt3,\\quad r=2\\sqrt6$ (largest volume $96\\sqrt3\\,\\pi$)",
+   "trap": "Using $r^2+h^2=36$. The half-height $\\tfrac h2$ is what meets the radius."
+  },
+  {
+   "id": "m2",
+   "n": "2",
+   "marks": 8,
+   "topic": "Taylor and linearization",
+   "seen": [
+    "2011 Q1b",
+    "2020 Q2"
+   ],
+   "q": "Let $f(x)=5+\\dfrac1{\\pi^2}\\displaystyle\\int_{2x}^{2}\\arctan^2(t-1)\\,dt$. Find the linearization of $f$ centered at $x=1$ and use it to approximate $f(1.08)$.",
+   "review": [
+    "$L(x)=f(1)+f'(1)(x-1)$.",
+    "FTC with a variable limit: $\\dfrac{d}{dx}\\displaystyle\\int_{g(x)}^{c}h(t)\\,dt=-h(g(x))\\,g'(x)$. The sign flips because the variable is on the bottom."
+   ],
+   "tips": [
+    "At $x=1$ both limits equal $2$, so the integral is $0$.",
+    "$f'(x)=-\\dfrac1{\\pi^2}\\arctan^2(2x-1)\\cdot2$.",
+    "$\\arctan(1)=\\dfrac\\pi4$."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "$f(1)=5+\\dfrac1{\\pi^2}\\displaystyle\\int_2^2(\\cdots)=5$"
+    },
+    {
+     "m": 3,
+     "t": "$f'(x)=-\\dfrac{2}{\\pi^2}\\arctan^2(2x-1)$: minus sign and chain factor $2$"
+    },
+    {
+     "m": 1,
+     "t": "$f'(1)=-\\dfrac{2}{\\pi^2}\\cdot\\dfrac{\\pi^2}{16}=-\\dfrac18$"
+    },
+    {
+     "m": 1,
+     "t": "$L(x)=5-\\dfrac18(x-1)$"
+    },
+    {
+     "m": 1,
+     "t": "$f(1.08)\\approx5-\\dfrac{0.08}{8}=4.99$"
+    }
+   ],
+   "solution": [
+    "$f(1)=5+\\tfrac1{\\pi^2}\\int_2^2\\arctan^2(t-1)\\,dt=5+0=5$.",
+    "$f'(x)=\\tfrac1{\\pi^2}\\dfrac{d}{dx}\\int_{2x}^{2}\\arctan^2(t-1)\\,dt=-\\tfrac{2}{\\pi^2}\\arctan^2(2x-1)$.",
+    "$f'(1)=-\\tfrac2{\\pi^2}\\arctan^2(1)=-\\tfrac2{\\pi^2}\\cdot\\tfrac{\\pi^2}{16}=-\\tfrac18$.",
+    "$L(x)=5-\\tfrac18(x-1)$, so $f(1.08)\\approx L(1.08)=5-\\tfrac{0.08}{8}=4.99$."
+   ],
+   "answer": "$L(x)=5-\\dfrac{x-1}{8}$, and $f(1.08)\\approx4.99$",
+   "trap": "Forgetting the minus sign (variable lower limit) or the chain-rule factor $2$."
+  },
+  {
+   "id": "m3",
+   "n": "3",
+   "marks": 7,
+   "topic": "Hyperbolic functions",
+   "seen": [
+    "2011 Q3a",
+    "2013 Q2",
+    "2017 Q3",
+    "2020 Q5"
+   ],
+   "q": "Prove the identity $\\sinh(3x)=4\\sinh^3x+3\\sinh x$.",
+   "review": [
+    "Start from the definition $\\sinh x=\\dfrac{e^x-e^{-x}}2$ and expand the right side.",
+    "$(a-b)^3=a^3-3a^2b+3ab^2-b^3$, with $a=e^x$, $b=e^{-x}$, $ab=1$."
+   ],
+   "tips": [
+    "$4\\sinh^3x=4\\cdot\\dfrac{(e^x-e^{-x})^3}{8}=\\dfrac{(e^x-e^{-x})^3}{2}$.",
+    "$(e^x-e^{-x})^3=e^{3x}-3e^x+3e^{-x}-e^{-3x}$.",
+    "Add $3\\sinh x=\\dfrac{3e^x-3e^{-x}}{2}$ and see what cancels."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Writes $\\sinh$ with exponentials on the right side"
+    },
+    {
+     "m": 2,
+     "t": "Expands $(e^x-e^{-x})^3=e^{3x}-3e^x+3e^{-x}-e^{-3x}$"
+    },
+    {
+     "m": 2,
+     "t": "Adds the two terms and the $e^{\\pm x}$ terms cancel"
+    },
+    {
+     "m": 1,
+     "t": "Concludes $=\\dfrac{e^{3x}-e^{-3x}}{2}=\\sinh(3x)$"
+    }
+   ],
+   "solution": [
+    "$4\\sinh^3x+3\\sinh x=\\dfrac{(e^x-e^{-x})^3}{2}+\\dfrac{3(e^x-e^{-x})}{2}$.",
+    "$(e^x-e^{-x})^3=e^{3x}-3e^{x}+3e^{-x}-e^{-3x}$.",
+    "Sum: $\\dfrac{e^{3x}-3e^x+3e^{-x}-e^{-3x}+3e^x-3e^{-x}}{2}=\\dfrac{e^{3x}-e^{-3x}}{2}=\\sinh(3x)$."
+   ],
+   "answer": "Proved: both sides equal $\\dfrac{e^{3x}-e^{-3x}}{2}$.",
+   "trap": "Proving it by plugging in a value of $x$. An identity needs a derivation for all $x$."
+  },
+  {
+   "id": "m4",
+   "n": "4",
+   "marks": 9,
+   "topic": "Absolute extrema",
+   "q": "Find the maximum and minimum values of $f(x)=\\cos(\\pi\\cos x)+\\pi\\cos x$ on the interval $\\left[-\\dfrac\\pi2,\\dfrac\\pi2\\right]$.",
+   "review": [
+    "Closed interval method again. Look for a substitution that makes it simple: $u=\\cos x$.",
+    "On this interval $\\cos x$ runs from $0$ to $1$."
+   ],
+   "tips": [
+    "$f'(x)=-\\sin x\\,\\big[-\\pi\\sin(\\pi\\cos x)+\\pi\\big]=-\\pi\\sin x\\,\\big(1-\\sin(\\pi\\cos x)\\big)$.",
+    "Careful: the factor $1-\\sin(\\pi\\cos x)$ is $\\ge0$ and is zero at $\\cos x=\\tfrac12$. The sign of $f'$ does not change there.",
+    "Compare $f$ at $x=0$ and $x=\\pm\\tfrac\\pi2$."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "$f'(x)=-\\pi\\sin x\\,\\big(1-\\sin(\\pi\\cos x)\\big)$ (chain rule done correctly)"
+    },
+    {
+     "m": 2,
+     "t": "Critical numbers: $\\sin x=0$ gives $x=0$, and $\\sin(\\pi\\cos x)=1$ gives $x=\\pm\\tfrac\\pi3$"
+    },
+    {
+     "m": 2,
+     "t": "Values: $f(0)=\\pi-1$, $f(\\pm\\tfrac\\pi2)=1$, $f(\\pm\\tfrac\\pi3)=\\tfrac{\\pi}{2}$"
+    },
+    {
+     "m": 2,
+     "t": "Maximum $\\pi-1$ at $x=0$; minimum $1$ at $x=\\pm\\tfrac\\pi2$"
+    }
+   ],
+   "solution": [
+    "$f'(x)=-\\sin(\\pi\\cos x)\\cdot(-\\pi\\sin x)-\\pi\\sin x=\\pi\\sin x\\,\\big(\\sin(\\pi\\cos x)-1\\big)$.",
+    "$f'=0$: $\\sin x=0\\Rightarrow x=0$. Or $\\sin(\\pi\\cos x)=1\\Rightarrow\\pi\\cos x=\\tfrac\\pi2\\Rightarrow\\cos x=\\tfrac12\\Rightarrow x=\\pm\\tfrac\\pi3$.",
+    "Values: $f(0)=\\cos\\pi+\\pi=\\pi-1\\approx2.14$. $f(\\pm\\tfrac\\pi3)=\\cos\\tfrac\\pi2+\\tfrac\\pi2=\\tfrac\\pi2\\approx1.57$. $f(\\pm\\tfrac\\pi2)=\\cos0+0=1$.",
+    "Compare: the largest is $\\pi-1$, the smallest is $1$."
+   ],
+   "answer": "Maximum $\\pi-1$ at $x=0$; minimum $1$ at $x=\\pm\\dfrac\\pi2$.",
+   "trap": "Stopping after finding $x=\\pm\\tfrac\\pi3$ and calling them extrema. Always compare the values.",
+   "seen": [
+    "2011 Q5",
+    "2013 Q6",
+    "2017 Q4"
+   ]
+  },
+  {
+   "id": "m5",
+   "n": "5",
+   "marks": 8,
+   "topic": "Definition of the integral",
+   "seen": [
+    "2011 Q2a",
+    "2017 Q5",
+    "2020 Q3",
+    "2021 Q1"
+   ],
+   "q": "Evaluate $\\displaystyle\\int_{-1}^{0}(3x^2-x)\\,dx$ using the definition of the definite integral. No marks are given if the definition is not used.",
+   "review": [
+    "$\\displaystyle\\int_a^bf=\\lim_{n\\to\\infty}\\sum_{i=1}^nf(x_i)\\Delta x$ with $\\Delta x=\\dfrac{b-a}{n}$ and $x_i=a+i\\Delta x$.",
+    "Sums to memorize: $\\sum1=n$, $\\sum i=\\dfrac{n(n+1)}2$, $\\sum i^2=\\dfrac{n(n+1)(2n+1)}6$."
+   ],
+   "tips": [
+    "$\\Delta x=\\dfrac1n$ and $x_i=-1+\\dfrac in$.",
+    "$f(x_i)=3\\left(1-\\dfrac{2i}n+\\dfrac{i^2}{n^2}\\right)+1-\\dfrac in=4-\\dfrac{7i}{n}+\\dfrac{3i^2}{n^2}$.",
+    "Pull out $n$-constants: $\\dfrac4n\\sum1-\\dfrac7{n^2}\\sum i+\\dfrac3{n^3}\\sum i^2$."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "$\\Delta x=\\dfrac1n$, $x_i=-1+\\dfrac in$"
+    },
+    {
+     "m": 2,
+     "t": "$f(x_i)=4-\\dfrac{7i}n+\\dfrac{3i^2}{n^2}$"
+    },
+    {
+     "m": 2,
+     "t": "Uses the three sum formulas correctly"
+    },
+    {
+     "m": 2,
+     "t": "Limit: $4-\\dfrac72+1=\\dfrac32$"
+    }
+   ],
+   "solution": [
+    "$\\Delta x=\\dfrac{0-(-1)}n=\\dfrac1n$, $x_i=-1+\\dfrac in$.",
+    "$f(x_i)=3\\left(-1+\\tfrac in\\right)^2-\\left(-1+\\tfrac in\\right)=4-\\tfrac{7i}{n}+\\tfrac{3i^2}{n^2}$.",
+    "$\\sum_{i=1}^nf(x_i)\\Delta x=\\dfrac4n\\cdot n-\\dfrac7{n^2}\\cdot\\dfrac{n(n+1)}2+\\dfrac3{n^3}\\cdot\\dfrac{n(n+1)(2n+1)}6$.",
+    "As $n\\to\\infty$: $4-\\dfrac72+\\dfrac{3\\cdot2}{6}=4-\\dfrac72+1=\\dfrac32$."
+   ],
+   "answer": "$\\dfrac32$",
+   "trap": "Using $x_i=i/n$ (that is for $[0,1]$). Here the left endpoint is $-1$."
+  },
+  {
+   "id": "m6a",
+   "n": "6a",
+   "marks": 5,
+   "topic": "Integrals",
+   "seen": [
+    "2013 Q3a",
+    "2017 Q6a"
+   ],
+   "q": "Evaluate $\\displaystyle\\int\\sqrt x\\,\\big(\\sqrt x+1\\big)^{10}\\,dx$.",
+   "review": [
+    "Substitute the inside of the power: $u=\\sqrt x+1$.",
+    "Then $\\sqrt x=u-1$ and $dx=2\\sqrt x\\,du=2(u-1)\\,du$."
+   ],
+   "tips": [
+    "$\\sqrt x\\,(\\sqrt x+1)^{10}\\,dx=(u-1)\\,u^{10}\\cdot2(u-1)\\,du$.",
+    "Expand $(u-1)^2=u^2-2u+1$ and integrate term by term.",
+    "Put $u=\\sqrt x+1$ back at the end."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$u=\\sqrt x+1$"
+    },
+    {
+     "m": 1,
+     "t": "$\\sqrt x=u-1$ and $dx=2(u-1)\\,du$"
+    },
+    {
+     "m": 1,
+     "t": "Integrand $2(u^{12}-2u^{11}+u^{10})\\,du$"
+    },
+    {
+     "m": 1,
+     "t": "$\\dfrac{2u^{13}}{13}-\\dfrac{u^{12}}{3}+\\dfrac{2u^{11}}{11}$"
+    },
+    {
+     "m": 1,
+     "t": "Back-substitution and $+C$"
+    }
+   ],
+   "solution": [
+    "$u=\\sqrt x+1$, so $\\sqrt x=u-1$ and $dx=2(u-1)\\,du$.",
+    "$\\displaystyle\\int\\sqrt x(\\sqrt x+1)^{10}dx=\\int(u-1)u^{10}\\cdot2(u-1)\\,du=2\\int(u^{12}-2u^{11}+u^{10})\\,du$.",
+    "$=\\dfrac{2u^{13}}{13}-\\dfrac{u^{12}}{3}+\\dfrac{2u^{11}}{11}+C$ with $u=\\sqrt x+1$."
+   ],
+   "answer": "$\\dfrac2{13}(\\sqrt x+1)^{13}-\\dfrac13(\\sqrt x+1)^{12}+\\dfrac2{11}(\\sqrt x+1)^{11}+C$",
+   "trap": "Writing $dx=2\\,du$. Since $u=\\sqrt x+1$, $dx=2\\sqrt x\\,du$."
+  },
+  {
+   "id": "m6b",
+   "n": "6b",
+   "marks": 5,
+   "topic": "Integrals",
+   "seen": [
+    "2011 Q8b",
+    "2020 Q6b",
+    "2021 Q2b"
+   ],
+   "q": "Evaluate $\\displaystyle\\int_0^{\\pi}(1+\\sin x)^3\\,\\lvert\\cos x\\rvert\\,dx$.",
+   "review": [
+    "An absolute value means splitting where the inside changes sign: $\\cos x\\ge0$ on $[0,\\tfrac\\pi2]$ and $\\le0$ on $[\\tfrac\\pi2,\\pi]$.",
+    "Substitute $u=1+\\sin x$, $du=\\cos x\\,dx$ in each piece."
+   ],
+   "tips": [
+    "$\\lvert\\cos x\\rvert=\\cos x$ on the first half and $-\\cos x$ on the second.",
+    "First half: $\\displaystyle\\int_1^2u^3du$. Second half: $-\\displaystyle\\int_2^1u^3du$.",
+    "Both halves are equal by symmetry."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Splits at $x=\\tfrac\\pi2$ and removes $\\lvert\\cos x\\rvert$ correctly"
+    },
+    {
+     "m": 1,
+     "t": "$u=1+\\sin x$, $du=\\cos x\\,dx$"
+    },
+    {
+     "m": 1,
+     "t": "New limits: $u$ from $1$ to $2$ on $[0,\\tfrac\\pi2]$, and $2$ to $1$ on $[\\tfrac\\pi2,\\pi]$"
+    },
+    {
+     "m": 1,
+     "t": "$\\displaystyle\\int_1^2u^3du=\\dfrac{15}{4}$ for each piece"
+    },
+    {
+     "m": 1,
+     "t": "Total $\\dfrac{15}{2}$"
+    }
+   ],
+   "solution": [
+    "$\\displaystyle\\int_0^{\\pi}=\\int_0^{\\pi/2}(1+\\sin x)^3\\cos x\\,dx-\\int_{\\pi/2}^{\\pi}(1+\\sin x)^3\\cos x\\,dx$.",
+    "With $u=1+\\sin x$: first $=\\displaystyle\\int_1^2u^3du=\\dfrac{15}4$. Second $=\\displaystyle\\int_2^1u^3du=-\\dfrac{15}4$, so minus it gives $+\\dfrac{15}{4}$.",
+    "Total $=\\dfrac{15}{4}+\\dfrac{15}{4}=\\dfrac{15}{2}$."
+   ],
+   "answer": "$\\dfrac{15}{2}$",
+   "trap": "Ignoring the absolute value. Without it the two halves cancel and you get $0$."
+  },
+  {
+   "id": "m7a",
+   "n": "7a",
+   "marks": 5,
+   "topic": "Limits",
+   "seen": [
+    "2013 Q4",
+    "2021 Q7a",
+    "2020 MC iii"
+   ],
+   "q": "Evaluate $\\displaystyle\\lim_{x\\to0}\\dfrac{\\displaystyle\\int_0^{x^2}(2^t-1)\\,t\\,dt}{\\displaystyle\\int_0^{x^4}\\big(3^{\\sqrt t}-1\\big)\\,dt}$.",
+   "review": [
+    "Both integrals are $0$ at $x=0$, so the form is $\\tfrac00$: use L'Hôpital.",
+    "Differentiate an integral with FTC and the chain rule: $\\dfrac{d}{dx}\\displaystyle\\int_0^{g(x)}h=h(g(x))\\,g'(x)$."
+   ],
+   "tips": [
+    "Numerator derivative: $(2^{x^2}-1)\\,x^2\\cdot2x$.",
+    "Denominator derivative: $\\big(3^{\\sqrt{x^4}}-1\\big)\\cdot4x^3=(3^{x^2}-1)\\cdot4x^3$.",
+    "The ratio simplifies to $\\dfrac{2^{x^2}-1}{2\\,(3^{x^2}-1)}$, which is $\\tfrac00$ again."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Notes $\\tfrac00$ before using L'Hôpital"
+    },
+    {
+     "m": 2,
+     "t": "Both derivatives by FTC and chain rule"
+    },
+    {
+     "m": 1,
+     "t": "Simplifies to $\\dfrac{2^{x^2}-1}{2(3^{x^2}-1)}$"
+    },
+    {
+     "m": 1,
+     "t": "Second L'Hôpital gives $\\dfrac{\\ln2}{2\\ln3}$"
+    }
+   ],
+   "solution": [
+    "At $x=0$ both integrals vanish, so the limit is $\\tfrac00$.",
+    "L'Hôpital: $\\dfrac{(2^{x^2}-1)x^2\\cdot2x}{(3^{x^2}-1)\\cdot4x^3}=\\dfrac{2^{x^2}-1}{2(3^{x^2}-1)}$, again $\\tfrac00$.",
+    "Second L'Hôpital: $\\dfrac{2^{x^2}\\ln2\\cdot2x}{2\\cdot3^{x^2}\\ln3\\cdot2x}\\to\\dfrac{\\ln2}{2\\ln3}=\\dfrac{\\ln 2}{\\ln 9}$."
+   ],
+   "answer": "$\\dfrac{\\ln2}{2\\ln3}=\\dfrac{\\ln2}{\\ln9}$",
+   "trap": "Forgetting the inner derivative ($2x$ and $4x^3$). Each upper limit is a function of $x$."
+  },
+  {
+   "id": "m7b",
+   "n": "7b",
+   "marks": 5,
+   "topic": "Limits",
+   "seen": [
+    "2011 Q6a",
+    "2017 MC vii"
+   ],
+   "q": "Evaluate $\\displaystyle\\lim_{x\\to0}\\big(\\cos x+\\sin(x^2)\\big)^{1/x^2}$.",
+   "review": [
+    "The form is $1^\\infty$. Take $\\ln$, find the limit $\\ell$, then the answer is $e^\\ell$.",
+    "After taking $\\ln$ you get $\\dfrac{\\ln(\\cdots)}{x^2}$, which is $\\tfrac00$."
+   ],
+   "tips": [
+    "$\\ln L=\\lim\\dfrac{\\ln(\\cos x+\\sin x^2)}{x^2}$.",
+    "L'Hôpital: $\\dfrac{-\\sin x+2x\\cos x^2}{(\\cos x+\\sin x^2)\\cdot2x}$.",
+    "Split the fraction: $\\dfrac{1}{\\cos x+\\sin x^2}\\left(-\\dfrac{\\sin x}{2x}+\\cos x^2\\right)$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Identifies $1^\\infty$ and takes $\\ln$"
+    },
+    {
+     "m": 1,
+     "t": "Checks $\\tfrac00$ before L'Hôpital"
+    },
+    {
+     "m": 2,
+     "t": "Derivative ratio $\\dfrac{-\\sin x+2x\\cos x^2}{2x(\\cos x+\\sin x^2)}$ and evaluates the limit $\\tfrac12$"
+    },
+    {
+     "m": 1,
+     "t": "Answer $e^{1/2}=\\sqrt e$"
+    }
+   ],
+   "solution": [
+    "Let $L$ be the limit. $\\ln L=\\lim_{x\\to0}\\dfrac{\\ln(\\cos x+\\sin x^2)}{x^2}$, form $\\tfrac00$.",
+    "L'Hôpital: $\\lim\\dfrac{-\\sin x+2x\\cos x^2}{2x(\\cos x+\\sin x^2)}=\\lim\\dfrac{1}{\\cos x+\\sin x^2}\\left(-\\dfrac{\\sin x}{2x}+\\cos x^2\\right)=1\\cdot\\left(-\\dfrac12+1\\right)=\\dfrac12$.",
+    "So $L=e^{1/2}$."
+   ],
+   "answer": "$\\sqrt e$",
+   "trap": "Stopping at $\\ln L=\\tfrac12$. Undo the $\\ln$."
+  },
+  {
+   "id": "m8",
+   "n": "8",
+   "marks": 9,
+   "topic": "Asymptotes",
+   "seen": [
+    "2017 MC iv"
+   ],
+   "q": "Find the slant asymptote of the graph of $f(x)=\\sqrt{x^2+2x+3}+2x$ as $x\\to-\\infty$.",
+   "review": [
+    "Slant asymptote $y=mx+b$ with $m=\\lim\\dfrac{f(x)}{x}$ and $b=\\lim\\big(f(x)-mx\\big)$, both as $x\\to-\\infty$.",
+    "As $x\\to-\\infty$, $\\sqrt{x^2}=|x|=-x$. This is where the signs go wrong."
+   ],
+   "tips": [
+    "$\\dfrac{\\sqrt{x^2+2x+3}}{x}=-\\sqrt{1+\\tfrac2x+\\tfrac3{x^2}}$ for $x<0$, so $m=-1+2=1$.",
+    "$b=\\lim\\big(\\sqrt{x^2+2x+3}+x\\big)$ is $\\infty-\\infty$. Multiply by the conjugate $\\sqrt{x^2+2x+3}-x$.",
+    "Numerator becomes $2x+3$. Divide top and bottom by $x$ and keep $x<0$."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "$m=\\lim_{x\\to-\\infty}\\dfrac{f(x)}{x}=-1+2=1$ with the sign of $x$ handled correctly"
+    },
+    {
+     "m": 2,
+     "t": "$b=\\lim\\big(f(x)-x\\big)=\\lim\\big(\\sqrt{x^2+2x+3}+x\\big)$ and multiplies by the conjugate"
+    },
+    {
+     "m": 2,
+     "t": "Reaches $\\dfrac{2x+3}{\\sqrt{x^2+2x+3}-x}$"
+    },
+    {
+     "m": 1,
+     "t": "Limit is $\\dfrac{2}{-1-1}=-1$"
+    },
+    {
+     "m": 1,
+     "t": "Asymptote $y=x-1$"
+    }
+   ],
+   "solution": [
+    "$m=\\lim_{x\\to-\\infty}\\dfrac{\\sqrt{x^2+2x+3}+2x}{x}=\\lim\\left(-\\sqrt{1+\\tfrac2x+\\tfrac3{x^2}}+2\\right)=-1+2=1$, because $\\sqrt{x^2}=-x$ for $x<0$.",
+    "$b=\\lim_{x\\to-\\infty}\\big(f(x)-x\\big)=\\lim\\big(\\sqrt{x^2+2x+3}+x\\big)$.",
+    "Multiply by $\\dfrac{\\sqrt{x^2+2x+3}-x}{\\sqrt{x^2+2x+3}-x}$: $b=\\lim\\dfrac{2x+3}{\\sqrt{x^2+2x+3}-x}$.",
+    "Divide by $x<0$: $\\dfrac{2+\\frac3x}{-\\sqrt{1+\\frac2x+\\frac3{x^2}}-1}\\to\\dfrac{2}{-2}=-1$."
+   ],
+   "answer": "$y=x-1$",
+   "trap": "Treating $\\sqrt{x^2}$ as $x$ when $x\\to-\\infty$. It is $-x$, and that changes $m$ from 3 to 1."
+  },
+  {
+   "id": "m9a",
+   "n": "9a",
+   "marks": 2,
+   "topic": "Curve sketching",
+   "seen": [
+    "2011 Q7",
+    "2013 Q9",
+    "2017 Q7",
+    "2020 Q9",
+    "2021 Q3"
+   ],
+   "q": "Let $f(x)=\\dfrac{180-36x}{x^2-12x+36}=\\dfrac{36(5-x)}{(x-6)^2}$, with $f'(x)=\\dfrac{36(x-4)}{(x-6)^3}$ and $f''(x)=-\\dfrac{72(x-3)}{(x-6)^4}$. (a) Find the domain and the intercepts of $f$.",
+   "review": [
+    "Factor the denominator: $x^2-12x+36=(x-6)^2$. The domain excludes the zero of the denominator.",
+    "$x$-intercept: set $y=0$. $y$-intercept: set $x=0$."
+   ],
+   "tips": [
+    "Denominator zero at $x=6$ only.",
+    "$f(0)=\\dfrac{180}{36}$. The numerator is zero at $x=5$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Domain $(-\\infty,6)\\cup(6,\\infty)$"
+    },
+    {
+     "m": 1,
+     "t": "Intercepts $(5,0)$ and $(0,5)$"
+    }
+   ],
+   "solution": [
+    "$f(x)=\\dfrac{36(5-x)}{(x-6)^2}$. The denominator vanishes only at $x=6$.",
+    "$f(0)=\\dfrac{180}{36}=5$. $f(x)=0\\Rightarrow x=5$."
+   ],
+   "answer": "Domain $x\\ne6$; intercepts $(5,0)$ and $(0,5)$",
+   "trap": "Listing $x=6$ as a point on the graph. It is not in the domain."
+  },
+  {
+   "id": "m9b",
+   "n": "9b",
+   "marks": 4,
+   "topic": "Curve sketching",
+   "seen": [
+    "2011 Q7",
+    "2013 Q9",
+    "2017 Q7",
+    "2020 Q9",
+    "2021 Q3"
+   ],
+   "q": "Let $f(x)=\\dfrac{180-36x}{x^2-12x+36}=\\dfrac{36(5-x)}{(x-6)^2}$, with $f'(x)=\\dfrac{36(x-4)}{(x-6)^3}$ and $f''(x)=-\\dfrac{72(x-3)}{(x-6)^4}$. (b) Find all asymptotes of $f$.",
+   "review": [
+    "Vertical: where the denominator is zero and the numerator is not. Check the sign on each side.",
+    "Horizontal: $\\lim_{x\\to\\pm\\infty}f$. A rational function with lower degree on top has $y=0$."
+   ],
+   "tips": [
+    "Near $x=6$: numerator $\\to36(5-6)=-36$, denominator $(x-6)^2\\to0^+$.",
+    "Divide top and bottom by $x^2$ for $x\\to\\pm\\infty$."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Vertical asymptote $x=6$ with $\\lim_{x\\to6}f=-\\infty$ from both sides"
+    },
+    {
+     "m": 1,
+     "t": "Horizontal asymptote $y=0$ at both $+\\infty$ and $-\\infty$"
+    },
+    {
+     "m": 1,
+     "t": "No slant asymptote (degree of top is less than degree of bottom)"
+    }
+   ],
+   "solution": [
+    "$\\lim_{x\\to6}\\dfrac{36(5-x)}{(x-6)^2}=\\dfrac{-36}{0^+}=-\\infty$ on both sides, so $x=6$ is a vertical asymptote.",
+    "$f(x)=\\dfrac{36\\left(\\frac5x-1\\right)}{x\\left(1-\\frac6x\\right)^2}\\to\\dfrac{36\\cdot(-1)}{\\pm\\infty}=0$ as $x\\to\\pm\\infty$ (top has degree $1$, bottom degree $2$). Horizontal asymptote $y=0$.",
+    "Since the numerator degree is smaller, there is no slant asymptote."
+   ],
+   "answer": "Vertical $x=6$; horizontal $y=0$; no slant asymptote",
+   "trap": "Saying the limit at $x=6$ is $+\\infty$ on one side. The numerator is negative, so both sides go to $-\\infty$."
+  },
+  {
+   "id": "m9c",
+   "n": "9c",
+   "marks": 4,
+   "topic": "Curve sketching",
+   "seen": [
+    "2011 Q7",
+    "2013 Q9",
+    "2017 Q7",
+    "2020 Q9",
+    "2021 Q3"
+   ],
+   "q": "Let $f(x)=\\dfrac{180-36x}{x^2-12x+36}=\\dfrac{36(5-x)}{(x-6)^2}$, with $f'(x)=\\dfrac{36(x-4)}{(x-6)^3}$ and $f''(x)=-\\dfrac{72(x-3)}{(x-6)^4}$. (c) Find where $f$ is increasing and decreasing, and all local maximum and minimum values.",
+   "review": [
+    "Critical points: $f'=0$ or $f'$ undefined in the domain. $x=6$ is not in the domain.",
+    "Build a sign table with $x-4$ and $(x-6)^3$."
+   ],
+   "tips": [
+    "$f'=0$ at $x=4$.",
+    "$f'>0$ when $x-4$ and $(x-6)^3$ have the same sign."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Critical number $x=4$ only"
+    },
+    {
+     "m": 2,
+     "t": "Increasing on $(-\\infty,4)$ and $(6,\\infty)$; decreasing on $(4,6)$"
+    },
+    {
+     "m": 1,
+     "t": "Local maximum $f(4)=9$, no local minimum"
+    }
+   ],
+   "solution": [
+    "$f'(x)=\\dfrac{36(x-4)}{(x-6)^3}=0\\Rightarrow x=4$.",
+    "Signs: $(-\\infty,4)$: $\\dfrac{-}{-}=+$. $(4,6)$: $\\dfrac{+}{-}=-$. $(6,\\infty)$: $\\dfrac{+}{+}=+$.",
+    "$f$ changes from increasing to decreasing at $4$, so a local maximum $f(4)=\\dfrac{36}{4}=9$."
+   ],
+   "answer": "Increasing on $(-\\infty,4)$ and $(6,\\infty)$; decreasing on $(4,6)$; local max $f(4)=9$; no local min",
+   "trap": "Calling $x=6$ a minimum. $f$ is undefined there."
+  },
+  {
+   "id": "m9d",
+   "n": "9d",
+   "marks": 4,
+   "topic": "Curve sketching",
+   "seen": [
+    "2011 Q7",
+    "2013 Q9",
+    "2017 Q7",
+    "2020 Q9",
+    "2021 Q3"
+   ],
+   "q": "Let $f(x)=\\dfrac{180-36x}{x^2-12x+36}=\\dfrac{36(5-x)}{(x-6)^2}$, with $f'(x)=\\dfrac{36(x-4)}{(x-6)^3}$ and $f''(x)=-\\dfrac{72(x-3)}{(x-6)^4}$. (d) Find where $f$ is concave up and concave down, and the inflection points.",
+   "review": [
+    "Sign of $f''=-\\dfrac{72(x-3)}{(x-6)^4}$. The denominator $(x-6)^4$ is positive for every $x\\ne6$.",
+    "An inflection point needs a change of concavity and a point on the graph."
+   ],
+   "tips": [
+    "The sign of $f''$ is the sign of $-(x-3)$.",
+    "$f(3)=\\dfrac{36\\cdot2}{9}=8$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$f''=0$ at $x=3$"
+    },
+    {
+     "m": 2,
+     "t": "Concave up on $(-\\infty,3)$; concave down on $(3,6)$ and $(6,\\infty)$"
+    },
+    {
+     "m": 1,
+     "t": "Inflection point $(3,8)$"
+    }
+   ],
+   "solution": [
+    "$f''(x)=0\\Rightarrow x=3$.",
+    "$(x-6)^4>0$, so the sign of $f''$ is the sign of $-(x-3)$: positive for $x<3$, negative for $x>3$ ($x\\ne6$).",
+    "Concavity changes at $x=3$, and $f(3)=8$, so $(3,8)$ is an inflection point."
+   ],
+   "answer": "Concave up on $(-\\infty,3)$; concave down on $(3,6)$ and $(6,\\infty)$; inflection point $(3,8)$",
+   "trap": "Joining $(3,6)$ and $(6,\\infty)$ into one interval. The domain has a hole at $6$."
+  },
+  {
+   "id": "m9e",
+   "n": "9e",
+   "marks": 4,
+   "topic": "Curve sketching",
+   "seen": [
+    "2011 Q7",
+    "2013 Q9",
+    "2017 Q7",
+    "2020 Q9",
+    "2021 Q3"
+   ],
+   "plot": "q9e15",
+   "q": "Let $f(x)=\\dfrac{180-36x}{x^2-12x+36}=\\dfrac{36(5-x)}{(x-6)^2}$, with $f'(x)=\\dfrac{36(x-4)}{(x-6)^3}$ and $f''(x)=-\\dfrac{72(x-3)}{(x-6)^4}$. (e) Use parts (a) to (d) to sketch the graph of $f$. Mark the asymptotes, intercepts, local maximum and inflection point.",
+   "review": [
+    "Draw the asymptotes $x=6$ and $y=0$ first, then plot $(0,5)$, $(5,0)$, $(4,9)$, $(3,8)$.",
+    "Right of $x=6$ the graph is below the axis and rises toward $y=0$."
+   ],
+   "tips": [
+    "Left branch: starts near $y=0^+$ at the far left, rises through $(3,8)$ to the peak $(4,9)$, drops through $(5,0)$ and falls to $-\\infty$ at $x=6$.",
+    "Right branch: comes from $-\\infty$ at $x=6$ and increases toward $0^-$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Both asymptotes drawn and labelled"
+    },
+    {
+     "m": 1,
+     "t": "Intercepts $(0,5)$, $(5,0)$ and the local maximum $(4,9)$ plotted"
+    },
+    {
+     "m": 1,
+     "t": "Left branch has the right shape and concavity change at $(3,8)$"
+    },
+    {
+     "m": 1,
+     "t": "Right branch below the axis, increasing to $0$, concave down"
+    }
+   ],
+   "solution": [
+    "Draw $x=6$ (vertical) and $y=0$ (horizontal).",
+    "Left of $6$: rises from $y\\to0^+$ as $x\\to-\\infty$ through $(0,5)$ and $(3,8)$ to the peak $(4,9)$, then falls through $(5,0)$ to $-\\infty$.",
+    "Right of $6$: comes up from $-\\infty$ and increases toward $y=0$ from below."
+   ],
+   "answer": "See the plot",
+   "trap": "Not labelling anything. Mark asymptotes, intercepts, the maximum and the inflection point."
+  },
+  {
+   "id": "mi",
+   "n": "i",
+   "marks": 4,
+   "topic": "Roots",
+   "q": "How many solutions does the equation $e^x=e^{-x}$ have?  (A) None  (B) Exactly one  (C) Exactly two  (D) Exactly three  (E) Infinitely many  (F) None of the above",
+   "review": [
+    "Rewrite as $e^x-e^{-x}=0$ and check its monotonicity."
+   ],
+   "tips": [
+    "Rewrite as $e^x-e^{-x}=0$ and check its monotonicity."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Choice (B)"
+    }
+   ],
+   "solution": [
+    "$e^x=e^{-x}\\Leftrightarrow e^{2x}=1\\Leftrightarrow x=0$. Or $g(x)=e^x-e^{-x}$ has $g'=e^x+e^{-x}>0$ and $g(0)=0$, so exactly one zero."
+   ],
+   "answer": "(B)",
+   "trap": "Using IVT alone. It shows at least one root, not exactly one.",
+   "seen": [
+    "2013 MC iii",
+    "2020 MC v"
+   ]
+  },
+  {
+   "id": "mii",
+   "n": "ii",
+   "marks": 4,
+   "topic": "Antiderivatives",
+   "q": "Let $f'(x)=\\dfrac{\\sqrt x+2x^2}{x}$ and $f(1)=2$. What is $f(4)$?  (A) 13  (B) 17  (C) 19  (D) 20  (E) Undefined  (F) None of the above",
+   "review": [
+    "Simplify $f'$ first: $x^{-1/2}+2x$."
+   ],
+   "tips": [
+    "Simplify $f'$ first: $x^{-1/2}+2x$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Choice (C)"
+    }
+   ],
+   "solution": [
+    "$f'(x)=x^{-1/2}+2x$, so $f(x)=2\\sqrt x+x^2+C$.",
+    "$f(1)=3+C=2\\Rightarrow C=-1$. $f(4)=4+16-1=19$."
+   ],
+   "answer": "(C)",
+   "trap": "Forgetting the constant of integration."
+  },
+  {
+   "id": "miii",
+   "n": "iii",
+   "marks": 4,
+   "topic": "Definition of the integral",
+   "q": "What is $\\displaystyle\\lim_{n\\to\\infty}\\dfrac1n\\sum_{i=1}^n\\dfrac1{1+\\frac{i^2}{n^2}}$?  (A) 0  (B) 1  (C) $\\pi/4$  (D) $\\pi/2$  (E) $\\infty$  (F) None of the above",
+   "review": [
+    "Recognize a right-endpoint Riemann sum with $x_i=\\dfrac in$ on $[0,1]$."
+   ],
+   "tips": [
+    "Recognize a right-endpoint Riemann sum with $x_i=\\dfrac in$ on $[0,1]$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Choice (C)"
+    }
+   ],
+   "solution": [
+    "This is $\\displaystyle\\int_0^1\\dfrac{dx}{1+x^2}=\\arctan1-\\arctan0=\\dfrac\\pi4$."
+   ],
+   "answer": "(C)",
+   "trap": "Trying to sum the series directly. Convert it to an integral.",
+   "seen": [
+    "2013 MC i",
+    "2017 MC ii",
+    "2020 Q4a",
+    "2021 MC iv"
+   ]
+  }
+ ]
+}

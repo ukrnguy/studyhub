@@ -258,6 +258,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
   function openQ(p, q) { work = { id: p.id + q.id, phase: 'review', hints: 0, ticks: q.scheme.map(() => false), why: null, advice: '', photos: [], since: Date.now(), via: 'self', busy: false, note: '' }; go({ name: 'q', pack: p.id, q: q.id }); }
   function plot(kind) {
     if (kind === 'q3d21') return plot2021();
+    if (kind === 'q9e15') return plot2015();
     const NS = 'http://www.w3.org/2000/svg', W = 320, H = 300, X = (x) => W / 2 + x * 14, Y = (y) => H / 2 - y * 7;
     const mk = (t, a) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
     const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, class: 'fm-plot', role: 'img', 'aria-label': 'Graph of x cubed over x squared minus nine' });
@@ -269,6 +270,19 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
     }
     const k = 3 * Math.sqrt(3), v = (9 * Math.sqrt(3)) / 2;
     for (const [x, y] of [[0, 0], [-k, -v], [k, v]]) svg.append(mk('circle', { cx: X(x), cy: Y(y), r: 3.5, class: 'pt' }));
+    return svg;
+  }
+  function plot2015() {
+    const NS = 'http://www.w3.org/2000/svg', W = 320, H = 300, X = (x) => 40 + x * 14, Y = (y) => 190 - y * 14;
+    const mk = (t, a) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+    const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, class: 'fm-plot', role: 'img', 'aria-label': 'Graph of 36 times 5 minus x over x minus 6 squared' });
+    svg.append(mk('path', { d: `M0 ${Y(0)}H${W}M${X(0)} 0V${H}`, class: 'axis' }), mk('path', { d: `M${X(6)} 0V${H}`, class: 'asym' }));
+    for (const [a, b] of [[-2.7, 5.93], [6.07, 19.5]]) {
+      let d = '', pen = false;
+      for (let i = 0; i <= 400; i++) { const x = a + ((b - a) * i) / 400, y = (36 * (5 - x)) / ((x - 6) ** 2); if (Y(y) > H - 4 || Y(y) < 4) { pen = false; continue; } d += `${pen ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`; pen = true; }
+      svg.append(mk('path', { d, class: 'curve' }));
+    }
+    for (const [x, y] of [[0, 5], [5, 0], [4, 9], [3, 8]]) svg.append(mk('circle', { cx: X(x), cy: Y(y), r: 3.5, class: 'pt' }));
     return svg;
   }
   function plot2021() {
