@@ -216,13 +216,72 @@ export function settingsHtml(state) {
     <button class="act" id="signout">Sign out</button></details></section>`;
 }
 
+// Turn a notification's plain-text detail into readable blocks (headings, label/value rows, schedule rows, chips, short lists).
+// Nothing is dropped: every line of the text ends up on screen, only grouped and spaced.
+const inl = (t) => esc(t).replace(/\b(\d+(?:\.\d+)?%)/g, '<b>$1</b>');
+const SENT = /(?<!\bal\.)(?<=[.!?])\s+(?=[A-Z0-9"(])/;
+const para = (lines) => {
+  const t = lines.join(' ').trim();
+  if (!t) return '';
+  const parts = t.split(SENT).filter(Boolean);
+  return parts.length >= 3 ? `<ul class="n-list">${parts.map((x) => `<li>${inl(x)}</li>`).join('')}</ul>` : `<p>${inl(t)}</p>`;
+};
+const chipsOf = (v) => {
+  const parts = v.replace(/\.$/, '').split(/,\s+(?![^(]*\))/).map((x) => x.trim()).filter(Boolean);
+  return parts.length >= 2 && parts.every((x) => x.length <= 44) ? parts : null;
+};
+export function fmtDetail(raw) {
+  const text = String(raw || '').replace(/\r/g, '').trim();
+  if (!text) return '';
+  return text.split(/\n[ \t]*\n/).map((blk) => {
+    const lines = blk.split('\n');
+    let head = '';
+    if (lines.length > 1 && !/^\s/.test(lines[0]) && lines.slice(1).every((l) => /^\s/.test(l) || !l.trim()) && lines[0].length <= 50 && !/[.!?]$/.test(lines[0].trim())) head = lines.shift().trim().replace(/:$/, '');
+    let out = '', buf = [], list = [];
+    const flush = () => { if (buf.length) { out += para(buf); buf = []; } if (list.length) { out += `<ul class="n-list">${list.map((x) => `<li>${inl(x)}</li>`).join('')}</ul>`; list = []; } };
+    for (let i = 0; i < lines.length; i++) {
+      const raw1 = lines[i], l = raw1.trim();
+      if (!l) continue;
+      let m;
+      if ((m = l.match(/^STUDYHUB\|([^|]*)\|([^|]*)\|(.*)$/))) { flush(); out += `<p class="n-meta">${esc(m[1])} · ${esc(m[3] || 'run')} · ${esc(m[2])}</p>`; continue; }
+      if ((m = raw1.match(/^\s*(\d{1,2}:\d{2}(?:\s?[–-]\s?\d{1,2}:\d{2})?)\s{2,}(.+)$/))) {
+        flush(); let sub = '';
+        while (i + 1 < lines.length && /^\s{5,}\S/.test(lines[i + 1])) sub += `<small>${inl(lines[++i].trim())}</small>`;
+        out += `<div class="n-row"><span class="n-t">${esc(m[1])}</span><span class="n-v">${inl(m[2])}${sub}</span></div>`; continue;
+      }
+      if ((m = l.match(/^[-•*]\s+(.+)$/))) { if (buf.length) flush(); list.push(m[1]); continue; }
+      if ((m = l.match(/^([A-Z][^:.]{1,30}):\s+(.+)$/))) {
+        flush(); const chips = chipsOf(m[2]);
+        if (chips) out += `<div class="n-kv"><span class="n-k">${esc(m[1])}</span><span class="n-chips">${chips.map((c) => `<i>${inl(c)}</i>`).join('')}</span></div>`;
+        else if (m[2].length <= 60) out += `<div class="n-kv"><span class="n-k">${esc(m[1])}</span><span class="n-val">${inl(m[2])}</span></div>`;
+        else out += `<p><b class="n-lead">${esc(m[1])}</b> ${inl(m[2])}</p>`;
+        continue;
+      }
+      if (list.length) flush();
+      buf.push(l);
+    }
+    flush();
+    return `<section class="n-sec">${head ? `<h4>${esc(head)}</h4>` : ''}${out}</section>`;
+  }).join('');
+}
+const dayName = (ms) => {
+  const f = (o) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Etc/GMT+6', ...o }).format(new Date(ms));
+  const key = f({ year: 'numeric', month: '2-digit', day: '2-digit' }), now = Date.now();
+  const k = (t) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Etc/GMT+6', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
+  if (key === k(now)) return 'Today';
+  if (key === k(now - 864e5)) return 'Yesterday';
+  return f({ weekday: 'short', month: 'short', day: 'numeric' });
+};
 export function noticesHtml(state) {
   const list = notices(state);
   if (!list.length) return '<p class="empty">Nothing yet.<br>Alerts and agent reports will collect here.</p>';
-  const label = { grade: 'Grade', morning: 'Plan', due: 'Due', agent: 'Agent', err: 'Problem', test: 'Test', claude: 'Study', timer: 'Timer', aurora: 'Sky' };
+  const label = { grade: 'Grade', morning: 'Plan', due: 'Due', agent: 'Agent', err: 'Problem', test: 'Test', claude: 'Study', timer: 'Timer', aurora: 'Sky', check: 'Check', garmin: 'Garmin', bed: 'Sleep', 'train-warn': 'Heads-up', deck: 'Deck' };
+  let last = '';
   return list.map((n) => {
-    return `<details class="note k-${esc(n.kind)}"><summary><span class="tag">${label[n.kind] || 'Note'}</span><b>${esc(n.title)}</b><span class="sub">${esc(when(new Date(n.at).toISOString()))}${n.body ? ` · ${esc(n.body)}` : ''}</span><span class="more"></span></summary>
-      <p class="pre">${esc(n.detail)}</p></details>`;
+    const day = dayName(n.at), hd = day !== last ? `<h3 class="n-day">${esc(day)}</h3>` : '';
+    last = day;
+    return `${hd}<details class="note k-${esc(n.kind)}"><summary><span class="tag">${label[n.kind] || 'Note'}</span><span class="n-time">${esc(clock(n.at))}</span><b>${esc(n.title)}</b>${n.body ? `<span class="sub">${esc(n.body)}</span>` : ''}<span class="more"></span></summary>
+      <div class="n-detail">${fmtDetail(n.detail)}</div></details>`;
   }).join('');
 }
 

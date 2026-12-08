@@ -149,7 +149,12 @@ const state = {
         course('ENCMP 100', 94.0, 'A+', [{ name: 'Projects', weight: 50, pct: 95, detail: 'Marked' }, { name: 'Final', weight: 50, pct: null, detail: 'Dec 17' }], [90, 92, 95, 96]),
         course('CHEM 103', 82.4, 'A-', [{ name: 'Labs', weight: 20, pct: 85, detail: 'Running average', manual: true }, { name: 'Final', weight: 60, pct: null, detail: 'Dec 19' }], []),
         course('PHYS 130', 87.0, 'A-', [{ name: 'Midterm', weight: 30, pct: 84, detail: 'Marked' }, { name: 'Final', weight: 50, pct: null, detail: 'Dec 22' }], [80, 84, 86, 88, 87]) ] },
-    suggestions: { items: [] }, status: { updatedAt: new Date(now).toISOString() },
+    suggestions: { items: [] },
+    alerts: { items: [
+      { at: now - 20 * 60e3, tag: 'grade', title: 'New grade posted', body: 'MATH 100 Lab 11', detail: 'What was posted\n  MATH 100 Lab 11: 18 of 20 (90%)\n\nWhat it means for MATH 100\n  Course mark: 90.1% to 91.2% (A).\n  Against your usual: 90% here, 88% average on your earlier marks in this course.\n  Needed on the final: A 84%, A- 78%, B+ 70%.\n\nNext step\n  Nothing to fix. No action needed.\n\nProjected term GPA 3.72, target 3.6.' },
+      { at: now - 3 * H, tag: 'morning', title: 'Today: 3 blocks, 2 h 30 min', body: 'MATH 100 review, ENGG 130 lab assignment', detail: '10:00  MATH 100 lecture\n12:30  MATH 100 review: chain rule\n      15 min warm-up first\n14:00  ENGG 130 lab assignment\n\nDue today:\n  CHEM 103 postlab 5' },
+      { at: now - 5 * H, tag: 'bed', title: 'Bedtime push', body: 'Aim to be asleep by 23:00', detail: 'Why: the MATH 100 final starts at 8:30; waking by 6:45 leaves 90 minutes to eat and walk over.\nNothing is planned after 22:00, so the evening is already clear.' },
+      { at: now - 30 * H, tag: 'agent-canvas-sync', title: 'An agent run failed', body: 'canvas-sync: Canvas returned 401', detail: 'STUDYHUB|canvas-sync|2026-12-07T10:00:00Z|failed\nCanvas returned 401 for the grades request. The token has probably expired. Create a new token in Canvas settings and replace CANVAS_TOKEN in GitHub. The next scheduled run will pick it up. Nothing was lost.' } ] }, status: { updatedAt: new Date(now).toISOString() },
   },
 };
 const calls = [];
