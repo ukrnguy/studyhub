@@ -5,6 +5,7 @@ import { playChest, preloadChest } from './chest.js';
 import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts, torqueState, torqueAction, perfectToday, personalBests } from './render.js';
 import { scene, phaseOf } from './scene.js';
 import { fmtKm } from './ascent/core.js';
+import './v2.js';
 
 const $ = (id) => document.getElementById(id);
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

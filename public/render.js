@@ -5,6 +5,7 @@ function finalsDoor(state) {
   const f = (((state.data.week || {}).finals) || []).filter((x) => x.date >= key).sort((a, b) => a.date.localeCompare(b.date))[0];
   if (!f) return '';
   const n = Math.round((Date.parse(f.date) - Date.parse(key)) / 86400e3);
+  if (n <= 14) return ''; // inside two weeks the headline itself is the door
   return `<button class="fm-door" data-open="fmode"><span><b>Finals Mode</b><small>${String(f.code).replace(/[<>&]/g, '')} ${n === 0 ? 'is today' : `in ${n} day${n === 1 ? '' : 's'}`}</small></span><i></i></button>`;
 }
 
@@ -530,7 +531,7 @@ export function heroOf(tab, state) {
   const next = today.items.find((i) => i.at && (i.end || i.at) > now && !isDone(i) && i.kind !== 'task');
   // Ascent, the memory game: sits under the next-up card, with the best height for the last mode played.
   const rec = (state.controls || {}).recall || {}, ascBest = (rec.best || {})[rec.last || 'math100'];
-  const ascent = `<div class="next ascent-card" style="--c:#8fd3ff"><span class="bar"></span><span class="nb"><b>Ascent</b><span class="k">${ascBest > 0 ? `Best ${esc(fmtKm(ascBest))}` : 'Memorize while you play'}</span></span><button class="act" data-act="ascent">Play</button></div>`;
+  const ascent = `<button class="sky-mark" data-act="ascent" aria-label="Ascent, the memory game. Press and hold to launch."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 3 4.5 7 4 11l2 3-3.5-.5L12 22l-2.5-6.5L6 16l2-3c-.5-4 1-8 4-11z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="1.6" fill="currentColor"/></svg><span><b>${ascBest > 0 ? esc(fmtKm(ascBest)) : 'Ascent'}</b><small>Hold to launch</small></span></button>`;
   let card = '';
   if (next) {
     const live = next.at <= now;
@@ -551,7 +552,7 @@ export function heroOf(tab, state) {
     const after = ahead.length - 1;
     const tm2 = todayMin(state, now);
     const pc2 = perfectChain(state, now), pd2 = pc2.today, pbadge = pd2.total ? `<span class="pday${pd2.ok ? ' on' : ''}">${pd2.ok ? '◆ Perfect day' : `◇ ${pd2.n} of ${pd2.total} for a perfect day`}${pc2.run > 1 ? ` · ${pc2.run} in a row` : ''}</span>` : '';
-    return `${hello}<p class="studied"><b>${tm2 ? esc(hm(tm2)) : '0 min'}</b> studied today${pbadge}</p><h1 class="lede exam" style="--c:${COLORS[exam.code] || '#f0b45a'}">${esc(head)}</h1><p class="under">${esc(lede)}${after ? ` ${after} more final${after === 1 ? '' : 's'} after it.` : ''}</p>${today.health ? `<p class="under hnote">${esc(today.health)}</p>` : ''}${card}${ascent}`;
+    return `${hello}<p class="studied"><b>${tm2 ? esc(hm(tm2)) : '0 min'}</b> studied today${pbadge}</p><h1 class="lede exam door" role="button" tabindex="0" data-open="fmode" aria-label="${esc(head)} Open Finals Mode" style="--c:${COLORS[exam.code] || '#f0b45a'}">${esc(head)}<i class="chev" aria-hidden="true"></i></h1><p class="under">${esc(lede)}${after ? ` ${after} more final${after === 1 ? '' : 's'} after it.` : ''}</p>${today.health ? `<p class="under hnote">${esc(today.health)}</p>` : ''}${card}${ascent}`;
   }
   const tm = todayMin(state, now);
   const cm = commitOf(state);
@@ -614,6 +615,8 @@ const views = {
         if (!placedNow && (i.at || 0) > now) { placedNow = true; mark = `<li class="nowline"><span>${esc(new Intl.DateTimeFormat('en-CA', { timeZone: 'Etc/GMT+6', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(now)))}</span></li>`; }
         return mark + tlRow(i, done);
       }).join('');
+      const dialData = { start: Date.parse(`${day.key}T00:00:00-06:00`), now, items: day.items.filter((i) => i.at).map((i) => ({ id: i.id || '', t: i.title, k: i.kind, a: i.at, e: i.end || i.at, c: COLORS[courseOf(i.title)] || '#a89a88', d: isDone(i) ? 1 : 0 })) };
+      if (dialData.items.length && Number.isFinite(dialData.start)) html += `<section class="dial" data-dial="${esc(JSON.stringify(dialData))}" aria-label="The day on a 24 hour dial"></section>`;
       html += `<section class="sec"><div class="head"><h3>${showTomorrow ? 'Tomorrow' : 'Today'}</h3><button class="link" data-go="week">Open the week</button></div>
         ${rows ? `<ul class="timeline-v">${rows}</ul>` : '<p class="muted pad">Nothing scheduled.</p>'}</section>`;
       html += healthCard(state.data.health, now);
@@ -679,7 +682,10 @@ const views = {
         <span class="lv"><b>${l.up ? `${pct0(l.up.need)} → ${esc(l.up.g)}` : '4.0 already'}</b><span class="sub">${l.up ? `+${l.up.gain.toFixed(2)} GPA` : 'no GPA to gain above this'}</span></span>
         <span class="lv"><b>${pct0(l.keep.need)} keeps ${esc(l.base.grade)}</b><span class="sub">${l.keep.room >= 0 ? `${Math.round(l.keep.room)} points of room` : 'already below your average'}</span></span></li>`).join('')}</ul>
       <div class="head whead"><h3>What if</h3><span>Term GPA <b id="what-gpa" class="${has && d.termGpa >= goal ? 'good' : 'bad'}">${has ? d.termGpa.toFixed(2) : '–'}</b></span></div>
-      ${lev.map((l) => `<div class="what" style="--c:${COLORS[l.c.code] || '#8b94a3'}"><span class="wc">${esc(l.c.code)}</span><input type="range" min="40" max="100" step="1" value="${Math.round(Math.min(100, Math.max(40, l.c.current)))}" data-what="${esc(l.c.code)}" aria-label="${esc(l.c.code)} average on remaining work"><span class="wv">${Math.round(l.c.current)}%</span><span class="wr">${l.base.final.toFixed(1)}% · ${esc(l.base.grade)}</span></div>`).join('')}</section>` : '';
+      <details class="mini all"><summary>Adjust every course</summary>
+      ${lev.map((l) => `<div class="what" style="--c:${COLORS[l.c.code] || '#8b94a3'}"><span class="wc">${esc(l.c.code)}</span><input type="range" min="40" max="100" step="1" value="${Math.round(Math.min(100, Math.max(40, l.c.current)))}" data-what="${esc(l.c.code)}" aria-label="${esc(l.c.code)} average on remaining work"><span class="wv">${Math.round(l.c.current)}%</span><span class="wr">${l.base.final.toFixed(1)}% · ${esc(l.base.grade)}</span></div>`).join('')}</details></section>` : '';
+    const landOpen = d.courses.filter(openCourse);
+    const landing = landOpen.length ? `<section class="sec land" data-land="${esc(JSON.stringify({ courses: d.courses.filter((c) => typeof c.current === 'number' && Array.isArray(c.scale)).map((c) => ({ code: c.code, cur: c.current, gw: c.gradedWeight, u: c.units, sc: c.scale, c: COLORS[c.code] || '#a89a88' })), open: landOpen.map((c) => c.code), goal }))}"><div class="head"><h3>GPA landscape</h3><span></span></div></section>` : '';
     const g = d;
     let top = '';
     if (g && Array.isArray(g.courses)) {
@@ -694,7 +700,7 @@ const views = {
         }).join('')}</div></section>`;
     }
 
-    return top + gauge + placement + payoff + d.courses.map((c) => {
+    return top + gauge + placement + landing + payoff + d.courses.map((c) => {
       const extra = [(c.classNotes || []).map((n) => `<p class="small note">Class average, ${esc(n.date)}: ${esc(n.text)}</p>`).join(''),
         c.final ? `<p class="small">Final: ${esc(c.final.date)} at ${esc(c.final.start)}, ${esc(c.final.hours)} h, ${esc(c.final.place)}</p>` : '',
         c.scaleSource ? `<p class="muted">${esc(c.scaleSource)}</p>` : ''].join('');
