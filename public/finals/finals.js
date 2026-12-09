@@ -48,7 +48,15 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
     for (const [k, v] of Object.entries(mine)) if (!out[k] || (out[k].at || 0) < v.at) out[k] = v;
     return out;
   };
-  const finals = () => (((S().data.week || {}).finals) || []).filter((f) => C.daysLeft(f.date, Date.now()) >= 0).sort((a, b) => a.date.localeCompare(b.date));
+  // Upcoming exams first, then finished ones that have practice papers on file (the server drops a final once its day has passed,
+  // so the schedule is also published with the papers).
+  const finals = () => {
+    const now = Date.now(), by = new Map();
+    for (const f of [...((S().data.finals || {}).exams || []), ...(((S().data.week || {}).finals) || [])]) by.set(f.code, { ...(by.get(f.code) || {}), ...f });
+    const all = [...by.values()].map((f) => ({ ...f, done: C.examOver(f, now) }));
+    const by2 = (a, b) => a.date.localeCompare(b.date);
+    return [...all.filter((f) => !f.done).sort(by2), ...all.filter((f) => f.done && packFor(f.code).length).sort(by2)];
+  };
   const packFor = (course) => packs().filter((p) => p.course === course);
   const packById = (id) => packs().find((p) => p.id === id);
 
@@ -173,13 +181,14 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
     const f = list.find((x) => x.code === view.course) || list[0];
     view.course = f.code;
     const left = C.daysLeft(f.date, Date.now()), mine = packFor(f.code);
+    if (f.done) return [top('War room'), el('div', { class: 'fm-rail', role: 'tablist' }, list.map(railTab(f))), ...mission(f, mine, list)];
     // The active mock: the one picked, else the first that is not fully secured, else the newest.
     const pack = mine.find((p) => p.id === view.pack) || mine.find((p) => !C.packStats(p, recs(p.id)).allSecured) || mine[mine.length - 1];
     const sisterSecured = !!pack && pack.kind !== 'drill' && mine.some((p) => p.kind !== 'drill' && p.id !== pack.id && C.packStats(p, recs(p.id)).allSecured);
     const r = pack ? recs(pack.id) : {}, st = pack ? C.packStats(pack, r) : null;
     const run = fm().run;
 
-    const rail = el('div', { class: 'fm-rail', role: 'tablist' }, list.map((x) => el('button', { type: 'button', role: 'tab', 'aria-selected': x.code === f.code ? 'true' : 'false', class: x.code === f.code ? 'on' : '', on: () => swap({ name: 'war', course: x.code }) }, el('b', {}, x.code), el('span', {}, `D-${C.daysLeft(x.date, Date.now())}`))));
+    const rail = el('div', { class: 'fm-rail', role: 'tablist' }, list.map(railTab(f)));
     const hero = el('section', { class: 'fm-hero' },
       el('div', { class: 'fm-heroL' },
         el('p', { class: 'fm-k' }, `Target · ${f.code} final`),
@@ -222,13 +231,54 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
     const topics = (f.map || []).filter((m) => m.state !== 'ready').slice(0, 5);
     if (!pack && topics.length) colA.push(panel('Weak points', `${(f.map || []).filter((m) => m.state !== 'ready').length} open`, el('ul', { class: 'fm-list' }, topics.map((m) => el('li', {}, m.t)))));
     colB.push(panel('Campaign', `To ${f.code}`, el('ol', { class: 'fm-plan' }, C.campaign(f.date, Date.now()).map((d) => el('li', { class: `${d.today ? 'now' : ''}${d.left === 0 ? ' zero' : ''}` }, el('b', {}, d.label), el('span', {}, pack ? d.order : d.left === 0 ? 'Exam day' : 'Review topics'))))));
-    colB.push(panel('Exam sequence', `${list.length} targets`, el('ul', { class: 'fm-seq' }, list.map((x) => el('li', { class: x.code === f.code ? 'on' : '' }, el('b', {}, new Date(x.date + 'T12:00:00Z').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' })), el('span', {}, x.code), el('em', {}, x.start))))));
+    colB.push(panel('Exam sequence', `${list.length} targets`, el('ul', { class: 'fm-seq' }, list.map((x) => el('li', { class: `${x.code === f.code ? 'on' : ''}${x.done ? ' done' : ''}` }, el('b', {}, new Date(x.date + 'T12:00:00Z').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' })), el('span', {}, x.code), el('em', {}, x.done ? 'Done' : x.start))))));
 
     const packRail = mine.length > 1 ? el('div', { class: 'fm-rail fm-packs' }, mine.map((p) => {
       const s = C.packStats(p, recs(p.id));
       return el('button', { type: 'button', class: pack && p.id === pack.id ? 'on' : '', 'aria-selected': pack && p.id === pack.id ? 'true' : 'false', on: () => swap({ name: 'war', course: f.code, pack: p.id }) }, el('b', {}, p.kind === 'drill' ? 'Drill' : `Mock ${p.n}`), el('span', {}, `${s.banked}/${s.total} · ${s.secured} secured`));
     })) : null;
     return [top('War room'), rail, hero, rankStrip(), packRail, el('div', { class: 'fm-cols' }, el('div', {}, colA), el('div', {}, colB))];
+  }
+
+  const railTab = (f) => (x) => el('button', { type: 'button', role: 'tab', 'aria-selected': x.code === f.code ? 'true' : 'false', class: `${x.code === f.code ? 'on' : ''}${x.done ? ' done' : ''}`, on: () => swap({ name: 'war', course: x.code }) }, el('b', {}, x.code), el('span', {}, x.done ? 'DONE' : `D-${C.daysLeft(x.date, Date.now())}`));
+  const dayLabel = (key) => new Date(key + 'T12:00:00Z').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+  // ---------- mission complete: the report for a course whose exam is over ----------
+  function mission(f, mine, list) {
+    const end = C.examEnd(f);
+    const mins = ((S().controls || {}).focusLog || []).filter((e) => e && e.t === 'Finals Mode' && e.s <= end).reduce((n, e) => n + (e.m || 0), 0);
+    const R = C.missionReport({ items: mine.map((p) => ({ pack: p, recs: recs(p.id) })), runs: fm().runs || [], f, mins });
+    const time = mins ? `${Math.floor(mins / 60)} h ${mins % 60} m` : R.paperSec ? C.fmtSec(R.paperSec) : '0 m';
+    const next = list.find((x) => !x.done);
+    const peak = Math.max(1, ...R.days.map((d) => d.n));
+    const wall = [
+      [`${R.secured}/${R.questions}`, 'Questions secured', R.worked < R.questions ? `${R.questions - R.worked} never opened` : 'Every one opened'],
+      [`${R.banked}/${R.marks}`, 'Practice marks', `${R.marks ? Math.round((R.banked / R.marks) * 100) : 0}% banked`],
+      [time, 'Study time logged', R.paperSec ? `${C.fmtSec(R.paperSec)} on paper` : ''],
+      [R.runs.n ? `${R.runs.best}%` : '–', 'Best timed run', R.runs.n ? `${R.runs.n} run${R.runs.n === 1 ? '' : 's'} · avg ${R.runs.avg}%` : 'None filed'],
+      [String(R.attempts), 'Attempts', `${R.hints} hint${R.hints === 1 ? '' : 's'} opened`],
+      [`${R.papersDone}/${R.papers}`, 'Papers cleared', R.medals ? `${R.medals} medal${R.medals === 1 ? '' : 's'} earned` : ''],
+    ];
+    const notes = C.fieldNotes(R);
+    const strip = R.days.length ? panel('The campaign', `${R.days.length} days · ${R.activeDays} worked`,
+      el('div', { class: 'fm-camp', role: 'img', 'aria-label': `Results filed per day, ${dayLabel(R.days[0].key)} to exam day` }, R.days.map((d) => el('div', { class: d.exam ? 'x' : d.n ? 'on' : '', title: `${dayLabel(d.key)}: ${d.n}` }, el('i', { style: `height:${d.exam ? 100 : Math.max(d.n ? 8 : 2, (d.n / peak) * 100)}%` }), el('small', {}, d.exam ? 'EXAM' : '')))),
+      el('p', { class: 'fm-sub' }, `${dayLabel(R.days[0].key)} to ${dayLabel(f.date)}. Bars show results filed on each day.`)) : null;
+    return [
+      el('section', { class: 'fm-done' },
+        el('div', { class: 'fm-stamp', role: 'heading', 'aria-level': '1' }, el('span', {}, 'Mission'), el('span', {}, 'complete')),
+        el('p', { class: 'fm-donesub' }, `${f.code} final · ${new Date(f.date + 'T12:00:00Z').toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })} · ${f.start}–${new Date(end).toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Edmonton' })} · ${f.place}`),
+        el('div', { class: 'fm-donerank' }, el('div', { class: 'fm-badge', 'aria-hidden': 'true' }, el('b', {}, String(R.rank.i + 1))), el('div', {}, el('strong', {}, R.rank.name), el('small', {}, `${R.xp} XP earned on ${f.code}`)))),
+      el('div', { class: 'fm-wall' }, wall.map(([v, l, s]) => el('div', {}, el('b', {}, v), el('span', {}, l), s ? el('small', {}, s) : null))),
+      strip,
+      el('div', { class: 'fm-cols' },
+        el('div', {},
+          panel('Ground held', 'By topic', el('ul', { class: 'fm-topics' }, R.topics.map((t) => el('li', {}, el('div', { class: 'fm-trow' }, el('span', {}, t.topic), el('b', {}, `${t.got}/${t.marks}`), el('i', {}, el('u', { style: `width:${t.marks ? (t.got / t.marks) * 100 : 0}%` }))))))),
+          R.runs.n ? panel('Timed runs', `${R.runs.n} filed`, el('div', { class: 'fm-bars' }, R.runs.pcts.slice(-8).map((v) => el('div', {}, el('i', { style: `height:${v}%` }), el('b', {}, String(v)))))) : null),
+        el('div', {},
+          notes.length ? panel('Field notes', 'From your own records', el('ul', { class: 'fm-notes' }, notes.map((t) => el('li', {}, t)))) : null,
+          panel('Papers on file', `${mine.length} kept`, mine.map((p) => { const s = C.packStats(p, recs(p.id)); return btn([el('span', {}, el('small', {}, `${p.code} · ${p.minutes} min`), el('strong', {}, p.title)), el('em', {}, `${s.secured}/${s.total}`)], () => go({ name: 'brief', pack: p.id }), 'fm-row'); })),
+          next ? btn([el('span', {}, el('small', {}, 'Next target'), el('strong', {}, `${next.code} · ${dayLabel(next.date)} at ${next.start}`), el('small', {}, `${C.daysLeft(next.date, Date.now())} days out`)), el('em', {}, '›››')], () => swap({ name: 'war', course: next.code }), 'fm-order') : null)),
+    ];
   }
 
   // ---------- briefing ----------

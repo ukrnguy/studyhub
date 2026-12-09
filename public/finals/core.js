@@ -186,3 +186,64 @@ export function backfillPlan(stamps, logged = [], gap = 100 * 60e3) {
   }
   return out;
 }
+
+// ---------- mission report: what a finished course looks like once its exam is over ----------
+export const examEnd = (f) => examAt(f) + (f.hours || 3) * 3600e3;
+export const examOver = (f, now) => now >= examEnd(f);
+const DAYMS = 86400e3;
+// items: [{pack, recs}] for the course. runs: every filed timed run. mins: study minutes logged before the exam ended.
+export function missionReport({ items, runs = [], f, mins = 0 }) {
+  const end = examEnd(f), rows = [];
+  for (const { pack, recs = {} } of items) for (const q of pack.questions) { const r = recs[q.id]; rows.push({ pack, q, r: r && typeof r.s === 'number' ? r : null }); }
+  const worked = rows.filter((x) => x.r), got = (x) => Math.min(x.q.marks, x.r.s);
+  const medals = worked.flatMap((x) => medalsOf(x.q, x.r, parSec(x.pack, x.q)).map((m) => m.id));
+  const mine = runs.filter((x) => items.some((i) => i.pack.id === x.p)).sort((a, b) => (a.at || 0) - (b.at || 0));
+  const pcts = mine.map((x) => Math.round(((x.score || 0) / ((items.find((i) => i.pack.id === x.p) || { pack: { total: 100 } }).pack.total || 100)) * 100));
+  const stamps = [...worked.map((x) => x.r.at), ...mine.map((x) => x.at)].filter((t) => t > 0 && t <= end);
+  const perDay = {};
+  for (const t of stamps) perDay[dayKey(t)] = (perDay[dayKey(t)] || 0) + 1;
+  const first = stamps.length ? Math.min(...stamps) : 0, last = f.date;
+  const days = [];
+  if (first) for (let t = Date.parse(dayKey(first) + 'T12:00:00Z'); t <= Date.parse(last + 'T12:00:00Z') && days.length < 60; t += DAYMS) { const k = new Date(t).toISOString().slice(0, 10); days.push({ key: k, n: perDay[k] || 0, exam: k === last }); }
+  const best = Object.entries(perDay).sort((a, b) => b[1] - a[1])[0] || null;
+  const timed = worked.filter((x) => x.r.tot > 0 || x.r.sec > 0).map((x) => ({ ...x, tot: x.r.tot || x.r.sec, par: parSec(x.pack, x.q) }));
+  const full = (x) => x.r.s >= x.q.marks;
+  const slowest = [...timed].sort((a, b) => b.tot - a.tot)[0] || null;
+  const quick = timed.filter((x) => full(x) && x.r.sec > 0 && x.r.sec <= x.par).sort((a, b) => b.par / b.r.sec - a.par / a.r.sec)[0] || null;
+  const retried = [...worked].filter((x) => (x.r.tries || 1) > 1).sort((a, b) => (b.r.tries || 1) - (a.r.tries || 1))[0] || null;
+  const seen = worked.filter((x) => x.q.seen && x.q.seen.length);
+  const topics = new Map();
+  for (const x of rows) { const t = topics.get(x.q.topic) || { topic: x.q.topic, marks: 0, got: 0, q: 0 }; t.marks += x.q.marks; t.q++; if (x.r) t.got += got(x); topics.set(x.q.topic, t); }
+  const mistTop = items.flatMap(({ pack, recs }) => mistakeLog(pack, recs, 3).map((m) => ({ ...m, pack }))).sort((a, b) => b.count - a.count)[0] || null;
+  const paperSec = worked.reduce((n, x) => n + (x.r.tot || x.r.sec || 0), 0);
+  const marksSecured = worked.filter((x) => qState(x.q, x.r) === 'secured').reduce((n, x) => n + x.q.marks, 0);
+  const xp = xpTotal(items, mine);
+  return {
+    f, papers: items.length, papersDone: items.filter((i) => packStats(i.pack, i.recs).allSecured).length,
+    questions: rows.length, worked: worked.length, secured: worked.filter((x) => qState(x.q, x.r) === 'secured').length,
+    marks: rows.reduce((n, x) => n + x.q.marks, 0), banked: worked.reduce((n, x) => n + got(x), 0), marksSecured,
+    attempts: worked.reduce((n, x) => n + (x.r.tries || 1), 0), hints: worked.reduce((n, x) => n + (x.r.h || 0), 0),
+    flawless: medals.filter((m) => m === 'flawless').length, comebacks: medals.filter((m) => m === 'comeback').length, onPace: medals.filter((m) => m === 'fast').length, medals: medals.length,
+    runs: { n: mine.length, pcts, best: pcts.length ? Math.max(...pcts) : 0, first: pcts[0] || 0, latest: pcts[pcts.length - 1] || 0, avg: pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : 0, used: mine.reduce((n, x) => n + (x.used || 0), 0) },
+    days, activeDays: Object.keys(perDay).length, bestDay: best ? { key: best[0], n: best[1] } : null, firstKey: first ? dayKey(first) : '',
+    mins, paperSec, xp, rank: rankOf(xp),
+    topics: [...topics.values()].sort((a, b) => (b.got / b.marks) - (a.got / a.marks) || b.marks - a.marks),
+    slowest, quick, retried, mist: mistTop, seenWorked: seen.length, seenMost: [...seen].sort((a, b) => b.q.seen.length - a.q.seen.length)[0] || null, onPaceWorked: timed.filter((x) => x.r.sec > 0 && x.r.sec <= x.par).length, timedN: timed.filter((x) => x.r.sec > 0).length,
+  };
+}
+// Plain sentences from a report. Only facts with data behind them are returned.
+export function fieldNotes(R) {
+  const out = [], qn = (x) => `Q${x.q.n} ${x.q.topic}`;
+  if (R.slowest && R.slowest.tot >= 120) out.push(`Slowest question: ${qn(R.slowest)}. ${fmtSec(R.slowest.tot)} of work across ${R.slowest.r.tries || 1} attempt${(R.slowest.r.tries || 1) === 1 ? '' : 's'}.`);
+  if (R.quick) out.push(`Fastest clean finish: ${qn(R.quick)}, full marks in ${fmtSec(R.quick.r.sec)} against a ${fmtSec(R.quick.par)} par.`);
+  if (R.retried && (R.retried.r.tries || 1) >= 3) out.push(`Most retried: ${qn(R.retried)}, ${R.retried.r.tries} attempts, ${qState(R.retried.q, R.retried.r) === 'secured' ? 'and it ended secured' : 'still not fully secured'}.`);
+  if (R.mist) out.push(`The mark line you lost most often sat in Q${R.mist.q.n} (${R.mist.q.topic}): ${R.mist.count} times.`);
+  if (R.seenWorked) out.push(`${R.seenWorked} of the ${R.worked} questions you worked came straight off earlier real finals${R.seenMost ? `. The most repeated, Q${R.seenMost.q.n} (${R.seenMost.q.topic}), showed up on ${R.seenMost.q.seen.length + 1} exams` : ''}.`);
+  if (R.bestDay && R.bestDay.n >= 3) out.push(`Biggest day: ${R.bestDay.n} results filed on ${new Date(R.bestDay.key + 'T12:00:00Z').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' })}.`);
+  if (R.runs.n >= 2 && R.runs.latest !== R.runs.first) out.push(`Timed runs went from ${R.runs.first} to ${R.runs.latest}${R.runs.latest > R.runs.first ? '' : ' (best ' + R.runs.best + ')'}.`);
+  if (R.timedN >= 5) out.push(`${R.onPaceWorked} of ${R.timedN} timed questions came in inside par.`);
+  const hrs = (R.mins || R.paperSec / 60) / 60;
+  if (hrs >= 1 && R.marksSecured) out.push(`About ${Math.round(R.marksSecured / hrs)} secured marks for every hour logged.`);
+  if (R.worked && R.hints === 0) out.push('Not one hint opened on the final lock of any question.');
+  return out;
+}

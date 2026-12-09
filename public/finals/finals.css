@@ -242,3 +242,30 @@ body.fm { overflow: hidden; }
 #fm .fm-fig { display: block; max-width: 100%; height: auto; margin: 0 auto; }
 #fm .fm-formulas { margin: 10px 0; border: 1px solid var(--ln); padding: 8px 12px; background: #0e1215; }
 #fm .fm-formulas summary { cursor: pointer; font: 400 11px var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--am); }
+
+/* ---------- mission complete (a course whose exam is over) ---------- */
+#fm .fm-rail button.done { border-color: rgba(143, 208, 160, .4); } #fm .fm-rail button.done span { color: var(--gr); }
+#fm .fm-rail button.done.on { border-color: var(--gr); background: rgba(143, 208, 160, .1); box-shadow: inset 0 -2px 0 var(--gr); }
+#fm .fm-seq li.done em { color: var(--gr); }
+#fm .fm-done { position: relative; display: grid; gap: 14px; padding: 26px 18px 20px; border: 1px solid rgba(143, 208, 160, .4); background: radial-gradient(80% 90% at 85% 0, rgba(143, 208, 160, .12), transparent 70%), linear-gradient(135deg, rgba(22, 30, 27, .96), rgba(10, 14, 13, .96)); overflow: hidden; }
+#fm .fm-done::before, #fm .fm-done::after { content: ""; position: absolute; width: 18px; height: 18px; border: 2px solid var(--gr); }
+#fm .fm-done::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; } #fm .fm-done::after { right: -1px; bottom: -1px; border-width: 0 2px 2px 0; }
+#fm .fm-stamp { justify-self: start; display: flex; flex-direction: column; padding: 6px 18px 2px; border: 4px solid var(--gr); outline: 1px solid var(--gr); outline-offset: 4px; color: var(--gr); font: 700 clamp(44px, 15vw, 92px)/.86 var(--cond); text-transform: uppercase; letter-spacing: .03em; transform: rotate(-3deg); transform-origin: 20% 60%; animation: fm-stamp .55s .25s cubic-bezier(.2, 1.4, .35, 1) both; }
+#fm .fm-stamp span:last-child { letter-spacing: .06em; }
+#fm .fm-donesub { margin: 6px 0 0; color: var(--mu); font-size: 11.5px; max-width: 46em; }
+#fm .fm-donerank { display: flex; align-items: center; gap: 12px; } #fm .fm-donerank strong { display: block; font: 700 20px/1.1 var(--cond); letter-spacing: .06em; text-transform: uppercase; } #fm .fm-donerank small { color: var(--mu); font-size: 11px; }
+#fm .fm-wall { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+#fm .fm-wall div { display: grid; gap: 2px; align-content: start; border: 1px solid var(--ln); background: rgba(14, 19, 23, .85); padding: 12px 12px 10px; }
+#fm .fm-wall b { white-space: nowrap; font: 700 clamp(28px, 7vw, 40px)/1 var(--cond); color: var(--am); font-variant-numeric: tabular-nums; }
+#fm .fm-wall span { font-size: 11.5px; color: var(--ink); } #fm .fm-wall small { font-size: 10.5px; color: var(--mu); }
+#fm .fm-camp { display: flex; align-items: flex-end; gap: 3px; height: 120px; }
+#fm .fm-camp div { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+#fm .fm-camp i { display: block; width: 100%; background: var(--ln); transform-origin: bottom; animation: fm-camp .5s both; }
+#fm .fm-camp .on i { background: linear-gradient(var(--am), rgba(240, 180, 90, .25)); } #fm .fm-camp .x i { background: var(--gr); }
+#fm .fm-camp small { font: 700 9px var(--cond); letter-spacing: .1em; color: var(--gr); min-height: 10px; }
+#fm .fm-trow { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: baseline; width: 100%; font-size: 12px; } #fm .fm-trow i { grid-column: 1 / -1; display: block; height: 5px; background: var(--ln); } #fm .fm-trow u { display: block; height: 100%; background: var(--gr); text-decoration: none; } #fm .fm-trow b { font: 700 14px var(--cond); color: var(--gr); }
+#fm .fm-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } #fm .fm-notes li { padding-left: 12px; border-left: 2px solid var(--am); font-size: 12.5px; line-height: 1.5; max-width: 62ch; }
+@keyframes fm-stamp { from { opacity: 0; transform: rotate(-12deg) scale(2.2); } 60% { opacity: 1; } }
+@keyframes fm-camp { from { transform: scaleY(0); } }
+@media (min-width: 620px) { #fm .fm-wall { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 880px) { #fm .fm-wall { grid-template-columns: repeat(6, 1fr); } #fm .fm-done { grid-template-columns: 1fr auto; align-items: end; } #fm .fm-done .fm-donesub { grid-column: 1; } #fm .fm-done .fm-donerank { grid-column: 2; grid-row: 1 / 3; } }

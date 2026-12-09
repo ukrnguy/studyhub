@@ -17,6 +17,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const { getFirestore } = await import('firebase-admin/firestore');
   initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) });
   const packs = loadPacks();
-  await getFirestore().doc('hub/finals').set({ updatedAt: new Date().toISOString(), packs });
+  const exams = JSON.parse(readFileSync(new URL('../config/exams.json', import.meta.url), 'utf8')).finals;   // so the app can still show a course after its exam day
+  await getFirestore().doc('hub/finals').set({ updatedAt: new Date().toISOString(), packs, exams });
   console.log(`hub/finals: ${packs.length} pack(s)`);
 }

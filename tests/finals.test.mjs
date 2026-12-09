@@ -137,3 +137,20 @@ test('chem103 packs: one mock and four drills, all with a data sheet and existin
     for (const q of p.questions) for (const f of [].concat(q.fig || [])) assert.ok(existsSync(new URL('../public/finals/' + f, import.meta.url)), q.id + ' ' + f);
   }
 });
+
+test('mission report: exam over and totals from saved answers', () => {
+  const f = { code: 'MATH 100', date: '2026-12-09', start: '08:30', hours: 3 };
+  assert.equal(C2.examOver(f, Date.parse('2026-12-09T11:00:00-06:00')), false);
+  assert.ok(C2.examOver(f, Date.parse('2026-12-09T11:31:00-06:00')));
+  const pack = { id: 'p', course: 'MATH 100', minutes: 60, total: 10, questions: [
+    { id: 'a', n: '1', marks: 4, topic: 'T1', scheme: [{ m: 4, t: 'x' }], seen: ['2019'] },
+    { id: 'b', n: '2', marks: 6, topic: 'T2', scheme: [{ m: 6, t: 'y' }] }] };
+  const at = Date.parse('2026-12-07T12:00:00-06:00');
+  const recs = { a: { s: 4, h: 0, at, sec: 100, tot: 300, tries: 2 }, b: { s: 3, h: 1, at: at + 86400e3, sec: 400, tot: 400, tries: 1, lc: { 0: 2 } } };
+  const R = C2.missionReport({ items: [{ pack, recs }], runs: [{ p: 'p', at: at + 3600e3, score: 8, used: 55 }], f, mins: 90 });
+  assert.equal(R.secured, 1); assert.equal(R.banked, 7); assert.equal(R.marks, 10); assert.equal(R.attempts, 3); assert.equal(R.hints, 1);
+  assert.equal(R.runs.best, 80); assert.equal(R.runs.n, 1); assert.equal(R.seenWorked, 1);
+  assert.equal(R.days[R.days.length - 1].exam, true); assert.equal(R.days[0].key, '2026-12-07');
+  assert.ok(C2.fieldNotes(R).length >= 3);
+  assert.deepEqual(C2.missionReport({ items: [{ pack, recs: {} }], f }).days, []);
+});
