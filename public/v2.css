@@ -1,0 +1,124 @@
+/* StudyHub design v2 (2026-12-09). Loaded after premium.css.
+   Dark everywhere, footage behind every tab, glass panels instead of paper sheets, one button kit.
+   Rules start with #app (or name #app ancestors) so Finals Mode (#fm, outside #app) is never touched. */
+
+@property --ang { syntax: "<angle>"; inherits: true; initial-value: 150deg; }
+:root, :root[data-theme="day"] {
+  --bg: #0e0d0b; --panel: rgba(255, 238, 210, .055); --panel2: rgba(255, 238, 210, .09);
+  --line: rgba(255, 238, 210, .10); --rule: rgba(255, 238, 210, .18);
+  --text: #f1ebe0; --muted: #a39b8d; --lamp: #dcae60; --accent: #dcae60; --good: #98b79b; --warn: #dcae60; --bad: #d98b79;
+  /* Set from the playing clip by v2.js; these are the fallbacks. */
+  --tint-h: 30; --tint-s: 22%; --tint: hsl(var(--tint-h) var(--tint-s) 58%);
+  --glass: hsla(var(--tint-h), 18%, 11%, .52); --glass-hi: hsla(var(--tint-h), 30%, 82%, .14);
+  color-scheme: dark;
+}
+html, body { background: #0b0a09; }
+
+/* ---------- Stage: footage fills the screen on every tab, a veil keeps text readable ---------- */
+#stage > #film, #stage > #scene { height: 100%; -webkit-mask-image: none; mask-image: none; }
+#stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: linear-gradient(180deg, rgba(10, 9, 8, .18), rgba(10, 9, 8, .58) 62%, rgba(10, 9, 8, .86)); }
+body:not([data-tab="home"]) #stage::after { background: linear-gradient(180deg, rgba(10, 9, 8, .3), rgba(10, 9, 8, .7) 45%, rgba(10, 9, 8, .9)); }
+@supports (animation-timeline: scroll()) { @media (prefers-reduced-motion: no-preference) {
+  #stage::after { animation: veil linear both; animation-timeline: scroll(root); animation-range: 0 90svh; }
+  @keyframes veil { to { filter: brightness(.55); } }
+  #app { animation: light linear both; animation-timeline: scroll(root); animation-range: 0 140svh; }
+  @keyframes light { from { --ang: 120deg; } to { --ang: 215deg; } }
+} }
+
+/* ---------- Surfaces: liquid glass ---------- */
+#app .sheet { background: transparent; box-shadow: none; border-radius: 0; padding-top: 1.2rem; }
+#app .sheet::before { display: none; }
+#app .card, #app .sec, #app .course2, #app .fold > summary, #app .fold[open] > .fold-body, #app .drop, #app .next, #app .ascent-card, #app .pick, #app .bstrip, #app .banner, #app .tq-bubble {
+  position: relative; background-color: var(--glass);
+  background-image: linear-gradient(var(--ang), var(--glass-hi), rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0) 72%, hsla(var(--tint-h), 40%, 80%, .06));
+  border: 1px solid rgba(255, 238, 210, .09); border-radius: 18px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 -1px 0 rgba(0, 0, 0, .25), 0 14px 36px -14px rgba(0, 0, 0, .55);
+  -webkit-backdrop-filter: blur(22px) saturate(1.55); backdrop-filter: blur(22px) saturate(1.55); }
+#app .sec, #app .course2 { padding: 1.1rem 1.1rem 1.15rem; margin-bottom: .9rem; }
+#app .sec > .head { border-bottom: 0; padding-bottom: .3rem; margin-bottom: .3rem; }
+#app .course2 { border-top: 1px solid rgba(255, 238, 210, .09); }
+#app .card { padding: 1.1rem; }
+/* Today stays open: footage and words, not boxes. Only the interactive cards get glass. */
+body[data-tab="home"] #app .sec, body[data-tab="home"] #app .card:not(.alert) { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding-left: 0; padding-right: 0; }
+body[data-tab="home"] #app .sec.have, body[data-tab="home"] #app .sec.idea1 { padding-top: .4rem; }
+html.lite #app .card, html.lite #app .sec, html.lite #app .course2, html.lite #app .drop, html.lite #app .next, html.lite #app .ascent-card, html.lite #app .pick { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: #1a1713; }
+
+/* ---------- Button kit: gold fill, tonal, text. Nothing else. ---------- */
+#app .primary, #app .act.start, #app .next .act, #app .ascent-card .act, #app .pick .act.start, #app .mockrow .act {
+  background: linear-gradient(180deg, #e3b86e, #cf9f50); color: #1c1409; border: 0; border-radius: 11px; font-weight: 600; letter-spacing: -.005em;
+  min-height: 38px; padding: .5rem .95rem; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 6px 16px -8px rgba(220, 174, 96, .6); }
+#app .act, #app .glass, #app .link-btn, #app .act.ghost, #app .act.ghosty {
+  background: rgba(255, 238, 210, .07); color: var(--text); border: 1px solid rgba(255, 238, 210, .14); border-radius: 11px; font-weight: 500;
+  min-height: 38px; padding: .5rem .9rem; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07); }
+#app .act:hover, #app .glass:hover { background: rgba(255, 238, 210, .12); }
+#app .act:active, #app .primary:active { transform: scale(.97); }
+#app .link { background: none; border: 0; color: var(--lamp); font-weight: 500; padding: .2rem 0; }
+#app .chip { background: rgba(255, 238, 210, .06); border: 1px solid rgba(255, 238, 210, .13); border-radius: 12px; color: var(--text); min-height: 40px; box-shadow: none; }
+#app .chip.on { background: rgba(220, 174, 96, .16); border-color: rgba(220, 174, 96, .6); color: #f3d9a4; }
+#app .pill { background: rgba(255, 238, 210, .06); border: 1px solid rgba(255, 238, 210, .12); color: var(--text); border-radius: 99px; }
+#app input[type=number], #app input[type=text] { background: rgba(0, 0, 0, .25); border: 1px solid rgba(255, 238, 210, .16); color: var(--text); border-radius: 10px; }
+#app .tq-bubble { color: var(--text); font-weight: 500; border-radius: 16px; }
+#app .tq-bubble * { color: inherit; }
+#app .drop .crate { border-radius: 10px; }
+#app .drop.ready { border-color: rgba(220, 174, 96, .55); background-color: hsla(36, 50%, 20%, .45); }
+#app .card.alert { background-color: rgba(120, 50, 40, .32); border-color: rgba(217, 139, 121, .35); }
+
+/* The Finals Mode door (the button only; the mode itself is not touched) */
+#app .fm-door { position: relative; border: 1px solid rgba(220, 174, 96, .4); border-radius: 18px; padding: 1rem 1.15rem; overflow: hidden;
+  background: linear-gradient(120deg, hsla(var(--tint-h), 25%, 12%, .72), hsla(var(--tint-h), 30%, 8%, .55));
+  -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 14px 36px -14px rgba(0, 0, 0, .6); color: var(--text); }
+#app .fm-door b { font-family: var(--display); font-size: 1.02rem; font-weight: 600; letter-spacing: -.01em; text-transform: none; color: #f3d9a4; }
+#app .fm-door small { color: var(--muted); font-size: .8rem; }
+#app .fm-door i { width: 34px; height: 34px; border: 1px solid rgba(220, 174, 96, .5); border-radius: 50%; transform: none; background: rgba(220, 174, 96, .12); position: relative; }
+#app .fm-door i::after { content: ""; position: absolute; inset: 0; margin: auto; width: 7px; height: 7px; border-top: 1.5px solid #dcae60; border-right: 1.5px solid #dcae60; transform: translateX(-1px) rotate(45deg); }
+
+/* ---------- Bottom bar: dark glass always ---------- */
+#app nav, :root[data-theme="day"] #app nav { background: hsla(var(--tint-h), 16%, 9%, .72); border-top: 1px solid rgba(255, 238, 210, .1);
+  -webkit-backdrop-filter: blur(26px) saturate(1.6); backdrop-filter: blur(26px) saturate(1.6); }
+#app nav button { color: #a39b8d; } #app nav button.on { color: #f1ebe0; } #app nav button.on svg { color: var(--tint, #dcae60); }
+#app nav button.on::before { background: var(--tint, #dcae60); }
+
+/* Text over footage and glass stays light */
+#app, #app .sheet, #app .tabname { color: var(--text); }
+#app .tabname { font-family: var(--display); font-size: 1.5rem; font-weight: 600; letter-spacing: -.03em; margin: 0 0 .9rem; }
+#app .hero .date, #app .topline { color: rgba(255, 244, 225, .85); }
+#app .muted, #app .sub { color: var(--muted); }
+
+/* ---------- Day dial ---------- */
+#app .dial { display: grid; place-items: center; margin: .2rem 0 1.1rem; }
+#app .dial svg { width: min(78vw, 330px); height: auto; overflow: visible; touch-action: manipulation; }
+#app .dial .ringbg { fill: none; stroke: rgba(255, 238, 210, .07); stroke-width: 20; }
+#app .dial .night { fill: none; stroke: rgba(0, 0, 0, .28); stroke-width: 20; }
+#app .dial .tick { stroke: rgba(255, 238, 210, .22); stroke-width: 1; }
+#app .dial .tl-lab { fill: var(--muted); font: 500 8.5px var(--display); text-anchor: middle; }
+#app .dial .arc { fill: none; stroke: var(--c); stroke-width: 20; stroke-linecap: butt; opacity: .9; cursor: pointer; transition: stroke-width .2s, opacity .2s; }
+#app .dial .arc.event { opacity: .42; } #app .dial .arc.done { opacity: .28; }
+#app .dial .arc:hover, #app .dial .arc.on { stroke-width: 25; opacity: 1; }
+#app .dial .due { fill: var(--c); stroke: #0e0d0b; stroke-width: 2; cursor: pointer; }
+#app .dial .now { stroke: var(--tint, #dcae60); stroke-width: 2.5; stroke-linecap: round; }
+#app .dial .nowdot { fill: var(--tint, #dcae60); }
+#app .dial .mid-t { fill: var(--text); font: 600 30px var(--display); letter-spacing: -.03em; text-anchor: middle; }
+#app .dial .mid-s { fill: var(--muted); font: 500 10px var(--body); text-anchor: middle; }
+#app .tl.flash > .b, #app li.flash { animation: flash 1.2s ease; }
+@keyframes flash { 0%, 100% { background: transparent; } 25% { background: rgba(220, 174, 96, .18); } }
+
+/* ---------- GPA landscape ---------- */
+#app .land { padding: 1rem 1rem 1.1rem; }
+#app .land canvas { width: 100%; height: 290px; display: block; touch-action: pan-y; cursor: grab; border-radius: 12px; }
+#app .land .l-read { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; margin: .2rem 0 .5rem; }
+#app .land .l-gpa { font: 600 2.4rem var(--display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+#app .land .l-gpa.good { color: #cfe3d1; } #app .land .l-gpa.bad { color: #e8b3a6; }
+#app .land .l-verdict { color: var(--muted); font-size: .86rem; text-align: right; }
+#app .land .l-ax { display: grid; grid-template-columns: 7rem 1fr 2.6rem; align-items: center; gap: .6rem; margin-top: .55rem; font-size: .84rem; }
+#app .land select { background: rgba(255, 238, 210, .07); color: var(--text); border: 1px solid rgba(255, 238, 210, .14); border-radius: 9px; padding: .3rem .3rem; font: inherit; min-width: 0; width: 100%; }
+#app .land input[type=range] { accent-color: var(--lamp); width: 100%; }
+#app .land .l-v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+#app .land .l-hint { margin: .5rem 0 0; font-size: .76rem; color: var(--muted); }
+#app .mini.all > summary { color: var(--muted); }
+
+/* ---------- Shared-element transitions ---------- */
+::view-transition-group(*) { animation-duration: .45s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-old(course-head), ::view-transition-new(course-head) { height: 100%; object-fit: none; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*) { animation-duration: .01s; } }

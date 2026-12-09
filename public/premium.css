@@ -26,7 +26,6 @@ html { background: #0c0b09; }
 /* Buttons: small, square-ish, quiet. One filled style for the main action. */
 #app .primary, #app .next .act.start, #app .pick .act.start, #app .mockrow .act, #app .chip.on, #app .act.start {
   background: var(--lamp); color: #17110a; border: 0; border-radius: 9px; font-weight: 600; letter-spacing: -.005em; box-shadow: none; }
-:root[data-theme="day"] #app .primary, :root[data-theme="day"] #app .act.start { background: #1f1b15; color: #f3f0ea; }
 #app .act, #app .glass, #app .next .act, #app .link-btn {
   background: transparent; border: 1px solid var(--rule); border-radius: 9px; color: var(--text); font-weight: 500; letter-spacing: -.005em; }
 #app .act:hover, #app .glass:hover { background: var(--panel2); }
@@ -142,7 +141,6 @@ body[data-tab="home"] #app .sheet .card { background: none; border-color: transp
 /* Bottom bar: flat, one line marks where you are */
 #app nav { left: 0; right: 0; bottom: 0; max-width: none; margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 4px max(8px, calc((100vw - 640px) / 2)) env(safe-area-inset-bottom);
   background: rgba(14, 13, 11, .86); box-shadow: none; -webkit-backdrop-filter: blur(24px) saturate(1.2); backdrop-filter: blur(24px) saturate(1.2); }
-:root[data-theme="day"] #app nav { background: rgba(243, 240, 234, .88); box-shadow: none; }
 #app nav button { border-radius: 0; position: relative; padding: .55rem 0 .5rem; font-size: .7rem; font-weight: 500; letter-spacing: .01em; color: var(--muted); }
 #app nav svg { width: 20px; height: 20px; opacity: .9; }
 #app nav button.on { background: none; color: var(--text); }
