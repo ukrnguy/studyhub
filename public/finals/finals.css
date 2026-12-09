@@ -124,8 +124,8 @@ body.fm { overflow: hidden; }
 #fm .fm-tex .katex { font-size: 1.08em; }
 #fm .fm-watch, #fm .fm-clock { display: flex; justify-content: space-between; align-items: center; border: 1px dashed var(--ln); padding: 8px 12px; font-size: 11px; color: var(--mu); text-transform: uppercase; letter-spacing: .1em; }
 #fm .fm-watch b { font: 700 22px var(--cond); color: var(--ink); font-variant-numeric: tabular-nums; }
-#fm .fm-clock { position: sticky; top: 44px; z-index: 4; flex-direction: column; background: rgba(8, 10, 12, .95); border-style: solid; border-color: rgba(240, 180, 90, .5); }
-#fm .fm-clock b { font: 700 54px/1.05 var(--cond); color: var(--am); font-variant-numeric: tabular-nums; } #fm .fm-clock b.over { color: var(--rd); animation: fm-blink 1s steps(1) infinite; }
+#fm .fm-clock { position: sticky; top: 44px; z-index: 4; flex-direction: column; background: #080a0c; border-style: solid; border-color: rgba(240, 180, 90, .5); }
+#fm .fm-clock b { font: 700 46px/1.05 var(--cond); color: var(--am); font-variant-numeric: tabular-nums; } #fm .fm-clock b.over { color: var(--rd); animation: fm-blink 1s steps(1) infinite; }
 #fm .fm-clock small { text-transform: none; letter-spacing: 0; }
 #fm .fm-sheet { display: flex; flex-direction: column; gap: 10px; }
 #fm .fm-hints { list-style: none; margin: 0; padding: 0; counter-reset: h; display: flex; flex-direction: column; gap: 8px; }
@@ -217,9 +217,19 @@ body.fm { overflow: hidden; }
 #fm .fm-pace i { position: relative; display: block; height: 6px; background: var(--ln); } #fm .fm-pace u { display: block; height: 100%; background: var(--am); text-decoration: none; }
 #fm .fm-pace i.ok u { background: var(--gr); } #fm .fm-pace i.bad u { background: var(--rd); } #fm .fm-pace s { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--ink); opacity: .7; }
 #fm .fm-pace em { color: var(--ink); }
-#fm .fm-lapbar { position: sticky; top: 186px; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border: 1px solid var(--ln); background: rgba(8, 10, 12, .96); }
-#fm .fm-lapbar > span { display: flex; align-items: baseline; gap: 8px; font: 700 26px var(--cond); } #fm .fm-lapbar small { font: 400 10px var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--mu); } #fm .fm-lapbar em { font: 700 18px var(--cond); font-style: normal; color: var(--am); font-variant-numeric: tabular-nums; }
-#fm .fm-lapbar .fm-btn { width: auto; padding: 10px 16px; }
+#fm .fm-lapbar { position: sticky; top: 186px; z-index: 4; display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 8px 12px; border: 1px solid var(--ln); background: #080a0c; }
+#fm .fm-lapnow span { display: flex; align-items: baseline; gap: 8px; font: 700 26px var(--cond); } #fm .fm-lapbar small { font: 400 10px var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--mu); } #fm .fm-lapbar em { font: 700 18px var(--cond); font-style: normal; color: var(--am); font-variant-numeric: tabular-nums; }
+#fm .fm-lapbar .fm-btn { width: auto; padding: 8px 12px; font-size: 12px; }
+#fm .fm-lapnow { display: flex; align-items: center; justify-content: space-between; gap: 10px; } #fm .fm-lapnow > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; } #fm .fm-lapnow .fm-par { font: 400 11px var(--mono); color: var(--mu); letter-spacing: .04em; text-transform: none; }
+#fm .fm-pick { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+#fm .fm-pick button { flex: 0 0 auto; min-width: 46px; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 4px; border: 1px solid var(--ln); background: #12171b; color: var(--ink); cursor: pointer; font: inherit; }
+#fm .fm-pick button b { font: 700 16px/1 var(--cond); } #fm .fm-pick button small { font: 400 9.5px var(--mono); color: var(--mu); letter-spacing: 0; }
+#fm .fm-pick button.seen { border-color: rgba(240, 180, 90, .45); } #fm .fm-pick button.seen small { color: var(--am); }
+#fm .fm-pick button.on { background: var(--am); border-color: var(--am); color: #0a0c0e; } #fm .fm-pick button.on small { color: #0a0c0e; }
+#fm .fm-problem { scroll-margin-top: 335px; } #fm .fm-problem header i { font-style: normal; color: var(--am); text-transform: none; letter-spacing: 0; }
+#fm .fm-len { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 10px 0; } #fm .fm-len small { font: 400 10px var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--mu); margin-right: 4px; }
+#fm .fm-len button { padding: 8px 12px; border: 1px solid var(--ln); background: #12171b; color: var(--ink); font: 700 13px var(--cond); letter-spacing: .06em; cursor: pointer; } #fm .fm-len button[aria-pressed="true"] { background: var(--am); border-color: var(--am); color: #0a0c0e; }
+#fm .fm-len em { flex-basis: 100%; font: 400 11px var(--mono); font-style: normal; color: var(--mu); }
 #fm .fm-problem.now { border-color: var(--am); box-shadow: inset 3px 0 0 var(--am); } #fm .fm-problem header { cursor: pointer; }
 @keyframes fm-rise { from { opacity: 0; transform: translateY(14px); } }
 #fm .fm-seen { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 11px; color: var(--mu); }

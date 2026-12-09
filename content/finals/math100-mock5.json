@@ -1,0 +1,735 @@
+{
+ "id": "math100-mock5",
+ "course": "MATH 100",
+ "n": 5,
+ "title": "2017 Final Exam (V1)",
+ "code": "OP. HIGH ALTITUDE",
+ "minutes": 120,
+ "total": 100,
+ "source": "U of A MATH 100 final, December 11, 2017, version 1 (real exam, posted with solutions)",
+ "specifics": [
+  "8 questions: 7 long answers (72 pts) and 7 multiple-choice items (28 pts), 2 hours, 100 marks",
+  "The newest full paper: optimization, Taylor, hyperbolic proof, closed-interval extrema with a cusp, definition of the integral, substitution and absolute-value integrals, a rational curve sketch",
+  "Seven multiple-choice items: more than any other paper here. Do the quick ones early",
+  "Closed book: no notes, no calculator. Memorize the summation formulas",
+  "Official answers were checked by computation; all agree (7d is a sketch: StudyHub draws the reference graph)",
+  "Mark breakdown inside each question is StudyHub's own split of the official totals",
+  "Your final: Wed Dec 9, 8:30 to 11:30 (3 h), Pavilion"
+ ],
+ "questions": [
+  {
+   "id": "m1",
+   "n": "1",
+   "marks": 9,
+   "topic": "Optimization",
+   "seen": [
+    "2013 Q7",
+    "2015 Q1",
+    "2020 Q1"
+   ],
+   "q": "A cylindrical can is to hold $\\dfrac{\\pi}{9}\\ \\text{m}^3$. The material for the top and bottom costs $\\$15/\\text{m}^2$ and the material for the side costs $\\$10/\\text{m}^2$. Find the dimensions (radius $r$ of the base and height $h$) of the most economical can.",
+   "review": [
+    "Two surface pieces with two prices: top and bottom are two discs, the side is one rectangle.",
+    "The volume fixes $h$ in terms of $r$, so the cost becomes a function of one variable."
+   ],
+   "tips": [
+    "$C=15\\cdot 2\\pi r^2+10\\cdot 2\\pi rh=30\\pi r^2+20\\pi rh$.",
+    "$\\pi r^2h=\\dfrac{\\pi}{9}$ gives $h=\\dfrac{1}{9r^2}$, so $C(r)=30\\pi r^2+\\dfrac{20\\pi}{9r}$ for $r>0$.",
+    "$C'(r)=60\\pi r-\\dfrac{20\\pi}{9r^2}=0$ gives $r^3=\\dfrac1{27}$."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Cost $C=30\\pi r^2+20\\pi rh$"
+    },
+    {
+     "m": 1,
+     "t": "Constraint $h=\\dfrac1{9r^2}$"
+    },
+    {
+     "m": 1,
+     "t": "$C(r)=30\\pi r^2+\\dfrac{20\\pi}{9r}$, domain $r>0$"
+    },
+    {
+     "m": 2,
+     "t": "$C'(r)=0$ gives $r=\\dfrac13$"
+    },
+    {
+     "m": 2,
+     "t": "Minimum justified: $C'<0$ then $C'>0$, open domain so no endpoints"
+    },
+    {
+     "m": 1,
+     "t": "$h=1$ stated"
+    }
+   ],
+   "solution": [
+    "Top and bottom: $2\\pi r^2$ at $\\$15$. Side: $2\\pi rh$ at $\\$10$. So $C=30\\pi r^2+20\\pi rh$.",
+    "Volume: $\\pi r^2h=\\dfrac\\pi9\\Rightarrow h=\\dfrac1{9r^2}$.",
+    "$C(r)=30\\pi r^2+\\dfrac{20\\pi}{9r}$, $r>0$.",
+    "$C'(r)=60\\pi r-\\dfrac{20\\pi}{9r^2}=0\\Rightarrow r^3=\\dfrac1{27}\\Rightarrow r=\\dfrac13$.",
+    "$C'<0$ for $r<\\tfrac13$ and $C'>0$ for $r>\\tfrac13$, so this is the absolute minimum.",
+    "$h=\\dfrac1{9\\cdot\\frac19}=1$."
+   ],
+   "answer": "$r=\\dfrac13\\ \\text{m},\\quad h=1\\ \\text{m}$",
+   "trap": "Using one price for the whole surface. Top and bottom are $\\$15$, the side is $\\$10$."
+  },
+  {
+   "id": "m2",
+   "n": "2",
+   "marks": 9,
+   "topic": "Taylor and linearization",
+   "seen": [
+    "2011 Q1a",
+    "2013 Q1",
+    "2021 Q4"
+   ],
+   "q": "Let $f(x)=\\ln\\left|x^2-3\\right|$. Find the second-degree Taylor polynomial of $f$ centered at $x=2$ and use it to approximate $f(2.1)$.",
+   "review": [
+    "$T_2(x)=f(2)+f'(2)(x-2)+\\dfrac{f''(2)}{2}(x-2)^2$. You need three numbers: $f(2)$, $f'(2)$, $f''(2)$.",
+    "Near $x=2$ the inside is positive ($4-3=1$), so the absolute value can be dropped."
+   ],
+   "tips": [
+    "$f(2)=\\ln1=0$.",
+    "$f'(x)=\\dfrac{2x}{x^2-3}$, so $f'(2)=4$.",
+    "Quotient rule: $f''(x)=\\dfrac{2(x^2-3)-2x\\cdot2x}{(x^2-3)^2}=\\dfrac{-2x^2-6}{(x^2-3)^2}$, so $f''(2)=-14$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$f(2)=0$"
+    },
+    {
+     "m": 2,
+     "t": "$f'(x)=\\dfrac{2x}{x^2-3}$, $f'(2)=4$"
+    },
+    {
+     "m": 3,
+     "t": "$f''(x)=\\dfrac{-2x^2-6}{(x^2-3)^2}$, $f''(2)=-14$"
+    },
+    {
+     "m": 1,
+     "t": "$T_2(x)=4(x-2)-7(x-2)^2$"
+    },
+    {
+     "m": 2,
+     "t": "$f(2.1)\\approx0.4-0.07=0.33$"
+    }
+   ],
+   "solution": [
+    "$f(2)=\\ln|4-3|=0$.",
+    "Near $2$: $f=\\ln(x^2-3)$, so $f'(x)=\\dfrac{2x}{x^2-3}$ and $f'(2)=4$.",
+    "$f''(x)=\\dfrac{2(x^2-3)-4x^2}{(x^2-3)^2}=\\dfrac{-2x^2-6}{(x^2-3)^2}$, so $f''(2)=-14$.",
+    "$T_2(x)=4(x-2)-7(x-2)^2$.",
+    "$f(2.1)\\approx4(0.1)-7(0.01)=0.33$."
+   ],
+   "answer": "$T_2(x)=4(x-2)-7(x-2)^2,\\quad f(2.1)\\approx0.33$",
+   "trap": "Halving $f''(2)$ twice or forgetting the $\\tfrac12$: the coefficient is $\\dfrac{-14}{2}=-7$."
+  },
+  {
+   "id": "m3",
+   "n": "3",
+   "marks": 6,
+   "topic": "Hyperbolic functions",
+   "seen": [
+    "2011 Q3a",
+    "2013 Q2",
+    "2015 Q3",
+    "2020 Q5"
+   ],
+   "q": "Show that $\\sinh^2\\left(\\dfrac x2\\right)=\\dfrac12\\left(\\cosh x-1\\right)$.",
+   "review": [
+    "Start from a double-angle identity: $x$ is twice $\\dfrac x2$."
+   ],
+   "tips": [
+    "$\\cosh^2u-\\sinh^2u=1$ and $\\cosh2u=\\cosh^2u+\\sinh^2u$.",
+    "Together: $\\cosh2u=1+2\\sinh^2u$. Put $u=\\dfrac x2$."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "$\\cosh x=1+2\\sinh^2\\left(\\dfrac x2\\right)$ (or exponential definitions set up)"
+    },
+    {
+     "m": 3,
+     "t": "Rearranged to $\\sinh^2\\left(\\dfrac x2\\right)=\\dfrac12(\\cosh x-1)$"
+    }
+   ],
+   "solution": [
+    "$\\cosh x=\\cosh^2\\tfrac x2+\\sinh^2\\tfrac x2$ and $\\cosh^2\\tfrac x2=1+\\sinh^2\\tfrac x2$.",
+    "So $\\cosh x=1+2\\sinh^2\\tfrac x2$.",
+    "Subtract $1$ and divide by $2$: $\\sinh^2\\tfrac x2=\\tfrac12(\\cosh x-1)$.",
+    "Check by definition: $\\left(\\dfrac{e^{x/2}-e^{-x/2}}2\\right)^2=\\dfrac{e^x+e^{-x}-2}{4}=\\dfrac12\\left(\\dfrac{e^x+e^{-x}}2-1\\right)$."
+   ],
+   "answer": "$\\sinh^2\\left(\\dfrac x2\\right)=\\dfrac12(\\cosh x-1)$ (shown)",
+   "trap": "Quoting $\\sinh^2$ as $\\sinh$ of a square. Square the whole value $\\sinh\\left(\\dfrac x2\\right)$."
+  },
+  {
+   "id": "m4",
+   "n": "4",
+   "marks": 9,
+   "topic": "Absolute extrema",
+   "seen": [
+    "2011 Q5",
+    "2013 Q6",
+    "2015 Q4"
+   ],
+   "q": "Find the absolute maximum and absolute minimum values of $f(x)=(2\\cos x-1)^{2/3}$ on the interval $\\left[-\\dfrac\\pi2,\\pi\\right]$.",
+   "review": [
+    "Closed interval method: critical points (where $f'=0$ or $f'$ does not exist) plus both endpoints.",
+    "A power $\\tfrac23$ makes a cusp where the inside is $0$. That is a critical point too."
+   ],
+   "tips": [
+    "$f'(x)=\\dfrac23(2\\cos x-1)^{-1/3}(-2\\sin x)=-\\dfrac{4\\sin x}{3(2\\cos x-1)^{1/3}}$.",
+    "$f'=0$: $\\sin x=0$, so $x=0,\\pi$. $f'$ undefined: $2\\cos x=1$, so $x=\\pm\\dfrac\\pi3$.",
+    "Evaluate at $-\\dfrac\\pi2,\\ -\\dfrac\\pi3,\\ 0,\\ \\dfrac\\pi3,\\ \\pi$. For $f(\\pi)$: $(-3)^{2/3}=\\sqrt[3]{9}$."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "$f'(x)=-\\dfrac{4\\sin x}{3(2\\cos x-1)^{1/3}}$"
+    },
+    {
+     "m": 2,
+     "t": "Critical points $x=0,\\pi$ ($f'=0$) and $x=\\pm\\dfrac\\pi3$ ($f'$ undefined)"
+    },
+    {
+     "m": 3,
+     "t": "Values: $f(\\pm\\tfrac\\pi3)=0$, $f(0)=1$, $f(\\pi)=\\sqrt[3]{9}$, $f(-\\tfrac\\pi2)=1$"
+    },
+    {
+     "m": 2,
+     "t": "Max $\\sqrt[3]9$ at $x=\\pi$ and min $0$ at $x=\\pm\\dfrac\\pi3$"
+    }
+   ],
+   "solution": [
+    "$f'(x)=-\\dfrac{4\\sin x}{3(2\\cos x-1)^{1/3}}$.",
+    "$f'=0$ at $x=0,\\pi$. $f'$ does not exist at $x=\\pm\\tfrac\\pi3$ (where $2\\cos x=1$). All are in $\\left[-\\tfrac\\pi2,\\pi\\right]$.",
+    "$f(-\\tfrac\\pi2)=(-1)^{2/3}=1$, $f(-\\tfrac\\pi3)=0$, $f(0)=1$, $f(\\tfrac\\pi3)=0$, $f(\\pi)=(-3)^{2/3}=\\sqrt[3]9$.",
+    "Largest value $\\sqrt[3]9\\approx2.08$, smallest value $0$."
+   ],
+   "answer": "Absolute max $\\sqrt[3]{9}$ at $x=\\pi$, absolute min $0$ at $x=\\pm\\dfrac\\pi3$",
+   "trap": "Missing $\\pm\\dfrac\\pi3$ because $f'$ does not exist there. A cusp is a critical point."
+  },
+  {
+   "id": "m5",
+   "n": "5",
+   "marks": 9,
+   "topic": "Definition of the integral",
+   "seen": [
+    "2011 Q2a",
+    "2015 Q5",
+    "2020 Q3",
+    "2021 Q1"
+   ],
+   "q": "Evaluate $\\displaystyle\\int_2^4\\left(x-3x^2\\right)dx$ using the definition of the definite integral. No marks will be given if the definition is not used.",
+   "review": [
+    "Definition: $\\displaystyle\\int_a^bf=\\lim_{n\\to\\infty}\\sum_{i=1}^nf(x_i)\\Delta x$, with $\\Delta x=\\dfrac{b-a}n$ and right endpoints $x_i=a+i\\Delta x$.",
+    "You will need $\\sum1=n$, $\\sum i=\\dfrac{n(n+1)}2$, $\\sum i^2=\\dfrac{n(n+1)(2n+1)}6$."
+   ],
+   "tips": [
+    "$\\Delta x=\\dfrac2n$ and $x_i=2+\\dfrac{2i}n$.",
+    "$f(x_i)=2+\\dfrac{2i}n-3\\left(4+\\dfrac{8i}n+\\dfrac{4i^2}{n^2}\\right)=-10-\\dfrac{22i}n-\\dfrac{12i^2}{n^2}$.",
+    "Sum: $\\dfrac2n\\left[-10n-\\dfrac{22}n\\cdot\\dfrac{n(n+1)}2-\\dfrac{12}{n^2}\\cdot\\dfrac{n(n+1)(2n+1)}6\\right]$."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "$\\Delta x=\\dfrac2n$, $x_i=2+\\dfrac{2i}n$ and the Riemann sum written"
+    },
+    {
+     "m": 2,
+     "t": "$f(x_i)=-10-\\dfrac{22i}n-\\dfrac{12i^2}{n^2}$"
+    },
+    {
+     "m": 2,
+     "t": "Summation formulas applied to $\\sum1$, $\\sum i$, $\\sum i^2$"
+    },
+    {
+     "m": 2,
+     "t": "Limit of each term: $-20$, $-22$, $-8$"
+    },
+    {
+     "m": 1,
+     "t": "Result $-50$"
+    }
+   ],
+   "solution": [
+    "$\\Delta x=\\dfrac{4-2}n=\\dfrac2n$, $x_i=2+\\dfrac{2i}n$.",
+    "$f(x_i)=\\left(2+\\tfrac{2i}n\\right)-3\\left(2+\\tfrac{2i}n\\right)^2=-10-\\tfrac{22i}n-\\tfrac{12i^2}{n^2}$.",
+    "$\\displaystyle\\sum_{i=1}^nf(x_i)\\Delta x=\\dfrac2n\\left[-10n-\\dfrac{22}n\\cdot\\dfrac{n(n+1)}2-\\dfrac{12}{n^2}\\cdot\\dfrac{n(n+1)(2n+1)}6\\right]$.",
+    "$=-20-\\dfrac{22(n+1)}n-\\dfrac{4(n+1)(2n+1)}{n^2}\\to-20-22-8$ as $n\\to\\infty$.",
+    "Check with the antiderivative: $\\left[\\tfrac{x^2}2-x^3\\right]_2^4=(8-64)-(2-8)=-50$."
+   ],
+   "answer": "$-50$",
+   "trap": "Losing the factor $3$ when expanding $3\\left(2+\\dfrac{2i}n\\right)^2$: the middle term is $3\\cdot\\dfrac{8i}n=\\dfrac{24i}n$."
+  },
+  {
+   "id": "m6a",
+   "n": "6a",
+   "marks": 6,
+   "topic": "Integrals",
+   "seen": [
+    "2013 Q3a",
+    "2015 Q6a"
+   ],
+   "q": "Evaluate $\\displaystyle\\int x^3\\sqrt{x^2+4}\\,dx$.",
+   "review": [
+    "Odd power $x^3$ next to $\\sqrt{x^2+4}$: peel off one $x$ to pair with $dx$, then substitute $u=x^2+4$."
+   ],
+   "tips": [
+    "$u=x^2+4$, $du=2x\\,dx$. Write $x^3\\,dx=x^2\\cdot x\\,dx=(u-4)\\cdot\\dfrac{du}2$.",
+    "The integral becomes $\\dfrac12\\displaystyle\\int(u-4)\\sqrt u\\,du=\\dfrac12\\int\\left(u^{3/2}-4u^{1/2}\\right)du$."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Substitution $u=x^2+4$, $du=2x\\,dx$"
+    },
+    {
+     "m": 1,
+     "t": "$x^2=u-4$ used"
+    },
+    {
+     "m": 1,
+     "t": "$\\dfrac12\\int\\left(u^{3/2}-4u^{1/2}\\right)du$"
+    },
+    {
+     "m": 1,
+     "t": "$\\dfrac15u^{5/2}-\\dfrac43u^{3/2}$"
+    },
+    {
+     "m": 1,
+     "t": "Back-substituted, with $+C$"
+    }
+   ],
+   "solution": [
+    "$u=x^2+4$, $du=2x\\,dx$, $x^2=u-4$.",
+    "$\\displaystyle\\int x^3\\sqrt{x^2+4}\\,dx=\\dfrac12\\int(u-4)\\sqrt u\\,du=\\dfrac12\\int\\left(u^{3/2}-4u^{1/2}\\right)du$.",
+    "$=\\dfrac12\\left(\\dfrac25u^{5/2}-\\dfrac83u^{3/2}\\right)+C=\\dfrac15u^{5/2}-\\dfrac43u^{3/2}+C$."
+   ],
+   "answer": "$\\dfrac15\\left(x^2+4\\right)^{5/2}-\\dfrac43\\left(x^2+4\\right)^{3/2}+C$",
+   "trap": "Dropping the $\\dfrac12$ from $du=2x\\,dx$."
+  },
+  {
+   "id": "m6b",
+   "n": "6b",
+   "marks": 6,
+   "topic": "Integrals",
+   "seen": [
+    "2011 Q8b",
+    "2020 Q6b",
+    "2021 Q2b"
+   ],
+   "q": "Evaluate $\\displaystyle\\int_0^4x\\left|\\sqrt x-1\\right|dx$.",
+   "review": [
+    "An absolute value inside an integral: find where the inside changes sign, split there, and remove the bars on each piece.",
+    "$\\sqrt x-1$ changes sign at $x=1$."
+   ],
+   "tips": [
+    "On $[0,1]$: $\\sqrt x\\le1$, so $|\\sqrt x-1|=1-\\sqrt x$. On $[1,4]$: $|\\sqrt x-1|=\\sqrt x-1$.",
+    "$\\displaystyle\\int_0^1\\left(x-x^{3/2}\\right)dx+\\int_1^4\\left(x^{3/2}-x\\right)dx$.",
+    "Antiderivative of $x^{3/2}-x$ is $\\dfrac25x^{5/2}-\\dfrac{x^2}2$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Sign change of $\\sqrt x-1$ at $x=1$"
+    },
+    {
+     "m": 2,
+     "t": "Split: $\\int_0^1\\left(x-x^{3/2}\\right)dx+\\int_1^4\\left(x^{3/2}-x\\right)dx$"
+    },
+    {
+     "m": 2,
+     "t": "Antiderivative $\\dfrac25x^{5/2}-\\dfrac{x^2}2$"
+    },
+    {
+     "m": 1,
+     "t": "$\\dfrac1{10}+\\dfrac{49}{10}=5$"
+    }
+   ],
+   "solution": [
+    "$\\sqrt x-1<0$ on $[0,1)$ and $>0$ on $(1,4]$.",
+    "$I=\\displaystyle\\int_0^1\\left(x-x^{3/2}\\right)dx+\\int_1^4\\left(x^{3/2}-x\\right)dx$.",
+    "First: $\\left[\\dfrac{x^2}2-\\dfrac25x^{5/2}\\right]_0^1=\\dfrac12-\\dfrac25=\\dfrac1{10}$.",
+    "Second: $\\left[\\dfrac25x^{5/2}-\\dfrac{x^2}2\\right]_1^4=\\left(\\dfrac{64}5-8\\right)-\\left(\\dfrac25-\\dfrac12\\right)=\\dfrac{49}{10}$.",
+    "$I=\\dfrac1{10}+\\dfrac{49}{10}=5$."
+   ],
+   "answer": "$5$",
+   "trap": "Dropping the bars and integrating $x(\\sqrt x-1)$ on $[0,4]$. That gives a different number, because the first piece is negative."
+  },
+  {
+   "id": "m7a",
+   "n": "7a",
+   "marks": 6,
+   "topic": "Curve sketching",
+   "seen": [
+    "2011 Q7",
+    "2013 Q9",
+    "2015 Q9",
+    "2020 Q9",
+    "2021 Q3"
+   ],
+   "q": "The function $f$ is given by $f(x)=\\dfrac{(x+1)^2}{(x-1)^2}$. Its first and second derivatives are $f'(x)=\\dfrac{-4(x+1)}{(x-1)^3}$ and $f''(x)=\\dfrac{8(x+2)}{(x-1)^4}$. Find the domain and all asymptotes of $f$.",
+   "review": [
+    "Domain: where the denominator is not zero. Vertical asymptote: a zero of the denominator that the numerator does not cancel. Horizontal: the limits at $\\pm\\infty$. Slant: only when the top degree is one more than the bottom."
+   ],
+   "tips": [
+    "Denominator zero at $x=1$, numerator is $4$ there.",
+    "$\\displaystyle\\lim_{x\\to\\pm\\infty}\\dfrac{(x+1)^2}{(x-1)^2}=1$ (equal degrees, ratio of leading coefficients)."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Domain $(-\\infty,1)\\cup(1,\\infty)$"
+    },
+    {
+     "m": 2,
+     "t": "Vertical asymptote $x=1$ with a limit ($+\\infty$ from both sides)"
+    },
+    {
+     "m": 2,
+     "t": "Horizontal asymptote $y=1$ at both ends"
+    },
+    {
+     "m": 1,
+     "t": "No slant asymptote (equal degrees)"
+    }
+   ],
+   "solution": [
+    "Domain: $x\\ne1$.",
+    "$\\displaystyle\\lim_{x\\to1}\\dfrac{(x+1)^2}{(x-1)^2}=+\\infty$ from both sides, so $x=1$ is a vertical asymptote.",
+    "$\\displaystyle\\lim_{x\\to\\pm\\infty}f(x)=1$, so $y=1$ is a horizontal asymptote.",
+    "Equal degrees on top and bottom: no slant asymptote."
+   ],
+   "answer": "Domain $x\\ne1$. VA $x=1$. HA $y=1$ (both ends). No slant asymptote.",
+   "trap": "Stating the asymptote without the limit that proves it."
+  },
+  {
+   "id": "m7b",
+   "n": "7b",
+   "marks": 4,
+   "topic": "Curve sketching",
+   "seen": [
+    "2011 Q7",
+    "2013 Q9",
+    "2015 Q9",
+    "2020 Q9",
+    "2021 Q3"
+   ],
+   "q": "For $f(x)=\\dfrac{(x+1)^2}{(x-1)^2}$ with $f'(x)=\\dfrac{-4(x+1)}{(x-1)^3}$: find the intervals on which $f$ increases and decreases, and all local maximum and minimum values.",
+   "review": [
+    "Sign chart of $f'$ with the zero of the numerator and the point where the denominator vanishes."
+   ],
+   "tips": [
+    "$f'=0$ at $x=-1$; $f'$ undefined at $x=1$ (not in the domain).",
+    "The factor $(x-1)^3$ is negative for $x<1$ and positive for $x>1$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Critical number $x=-1$"
+    },
+    {
+     "m": 1,
+     "t": "Sign chart: $-$ on $(-\\infty,-1)$, $+$ on $(-1,1)$, $-$ on $(1,\\infty)$"
+    },
+    {
+     "m": 1,
+     "t": "Decreasing on $(-\\infty,-1)$ and $(1,\\infty)$, increasing on $(-1,1)$"
+    },
+    {
+     "m": 1,
+     "t": "Local minimum $f(-1)=0$, no local maximum"
+    }
+   ],
+   "solution": [
+    "$f'(x)=0\\Rightarrow x=-1$. $f'$ is undefined at $x=1$ (excluded).",
+    "$x<-1$: $f'<0$. $-1<x<1$: $f'>0$. $x>1$: $f'<0$.",
+    "$f$ decreases on $(-\\infty,-1)$ and $(1,\\infty)$ and increases on $(-1,1)$.",
+    "Local minimum value $f(-1)=0$. No local maximum."
+   ],
+   "answer": "Increasing on $(-1,1)$; decreasing on $(-\\infty,-1)$ and $(1,\\infty)$; local min $f(-1)=0$.",
+   "trap": "Merging $(-1,1)$ and $(1,\\infty)$ into one interval. $x=1$ is not in the domain."
+  },
+  {
+   "id": "m7c",
+   "n": "7c",
+   "marks": 4,
+   "topic": "Curve sketching",
+   "seen": [
+    "2011 Q7",
+    "2013 Q9",
+    "2015 Q9",
+    "2020 Q9",
+    "2021 Q3"
+   ],
+   "q": "For $f(x)=\\dfrac{(x+1)^2}{(x-1)^2}$ with $f''(x)=\\dfrac{8(x+2)}{(x-1)^4}$: find the intervals of concavity and the inflection points.",
+   "review": [
+    "Sign chart of $f''$. An inflection point needs a sign change and a point on the graph."
+   ],
+   "tips": [
+    "$(x-1)^4>0$ always (except $x=1$). The sign of $f''$ is the sign of $x+2$.",
+    "$f(-2)=\\dfrac{(-1)^2}{(-3)^2}=\\dfrac19$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$f''=0$ at $x=-2$"
+    },
+    {
+     "m": 2,
+     "t": "Concave down on $(-\\infty,-2)$, concave up on $(-2,1)$ and $(1,\\infty)$"
+    },
+    {
+     "m": 1,
+     "t": "Inflection point $\\left(-2,\\dfrac19\\right)$"
+    }
+   ],
+   "solution": [
+    "$f''(x)=0\\Rightarrow x=-2$.",
+    "$x<-2$: $f''<0$ (concave down). $x>-2$ ($x\\ne1$): $f''>0$ (concave up).",
+    "The sign changes at $x=-2$ and $f(-2)=\\dfrac19$, so the inflection point is $\\left(-2,\\dfrac19\\right)$."
+   ],
+   "answer": "Concave down on $(-\\infty,-2)$; concave up on $(-2,1)$ and $(1,\\infty)$; inflection point $\\left(-2,\\dfrac19\\right)$.",
+   "trap": "Calling $x=1$ an inflection point. The function does not exist there."
+  },
+  {
+   "id": "m7d",
+   "n": "7d",
+   "marks": 4,
+   "topic": "Curve sketching",
+   "seen": [
+    "2011 Q7",
+    "2013 Q9",
+    "2015 Q9",
+    "2020 Q9",
+    "2021 Q3"
+   ],
+   "plot": "q7d17",
+   "q": "Use parts (a) to (c) to sketch the graph of $f(x)=\\dfrac{(x+1)^2}{(x-1)^2}$. Show asymptotes, the local minimum, the inflection point and the intercepts.",
+   "review": [
+    "Draw the asymptotes first, plot the key points, then connect each piece using the increasing/decreasing and concavity information."
+   ],
+   "tips": [
+    "Intercepts: $y$-intercept $f(0)=1$, $x$-intercept $(-1,0)$ (this is also the local minimum).",
+    "Left of $x=1$ the graph goes up to $+\\infty$ at the VA; right of $x=1$ it comes down from $+\\infty$ toward $y=1$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Asymptotes $x=1$ and $y=1$ drawn"
+    },
+    {
+     "m": 1,
+     "t": "Points $(-1,0)$, $\\left(-2,\\tfrac19\\right)$ and $(0,1)$ marked"
+    },
+    {
+     "m": 2,
+     "t": "Correct shape on both sides of $x=1$, approaching $y=1$ from below on the left"
+    }
+   ],
+   "solution": [
+    "Asymptotes: $x=1$, $y=1$. Points: min $(-1,0)$, inflection $\\left(-2,\\tfrac19\\right)$, $y$-intercept $(0,1)$.",
+    "Left branch: starts just below $y=1$ at $-\\infty$, falls through $\\left(-2,\\tfrac19\\right)$ to the minimum $(-1,0)$, then rises through $(0,1)$ to $+\\infty$ at $x=1$.",
+    "Right branch: from $+\\infty$ down toward $y=1$ from above as $x\\to\\infty$."
+   ],
+   "answer": "Min at $(-1,0)$, inflection at $\\left(-2,\\dfrac19\\right)$, VA $x=1$, HA $y=1$ (approached from below on the left, above on the right).",
+   "trap": "Crossing the horizontal asymptote on the left: the graph stays below $y=1$ for $x<0$."
+  },
+  {
+   "id": "mi",
+   "n": "i",
+   "marks": 4,
+   "topic": "Limits",
+   "seen": [
+    "2013 Q4",
+    "2015 Q7a",
+    "2020 MC iii"
+   ],
+   "q": "What is the value of the limit $\\displaystyle\\lim_{x\\to0}\\dfrac2{x^2}\\int_x^{2x}\\ln(1+\\tan t)\\,dt$?  (A) 0  (B) 1  (C) 2  (D) 3  (E) $\\infty$  (F) None of the above",
+   "review": [
+    "$\\dfrac00$ form with an integral: l'Hôpital plus FTC (chain rule for the upper limit $2x$)."
+   ],
+   "tips": [
+    "$\\dfrac00$ form with an integral: l'Hôpital plus FTC (chain rule for the upper limit $2x$)."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Choice (D)"
+    }
+   ],
+   "solution": [
+    "Near $0$, $\\ln(1+\\tan t)\\approx t$. Then $\\int_x^{2x}t\\,dt=\\dfrac{3x^2}2$, and $\\dfrac2{x^2}\\cdot\\dfrac{3x^2}2=3$. Rigorous version: both numerator and denominator go to $0$, so use l'Hôpital and FTC: $\\dfrac{2\\left[2\\ln(1+\\tan2x)-\\ln(1+\\tan x)\\right]}{2x}\\to\\dfrac{2(2\\cdot2x-x)}{2x}=3$."
+   ],
+   "answer": "(D)",
+   "trap": "Treating the integral as $x$ times something and forgetting the limits $x$ and $2x$."
+  },
+  {
+   "id": "mii",
+   "n": "ii",
+   "marks": 4,
+   "topic": "Definition of the integral",
+   "seen": [
+    "2013 MC i",
+    "2015 MC iii",
+    "2020 Q4a",
+    "2021 MC iv"
+   ],
+   "q": "Which of the following integrals does the limit $\\displaystyle\\lim_{n\\to\\infty}\\dfrac4n\\sum_{i=1}^n\\sqrt{1+\\left(1+\\dfrac{4i}n\\right)^3}$ represent?  (A) $\\int_0^4\\sqrt{1+x^3}\\,dx$  (B) $\\int_1^5\\sqrt{1+x^3}\\,dx$  (C) $\\int_{1+1/n}^5\\sqrt{1+x^3}\\,dx$  (D) $\\int_1^5\\sqrt{1+(1+x)^3}\\,dx$  (E) $\\int_0^4\\sqrt{1+(1+x)^3}\\,dx$  (F) None of the above",
+   "review": [
+    "Read off $\\Delta x=\\dfrac{b-a}n$, then $x_i=a+i\\Delta x$ and match the inside."
+   ],
+   "tips": [
+    "Read off $\\Delta x=\\dfrac{b-a}n$, then $x_i=a+i\\Delta x$ and match the inside."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Choice (B)"
+    }
+   ],
+   "solution": [
+    "$\\Delta x=\\dfrac4n$ and $x_i=1+\\dfrac{4i}n$ starts at $a=1$ and ends at $b=1+4=5$ (the last point). So the sum is $\\displaystyle\\int_1^5\\sqrt{1+x^3}\\,dx$."
+   ],
+   "answer": "(B)",
+   "trap": "Taking $a=0$ because the sum starts at $i=1$. The left end is $x_0=1$, so $a=1$."
+  },
+  {
+   "id": "miii",
+   "n": "iii",
+   "marks": 4,
+   "topic": "Mean value theorem",
+   "q": "What is the value (or values) of $c$ that satisfy the conclusion of the Mean Value Theorem for $f(x)=x^3+2x+1$ on $[1,4]$?  (A) 3  (B) $\\pm\\sqrt3$  (C) $\\sqrt3$  (D) $\\pm\\sqrt7$  (E) $\\sqrt7$  (F) None of the above",
+   "review": [
+    "Set $f'(c)$ equal to the average slope, then keep only values inside $(1,4)$."
+   ],
+   "tips": [
+    "Set $f'(c)$ equal to the average slope, then keep only values inside $(1,4)$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Choice (E)"
+    }
+   ],
+   "solution": [
+    "Average slope $=\\dfrac{f(4)-f(1)}{3}=\\dfrac{73-4}3=23$. Solve $f'(c)=3c^2+2=23$, so $c^2=7$ and $c=\\pm\\sqrt7$. Only $\\sqrt7\\approx2.65$ lies in $(1,4)$."
+   ],
+   "answer": "(E)",
+   "trap": "Keeping $-\\sqrt7$. The theorem guarantees $c$ inside the open interval $(1,4)$."
+  },
+  {
+   "id": "miv",
+   "n": "iv",
+   "marks": 4,
+   "topic": "Asymptotes",
+   "seen": [
+    "2015 Q8"
+   ],
+   "q": "What is the equation of the slant asymptote for the graph of $f(x)=\\sqrt{x^2+16x}$ as $x\\to\\infty$?  (A) $y=x+4$  (B) $y=x-4$  (C) $y=x+8$  (D) $y=x-8$  (E) $y=-x+8$  (F) None of the above",
+   "review": [
+    "Slope $m=\\lim f(x)/x$, intercept $b=\\lim(f(x)-mx)$. The conjugate turns the difference of roots into a fraction."
+   ],
+   "tips": [
+    "Slope $m=\\lim f(x)/x$, intercept $b=\\lim(f(x)-mx)$. The conjugate turns the difference of roots into a fraction."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Choice (C)"
+    }
+   ],
+   "solution": [
+    "$m=\\displaystyle\\lim\\dfrac{\\sqrt{x^2+16x}}x=1$. $b=\\lim\\left(\\sqrt{x^2+16x}-x\\right)=\\lim\\dfrac{16x}{\\sqrt{x^2+16x}+x}=\\dfrac{16}{2}=8$. So $y=x+8$."
+   ],
+   "answer": "(C)",
+   "trap": "Guessing $b$ as half of $16$ after completing the square wrongly. Do the conjugate: $b=\\dfrac{16}{1+1}=8$."
+  },
+  {
+   "id": "mv",
+   "n": "v",
+   "marks": 4,
+   "topic": "Limits",
+   "seen": [
+    "2011 Q6b"
+   ],
+   "q": "What is the value of the limit $\\displaystyle\\lim_{x\\to0^+}\\left(\\dfrac1x-\\dfrac1{\\arctan x}\\right)$?  (A) 0  (B) 1  (C) $\\pi/2$  (D) $\\infty$  (E) $-\\infty$  (F) None of the above",
+   "review": [
+    "$\\infty-\\infty$: combine the fractions into a single quotient, then l'Hôpital."
+   ],
+   "tips": [
+    "$\\infty-\\infty$: combine the fractions into a single quotient, then l'Hôpital."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Choice (A)"
+    }
+   ],
+   "solution": [
+    "Common denominator: $\\dfrac{\\arctan x-x}{x\\arctan x}$, a $\\dfrac00$ form. Series: $\\arctan x-x\\approx-\\dfrac{x^3}3$ and $x\\arctan x\\approx x^2$, so the ratio $\\approx-\\dfrac x3\\to0$. With l'Hôpital: $\\dfrac{\\frac1{1+x^2}-1}{\\arctan x+\\frac x{1+x^2}}=\\dfrac{-x^2/(1+x^2)}{\\arctan x+x/(1+x^2)}\\approx\\dfrac{-x^2}{2x}\\to0$."
+   ],
+   "answer": "(A)",
+   "trap": "Calling it $\\infty-\\infty$ and stopping. Combine into one fraction first."
+  },
+  {
+   "id": "mvi",
+   "n": "vi",
+   "marks": 4,
+   "topic": "Areas as integrals",
+   "seen": [
+    "2013 MC v",
+    "2020 MC iv"
+   ],
+   "q": "What is the value of the integral $\\displaystyle\\int_{-6}^6\\sqrt{36-x^2}\\,dx$?  (A) 0  (B) $6\\pi$  (C) $9\\pi$  (D) $18\\pi$  (E) $36\\pi$  (F) None of the above",
+   "review": [
+    "Do not integrate. Recognise the shape: $y=\\sqrt{r^2-x^2}$ is a semicircle."
+   ],
+   "tips": [
+    "Do not integrate. Recognise the shape: $y=\\sqrt{r^2-x^2}$ is a semicircle."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Choice (D)"
+    }
+   ],
+   "solution": [
+    "$y=\\sqrt{36-x^2}$ is the upper half of the circle of radius $6$. Area of a half circle: $\\dfrac12\\pi\\cdot6^2=18\\pi$."
+   ],
+   "answer": "(D)",
+   "trap": "Using the full circle area $36\\pi$. The square root keeps only the upper half."
+  },
+  {
+   "id": "mvii",
+   "n": "vii",
+   "marks": 4,
+   "topic": "Limits",
+   "seen": [
+    "2011 Q6a",
+    "2015 Q7b"
+   ],
+   "q": "What is the value of the limit $\\displaystyle\\lim_{x\\to\\infty}\\left(1+\\sin\\dfrac{\\ln2}x\\right)^x$?  (A) $\\infty$  (B) 0  (C) 1  (D) 2  (E) $e$  (F) None of the above",
+   "review": [
+    "$1^\\infty$: take $\\ln$, rewrite as $\\dfrac00$ with $t=\\dfrac1x$, then exponentiate back."
+   ],
+   "tips": [
+    "$1^\\infty$: take $\\ln$, rewrite as $\\dfrac00$ with $t=\\dfrac1x$, then exponentiate back."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Choice (D)"
+    }
+   ],
+   "solution": [
+    "$1^\\infty$ form. $\\ln L=\\lim x\\ln\\left(1+\\sin\\dfrac{\\ln2}x\\right)$. With $t=\\dfrac1x\\to0$: $\\dfrac{\\ln(1+\\sin(t\\ln2))}t\\to\\ln2$ (since $\\ln(1+u)\\approx u$, $\\sin u\\approx u$). So $L=e^{\\ln2}=2$."
+   ],
+   "answer": "(D)",
+   "trap": "Answering $e$ from the pattern $(1+\\tfrac1x)^x$. The extra factor $\\ln2$ sits in the exponent."
+  }
+ ]
+}

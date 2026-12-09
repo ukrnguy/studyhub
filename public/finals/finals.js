@@ -234,21 +234,24 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
     const left = f ? C.daysLeft(f.date, Date.now()) : 0, sister = p.kind !== 'drill' && packFor(p.course).some((x) => x.kind !== 'drill' && x.id !== p.id && C.packStats(x, recs(x.id)).allSecured), open = C.timedOpen(st, left) || sister, nx = C.nextQuestion(p, r), run = fm().run;
     const fixes = p.questions.filter((q) => q.keyfix);
     let early = false;
-    const timedBtn = btn(open ? 'Start timed run' : `Timed run locked · ${st.done}/${st.count} secured`, () => {
+    const lens = [...new Set([p.minutes, 150, 180])].sort((a, b) => a - b), mins = runLen[p.id] || p.minutes;
+    const timedBtn = btn(open ? `Start timed run · ${mins} min` : `Timed run locked · ${st.done}/${st.count} secured`, () => {
       if (!open && !early) { early = true; timedBtn.textContent = 'Tap again to open it early'; return; }
-      startRun(p);
+      startRun(p, mins);
     }, `fm-btn ${open ? '' : 'ghost'}`);
+    const lenPick = el('div', { class: 'fm-len', role: 'group', 'aria-label': 'Run length' }, el('small', {}, 'Length'), ...lens.map((m) => el('button', { type: 'button', 'aria-pressed': m === mins ? 'true' : 'false', on: () => { runLen[p.id] = m; repaint(); } }, `${m} min`)), el('em', {}, mins === 180 ? 'Exam-day length. Same paper, so you get slack.' : mins === p.minutes ? 'The length this paper was written for.' : ''));
     return [top(p.code, true),
       el('section', { class: 'fm-title' }, el('p', { class: 'fm-k' }, `Briefing · ${p.course}`), el('h1', {}, p.title), el('p', { class: 'fm-sub' }, p.source)),
       el('div', { class: 'fm-cols' },
         el('div', {},
           panel('Specifics', 'Read once', el('ul', { class: 'fm-list' }, p.specifics.map((s) => el('li', {}, s)))),
-          panel('Protocol', 'Two phases', el('ol', { class: 'fm-list' }, el('li', {}, 'Learn: review, solve on paper, mark, study the full-mark solution.'), el('li', {}, 'Secure: redo each lost question without hints.'), el('li', {}, 'Timed: two hours, no help, then mark it hard.'))),
+          panel('Protocol', 'Two phases', el('ol', { class: 'fm-list' }, el('li', {}, 'Learn: review, solve on paper, mark, study the full-mark solution.'), el('li', {}, 'Secure: redo each lost question without hints.'), el('li', {}, 'Timed: pick 2 or 3 hours, any question order, no help, then mark it hard.'))),
           fixes.length ? panel('Answer key warning', `${fixes.length} fixes`, el('p', {}, `The posted solutions have problems in ${fixes.map((q) => 'Q' + q.n).join(', ')}. This app uses re-checked answers and explains each one.`)) : null),
         el('div', {},
           panel('The 100', `${st.secured} secured`, markMap(p, r)),
           run && run.p === p.id ? btn('Return to timed run', () => go({ name: 'run', pack: p.id })) : null,
           nx ? btn(`Engage Q${nx.n} · ${nx.topic}`, () => openQ(p, nx)) : null,
+          run ? null : lenPick,
           run ? null : timedBtn,
           el('ul', { class: 'fm-qs' }, p.questions.map((q) => el('li', {}, btn([el('b', {}, q.n), el('span', {}, q.topic, q.seen && q.seen.length ? el('i', { class: 'fm-seenN', title: `Seen in ${seenN(q)} exams` }, `×${seenN(q)}`) : null), el('em', { class: `s-${C.qState(q, r[q.id])}` }, r[q.id] ? `${r[q.id].s}/${q.marks}` : `${q.marks} pts`)], () => openQ(p, q), 'fm-qrow')))))),
     ];
@@ -259,6 +262,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
   function plot(kind) {
     if (kind === 'q3d21') return plot2021();
     if (kind === 'q9e15') return plot2015();
+    if (kind === 'q7d17') return plot2017();
     const NS = 'http://www.w3.org/2000/svg', W = 320, H = 300, X = (x) => W / 2 + x * 14, Y = (y) => H / 2 - y * 7;
     const mk = (t, a) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
     const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, class: 'fm-plot', role: 'img', 'aria-label': 'Graph of x cubed over x squared minus nine' });
@@ -283,6 +287,19 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
       svg.append(mk('path', { d, class: 'curve' }));
     }
     for (const [x, y] of [[0, 5], [5, 0], [4, 9], [3, 8]]) svg.append(mk('circle', { cx: X(x), cy: Y(y), r: 3.5, class: 'pt' }));
+    return svg;
+  }
+  function plot2017() {
+    const NS = 'http://www.w3.org/2000/svg', W = 320, H = 300, X = (x) => 70 + x * 26, Y = (y) => 250 - y * 44;
+    const mk = (t, a) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+    const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, class: 'fm-plot', role: 'img', 'aria-label': 'Graph of x plus 1 squared over x minus 1 squared' });
+    svg.append(mk('path', { d: `M0 ${Y(0)}H${W}M${X(0)} 0V${H}`, class: 'axis' }), mk('path', { d: `M${X(1)} 0V${H}M0 ${Y(1)}H${W}`, class: 'asym' }));
+    for (const [a, b] of [[-2.6, 0.93], [1.07, 8.9]]) {
+      let d = '', pen = false;
+      for (let i = 0; i <= 400; i++) { const x = a + ((b - a) * i) / 400, y = ((x + 1) ** 2) / ((x - 1) ** 2); if (Y(y) < 4) { pen = false; continue; } d += `${pen ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`; pen = true; }
+      svg.append(mk('path', { d, class: 'curve' }));
+    }
+    for (const [x, y] of [[-1, 0], [-2, 1 / 9], [0, 1]]) svg.append(mk('circle', { cx: X(x), cy: Y(y), r: 3.5, class: 'pt' }));
     return svg;
   }
   function plot2021() {
@@ -420,12 +437,13 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
   }
 
   // ---------- timed run ----------
-  async function startRun(p) {
+  async function startRun(p, min) {
     const start = Date.now();
     go({ name: 'run', pack: p.id });
-    await put({ run: { p: p.id, start, stop: 0 } });
+    await put({ run: { p: p.id, start, stop: 0, min: min || p.minutes } });
   }
   let marking = null;
+  const runLen = {};
   function runView() {
     const p = packById(view.pack), run = fm().run;
     if (!p) return [top('Timed run', true), el('p', { class: 'fm-empty' }, 'Loading…')];
@@ -441,21 +459,35 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
       // Lap marks: tap when you start each question, so the report knows where the time went.
       const laps = Object.entries(run.laps || {}).sort((a, b) => Number(a[0]) - Number(b[0])).map(([, v]) => v).filter(Boolean);
       const curId = laps.length ? laps[laps.length - 1].q : null, curI = curId ? p.questions.findIndex((x) => x.id === curId) : -1;
-      const nxtQ = p.questions[curI + 1];
-      const lap = (id) => { if (id === curId) return; put({ run: { laps: { [laps.length]: { q: id, at: Date.now() } } } }); };
+      const lim = run.min || p.minutes;
+      const lap = (id) => {
+        if (id === curId) return;
+        put({ run: { laps: { [laps.length]: { q: id, at: Date.now() } } } });
+        setTimeout(() => { const t = page.querySelector(`[data-q="${id}"]`); if (t) t.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }); }, 60);
+      };
+      // Any order: tap a question to start (or resume) it. Time on a question adds up across visits.
+      const spent = C.lapSecs(run.laps, Date.now()), touched = p.questions.filter((q) => spent[q.id]).length;
+      const fresh = p.questions.filter((q) => !spent[q.id]), nxtQ = fresh.find((q) => p.questions.indexOf(q) > curI) || fresh[0];
+      const cur = curI >= 0 ? p.questions[curI] : null;
       const lapBar = el('div', { class: 'fm-lapbar' },
-        el('span', {}, curId ? el('small', {}, 'On question') : el('small', {}, 'Not started'), curId ? `Q${p.questions[curI].n}` : '—', laps.length ? el('em', { 'data-since': laps[laps.length - 1].at }, '0:00:00') : null),
-        nxtQ ? btn(curId ? `Done. Start Q${nxtQ.n}` : `Start Q${nxtQ.n}`, () => lap(nxtQ.id), 'fm-btn') : el('span', { class: 'fm-sub' }, 'Last question'));
+        el('div', { class: 'fm-lapnow' },
+          el('div', {}, el('span', {}, cur ? el('small', {}, 'On') : el('small', {}, 'Pick any question'), cur ? `Q${cur.n}` : '—', laps.length ? el('em', { 'data-since': laps[laps.length - 1].at }, '0:00:00') : null),
+            el('small', { class: 'fm-par' }, cur ? `${cur.marks} marks · par ${Math.max(1, Math.round(C.parSec(p, cur) / 60))} min · ${touched}/${p.questions.length} touched` : `${touched}/${p.questions.length} touched`)),
+          nxtQ ? btn(`Next fresh · Q${nxtQ.n}`, () => lap(nxtQ.id), 'fm-btn ghost') : null),
+        el('div', { class: 'fm-pick', role: 'group', 'aria-label': 'Jump to any question' }, p.questions.map((q) => {
+          const s0 = spent[q.id] || 0, on = q.id === curId;
+          return el('button', { type: 'button', class: `${on ? 'on' : ''}${s0 && !on ? ' seen' : ''}`, 'aria-current': on ? 'true' : null, title: `${q.topic} · ${q.marks} marks`, on: () => lap(q.id) }, el('b', {}, q.n), el('small', {}, s0 ? `${Math.max(1, Math.round(s0 / 60))}m` : `${q.marks}`));
+        })));
       return [top(p.code, true),
-        el('section', { class: 'fm-clock' }, el('span', {}, 'Time remaining'), el('b', { 'data-deadline': run.start + p.minutes * 60e3 }, '0:00:00'), el('small', {}, 'Paper and pen only. No hints, no calculator.')),
+        el('section', { class: 'fm-clock' }, el('span', {}, `Time remaining · ${lim} min run`), el('b', { 'data-deadline': run.start + lim * 60e3 }, '0:00:00'), el('small', {}, 'Paper and pen only. No hints, no calculator. Work in any order.')),
         lapBar,
-        el('div', { class: 'fm-sheet' }, p.questions.map((q) => el('section', { class: `fm-problem${q.id === curId ? ' now' : ''}` }, el('header', { on: () => lap(q.id) }, el('span', {}, `Question ${q.n}`), el('b', {}, `${q.marks} marks`)), el('p', { class: 'fm-tex', tex: q.q })))),
+        el('div', { class: 'fm-sheet' }, p.questions.map((q) => el('section', { class: `fm-problem${q.id === curId ? ' now' : ''}`, 'data-q': q.id }, el('header', { on: () => lap(q.id) }, el('span', {}, `Question ${q.n}`, spent[q.id] && q.id !== curId ? el('i', {}, ` · ${Math.max(1, Math.round(spent[q.id] / 60))} min so far`) : null), el('b', {}, `${q.marks} marks`)), el('p', { class: 'fm-tex', tex: q.q })))),
         down, abort];
     }
     if (!marking || marking.start !== run.start) marking = { start: run.start, ticks: {} };
     const total = p.questions.reduce((n, q) => n + C.scoreOf(q, marking.ticks[q.id] || []), 0);
     const used = Math.round((run.stop - run.start) / 60e3);
-    const file = btn(`File report · ${total}/100`, () => {
+    const file = btn(`File report · ${total}/${p.total}`, () => {
       file.disabled = true;
       const at = Date.now(), q = {};
       const secs = C.lapSecs(run.laps, run.stop), base = recs(p.id);
@@ -468,11 +500,11 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
       }
       finished++;
       put({ q: { [p.id]: q }, run: null }, { run: { p: p.id, at, score: total, used }, course: p.course });   // saves offline too
-      toast(`Report filed: ${total}/100 in ${used} min.`); marking = null;
+      toast(`Report filed: ${total}/${p.total} in ${used} min.`); marking = null;
       swap({ name: 'war', course: p.course });
     });
     return [top('Mark the run', true),
-      el('section', { class: 'fm-clock' }, el('span', {}, `${used} of ${p.minutes} minutes used`), el('b', {}, `${total}/100`), el('small', {}, used > p.minutes ? `${used - p.minutes} minutes over time.` : 'Tick only what is on your page.')),
+      el('section', { class: 'fm-clock' }, el('span', {}, `${used} of ${run.min || p.minutes} minutes used`), el('b', {}, `${total}/${p.total}`), el('small', {}, used > (run.min || p.minutes) ? `${used - (run.min || p.minutes)} minutes over time.` : 'Tick only what is on your page.')),
       ...p.questions.map((q) => {
         const t = (marking.ticks[q.id] ||= q.scheme.map(() => false));
         return el('details', { class: 'fm-mark', open: marking.openId === q.id }, el('summary', { on: (e) => { e.preventDefault(); marking.openId = marking.openId === q.id ? null : q.id; const y = root.scrollTop; paint(); root.scrollTop = y; } }, el('span', {}, `Q${q.n} · ${q.topic}`), el('b', {}, `${C.scoreOf(q, t)}/${q.marks}`)),
