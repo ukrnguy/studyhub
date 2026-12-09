@@ -1036,18 +1036,45 @@ body.ascent-on #ascent { opacity: 1; }
 .tq-roam { position: absolute; left: 0; top: 0; z-index: 3; overflow: visible; touch-action: none; cursor: grab; will-change: transform; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .tq-roam[hidden] { display: none; }
 .tq-roam.held { cursor: grabbing; filter: drop-shadow(0 16px 14px rgba(0, 0, 0, .35)); }
-#app .tq-bubble.roam { position: fixed; z-index: 4; max-width: min(80vw, 300px); }
-#app .tq-bubble.roam.below::after { top: -7px; bottom: auto; transform: rotate(225deg); }
-body:is(.intro, .quiz, .inbox, .attend, .film, .ascent, .fm, .focus) :is(.tq-roam, .tq-bubble.roam) { display: none; }
+body:is(.intro, .quiz, .inbox, .attend, .film, .ascent, .fm, .focus) .tq-roam, body:is(.intro, .quiz, .inbox, .attend, .film, .ascent, .fm) .tq-say2 { display: none; }
 .tq-timer { position: absolute; left: 50%; bottom: -4px; z-index: 1; transform: translateX(-50%); padding: .14rem .5rem; border-radius: 99px; white-space: nowrap; pointer-events: none;
   font: 650 .74rem/1.2 var(--body, system-ui); font-variant-numeric: tabular-nums; color: #1c1409;
   background: linear-gradient(90deg, #e3b86e calc(var(--p, 0) * 100%), #b99a66 0); box-shadow: 0 4px 10px rgba(0, 0, 0, .35); }
 .tq-timer[hidden] { display: none; }
-.tq-home { position: fixed; z-index: 4; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 6.5rem); width: min(84vw, 360px); aspect-ratio: 4 / 3; border-radius: 24px; overflow: hidden;
-  transform: translateX(-50%) scale(.9); opacity: 0; transition: opacity .5s ease, transform .6s cubic-bezier(.2, .8, .2, 1);
-  background: rgba(30, 25, 20, .62); border: 1px solid rgba(255, 238, 210, .13); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 24px 60px -16px rgba(0, 0, 0, .7);
-  -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); }
-.tq-home.on { opacity: 1; transform: translateX(-50%) scale(1); }
-.tq-home.out { opacity: 0; transform: translateX(-50%) scale(.95); }
-.tq-home .tq-host.room { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; }
 #focus-min { position: absolute; z-index: 1; top: calc(env(safe-area-inset-top) + 1rem); left: 1rem; padding: .45rem .9rem; font-size: .85rem; }
+
+/* His speech balloon: paper-light, rounded, a tail to his head; it grows out of him and the words arrive one by one */
+.tq-say2 { position: fixed; left: 0; top: 0; z-index: 8; max-width: min(78vw, 300px); transform: translate(var(--bx, 0px), var(--by, 0px)); pointer-events: none; }
+.tq-say2[hidden] { display: none; }
+.tq-say2-in { position: relative; padding: .7rem .95rem .75rem; border-radius: 20px; background: linear-gradient(180deg, #fffaf1, #f3e9d8); color: #2a1f14;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 12px 34px -8px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .18);
+  transform-origin: var(--tx, 50%) calc(100% + 10px); }
+.tq-say2.below .tq-say2-in { transform-origin: var(--tx, 50%) -10px; }
+.tq-say2 .tq-tail { position: absolute; left: var(--tx, 50%); bottom: -9px; width: 20px; height: 12px; margin-left: -10px; background: #f3e9d8; clip-path: path('M0 0 H20 Q12 3 10 12 Q8 3 0 0 Z'); }
+.tq-say2.below .tq-tail { bottom: auto; top: -9px; background: #fffaf1; transform: scaleY(-1); }
+.tq-say2.pop .tq-say2-in { animation: tqgrow .42s cubic-bezier(.2, 1.35, .45, 1) both; } .tq-say2.pop .tq-tail { animation: tqfade .25s .08s both; }
+.tq-say2.bye { animation: tqbye .22s ease-in both; }
+.tq-say2 .tq-t { margin: 0; font: 520 .97rem/1.42 var(--body, system-ui); letter-spacing: -.005em; color: #2a1f14; text-shadow: none; }
+.tq-say2 .tq-t span { display: inline-block; animation: tqword .32s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.12s + var(--i) * 35ms); }
+.tq-say2 .tq-acts { display: flex; flex-wrap: wrap; gap: .4rem; animation: tqword .35s both; animation-delay: var(--d, .4s); }
+.tq-say2 .tq-acts:empty { display: none; }
+.tq-say2.has-act { pointer-events: auto; } .tq-say2.has-act .tq-acts { margin-top: .6rem; }
+#app .tq-say2 .act { flex: 1 1 auto; min-height: 36px; margin: 0; padding: .45rem .8rem; border: 0; border-radius: 12px; background: rgba(42, 31, 20, .08); color: #2a1f14; font: 600 .88rem/1.2 var(--body, system-ui); box-shadow: none; text-shadow: none; }
+#app .tq-say2 .act.start { background: linear-gradient(180deg, #e3b86e, #cf9f50); color: #1c1409; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 4px 10px -4px rgba(160, 110, 30, .6); }
+@keyframes tqgrow { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+@keyframes tqword { from { opacity: 0; transform: translateY(4px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes tqfade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tqbye { to { opacity: 0; transform: translate(var(--bx, 0px), calc(var(--by, 0px) + 6px)) scale(.92); } }
+@media (prefers-reduced-motion: reduce) { .tq-say2 *, .tq-say2 { animation: none !important; } }
+
+/* The garage door on his room: it appears only while he goes in, rolls up, then rolls down and fades away */
+.tq-door { position: absolute; z-index: 2; pointer-events: none; opacity: 0; transform: translateY(8px) scale(.96); transform-origin: 50% 100%; transition: opacity .3s ease, transform .4s cubic-bezier(.2, .8, .2, 1); }
+.tq-door.on { opacity: 1; transform: none; }
+.tq-door.shut { opacity: 0; transition: opacity .45s ease; } .tq-door.shut .in, .tq-door.shut .sh { opacity: 0; }
+.tq-door i { position: absolute; display: block; }
+.tq-door .fr { inset: 0; border: 4px solid #2b2d33; border-bottom: 0; border-radius: 8px 8px 0 0; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 10px 26px -10px rgba(0, 0, 0, .7); }
+.tq-door .in { inset: 4px 4px 0; background: radial-gradient(ellipse at 50% 100%, rgba(255, 166, 58, .35), transparent 60%), linear-gradient(#0d0c0b, #1d1a17); }
+.tq-door .sh { left: 4px; right: 4px; top: 4px; bottom: 0; overflow: hidden; transform-origin: 50% 0; transition: transform .55s cubic-bezier(.5, 0, .2, 1);
+  background: repeating-linear-gradient(180deg, #d9d6cf 0 9px, #b9b5ad 9px 11px, #eceae4 11px 12px); box-shadow: inset 0 -6px 0 #ec7a2c; display: grid; place-items: center; }
+.tq-door .sh b { font: 700 .7rem/1 "Arial Narrow", Arial, sans-serif; letter-spacing: .1em; color: #4a2410; opacity: .7; }
+.tq-door.open .sh { transform: scaleY(.06); }

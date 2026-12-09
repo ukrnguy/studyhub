@@ -6,7 +6,7 @@
 <title>Torque on the page (preview)</title>
 <!-- Dev harness, not deployed: the real app markup and ui.js with fake data (no Firebase), for Torque's roaming,
      opening, talk and mini timer. Serve the repo root (python3 -m http.server 8765) and run tools/torque-check.mjs.
-     ?tab=week opens another tab; ?open=0 skips his opening; ?hour=23 fakes the clock for the tired lines. -->
+     ?tab=week opens another tab; ?hour=23 fakes the clock; ?stay=1 makes him stay home (default: he always comes out). -->
 <link rel="stylesheet" href="../public/styles.css"><link rel="stylesheet" href="../public/premium.css"><link rel="stylesheet" href="../public/v2.css">
 </head>
 <body>
@@ -121,7 +121,6 @@ import { buildDeck } from '../scripts/deck.mjs';
 
 const Q = new URLSearchParams(location.search), H = 3600e3;
 const now = Q.get('hour') ? (() => { const d = new Date(Date.now() - 6 * H); d.setUTCHours(Number(Q.get('hour')), 10, 0, 0); return d.getTime() + 6 * H; })() : Date.now();
-if (Q.get('open') === '0') localStorage.setItem('tqSeen', JSON.stringify(Date.now())); else localStorage.removeItem('tqSeen');
 localStorage.removeItem('tq-said'); localStorage.removeItem('tqGrade');
 const key = (ms) => new Date(ms - 6 * H).toISOString().slice(0, 10);
 const clock = (ms) => new Date(ms - 6 * H).toISOString().slice(11, 16);
@@ -140,7 +139,7 @@ const days = ['Today', 'Sun, Dec 6', 'Mon, Dec 7', 'Tue, Dec 8', 'Wed, Dec 9', '
 const SCALE = [{ g: 'A+', p: 4.3, c: 90 }, { g: 'A', p: 4, c: 85 }, { g: 'A-', p: 3.7, c: 80 }, { g: 'B+', p: 3.3, c: 75 }, { g: 'B', p: 3, c: 70 }, { g: 'B-', p: 2.7, c: 65 }, { g: 'C+', p: 2.3, c: 60 }, { g: 'C', p: 2, c: 55 }, { g: 'D', p: 1, c: 50 }];
 const course = (code, cur, letter, comps, marks, extra = {}) => ({ code, current: cur, scale: SCALE, units: 3, gradedWeight: comps.filter((k) => k.pct != null).reduce((t, k) => t + k.weight, 0), letter: { grade: letter, points: 3.7 }, letter: { grade: letter }, note: 'Weighted on what is marked so far', needed: [{ grade: 'A', final: '84%' }, { grade: 'A-', final: '78%' }, { grade: 'B+', final: '70%' }], neededOn: 'the final', components: comps, marks: marks.map((p) => ({ p })), ...extra });
 const state = {
-  tab: Q.get('tab') || 'home', debug: Q.get('hour') ? { now } : null, denied: false, canAlert: false, gotControls: true, email: 'preview@example.com',
+  tab: Q.get('tab') || 'home', debug: { ...(Q.get('hour') ? { now } : {}), tqStay: Q.has('stay') ? Q.get('stay') === '1' : false }, denied: false, canAlert: false, gotControls: true, email: 'preview@example.com',
   controls: { recall: { best: { math100: 4200 }, last: 'math100' } },
   data: {
     week: { days, overdue: [], unplaced: [], finals: [

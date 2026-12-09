@@ -444,20 +444,37 @@ function make() {
     if (S.act === null && !S.hold) decide();
   }
 
+  // The camera for a view and a host size. roam: just him, close, following him, with room around him for hops and arms.
+  const tmpCam = new THREE.PerspectiveCamera(30, 1, 0.1, 40), V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  function camFor(v, w, h, p, cam) {
+    cam.aspect = Math.max(1, w) / Math.max(1, h); cam.updateProjectionMatrix();
+    const close = v === 'focus', roam = v === 'roam', fit = Math.max(1, (roam ? 0.8 : close ? 0.85 : 1.3) / cam.aspect);
+    const look = roam ? V3(p.x, 0.75, p.z) : close ? V3(room.home.x, 0.95, room.home.z) : V3(-0.1, 0.95, -0.25);
+    const dir = V3((roam ? 0.12 : close ? 0.15 : 0.3) + S.tilt.x * 0.35, (roam ? 0.2 : close ? 0.18 : 0.28) + S.tilt.y * 0.18, 1).normalize();
+    const dist = (roam ? 4.4 : close ? 3.8 : 4.5) * fit;
+    cam.position.copy(look).addScaledVector(dir, dist); cam.lookAt(look); cam.updateMatrixWorld();
+    return dist;
+  }
+  // a world point seen through a view's camera in a w x h host: px from the host's top-left, and px per world unit there
+  function projectIn(v, w, h, pt, rootAt) {
+    camFor(v, w, h, rootAt || pt, tmpCam);
+    const a = pt.clone().project(tmpCam), b = pt.clone().add(V3(0, 1, 0)).project(tmpCam);
+    return { x: (a.x + 1) / 2 * w, y: (1 - a.y) / 2 * h, ppu: Math.abs(a.y - b.y) / 2 * h };
+  }
+
   function frame(ms) {
     raf = requestAnimationFrame(frame);
     if (!visible || !host || document.hidden) return;
-    if (ms - last < 33) return;   // about 30 fps is plenty, and kinder to the battery
-    const dt = Math.min(0.1, (ms - last) / 1000); last = ms;
-    // framing: the whole room block in view, whatever the host's shape; on the page (roam) just him, close, following him
-    const close = view === 'focus', roam = view === 'roam', fit = Math.max(1, (roam ? 0.8 : close ? 0.85 : 1.3) / camera.aspect);
+    // a host that changes size (he grows or shrinks on the page) is resized and drawn in the same frame, so it never flashes blank
+    const hw = host.clientWidth, hh = host.clientHeight, resized = hw > 1 && (hw !== sizeW || hh !== sizeH);
+    if (resized) { sizeW = hw; sizeH = hh; renderer.setSize(hw, hh, false); }
+    else if (ms - last < 33) return;   // about 30 fps is plenty, and kinder to the battery
+    const dt = Math.min(0.1, Math.max(0.001, (ms - last) / 1000)); last = ms;
+    const roam = view === 'roam';
     S.tilt.lerp(S.tiltAt, Math.min(1, dt * 3));
-    const p0 = bot.root.position;
-    const look = roam ? new THREE.Vector3(p0.x, 0.8, p0.z) : close ? new THREE.Vector3(room.home.x, 0.95, room.home.z) : new THREE.Vector3(-0.1, 0.95, -0.25);
-    const dir = new THREE.Vector3((roam ? 0.12 : close ? 0.15 : 0.3) + S.tilt.x * 0.35, (roam ? 0.2 : close ? 0.18 : 0.28) + S.tilt.y * 0.18, 1).normalize();
-    room.win.visible = !close && !roam;
-    const dist = (roam ? 3.4 : close ? 3.8 : 4.5) * fit;
-    camera.position.copy(look).addScaledVector(dir, dist); camera.lookAt(look); camera.updateMatrixWorld();
+    room.win.visible = view === 'room';
+    if (S.winIn) { const k = clamp((now() - S.winIn) / 0.7); room.win.scale.setScalar(0.001 + ease(k) * 0.999); if (k >= 1) S.winIn = 0; }
+    const dist = camFor(view, host.clientWidth, host.clientHeight, bot.root.position, camera);
     S.pxPerUnit = host.clientHeight / (2 * dist * Math.tan((camera.fov * Math.PI) / 360));
     if (!roam && ms - wxT > 80) { wxT = ms; drawWeather(room, sky, ms / 1000); }
     pose(dt);
@@ -466,38 +483,46 @@ function make() {
     room.flag.visible = flagOn;
     placeBubble();
   }
-  // speech: the bubble comes out of him and follows his head; it hides when he's done talking
-  let bubble = null, bubbleUntil = 0, speech = '';
+  // Speech: one balloon for every place he can be, floating over the page (never clipped by his box). It grows out
+  // of his head, the words come in one by one, and it follows him; below him if he's near the top of the screen.
+  const balloon = document.createElement('div'); balloon.className = 'tq-say2'; balloon.hidden = true; balloon.setAttribute('role', 'status');
+  balloon.innerHTML = '<div class="tq-say2-in"><p class="tq-t"></p><div class="tq-acts"></div></div><i class="tq-tail"></i>';
+  (document.getElementById('app') || document.body).appendChild(balloon);
+  let bubbleUntil = 0, speech = '', bubble = balloon;
   const headPt = new THREE.Vector3();
+  function hideBalloon() { if (balloon.hidden || balloon.classList.contains('bye')) return; balloon.classList.add('bye'); setTimeout(() => { if (balloon.classList.contains('bye')) { balloon.hidden = true; balloon.classList.remove('bye'); } }, 220); }
   function placeBubble() {
-    if (!bubble || bubble.hidden) return;
-    if (now() > bubbleUntil) { bubble.hidden = true; return; }
+    if (balloon.hidden) return;
+    if (now() > bubbleUntil || !host) return hideBalloon();
     bot.head.getWorldPosition(headPt); headPt.y += 0.42; headPt.project(camera);
-    const W = host.clientWidth, H = host.clientHeight, bw = bubble.offsetWidth, bh = bubble.offsetHeight;
-    let hx = (headPt.x + 1) / 2 * W, hy = (1 - headPt.y) / 2 * H, left, top;
-    if (view === 'roam') {   // on the page the bubble floats over everything (fixed), kept inside the screen; below him if he's near the top
-      const r = host.getBoundingClientRect(); hx += r.left; hy += r.top;
-      const below = hy - bh - 10 < 8; bubble.classList.toggle('below', below);
-      left = Math.max(8, Math.min(innerWidth - bw - 8, hx - bw / 2)); top = below ? r.bottom + 10 : hy - bh - 10;
-      if (r.bottom < 0 || r.top > innerHeight) { bubble.style.visibility = 'hidden'; } else bubble.style.visibility = '';
-    } else { left = Math.max(8, Math.min(W - bw - 8, hx - bw / 2)); top = Math.max(4, hy - bh - 10); }
-    bubble.style.setProperty('--bx', left + 'px'); bubble.style.setProperty('--by', top + 'px');
-    bubble.style.setProperty('--tx', Math.max(16, Math.min(bw - 16, hx - left)) + 'px');
+    const r = canvas.getBoundingClientRect(), bw = balloon.offsetWidth, bh = balloon.offsetHeight;
+    if (!r.width || r.bottom < 0 || r.top > innerHeight) { balloon.style.visibility = 'hidden'; return; }
+    balloon.style.visibility = '';
+    const hx = r.left + (headPt.x + 1) / 2 * r.width, hy = r.top + (1 - headPt.y) / 2 * r.height;
+    const below = hy - bh - 14 < 10, left = Math.max(10, Math.min(innerWidth - bw - 10, hx - bw / 2));
+    const top = below ? Math.min(innerHeight - bh - 10, hy + (S.pxPerUnit || 60) * 1.9) : hy - bh - 14;
+    balloon.classList.toggle('below', below);
+    balloon.style.setProperty('--bx', left.toFixed(1) + 'px'); balloon.style.setProperty('--by', top.toFixed(1) + 'px');
+    balloon.style.setProperty('--tx', Math.max(22, Math.min(bw - 22, hx - left)).toFixed(1) + 'px');
   }
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   let speechAct = '';
-  function fill(el, text, act) { el.innerHTML = `<span class="tq-t">${esc(text)}</span>${act || ''}`; el.classList.toggle('has-act', !!act); }
+  function fill(text, act) {
+    const words = String(text).split(/\s+/).filter(Boolean);
+    balloon.querySelector('.tq-t').innerHTML = words.map((w, i) => `<span style="--i:${i}">${esc(w)}</span>`).join(' ');
+    const acts = balloon.querySelector('.tq-acts'); acts.innerHTML = act || ''; acts.style.setProperty('--d', `${Math.min(1.4, words.length * 0.035 + 0.15)}s`);
+    balloon.classList.toggle('has-act', !!act);
+  }
   function say(text, act = '') {
     if (!host || !text) return;
-    bubble = host.tqBubble || host.querySelector('.tq-bubble'); if (!bubble) return;
-    const secs = act ? 16 : Math.max(4, Math.min(12, 2 + text.split(/\s+/).length * 0.35));
-    speech = text; speechAct = act; fill(bubble, text, act); bubble.hidden = false; bubbleUntil = now() + secs;
-    bubble.style.animation = 'none'; void bubble.offsetWidth; bubble.style.animation = '';
+    const secs = act ? 16 : Math.max(4.5, Math.min(12, 2.4 + text.split(/\s+/).length * 0.38));
+    speech = text; speechAct = act; fill(text, act); bubbleUntil = now() + secs;
+    balloon.classList.remove('bye', 'pop'); balloon.hidden = false; void balloon.offsetWidth; balloon.classList.add('pop');
     S.talkUntil = now() + Math.min(secs, 2.6);
     placeBubble();
   }
-  // taps count only on him, not on the empty room around him
-  document.addEventListener('click', (e) => { if (bubble && e.target.closest && e.target.closest('.tq-bubble button')) bubbleUntil = 0; }, true);
+  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.tq-say2 button')) bubbleUntil = 0; }, true);
+  void bubble;
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   let onTap = null;
   function hit(x, y) {
@@ -517,20 +542,16 @@ function make() {
     if (S.act === 'sleep' || S.sitting > 0.9) { start('wake', 1.6); if (onTap) setTimeout(onTap, 1300); return; }
     if (onTap) onTap(); else start('hop', 0.9);
   });
-  const ro = 'ResizeObserver' in window ? new ResizeObserver(() => { if (!host) return; const r = host.getBoundingClientRect(); if (r.width < 2) return; renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }) : null;
+  let sizeW = 0, sizeH = 0;
+  const ro = null;   // sizes are followed in frame()
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); }) : null;
   function attach(el, which) {
     if (!el) { host = null; return; }
     if (canvas.parentNode !== el) el.appendChild(canvas);
     const moving = host !== el;
     host = el; view = which || 'room';
-    if (moving) {   // carry an unfinished sentence over to the new block instead of cutting him off
-      if (bubble && bubble !== (el.tqBubble || el.querySelector('.tq-bubble'))) bubble.hidden = true;
-      bubble = el.tqBubble || el.querySelector('.tq-bubble');
-      if (bubble && speech && now() < bubbleUntil) { fill(bubble, speech, speechAct); bubble.hidden = false; bubble.style.animation = 'none'; } else bubble = null;
-      if (ro) { ro.disconnect(); ro.observe(el); }
-    }
-    const r = el.getBoundingClientRect(); renderer.setSize(Math.max(1, r.width), Math.max(1, r.height), false);
+    if (moving && ro) { ro.disconnect(); ro.observe(el); }   // the balloon is shared, so an unfinished sentence simply carries on
+    const r = el.getBoundingClientRect(); renderer.setSize(Math.max(1, r.width), Math.max(1, r.height), false); sizeW = el.clientWidth; sizeH = el.clientHeight;
     camera.aspect = Math.max(1, r.width) / Math.max(1, r.height); camera.updateProjectionMatrix();
     if (io) { io.disconnect(); io.observe(el); }
     if (!raf) raf = requestAnimationFrame(frame);
@@ -569,16 +590,29 @@ function make() {
     get view() { return view; },
     get busy() { return S.act === 'boot' || S.act === 'celebrate'; },
     // where his body is on screen (viewport px), for handing him from one host to another
+    // where his feet are on screen (viewport px) and how many px a metre is there, for handing him between hosts
     screenPos() {
       if (!host) return null;
-      const r = canvas.getBoundingClientRect(); probe.copy(bot.root.position); probe.y += 0.55; probe.project(camera);
-      return { x: r.left + (probe.x + 1) / 2 * r.width, y: r.top + (1 - probe.y) / 2 * r.height, scale: (S.pxPerUnit || 60) / 60 };
+      const r = canvas.getBoundingClientRect(), f = bot.root.position.clone(); f.y = 0;
+      const q = projectIn(view, r.width, r.height, f, bot.root.position);
+      return { x: r.left + q.x, y: r.top + q.y, ppu: q.ppu };
+    },
+    // in a roam host of w x h: his feet and his body box (px from the host's top-left) and px per metre
+    roamAnchor(w, h) {
+      const o = V3(0, 0, 0), f = projectIn('roam', w, h, o, o), P = (x, y) => projectIn('roam', w, h, V3(x, y, 0), o);
+      const L = P(-0.4, 0.5), R = P(0.4, 0.5), T = P(0, 1.45);
+      return { fx: f.x, fy: f.y, ppu: f.ppu, l: L.x, r: R.x, t: T.y, b: f.y + 4 };
+    },
+    // his home spot inside a room host on screen
+    roomSpot(el) {
+      const r = el.getBoundingClientRect(), q = projectIn('room', r.width, r.height, room.home.clone());
+      return { x: r.left + q.x, y: r.top + q.y, ppu: q.ppu };
     },
     cue(name) {
       if (name === 'asleep') { bot.root.position.copy(room.home); lastPos.copy(room.home); S.sitting = 1; bot.lid.scale.y = 1; bot.M.eye.emissiveIntensity = 0.05; S.hold = true; start('sleep', 99); }
       if (name === 'boot') { S.hold = true; start('boot', 2.4); }
       if (name === 'exit') { S.hold = true; heading = Math.PI / 2; start('walk', 1.3, { from: bot.root.position.clone(), to: new THREE.Vector3(2.8, 0, room.home.z) }); }
-      if (name === 'home') { S.hold = false; bot.root.position.copy(room.home); lastPos.copy(room.home); S.act = null; }
+      if (name === 'home') { if (view === 'roam') S.winIn = now(); S.hold = false; bot.root.position.copy(room.home); lastPos.copy(room.home); S.act = null; }
       if (name === 'free') { S.hold = false; if (S.act === 'sleep' && !S.night) S.act = null; }
       if (name === 'dangle') start('dangle', 1);
       if (name === 'land') start('hop', 0.7);
