@@ -169,6 +169,10 @@ export function lapSecs(laps, stop) {
   list.forEach((l, i) => { const end = i + 1 < list.length ? list[i + 1].at : stop; if (end > l.at) out[l.q] = (out[l.q] || 0) + Math.round((end - l.at) / 1000); });
   return out;
 }
+// Study time between two heartbeats [from, now] that counts: only the part within `allow` ms of the last touch.
+export function activeMs(from, now, lastTouch, allow) {
+  return Math.max(0, Math.min(now, lastTouch + allow) - from);
+}
 // One-time catch-up for work done before minutes were tracked properly. Answers locked close together form a session;
 // its length is the span between the first and last lock plus the time the first answer took (estimated).
 export function backfillPlan(stamps, logged = [], gap = 100 * 60e3) {
