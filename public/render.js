@@ -1019,3 +1019,91 @@ export function torqueAction(state, now, text, own) {
   return startBtn(pick, mins, `Start ${short}`);
 }
 export function torqueLine(state, now, mood, hour, exam) { return torqueLines(state, now, mood, hour, exam)[0]; }
+
+// ---------------------------------------------------------------- Torque on the page: what is worth saying here, and the one thing to do
+// Everything comes from the plan, marks and topics already on screen. A line has a key so the app says it once,
+// then stays quiet about it for a few hours. act is a button (or ''), emote a pose that fits the news.
+const tqHrs = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
+const tqClock = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Etc/GMT+6', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
+const tqShort = (t, n = 34) => { const s = String(t || '').trim(); return s.length > n ? `${s.slice(0, n - 1)}…` : s; };
+function tqToday(state, now) {
+  const w = state.data.week || {}, today = (w.days || [])[0] || { items: [] }, done = agentDone(state);
+  const isDone = (i) => i.id && (done.includes(i.id) || done.reviewed[i.id] > 0);
+  const open = (today.items || []).filter((i) => (i.kind === 'block' || i.kind === 'review') && i.id && !isDone(i) && (i.end || i.at || now + 1) > now).sort((a, b) => (a.at || 0) - (b.at || 0));
+  const live = open.find((i) => i.at && i.at <= now);
+  const next = open.find((i) => i.at && i.at > now);
+  const overdue = (w.overdue || []).filter((t) => t.id && !done.includes(t.id));
+  const soon = ((w.days || []).slice(0, 2).flatMap((d) => d.items || [])).filter((i) => i.kind === 'task' && i.id && !isDone(i) && i.at && i.at > now && i.at - now < 24 * 3600e3).sort((a, b) => a.at - b.at);
+  return { w, open, live, next, overdue, soon };
+}
+function tqHeavy(w) {
+  const days = (w.days || []).slice(0, 7), busy = days.filter((d) => d.plannedMin > 0);
+  if (!busy.length) return null;
+  const avg = busy.reduce((t, d) => t + d.plannedMin, 0) / busy.length, top = [...busy].sort((a, b) => b.plannedMin - a.plannedMin)[0];
+  if (top.plannedMin < 300 && !(top.plannedMin >= 180 && top.plannedMin >= avg * 1.6)) return null;
+  const i = days.indexOf(top), light = days.slice(0, i).filter((d) => d.plannedMin < avg).sort((a, b) => a.plannedMin - b.plannedMin)[0];
+  return { day: top, light, i };
+}
+const dayWord = (d, i) => (i === 0 ? 'Today' : String(d.label || '').split(',')[0] || 'That day');
+export function torqueFlags(state, now) {
+  const hour = new Date(now - 6 * 3600e3).getUTCHours() + new Date(now - 6 * 3600e3).getUTCMinutes() / 60;
+  const T = tqToday(state, now), finals = ((state.data.week || {}).finals || []);
+  return {
+    tired: hour >= 22.5 || hour < 5,
+    excited: perfectChain(state, now).run >= 2 || focusStats(state, now).streak >= 3,
+    worried: T.overdue.length > 0 || T.soon.length > 0 || finals.some((f) => f.daysLeft != null && f.daysLeft <= 2 && f.daysLeft >= 0),
+  };
+}
+export function torqueTalk(state, now, tab, mem = {}) {
+  if (!state.data.week) return null;
+  const T = tqToday(state, now);
+  if (tab === 'home') {
+    if (T.overdue.length) { const o = T.overdue[0]; return { key: `od:${o.id}`, text: `${tqShort(o.title)} is overdue. Clearing it first takes the weight off.`, act: startBtn({ id: o.id, title: o.title }, 30, 'Start on it'), emote: 'worried' }; }
+    if (T.live) { const left = Math.max(5, Math.round((T.live.end - now) / 60000)); return { key: `live:${T.live.id}`, text: `${tqShort(T.live.title)} is on now. ${left} min left in the slot.`, act: startBtn(T.live, left, 'Start it'), emote: 'nod' }; }
+    if (T.soon.length && T.soon[0].at - now < 12 * 3600e3) { const s = T.soon[0]; return { key: `due:${s.id}`, text: `${tqShort(s.title)} is due at ${tqClock(s.at)}.`, act: '', emote: 'worried' }; }
+    if (T.next && T.next.at - now < 3 * 3600e3) return { key: `next:${T.next.id}`, text: `Next up: ${tqShort(T.next.title)} at ${tqClock(T.next.at)}.`, act: startBtn(T.next, undefined, 'Start early'), emote: 'wave' };
+    const pd = perfectToday(state, now);
+    if (pd.ok) return { key: `perfect:${pd.key}`, text: `All ${pd.total} planned today are done. The rest of the day is yours.`, act: '', emote: 'excited' };
+    return null;
+  }
+  if (tab === 'week') {
+    const un = (T.w.unplaced || []).length;
+    if (un) return { key: `unplaced:${un}`, text: `${un} ${un === 1 ? 'task has' : 'tasks have'} no free slot before ${un === 1 ? 'it is' : 'they are'} due. They are listed below the plan.`, act: '', emote: 'worried' };
+    const h = tqHeavy(T.w);
+    if (h) return { key: `heavy:${h.day.key}`, text: `${dayWord(h.day, h.i)} is heavy: ${tqHrs(h.day.plannedMin)} planned.${h.light ? ` Starting a block early on ${dayWord(h.light, (T.w.days || []).indexOf(h.light))} would even it out.` : ''}`, act: `<button class="act start" data-pday="${esc(h.day.key)}">Show ${esc(dayWord(h.day, h.i))}</button>`, emote: 'shrug' };
+    return null;
+  }
+  if (tab === 'grades') {
+    const g = (((state.data.alerts || {}).items) || []).filter((a) => a.tag === 'grade' && a.at > (mem.gradeSeen || 0)).sort((a, b) => b.at - a.at)[0];
+    if (g) return { key: `grade:${g.at}`, text: `New mark in: ${tqShort(g.body, 60)}.`, act: '', emote: 'celebrate' };
+    const close = (((state.data.grades || {}).courses) || []).map((c) => {
+      const cut = [...(c.scale || [])].filter((s) => c.current != null && s.c <= c.current).sort((a, b) => b.c - a.c)[0];
+      return cut ? { code: c.code, g: cut.g, m: c.current - cut.c, open: (c.components || []).some((k) => k.pct == null) } : null;
+    }).filter((x) => x && x.open && x.m < 1.5).sort((a, b) => a.m - b.m)[0];
+    if (close) return { key: `edge:${close.code}:${close.g}`, text: `${close.code} sits ${close.m.toFixed(1)}% above the ${close.g} cutoff. What is left to mark decides it.`, act: '', emote: 'worried' };
+    return null;
+  }
+  if (tab === 'progress') {
+    const chain = perfectChain(state, now).run;
+    if (chain >= 2) return { key: `chain:${chain}`, text: `${chain} perfect days in a row. Same again today?`, act: '', emote: 'excited' };
+    const r = readinessOf(state, now).filter((x) => x.daysLeft >= 0).sort((a, b) => a.daysLeft - b.daysLeft)[0];
+    if (r && r.weak[0]) { const t = r.weak[0]; return { key: `weak:${t.id}`, text: `Weakest for the ${r.code} final: ${tqShort(t.t, 40)}. A 25 minute review moves it most.`, act: startBtn({ id: t.id, title: `Review: ${r.code} · ${t.t}` }, 25, 'Review it'), emote: 'nod' }; }
+    return null;
+  }
+  return null;
+}
+// A tap on him: one suggested action, the most useful thing to do right now.
+export function torqueSuggest(state, now) {
+  const hour = new Date(now - 6 * 3600e3).getUTCHours();
+  if (!state.data.week) return { text: 'Still loading your plan.', act: '' };
+  const T = tqToday(state, now);
+  if (T.overdue.length) { const o = T.overdue[0]; return { text: `Best move: clear ${tqShort(o.title)}. It is overdue.`, act: startBtn({ id: o.id, title: o.title }, 30, 'Start on it') }; }
+  if (T.live) { const left = Math.max(5, Math.round((T.live.end - now) / 60000)); return { text: `Best move: ${tqShort(T.live.title)}, it is on now.`, act: startBtn(T.live, left, 'Start it') }; }
+  if (hour >= 23 || hour < 5) return { text: 'Best move now is sleep. That is when today sticks.', act: '' };
+  if (T.next) return { text: `Best move: start ${tqShort(T.next.title)} early. It is at ${tqClock(T.next.at)}.`, act: startBtn(T.next, undefined, 'Start early') };
+  const r = readinessOf(state, now).filter((x) => x.daysLeft >= 0 && x.daysLeft <= 21).sort((a, b) => a.daysLeft - b.daysLeft)[0];
+  if (r && r.weak[0]) { const t = r.weak[0]; return { text: `Best move: 25 minutes on ${tqShort(t.t, 40)} for the ${r.code} final.`, act: startBtn({ id: t.id, title: `Review: ${r.code} · ${t.t}` }, 25, 'Review it') }; }
+  const h = tqHeavy(T.w);
+  if (h && h.i > 0) return { text: `${dayWord(h.day, h.i)} is heavy. A block today makes it lighter.`, act: `<button class="act start" data-pday="${esc(h.day.key)}">Show ${esc(dayWord(h.day, h.i))}</button>` };
+  return { text: 'Nothing urgent. A short walk counts as recovery.', act: '' };
+}

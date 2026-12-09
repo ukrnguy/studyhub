@@ -266,7 +266,9 @@ function make() {
   let view = 'room', host = null, raf = 0, last = 0, visible = true, item = null, itemKey = '';
 
   // ------------------------------------------------ behaviour
-  const S = { work: null, sky: {}, mood: 'steady', charge: 0.6, night: false, exam: false, act: null, t0: 0, until: 0, from: new THREE.Vector3(), to: new THREE.Vector3(), talkUntil: 0, nextBlink: 1, lookAt: new THREE.Vector2(), look: new THREE.Vector2(), sitting: 1, z: [] };
+  const S = { work: null, sky: {}, mood: 'steady', charge: 0.6, night: false, exam: false, act: null, t0: 0, until: 0, from: new THREE.Vector3(), to: new THREE.Vector3(), talkUntil: 0, nextBlink: 1, lookAt: new THREE.Vector2(), look: new THREE.Vector2(), sitting: 1, z: [],
+    // roaming: the page moves him (drive, in screen px/s), a finger draws his eyes (follow), the phone's tilt shifts the view
+    drv: { vx: 0, vy: 0, at: 0 }, follow: { x: 0, y: 0, until: 0 }, tilt: new THREE.Vector2(), tiltAt: new THREE.Vector2(), flags: {}, hold: false };
   const now = () => performance.now() / 1000;
   function start(act, dur, extra = {}) { Object.assign(S, { act, t0: now(), until: now() + dur }, extra); }
   function walkTo(p, then) { const d = bot.root.position.distanceTo(p); start('walk', Math.max(0.6, d / 0.7), { from: bot.root.position.clone(), to: p.clone(), then }); }
@@ -285,7 +287,26 @@ function make() {
     return room.home.clone();
   }
   const safe = (p) => (inView(p) ? p : spot());
+  // On the page (roam) he never wanders off: the page moves him. Here he only does things on the spot.
+  function decideRoam() {
+    const r = Math.random(), F = S.flags, wx = S.sky || {};
+    if (S.work) return start('work', 6);
+    if (S.night) return start('sleep', 8);
+    if (F.tired && r < 0.22) return start('yawn', 2.8);
+    if (F.worried && r < 0.2) return start('worried', 3);
+    if (F.excited && r < 0.2) return start('excited', 2.2);
+    if (wx.temp != null && wx.temp <= -12 && r < 0.06) return start('shiver', 2.4);
+    if (S.mood === 'low') return start(r < 0.45 ? 'slump' : r < 0.7 ? 'tap' : 'idle', 4 + Math.random() * 3);
+    if (S.mood === 'full') {
+      if (r < 0.12) return start('dance', 3.2);
+      if (r < 0.24) return start('hop', 0.9);
+      return start('idle', 4 + Math.random() * 3);
+    }
+    if (r < 0.15) return start('sit', 6);
+    return start('idle', 4 + Math.random() * 4);
+  }
   function decide() {
+    if (view === 'roam') return decideRoam();
     const r = Math.random();
     if (S.work) { if (bot.root.position.distanceTo(room.home) > 0.05) return walkTo(room.home.clone(), () => start('work', 6)); return start('work', 6); }
     const atPad = bot.root.position.distanceTo(room.pad) < 0.1 || !inView(room.pad);   // if his spot is out of view on this screen, he stays put
@@ -321,8 +342,30 @@ function make() {
     const t = now(), k = k0(t), slow = S.mood === 'low' ? 0.6 : S.mood === 'full' ? 1.25 : 1;
     let lift = 0, sway = 0, pitch = 0, yaw = null, lidTarget = 0.03, sit = 0, spin = 0, talk = 0, armUp = 0, wave = 0, armR = 0, nod = 0, spread = 0;
     let eyeGlow = S.mood === 'low' ? 0.7 : S.mood === 'full' ? 1.5 : 1.15;
-    const tilt = S.mood === 'full' ? 0.16 : S.mood === 'low' ? -0.16 : 0.06;
+    let tilt = S.mood === 'full' ? 0.16 : S.mood === 'low' ? -0.16 : 0.06, cellsBoot = -1, driveSpeed = 0, freeSpin = 0;
+    // being rolled across the page: the wheel turns with the distance and he faces where he's going
+    const rolling = t - S.drv.at < 0.15 && (S.drv.vx || S.drv.vy);
+    if (rolling) {
+      const pxu = Math.max(1, S.pxPerUnit || 60), vx = S.drv.vx / pxu, vy = S.drv.vy / pxu;
+      driveSpeed = Math.hypot(vx, vy); yaw = clamp(Math.atan2(vx, vy * 0.6), -2, 2);   // never fully away from you freeSpin = driveSpeed * dt / (0.145 * 1.55);
+      if (S.act !== 'dangle') { S.act = 'roll'; S.until = t + 0.2; }
+    } else if (S.act === 'roll') S.until = 0;
+    if (view === 'roam' && !rolling) heading = 0;   // stopped on the page: wheel square to the screen again
     switch (S.act) {
+      case 'roll': lidTarget = 0; armUp = 0.25; break;
+      case 'dangle': { lift = 0.1 + Math.sin(t * 3) * 0.02; armUp = 1.1; spread = 0.35; sway = Math.sin(t * 2.4) * 0.14; lidTarget = 0; eyeGlow = 1.7; freeSpin = dt * 9; S.until = t + 1; break; }
+      case 'boot': {   // powering up: dark and asleep, eyes flicker on, cells fill one by one, he stands and looks around
+        sit = k < 0.55 ? 1 : 1 - ease(clamp((k - 0.55) / 0.25)); lidTarget = k < 0.32 ? 1 : k < 0.5 ? 0.35 : 0.03;
+        eyeGlow = k < 0.3 ? 0.05 : k < 0.5 ? (Math.sin(t * 47) > 0.1 ? 1.6 : 0.15) : 1.4;
+        cellsBoot = clamp((k - 0.15) / 0.45) * 3;
+        if (k > 0.8) { S.lookAt.set(Math.sin((k - 0.8) * 30) * 0.7, 0); }
+        if (k > 0.6 && k < 0.8) lift = Math.sin(Math.PI * (k - 0.6) / 0.2) * 0.06;
+        break;
+      }
+      case 'yawn': { const h = Math.sin(Math.PI * k); armUp = h * 1.7; spread = h * 0.45; nod = -h * 0.3; lidTarget = 0.35 + h * 0.6; eyeGlow *= 0.8; sway = Math.sin(t * 1.3) * 0.04 * h; talk = h > 0.4 ? 0.6 : 0; break; }
+      case 'excited': { const ph = (t - S.t0) * 12; lift = Math.abs(Math.sin(ph)) * 0.08; armUp = 1.3 + Math.sin(ph) * 0.4; wave = Math.sin(ph) * 0.3; spin = Math.sin(ph * 0.25) * 0.5; eyeGlow = 1.9; lidTarget = 0; tilt = 0.22; break; }
+      case 'worried': { S.lookAt.set(Math.sin(t * 4.5) * 0.75, 0.1); spread = -0.32; armUp = 0.3 + Math.sin(t * 9) * 0.08; sway = Math.sin(t * 11) * 0.015; tilt = -0.24; lidTarget = 0.12; eyeGlow = 1.0; nod = 0.08; break; }
+      case 'celebrate': { const h = Math.abs(Math.sin(Math.PI * k * 2)); spin = ease(k) * Math.PI * 4; lift = h * 0.2; armUp = 1.8; wave = Math.sin(t * 12) * 0.5; eyeGlow = 2; lidTarget = 0; tilt = 0.2; break; }
       case 'walk': { bot.root.position.lerpVectors(S.from, S.to, ease(k)); const d = new THREE.Vector3().subVectors(S.to, S.from); if (d.lengthSq() > 1e-4) yaw = Math.atan2(d.x, d.z); break; }
       case 'sit': sit = 0.4; lidTarget = 0.25; break;
       case 'sleep': sit = 1; lidTarget = 1; eyeGlow = 0.1; break;
@@ -356,8 +399,8 @@ function make() {
     if (yaw != null && S.act !== 'gaze') heading = yaw;
     const dh = Math.atan2(Math.sin(heading - bot.root.rotation.y), Math.cos(heading - bot.root.rotation.y)); bot.root.rotation.y += dh * Math.min(1, dt * 6);
     const fwd = moved.dot(new THREE.Vector3(Math.sin(bot.root.rotation.y), 0, Math.cos(bot.root.rotation.y)));
-    roll += fwd / (0.145 * 1.55); bot.wheel.rotation.x = roll;
-    lean = lerp(lean, clamp(speed * 0.5, 0, 0.3) * Math.sign(fwd || 1), Math.min(1, dt * 4));
+    roll += fwd / (0.145 * 1.55) + freeSpin; bot.wheel.rotation.x = roll;
+    lean = lerp(lean, driveSpeed ? clamp(driveSpeed * 0.35, 0, 0.3) : clamp(speed * 0.5, 0, 0.3) * Math.sign(fwd || 1), Math.min(1, dt * 4));
     S.sitting = lerp(S.sitting, sit, Math.min(1, dt * 3));
     const balance = Math.sin(t * 1.9 * slow) * 0.025 + Math.sin(t * 3.1) * 0.01;
     bot.rider.rotation.set(lean + balance + S.sitting * 0.22, 0, sway);
@@ -366,16 +409,22 @@ function make() {
     const camYaw = Math.atan2(camera.position.x - bot.root.position.x, camera.position.z - bot.root.position.z);
     let face = (S.act === 'gaze' ? Math.PI : camYaw) - bot.root.rotation.y + S.look.x * 0.6;
     face = Math.atan2(Math.sin(face), Math.cos(face)); face = clamp(face, -1.6, 1.6);
-    if (S.act === 'walk' || S.act === 'pace') face *= 0.5;
+    if (S.act === 'walk' || S.act === 'pace' || S.act === 'roll') face *= 0.5;
     bot.upper.rotation.y = lerp(bot.upper.rotation.y, face + spin, Math.min(1, dt * 5));
     bot.head.rotation.set(S.look.y * 0.4 + S.sitting * 0.35 - talk * 0.05 + nod, S.look.x * 0.2, Math.sin(t * 0.8) * 0.03);
     // eyes: pods tilt with mood, lids close for blinks and sleep, iris glow pulses as he talks
-    if (t > S.nextBlink) { S.blink = t; S.nextBlink = t + 2.5 + Math.random() * 4; if (Math.random() < 0.4) S.lookAt.set((Math.random() - 0.5) * 0.9, (Math.random() - 0.5) * 0.3); }
+    const following = t < S.follow.until && S.act !== 'boot' && S.act !== 'sleep' && S.act !== 'worried';
+    if (following && host) {   // his eyes and head go to the finger: where it is on screen against where his head is
+      bot.head.getWorldPosition(headPt); headPt.project(camera);
+      const r = canvas.getBoundingClientRect(), hx = r.left + (headPt.x + 1) / 2 * r.width, hy = r.top + (1 - headPt.y) / 2 * r.height;
+      S.lookAt.set(clamp((S.follow.x - hx) / (innerWidth * 0.45), -1, 1), clamp((S.follow.y - hy) / (innerHeight * 0.5), -0.8, 0.8));
+    }
+    if (t > S.nextBlink) { S.blink = t; S.nextBlink = t + 2.5 + Math.random() * 4; if (!following && Math.random() < 0.4) S.lookAt.set((Math.random() - 0.5) * 0.9, (Math.random() - 0.5) * 0.3); }
     S.look.lerp(S.lookAt, Math.min(1, dt * 3));
     const blink = S.blink && t - S.blink < 0.16 ? 1 - Math.abs((t - S.blink) / 0.08 - 1) : 0;
     bot.lid.scale.y = lerp(bot.lid.scale.y, Math.max(lidTarget, blink), Math.min(1, dt * 14));
     const L = bot.lid.scale.y;
-    bot.pods.forEach((P) => { P.pod.rotation.z = lerp(P.pod.rotation.z, -P.s * tilt, Math.min(1, dt * 4)); P.iris.scale.y = 1 - L * 0.92; P.iris.position.y = -0.008 - L * 0.012; P.lid.visible = L > 0.05; P.lid.scale.y = L; P.lid.position.y = 0.06 - L * 0.035; });
+    bot.pods.forEach((P) => { P.pod.rotation.z = lerp(P.pod.rotation.z, -P.s * tilt, Math.min(1, dt * 4)); P.iris.scale.y = 1 - L * 0.92; P.iris.position.y = -0.008 - L * 0.012 - S.look.y * 0.01; P.iris.position.x = S.look.x * 0.014; P.lid.visible = L > 0.05; P.lid.scale.y = L; P.lid.position.y = 0.06 - L * 0.035; });
     bot.M.eye.emissiveIntensity = lerp(bot.M.eye.emissiveIntensity, eyeGlow + talk * 0.5, Math.min(1, dt * 6)); bot.eyeLight.intensity = bot.M.eye.emissiveIntensity * 0.12;
     // arms: forward by default, droop when low, up when hyped, one waves as he talks
     const droop = S.mood === 'low' ? 0.5 : 0;
@@ -386,12 +435,13 @@ function make() {
     bot.gears.forEach(([g, r]) => { g.rotation.z += dt * r * (S.act === 'sleep' ? 0.1 : S.act === 'work' ? 4 : 0.8 + speed * 6); });
     // charge shows on the three chest lights
     const cc = S.charge >= 0.7 ? 0x55ff99 : S.charge >= 0.35 ? 0xffc23a : 0xff4a3a;
-    if (S.work) {
+    if (cellsBoot >= 0) bot.cells.forEach((m, i) => { const on = cellsBoot >= i + 1, part = !on && cellsBoot > i; m.material.color.setHex(on || part ? 0x55ff99 : 0x222222); m.material.emissive.setHex(on || part ? 0x55ff99 : 0x111111); m.material.emissiveIntensity = on ? 1.6 : part ? 0.6 : 0.15; });
+    else if (S.work) {
       const p = clamp((Date.now() - S.work.start) / Math.max(60e3, S.work.planned * 60e3)), lit = p * 3;
       bot.cells.forEach((m, i) => { const full = lit >= i + 1, cur = !full && lit > i; m.material.color.setHex(full || cur ? 0x55ff99 : 0x222222); m.material.emissive.setHex(full || cur ? 0x55ff99 : 0x111111); m.material.emissiveIntensity = full ? 1.6 : cur ? 0.5 + (Math.sin(t * 4) * 0.5 + 0.5) * 1.3 : 0.2; });
     } else bot.cells.forEach((m, i) => { const on = S.charge > i / 3 + 0.05; m.material.emissive.setHex(on ? cc : 0x111111); m.material.color.setHex(on ? cc : 0x222222); m.material.emissiveIntensity = S.charge < 0.35 && on ? 1 + Math.sin(t * 3) * 0.8 : 1.5; });
     if (t > S.until && S.act !== null) { const then = S.then; S.then = null; S.act = null; if (then) then(); }
-    if (S.act === null) decide();
+    if (S.act === null && !S.hold) decide();
   }
 
   function frame(ms) {
@@ -399,14 +449,21 @@ function make() {
     if (!visible || !host || document.hidden) return;
     if (ms - last < 33) return;   // about 30 fps is plenty, and kinder to the battery
     const dt = Math.min(0.1, (ms - last) / 1000); last = ms;
-    // framing: the whole room block in view, whatever the host's shape
-    const close = view === 'focus', fit = Math.max(1, (close ? 0.85 : 1.3) / camera.aspect);
-    const look = close ? new THREE.Vector3(room.home.x, 0.95, room.home.z) : new THREE.Vector3(-0.1, 0.95, -0.25), dir = new THREE.Vector3(close ? 0.15 : 0.3, close ? 0.18 : 0.28, 1).normalize();
-    room.win.visible = !close;
-    camera.position.copy(look).addScaledVector(dir, (close ? 3.8 : 4.5) * fit); camera.lookAt(look); camera.updateMatrixWorld();
-    if (ms - wxT > 80) { wxT = ms; drawWeather(room, sky, ms / 1000); }
+    // framing: the whole room block in view, whatever the host's shape; on the page (roam) just him, close, following him
+    const close = view === 'focus', roam = view === 'roam', fit = Math.max(1, (roam ? 0.8 : close ? 0.85 : 1.3) / camera.aspect);
+    S.tilt.lerp(S.tiltAt, Math.min(1, dt * 3));
+    const p0 = bot.root.position;
+    const look = roam ? new THREE.Vector3(p0.x, 0.8, p0.z) : close ? new THREE.Vector3(room.home.x, 0.95, room.home.z) : new THREE.Vector3(-0.1, 0.95, -0.25);
+    const dir = new THREE.Vector3((roam ? 0.12 : close ? 0.15 : 0.3) + S.tilt.x * 0.35, (roam ? 0.2 : close ? 0.18 : 0.28) + S.tilt.y * 0.18, 1).normalize();
+    room.win.visible = !close && !roam;
+    const dist = (roam ? 3.4 : close ? 3.8 : 4.5) * fit;
+    camera.position.copy(look).addScaledVector(dir, dist); camera.lookAt(look); camera.updateMatrixWorld();
+    S.pxPerUnit = host.clientHeight / (2 * dist * Math.tan((camera.fov * Math.PI) / 360));
+    if (!roam && ms - wxT > 80) { wxT = ms; drawWeather(room, sky, ms / 1000); }
     pose(dt);
+    const flagOn = room.flag.visible; if (roam) room.flag.visible = false;
     renderer.render(scene, camera);
+    room.flag.visible = flagOn;
     placeBubble();
   }
   // speech: the bubble comes out of him and follows his head; it hides when he's done talking
@@ -417,8 +474,13 @@ function make() {
     if (now() > bubbleUntil) { bubble.hidden = true; return; }
     bot.head.getWorldPosition(headPt); headPt.y += 0.42; headPt.project(camera);
     const W = host.clientWidth, H = host.clientHeight, bw = bubble.offsetWidth, bh = bubble.offsetHeight;
-    const hx = (headPt.x + 1) / 2 * W, hy = (1 - headPt.y) / 2 * H;
-    const left = Math.max(8, Math.min(W - bw - 8, hx - bw / 2)), top = Math.max(4, hy - bh - 10);
+    let hx = (headPt.x + 1) / 2 * W, hy = (1 - headPt.y) / 2 * H, left, top;
+    if (view === 'roam') {   // on the page the bubble floats over everything (fixed), kept inside the screen; below him if he's near the top
+      const r = host.getBoundingClientRect(); hx += r.left; hy += r.top;
+      const below = hy - bh - 10 < 8; bubble.classList.toggle('below', below);
+      left = Math.max(8, Math.min(innerWidth - bw - 8, hx - bw / 2)); top = below ? r.bottom + 10 : hy - bh - 10;
+      if (r.bottom < 0 || r.top > innerHeight) { bubble.style.visibility = 'hidden'; } else bubble.style.visibility = '';
+    } else { left = Math.max(8, Math.min(W - bw - 8, hx - bw / 2)); top = Math.max(4, hy - bh - 10); }
     bubble.style.setProperty('--bx', left + 'px'); bubble.style.setProperty('--by', top + 'px');
     bubble.style.setProperty('--tx', Math.max(16, Math.min(bw - 16, hx - left)) + 'px');
   }
@@ -427,7 +489,7 @@ function make() {
   function fill(el, text, act) { el.innerHTML = `<span class="tq-t">${esc(text)}</span>${act || ''}`; el.classList.toggle('has-act', !!act); }
   function say(text, act = '') {
     if (!host || !text) return;
-    bubble = host.querySelector('.tq-bubble'); if (!bubble) return;
+    bubble = host.tqBubble || host.querySelector('.tq-bubble'); if (!bubble) return;
     const secs = act ? 16 : Math.max(4, Math.min(12, 2 + text.split(/\s+/).length * 0.35));
     speech = text; speechAct = act; fill(bubble, text, act); bubble.hidden = false; bubbleUntil = now() + secs;
     bubble.style.animation = 'none'; void bubble.offsetWidth; bubble.style.animation = '';
@@ -438,7 +500,17 @@ function make() {
   document.addEventListener('click', (e) => { if (bubble && e.target.closest && e.target.closest('.tq-bubble button')) bubbleUntil = 0; }, true);
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   let onTap = null;
+  function hit(x, y) {
+    const r = canvas.getBoundingClientRect(); if (!r.width) return false;
+    ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera);
+    return ray.intersectObject(bot.root, true).length > 0;
+  }
+  function tapped() {
+    if (S.act === 'sleep' || S.sitting > 0.9) { start('wake', 1.6); if (onTap) setTimeout(onTap, 1300); return; }
+    if (onTap) onTap(); else start('hop', 0.9);
+  }
   canvas.addEventListener('click', (e) => {
+    if (view === 'roam') return;   // on the page, roam.js handles taps and drags
     const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
     if (!ray.intersectObject(bot.root, true).length) return;
@@ -453,7 +525,8 @@ function make() {
     const moving = host !== el;
     host = el; view = which || 'room';
     if (moving) {   // carry an unfinished sentence over to the new block instead of cutting him off
-      bubble = el.querySelector('.tq-bubble');
+      if (bubble && bubble !== (el.tqBubble || el.querySelector('.tq-bubble'))) bubble.hidden = true;
+      bubble = el.tqBubble || el.querySelector('.tq-bubble');
       if (bubble && speech && now() < bubbleUntil) { fill(bubble, speech, speechAct); bubble.hidden = false; bubble.style.animation = 'none'; } else bubble = null;
       if (ro) { ro.disconnect(); ro.observe(el); }
     }
@@ -485,7 +558,30 @@ function make() {
     say,
     work(w) { if (w && !S.work) S.act = null; S.work = w && w.start ? { start: w.start, planned: w.planned || 25 } : null; },
     flag(on) { if (on && !room.flag.visible && S.act !== 'sleep') start('plant', 1.6); else room.flag.visible = !!on; },
-    emote(kind) { const d = { trophy: 3, hop: 0.9, dance: 3, wave: 1.6, nod: 1.1, shrug: 1.2, spin: 1.1, tap: 2.5, slump: 2.5, shiver: 2.4, shade: 2.2, wipe: 2.6 }[kind]; if (d) start(kind, d); },
+    emote(kind) { const d = { trophy: 3, hop: 0.9, dance: 3, wave: 1.6, nod: 1.1, shrug: 1.2, spin: 1.1, tap: 2.5, slump: 2.5, shiver: 2.4, shade: 2.2, wipe: 2.6, yawn: 2.8, excited: 2.2, worried: 3, celebrate: 2.2 }[kind]; if (d) start(kind, d); },
     onTap(fn) { onTap = fn; },
+    // ---- roaming and the opening
+    drive(vx, vy) { S.drv.vx = vx; S.drv.vy = vy; S.drv.at = now(); },
+    follow(x, y) { S.follow.x = x; S.follow.y = y; S.follow.until = now() + 1.6; },
+    tilt(x, y) { S.tiltAt.set(clamp(x, -1, 1), clamp(y, -1, 1)); },
+    flags(f) { S.flags = f || {}; },
+    hit, tap: tapped,
+    get view() { return view; },
+    get busy() { return S.act === 'boot' || S.act === 'celebrate'; },
+    // where his body is on screen (viewport px), for handing him from one host to another
+    screenPos() {
+      if (!host) return null;
+      const r = canvas.getBoundingClientRect(); probe.copy(bot.root.position); probe.y += 0.55; probe.project(camera);
+      return { x: r.left + (probe.x + 1) / 2 * r.width, y: r.top + (1 - probe.y) / 2 * r.height, scale: (S.pxPerUnit || 60) / 60 };
+    },
+    cue(name) {
+      if (name === 'asleep') { bot.root.position.copy(room.home); lastPos.copy(room.home); S.sitting = 1; bot.lid.scale.y = 1; bot.M.eye.emissiveIntensity = 0.05; S.hold = true; start('sleep', 99); }
+      if (name === 'boot') { S.hold = true; start('boot', 2.4); }
+      if (name === 'exit') { S.hold = true; heading = Math.PI / 2; start('walk', 1.3, { from: bot.root.position.clone(), to: new THREE.Vector3(2.8, 0, room.home.z) }); }
+      if (name === 'home') { S.hold = false; bot.root.position.copy(room.home); lastPos.copy(room.home); S.act = null; }
+      if (name === 'free') { S.hold = false; if (S.act === 'sleep' && !S.night) S.act = null; }
+      if (name === 'dangle') start('dangle', 1);
+      if (name === 'land') start('hop', 0.7);
+    },
   };
 }

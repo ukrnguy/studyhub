@@ -1031,3 +1031,23 @@ body.ascent-on #ascent { opacity: 1; }
   #stage { transition: filter .3s ease; } body.ascent-on #stage { transform: none; }
   #ascent { transition-duration: .3s; } .ap-card { transition: none; }
 }
+
+/* ---------- Torque on the page (roam.js): a small host that rolls to free space, his opening, the mini timer ---------- */
+.tq-roam { position: absolute; left: 0; top: 0; z-index: 3; overflow: visible; touch-action: none; cursor: grab; will-change: transform; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.tq-roam[hidden] { display: none; }
+.tq-roam.held { cursor: grabbing; filter: drop-shadow(0 16px 14px rgba(0, 0, 0, .35)); }
+#app .tq-bubble.roam { position: fixed; z-index: 4; max-width: min(80vw, 300px); }
+#app .tq-bubble.roam.below::after { top: -7px; bottom: auto; transform: rotate(225deg); }
+body:is(.intro, .quiz, .inbox, .attend, .film, .ascent, .fm, .focus) :is(.tq-roam, .tq-bubble.roam) { display: none; }
+.tq-timer { position: absolute; left: 50%; bottom: -4px; z-index: 1; transform: translateX(-50%); padding: .14rem .5rem; border-radius: 99px; white-space: nowrap; pointer-events: none;
+  font: 650 .74rem/1.2 var(--body, system-ui); font-variant-numeric: tabular-nums; color: #1c1409;
+  background: linear-gradient(90deg, #e3b86e calc(var(--p, 0) * 100%), #b99a66 0); box-shadow: 0 4px 10px rgba(0, 0, 0, .35); }
+.tq-timer[hidden] { display: none; }
+.tq-home { position: fixed; z-index: 4; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 6.5rem); width: min(84vw, 360px); aspect-ratio: 4 / 3; border-radius: 24px; overflow: hidden;
+  transform: translateX(-50%) scale(.9); opacity: 0; transition: opacity .5s ease, transform .6s cubic-bezier(.2, .8, .2, 1);
+  background: rgba(30, 25, 20, .62); border: 1px solid rgba(255, 238, 210, .13); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 24px 60px -16px rgba(0, 0, 0, .7);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); }
+.tq-home.on { opacity: 1; transform: translateX(-50%) scale(1); }
+.tq-home.out { opacity: 0; transform: translateX(-50%) scale(.95); }
+.tq-home .tq-host.room { width: 100%; height: 100%; max-height: none; aspect-ratio: auto; }
+#focus-min { position: absolute; z-index: 1; top: calc(env(safe-area-inset-top) + 1rem); left: 1rem; padding: .45rem .9rem; font-size: .85rem; }

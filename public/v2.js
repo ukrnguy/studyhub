@@ -264,7 +264,7 @@ document.addEventListener('keydown', (e) => { const d = e.target.closest && e.ta
   new MutationObserver(place).observe(nav, { attributes: true, subtree: true, attributeFilter: ['class'] });
   window.addEventListener('resize', place); setTimeout(place, 50); setTimeout(place, 600);
   let g = null;
-  const blocked = 'input,select,textarea,canvas,svg.dial-svg,[data-dial],[data-land],.rings,.chart,.strip,details[open] summary~*,[contenteditable],#fm,#ascent,#inbox,.sheet';
+  const blocked = 'input,select,textarea,canvas,.tq-roam,.tq-home,svg.dial-svg,[data-dial],[data-land],.rings,.chart,.strip,details[open] summary~*,[contenteditable],#fm,#ascent,#inbox,.sheet';
   document.addEventListener('touchstart', (e) => {
     if (e.touches.length !== 1 || ['ascent', 'fm', 'focus', 'quiz', 'inbox', 'intro', 'film', 'attend'].some((c) => document.body.classList.contains(c))) { g = null; return; }
     if (e.target.closest(blocked)) { g = null; return; }
