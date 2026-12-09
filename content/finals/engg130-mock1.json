@@ -1,0 +1,753 @@
+{
+ "id": "engg130-mock1",
+ "course": "ENGG 130",
+ "n": 1,
+ "title": "Practice Final Exam (revised Fall 2025)",
+ "code": "OP. STATIC LOAD",
+ "minutes": 90,
+ "total": 96,
+ "source": "ENGG 130 course practice final exam, revised Fall 2025 (24 multiple-choice questions). No official answer key was posted: every answer was solved and checked by computation.",
+ "sheet": "fig/engg130-formulas.png",
+ "sheetTitle": "Formula sheet given on the exam (ENGG 130, Fall 2025)",
+ "specifics": [
+  "24 multiple-choice questions. The posted PDF gives no marks or time, so each question is 4 marks (96 total) and the clock is set to 90 min (3.75 min a question). Treat both as your own planning numbers",
+  "Topics (from the course list): reactions, trusses (joints, sections, zero-force), beams with hinges, shear and moment diagrams, centroids and composite areas, integration for centroids, moments of inertia and parallel axis, friction",
+  "Closed book. The formula sheet is provided: tap \"Formula sheet\" to open it during the run",
+  "Q9, Q12, Q15 and Q17: the options are the diagrams in the figure. Tap a figure to open it full size",
+  "Q20 prints its options in kN, but the magnitude only works as N. It is probably a typo",
+  "Your final: ENGG 130, Mon Dec 14, 13:00 (check Bear Tracks for the room)"
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "n": "1",
+   "marks": 4,
+   "topic": "Truss: method of sections",
+   "q": "For the truss supported by a pin at $A$ and a roller at $E$, determine the force in member $BC$. $(C)$ is compression, $(T)$ is tension.  (a) $20$ kN (C)  (b) $40$ kN (T)  (c) $40$ kN (C)  (d) $20$ kN (T)",
+   "fig": "fig/engg130-mock1/q01.png",
+   "figAlt": "Truss with joints A to E on the bottom chord and G, F, H above; 20 kN loads at B and D",
+   "review": [
+    "Method of sections: cut through three members, including the one you want, and take moments about the point where the other two meet.",
+    "Positive result means tension, negative means compression."
+   ],
+   "tips": [
+    "Reactions: the loads are symmetric, so $A_y=E_y=20$ kN.",
+    "Cut through $GF$, $GC$ and $BC$ and keep the left part. $GF$ and $GC$ meet at $G$.",
+    "$\\sum M_G=0$: $G$ is $2$ m right of $A$ and $1$ m above $BC$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Reactions: $A_y=E_y=\\dfrac{20+20}{2}=20$ kN.",
+    "Cut through $GF$, $GC$, $BC$ and keep the left side. The $20$ kN load at $B$ is directly below $G$, so it has no moment about $G$.",
+    "$\\sum M_G=0$ (counterclockwise positive): $-20(2)+F_{BC}(1)=0$.",
+    "$F_{BC}=40$ kN. The sign is positive, so the member is in tension."
+   ],
+   "answer": "$F_{BC}=40$ kN (T), choice (b)",
+   "trap": "Writing the moment arm of $F_{BC}$ as $2$ m. It acts along the bottom chord, $1$ m below $G$."
+  },
+  {
+   "id": "q2",
+   "n": "2",
+   "marks": 4,
+   "topic": "Beam: internal forces",
+   "q": "The beam is pinned at $A$ and supported by a vertical roller at $B$. What are the internal shear force and bending moment at point $C$? Use the beam sign convention.  (a) $V_C=0$ kN, $M_C=1$ kN$\\cdot$m  (b) $V_C=1$ kN, $M_C=0$ kN$\\cdot$m  (c) $V_C=0$ kN, $M_C=-1$ kN$\\cdot$m  (d) $V_C=-1$ kN, $M_C=0$",
+   "fig": "fig/engg130-mock1/q02.png",
+   "figAlt": "Simply supported beam, 4 m long, 1 kN loads at 1 m and 3 m, point C at 2 m",
+   "review": [
+    "Beam sign convention: shear is positive when the left part is pushed up, moment is positive when the beam sags (a smile).",
+    "Cut at $C$ and take the left part: $V=\\sum F_y$ (up positive), $M=\\sum M$ about the cut."
+   ],
+   "tips": [
+    "Symmetric loads, so $A_y=B_y=1$ kN.",
+    "Left part of the cut at $C$: forces are $A_y=1$ up and the $1$ kN load down.",
+    "$M_C=A_y(2)-1(1)$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "Reactions: $A_y=B_y=\\dfrac{1+1}{2}=1$ kN.",
+    "$V_C=A_y-1=0$.",
+    "$M_C=1(2)-1(1)=1$ kN$\\cdot$m (sagging, positive)."
+   ],
+   "answer": "$V_C=0$, $M_C=1$ kN$\\cdot$m, choice (a)",
+   "trap": "Dropping the $1$ kN load that sits $1$ m to the left of $C$ when taking the moment."
+  },
+  {
+   "id": "q3",
+   "n": "3",
+   "marks": 4,
+   "topic": "Truss: zero-force members",
+   "q": "What are the forces in members $AB$, $AC$ and $CB$? $(C)$ is compression, $(T)$ is tension.  (a) $F_{AB}=0$, $F_{AC}=20$ kN (C), $F_{CB}=0$  (b) $F_{AB}=0$, $F_{AC}=10$ kN (C), $F_{CB}=14.1$ kN (C)  (c) $F_{AB}=0$, $F_{AC}=10$ kN (C), $F_{CB}=20$ kN (T)  (d) $F_{AB}=0$, $F_{AC}=0$, $F_{CB}=0$",
+   "fig": "fig/engg130-mock1/q03.png",
+   "figAlt": "Square truss: A top left, B top right with 20 kN down, C pin bottom left, D roller bottom right, diagonal CB",
+   "review": [
+    "Zero-force rule: at a joint with only two non-collinear members and no load or support, both members are zero.",
+    "Find the reactions first, then pick joints one at a time."
+   ],
+   "tips": [
+    "Joint $A$ has only $AB$ and $AC$ (perpendicular), no load, no support. What does that make them?",
+    "Reactions: $\\sum M_C=0$ gives $D_y(2)-20(2)=0$, so $D_y=20$ up, $C_y=0$, $C_x=0$.",
+    "Joint $D$: $D_y=20$ is carried by $BD$ (compression). Joint $B$: the $20$ kN load is balanced by $BD$, so $CB=0$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Joint $A$: two perpendicular members, no load, so $F_{AB}=F_{AC}=0$.",
+    "Reactions: $\\sum F_x$ gives $C_x=0$. $\\sum M_C=0$: $D_y(2)=20(2)$, so $D_y=20$ kN up and $C_y=0$.",
+    "Joint $D$: $D_y=20$ up forces $BD=20$ kN (C) and $CD=0$.",
+    "Joint $B$: the $20$ kN load down is balanced by $BD$ pushing up $20$ kN, so $F_{CB}=0$."
+   ],
+   "answer": "$F_{AB}=F_{AC}=F_{CB}=0$, choice (d)",
+   "trap": "Putting the whole $20$ kN into the diagonal. The vertical member $BD$ takes it directly."
+  },
+  {
+   "id": "q4",
+   "n": "4",
+   "marks": 4,
+   "topic": "Centroid: composite area",
+   "q": "If the radius of the circle is $r=15$ mm, determine $\\bar y$, the centroid of the area shown measured from the $x$-axis.  (a) $\\bar y=82.7$ mm  (b) $\\bar y=78.8$ mm  (c) $\\bar y=74$ mm  (d) $\\bar y=65$ mm",
+   "fig": "fig/engg130-mock1/q04.png",
+   "figAlt": "T shape: flange 70 by 40 mm on top of a 40 by 100 mm stem, circular hole of radius r with its centre 120 mm above the x-axis",
+   "review": [
+    "Composite areas: $\\bar y=\\dfrac{\\sum \\bar y_iA_i}{\\sum A_i}$. A hole is a negative area at its own centroid."
+   ],
+   "tips": [
+    "Split into stem, flange and hole. The flange spans $100$ to $140$ mm, so its centroid is at $120$ mm.",
+    "Stem: $A=40(100)=4000$, $\\bar y=50$. Flange: $A=70(40)=2800$, $\\bar y=120$.",
+    "Hole: $A=-\\pi(15)^2=-706.9$, $\\bar y=120$ (given)."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "Stem: $4000\\ \\text{mm}^2$ at $50$ mm. Flange: $2800\\ \\text{mm}^2$ at $120$ mm. Hole: $-\\pi(15)^2=-706.9\\ \\text{mm}^2$ at $120$ mm.",
+    "$\\bar y=\\dfrac{4000(50)+2800(120)-706.9(120)}{4000+2800-706.9}$.",
+    "$=\\dfrac{451{,}177}{6093.1}\\approx74.0$ mm."
+   ],
+   "answer": "$\\bar y\\approx74$ mm, choice (c)",
+   "trap": "Adding the hole instead of subtracting it. That gives about $83$ mm, choice (a)."
+  },
+  {
+   "id": "q5",
+   "n": "5",
+   "marks": 4,
+   "topic": "Truss: zero-force members",
+   "q": "What is the force in member $OE$? $(C)$ is compression, $(T)$ is tension.  (a) $20$ kN (C)  (b) $20$ kN (T)  (c) $0$ kN  (d) $60$ kN (C)",
+   "fig": "fig/engg130-mock1/q05.png",
+   "figAlt": "Long truss, pin at A and roller at I, 20 kN loads at B, C and E, top joints N, O, P and a vertical member OE",
+   "review": [
+    "Before any equations, scan the joints for zero-force members: two collinear members plus one other, with no load, makes that third member zero."
+   ],
+   "tips": [
+    "Look only at joint $O$. Which members meet there?",
+    "$NO$ and $OP$ are collinear (the top chord). $OE$ is the third member.",
+    "No load and no support at $O$: $\\sum F_y=0$ leaves only $OE$ in the vertical direction."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "Joint $O$ has three members: $NO$, $OP$ (collinear) and $OE$.",
+    "No external load at $O$, so $\\sum F_y=0$ gives $F_{OE}=0$.",
+    "A full solve (all $29$ members, checked by computer) also gives $F_{OE}=0$."
+   ],
+   "answer": "$F_{OE}=0$, choice (c)",
+   "trap": "Using the $20$ kN load at $E$ for this member. The load at $E$ goes into the diagonals and the bottom chord, not into $OE$."
+  },
+  {
+   "id": "q6",
+   "n": "6",
+   "marks": 4,
+   "topic": "Beam: hinges",
+   "q": "The beam has segments $AB$ and $BC$ connected by a hinge at $B$. It is fixed at $A$ and supported by a vertical roller at $C$. What are the internal shear force and bending moment at $B$? Use the beam sign convention.  (a) $V_B=-0.75$ kN, $M_B=0$  (b) $V_B=0.75$ kN, $M_B=0$  (c) $V_B=0.25$ kN, $M_B=1.5$ kN$\\cdot$m  (d) $V_B=-0.67$ kN, $M_B=0$",
+   "fig": "fig/engg130-mock1/q06.png",
+   "figAlt": "Beam fixed at A, hinge B at 2 m, roller C at 5 m, 0.5 kN/m over the first 3 m, 1 kN down 1 m from C",
+   "review": [
+    "A hinge cannot carry moment, so $M_B=0$. The shear passes through it.",
+    "Free-body the segment $BC$: the hinge gives you the missing equation."
+   ],
+   "tips": [
+    "Segment $BC$: $\\sum M_B=0$ with the load part of the distributed load on $BC$ (from $x=2$ to $3$, so $0.5$ kN at $x=2.5$) and the $1$ kN at $x=4$.",
+    "$C_y(3)=0.5(0.5)+1(2)$, so $C_y=0.75$ kN.",
+    "Whole beam: $A_y=0.5(3)+1-0.75=1.75$. Then $V_B=A_y-0.5(2)$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Hinge: $M_B=0$.",
+    "Segment $BC$, $\\sum M_B=0$: $C_y(3)=0.5(0.5)+1(2)=2.25$, so $C_y=0.75$ kN.",
+    "Whole beam, $\\sum F_y=0$: $A_y=0.5(3)+1-0.75=1.75$ kN.",
+    "Shear at $B$ (sweep from $A$): $V_B=1.75-0.5(2)=+0.75$ kN."
+   ],
+   "answer": "$V_B=0.75$ kN, $M_B=0$, choice (b)",
+   "trap": "Forgetting that part of the distributed load ($x=2$ to $3$) lies on segment $BC$."
+  },
+  {
+   "id": "q7",
+   "n": "7",
+   "marks": 4,
+   "topic": "Centroid: composite area",
+   "q": "What is the distance $\\bar x$ to the centroid of the area shown?  (a) $\\bar x=68$ mm  (b) $\\bar x=-68$ mm  (c) $\\bar x=34$ mm  (d) $\\bar x=88$ mm",
+   "fig": "fig/engg130-mock1/q07.png",
+   "figAlt": "C-shaped area: 40 mm wide web 160 mm tall, two 120 by 40 mm flanges, measured from the y-axis on the left edge",
+   "review": [
+    "Break the C into three rectangles and weight each centroid by its area."
+   ],
+   "tips": [
+    "Web: $40\\times160=6400$, centroid at $x=20$.",
+    "Each flange: $120\\times40=4800$, centroid at $x=40+60=100$.",
+    "$\\bar x=\\dfrac{\\sum \\bar x_iA_i}{\\sum A_i}$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "Web: $A=6400$, $\\bar x=20$. Top and bottom flanges: $A=4800$ each, $\\bar x=100$.",
+    "$\\bar x=\\dfrac{6400(20)+2(4800)(100)}{6400+9600}=\\dfrac{1{,}088{,}000}{16{,}000}=68$ mm."
+   ],
+   "answer": "$\\bar x=68$ mm, choice (a)",
+   "trap": "Measuring a flange centroid from the inner edge of the web ($60$ mm) instead of from the $y$-axis ($100$ mm)."
+  },
+  {
+   "id": "q8",
+   "n": "8",
+   "marks": 4,
+   "topic": "Moment of inertia",
+   "q": "For the area shown, what is the moment of inertia about the $y$-axis, if the moment of inertia about the centroidal $y'$ axis is $\\bar I_{y'}=37\\times10^6\\ \\text{mm}^4$?  (a) $I_y=38\\times10^6\\ \\text{mm}^4$  (b) $I_y=-110\\times10^6\\ \\text{mm}^4$  (c) $I_y=37\\times10^6\\ \\text{mm}^4$  (d) $I_y=110.98\\times10^6\\ \\text{mm}^4$",
+   "fig": "fig/engg130-mock1/q08.png",
+   "figAlt": "Same C-shaped area with the centroidal axis y-prime drawn through C",
+   "review": [
+    "Parallel axis theorem: $I_y=\\bar I_{y'}+Ad_x^2$. Always add, and $d$ is the distance between the two parallel axes."
+   ],
+   "tips": [
+    "Area: $A=6400+4800+4800=16{,}000\\ \\text{mm}^2$.",
+    "The distance between the $y$-axis and the $y'$ axis is $\\bar x=68$ mm (Q7).",
+    "$Ad^2=16{,}000(68)^2$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "$A=16{,}000\\ \\text{mm}^2$, $d=\\bar x=68$ mm.",
+    "$Ad^2=16{,}000(4624)=73.98\\times10^6\\ \\text{mm}^4$.",
+    "$I_y=37\\times10^6+73.98\\times10^6=110.98\\times10^6\\ \\text{mm}^4$."
+   ],
+   "answer": "$I_y=110.98\\times10^6\\ \\text{mm}^4$, choice (d)",
+   "trap": "Subtracting $Ad^2$ (moving toward the centroid). Moving away from the centroid always increases $I$."
+  },
+  {
+   "id": "q9",
+   "n": "9",
+   "marks": 4,
+   "topic": "Shear diagrams",
+   "q": "The beam is pinned at $A$ and supported by a roller at $B$. Which shear force diagram, (a) to (d) below, represents the loaded beam?",
+   "fig": [
+    "fig/engg130-mock1/q09a.png",
+    "fig/engg130-mock1/q09b.png"
+   ],
+   "figAlt": "Beam 4 m long with 2 kN up at 1 m, 4 kN down at 2 m, 2 kN up at 3 m, and four candidate shear diagrams",
+   "review": [
+    "Shear jumps up at an upward point load and down at a downward one. Start with the reactions, since they set $V(0)$."
+   ],
+   "tips": [
+    "$\\sum M_A=0$: $B_y(4)+2(1)-4(2)+2(3)=0$. What is $B_y$?",
+    "Then $A_y$ from $\\sum F_y=0$.",
+    "Sweep left to right, jumping at each load."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "$\\sum M_A=0$: $4B_y=-2+8-6=0$, so $B_y=0$, and $A_y=0$.",
+    "$V=0$ on $0$ to $1$ m. At $x=1$: jumps up $2$ so $V=2$. At $x=2$: down $4$ so $V=-2$. At $x=3$: up $2$ so $V=0$.",
+    "That is diagram (a): $0,\\ 2,\\ -2,\\ 0$."
+   ],
+   "answer": "Diagram (a)",
+   "trap": "Assuming the reactions are nonzero. Here the three loads balance each other exactly, so both reactions are zero."
+  },
+  {
+   "id": "q10",
+   "n": "10",
+   "marks": 4,
+   "topic": "Truss: joints and zero-force",
+   "q": "What are the internal forces in members $FB$ and $BC$? $(C)$ is compression, $(T)$ is tension.  (a) $F_{FB}=0$, $F_{BC}=7.5$ kN (T)  (b) $F_{FB}=5$ kN (C), $F_{BC}=15$ kN (T)  (c) $F_{FB}=5$ kN (T), $F_{BC}=15$ kN (C)  (d) $F_{FB}=0$, $F_{BC}=7.5$ kN (C)",
+   "fig": "fig/engg130-mock1/q10.png",
+   "figAlt": "Truss with pin A and roller E, 3 m panels, 4 m high, 20 kN down at C",
+   "review": [
+    "Look for zero-force members first. Then use joint $A$ to get the chord force and follow it along the chord."
+   ],
+   "tips": [
+    "Joint $B$: $AB$ and $BC$ are collinear, $FB$ is the third member and there is no load. So $FB=?$",
+    "Reactions: symmetric, $A_y=E_y=10$ kN.",
+    "Joint $A$: the diagonal $AF$ has a $3$-$4$-$5$ slope. Use $\\sum F_y$ then $\\sum F_x$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "Joint $B$: two collinear members and no load, so $F_{FB}=0$.",
+    "$A_y=10$ kN. Joint $A$, $\\sum F_y=0$: $\\dfrac45F_{AF}=10$, so $F_{AF}=12.5$ kN (C).",
+    "$\\sum F_x=0$ at $A$: $F_{AB}=\\dfrac35(12.5)=7.5$ kN (T).",
+    "Joint $B$: $F_{BC}=F_{AB}=7.5$ kN (T)."
+   ],
+   "answer": "$F_{FB}=0$, $F_{BC}=7.5$ kN (T), choice (a)",
+   "trap": "Calling $FB$ the load path to $C$. $FB$ is zero, and the load goes down the diagonals $FC$ and $HC$."
+  },
+  {
+   "id": "q11",
+   "n": "11",
+   "marks": 4,
+   "topic": "Shear and moment relations",
+   "q": "Which of the following is correct about the relationship between the internal shear force $V$ and bending moment $M$ of a loaded beam?  (a) $\\dfrac{dV}{dx}=M$  (b) $\\dfrac{dV}{dx}=-M$  (c) $\\dfrac{dM}{dx}=V$  (d) $\\dfrac{dM}{dx}=\\dfrac{dV}{dx}$",
+   "review": [
+    "The relations are on your formula sheet: $\\dfrac{dV}{dx}=-w$ and $\\dfrac{dM}{dx}=V$."
+   ],
+   "tips": [
+    "Slope of the moment diagram equals the shear.",
+    "Slope of the shear diagram equals minus the load."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "From the formula sheet: $\\dfrac{dM}{dx}=V(x)$ and $\\dfrac{dV}{dx}=-w(x)$.",
+    "Only (c) matches."
+   ],
+   "answer": "$\\dfrac{dM}{dx}=V$, choice (c)",
+   "trap": "Mixing up the chain: the load gives $V$ (with a minus sign), and $V$ gives $M$."
+  },
+  {
+   "id": "q12",
+   "n": "12",
+   "marks": 4,
+   "topic": "Shear diagrams",
+   "q": "Which of the beams (a) to (d) shown below has the shear force diagram shown?",
+   "fig": "fig/engg130-mock1/q12.png",
+   "figAlt": "Smooth S-shaped shear curve from 6 kN to -6 kN over 6 m, and four beams with triangular loads",
+   "review": [
+    "Slope of $V$ is $-w$. Read the load shape from the slope of the shear curve."
+   ],
+   "tips": [
+    "At the ends the shear curve is flat, so $w=0$ there. In the middle it is steepest.",
+    "So the load is zero at both ends and largest in the middle: a triangle peaking at midspan.",
+    "The reaction at $A$ is $V(0)=6$ kN, so the total load is $12$ kN. The triangle area is $\\tfrac12(6)(w_{\\max})$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Flat shear at the ends means $w=0$ there. Steepest in the middle means $w$ peaks at midspan: options (a) and (b).",
+    "$V(0)=A_y=6$ kN, so the total load is $2(6)=12$ kN.",
+    "Triangle: $\\tfrac12(6)\\,w_{\\max}=12$, so $w_{\\max}=4$ kN/m. That is (b)."
+   ],
+   "answer": "Beam (b), $4$ kN/m peak at midspan",
+   "trap": "Choosing (a) because the shape is right. Its total load is only $6$ kN, which gives reactions of $3$ kN, not $6$."
+  },
+  {
+   "id": "q13",
+   "n": "13",
+   "marks": 4,
+   "topic": "Moment diagrams: maximum moment",
+   "q": "The loaded beam is pinned at $A$ and supported by a roller at $B$. What is the maximum bending moment in the beam?  (a) $M_{\\max}=3.77$ kN$\\cdot$m  (b) $M_{\\max}=1.89$ kN$\\cdot$m  (c) $M_{\\max}=1.03$ kN$\\cdot$m  (d) $M_{\\max}=2.05$ kN$\\cdot$m",
+   "fig": "fig/engg130-mock1/q13.png",
+   "figAlt": "4 m beam with a triangular load rising from 0 at A to 1 kN/m at B",
+   "review": [
+    "Maximum moment is where $V=0$. Find the reactions, write $V(x)$, set it to zero, then evaluate $M$ there."
+   ],
+   "tips": [
+    "Total load $=\\tfrac12(4)(1)=2$ kN, acting $\\tfrac23(4)=2.667$ m from $A$. So $B_y=\\dfrac{2(2.667)}{4}$ and $A_y=2-B_y$.",
+    "$w(x)=\\dfrac x4$, so the load up to $x$ is $\\dfrac{x^2}{8}$ and $V(x)=A_y-\\dfrac{x^2}{8}$.",
+    "$M(x)=A_yx-\\dfrac{x^3}{24}$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "$B_y=\\dfrac{2(8/3)}{4}=\\dfrac43$ kN, $A_y=\\dfrac23$ kN.",
+    "$V(x)=\\dfrac23-\\dfrac{x^2}8=0\\Rightarrow x=\\sqrt{16/3}=2.309$ m.",
+    "$M_{\\max}=\\dfrac23(2.309)-\\dfrac{(2.309)^3}{24}=1.540-0.513\\approx1.03$ kN$\\cdot$m."
+   ],
+   "answer": "$M_{\\max}\\approx1.03$ kN$\\cdot$m, choice (c)",
+   "trap": "Using $L/2$ as the location of the maximum. For this load it is at $2.31$ m from $A$."
+  },
+  {
+   "id": "q14",
+   "n": "14",
+   "marks": 4,
+   "topic": "Truss: zero-force members",
+   "q": "What are the zero-force members in the loaded truss shown?  (a) $AB$ and $AD$  (b) $BD$ and $BF$  (c) $AB$ and $BC$  (d) $AB$, $AD$, $BD$ and $DF$",
+   "fig": "fig/engg130-mock1/q14.png",
+   "figAlt": "Truss with equilateral triangles, wall pin at C, roller at F, 20 kN down at B",
+   "review": [
+    "Zero-force rule: two non-collinear members at an unloaded, unsupported joint are both zero. After you remove those, look again: new joints may qualify."
+   ],
+   "tips": [
+    "Joint $A$: only $AB$ and $AD$, no load, no support.",
+    "Now joint $D$: with $AD=0$, only $BD$ and $DF$ remain, and they are not collinear.",
+    "Joint $B$ has the load. Joint $F$ has the roller. Neither qualifies."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Joint $A$ has two non-collinear members and nothing else: $AB=AD=0$.",
+    "Joint $D$ now has only $BD$ and $DF$ (not collinear) and no load: $BD=DF=0$.",
+    "A full solve confirms it: $BC=11.5$ kN (T), $BF=CF=23.1$ kN (C), the other four are zero."
+   ],
+   "answer": "$AB$, $AD$, $BD$ and $DF$, choice (d)",
+   "trap": "Stopping after joint $A$. Removing $AD$ makes joint $D$ a new zero-force joint."
+  },
+  {
+   "id": "q15",
+   "n": "15",
+   "marks": 4,
+   "topic": "Moment diagrams",
+   "q": "The loaded beam is pinned at $A$ (with a $4$ kN$\\cdot$m couple) and supported by a roller at $B$. Which diagram (a) to (d) is the bending moment diagram?",
+   "fig": "fig/engg130-mock1/q15.png",
+   "figAlt": "Beam with a counterclockwise 4 kN m couple at A, 1 kN/m over the first 8 m, roller at B at 8 m and a 2 kN load at the tip, 2 m beyond B; four moment diagrams",
+   "review": [
+    "Check three things: $M(0^+)$ from the couple, $M$ at $B$ from the overhang, and where the peak sits.",
+    "A counterclockwise couple at the left end gives a negative moment just to its right."
+   ],
+   "tips": [
+    "Overhang: $M_B=-2(2)=-4$ kN$\\cdot$m. All four diagrams end at $-4$.",
+    "The couple at $A$ is counterclockwise, so $M(0^+)=-4$. Reactions: $\\sum M_A=0$ gives $B_y=6$, $A_y=4$.",
+    "$V=0$ at $x=4$ and $M(4)=-4+4(4)-\\tfrac{4^2}{2}=4$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "$M_B=-2(2)=-4$ kN$\\cdot$m (overhang).",
+    "Counterclockwise couple at $A$: $M(0^+)=-4$.",
+    "$\\sum M_A=0$ (ccw positive): $+4+B_y(8)-8(4)-2(10)=0$, so $B_y=6$ kN and $A_y=10-6=4$ kN.",
+    "$M(x)=-4+4x-\\dfrac{x^2}2$: $M(4)=+4$ is the peak, $M(8)=-4$.",
+    "Starts at $-4$, peaks at $+4$, ends at $-4$: diagram (d)."
+   ],
+   "answer": "Diagram (d)",
+   "trap": "Reading the couple as clockwise. That gives diagram (b), starting at $+4$ and peaking at $8.5$."
+  },
+  {
+   "id": "q16",
+   "n": "16",
+   "marks": 4,
+   "topic": "Friction: sliding vs tipping",
+   "q": "A $750$ N box ($0.6$ m wide) is pushed by a horizontal force $P$ on a surface with $\\mu_s=0.2$. What is the maximum height $h$ at which $P$ can be applied so that the box slides rather than tips?  (a) $h=2$ m  (b) $h=1.5$ m  (c) $h=1.0$ m  (d) $h=3$ m",
+   "fig": "fig/engg130-mock1/q16.png",
+   "figAlt": "Box 0.6 m wide with force P pushing left at height h above the floor",
+   "review": [
+    "The box slides when $P$ reaches $\\mu_sN$. It tips when the moment of $P$ about the bottom corner beats the moment of the weight. The limit is where both happen together."
+   ],
+   "tips": [
+    "Sliding: $P=\\mu_sW=0.2(750)=150$ N.",
+    "Tipping about the far bottom corner: $P\\,h=W\\left(\\dfrac{0.6}2\\right)$.",
+    "Set $P=150$ N in the tipping equation and solve for $h$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Slides at $P=\\mu_sN=0.2(750)=150$ N.",
+    "Tips when $P\\,h=750(0.3)=225$ N$\\cdot$m, so $P_{\\text{tip}}=\\dfrac{225}{h}$.",
+    "Sliding comes first when $150<\\dfrac{225}{h}$, i.e. $h<\\dfrac{225}{150}=1.5$ m."
+   ],
+   "answer": "$h_{\\max}=1.5$ m, choice (b)",
+   "trap": "Using the full width $0.6$ m as the moment arm. The weight acts at the centre, $0.3$ m from the corner."
+  },
+  {
+   "id": "q17",
+   "n": "17",
+   "marks": 4,
+   "topic": "Moment diagrams",
+   "q": "Which of the beams (a) to (d) shown below has the bending moment diagram shown?",
+   "fig": "fig/engg130-mock1/q17.png",
+   "figAlt": "Moment diagram that is zero for 3 m, jumps to 6 kN m, then falls linearly to zero at 6 m; four beams with a point load, a 6 kN m couple, or a distributed load",
+   "review": [
+    "A jump in $M$ means a point couple. Its direction sets the sign of the jump: clockwise on the beam jumps up.",
+    "The slope of $M$ is the shear. Slope $=0$ on the left means $V=0$ there."
+   ],
+   "tips": [
+    "$M=0$ on the left: $V=0$, so $A_y=0$. Slope on the right is $-\\dfrac63=-2$, so $V=-2$.",
+    "A drop of shear from $0$ to $-2$ at midspan means a $2$ kN downward load at $x=3$.",
+    "Jump of $+6$ means a clockwise $6$ kN$\\cdot$m couple at $x=3$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "$V=0$ for $x<3$ and $V=\\dfrac{dM}{dx}=-\\dfrac63=-2$ kN for $x>3$.",
+    "So: a $2$ kN downward load at $x=3$ (shear drops by $2$) and a clockwise couple of $6$ kN$\\cdot$m (moment jumps up $6$).",
+    "Check: $\\sum M_A$: $-2(3)+B_y(6)-6=0$ gives $B_y=2$, $A_y=0$.",
+    "Only (c) has $2$ kN and a clockwise couple."
+   ],
+   "answer": "Beam (c)",
+   "trap": "Choosing (b), which has the right $2$ kN load but a counterclockwise couple (the jump would be down)."
+  },
+  {
+   "id": "q18",
+   "n": "18",
+   "marks": 4,
+   "topic": "Friction: inclined plane",
+   "q": "The $500$ N box is on a $30^\\circ$ incline. What force $P$ (parallel to the incline) acts on the box if $\\mu_s=0.3$ and the box is on the verge of slipping up the slope?  (a) $380$ N  (b) $120$ N  (c) $508$ N  (d) $130$ N",
+   "fig": "fig/engg130-mock1/q18.png",
+   "figAlt": "Box on a 30 degree incline with P pushing up the slope, mu s = 0.3",
+   "review": [
+    "Verge of slipping up the slope: friction acts down the slope at its maximum, $F=\\mu_sN$."
+   ],
+   "tips": [
+    "Perpendicular to the slope: $N=W\\cos30^\\circ$.",
+    "Along the slope: $P=W\\sin30^\\circ+\\mu_sN$.",
+    "Put in $W=500$ N."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "$N=500\\cos30^\\circ=433$ N, so $F_{\\max}=0.3(433)=129.9$ N.",
+    "$P=500\\sin30^\\circ+129.9=250+129.9=379.9\\approx380$ N."
+   ],
+   "answer": "$P\\approx380$ N, choice (a)",
+   "trap": "Choosing (b) or (d) by forgetting the weight component $W\\sin30^\\circ$ or the friction."
+  },
+  {
+   "id": "q19",
+   "n": "19",
+   "marks": 4,
+   "topic": "Equilibrium: centre of mass",
+   "q": "A $500$ N metal plate hangs from a pin at $A$ and rests against a simple support at $B$. The normal reaction at $B$ is $300$ N. Find the distance $\\bar x$ from the vertical $y$-axis (through $A$ and $B$) to the centre of mass.  (a) $0.3$ m  (b) $0.9$ m  (c) $0.2$ m  (d) $0.6$ m",
+   "fig": "fig/engg130-mock1/q19.png",
+   "figAlt": "Plate pinned at A at the top, resting on a roller at B directly below, 1 m apart, centre of mass to the right of the y-axis",
+   "review": [
+    "Moments about the pin remove the unknown pin force. The only forces with moment about $A$ are the weight and the reaction at $B$."
+   ],
+   "tips": [
+    "The reaction at $B$ is horizontal (the support is a wall), $1$ m below $A$.",
+    "The weight is vertical at distance $\\bar x$ from the line through $A$.",
+    "$\\sum M_A=0$: $W\\bar x=N_B(1)$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "$\\sum M_A=0$: $500\\,\\bar x-300(1)=0$.",
+    "$\\bar x=\\dfrac{300}{500}=0.6$ m."
+   ],
+   "answer": "$\\bar x=0.6$ m, choice (d)",
+   "trap": "Dividing by the wrong number: $\\dfrac{500}{300}=1.67$ or mixing in the $1$ m arm."
+  },
+  {
+   "id": "q20",
+   "n": "20",
+   "marks": 4,
+   "topic": "Equilibrium: pulley and couple",
+   "q": "The beam is pinned at $A$ and simply supported at $D$. A rope attached at $C$ goes over a frictionless pulley. A $800$ N$\\cdot$m couple acts at $B$. What is the tension $T$ if the internal shear in the whole segment $CD$ is zero? (Options are printed in kN.)  (a) $T=533$ kN  (b) $T=200$ kN  (c) $T=100$ kN  (d) $T=250$ kN",
+   "fig": "fig/engg130-mock1/q20.png",
+   "figAlt": "Beam A to D with a clockwise 800 N m couple at B at 2 m, rope pulling up at C at 4 m over a pulley, roller at D at 5.5 m",
+   "review": [
+    "Zero shear in $CD$ means the roller at $D$ carries nothing: $D_y=0$.",
+    "The rope pulls the beam up with a force equal to $T$ at $C$ (it goes up over the pulley, then horizontally)."
+   ],
+   "tips": [
+    "$D_y=0$ because $V=0$ in segment $CD$.",
+    "Moments about $A$: the couple (clockwise) and $T$ at $x=4$ m.",
+    "$T(4)=800$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Zero shear in $CD$ means $D_y=0$.",
+    "$\\sum M_A=0$ (ccw positive): $-800+T(4)=0$.",
+    "$T=\\dfrac{800\\ \\text{N}\\cdot\\text{m}}{4\\ \\text{m}}=200$ N. The option list prints kN, which looks like a typo for N; (b) is the only matching value."
+   ],
+   "answer": "$T=200$ (units printed as kN), choice (b)",
+   "trap": "Dividing by $5.5$ m or by $2$ m. The rope force acts at $C$, $4$ m from $A$."
+  },
+  {
+   "id": "q21",
+   "n": "21",
+   "marks": 4,
+   "topic": "Friction: brake and spool",
+   "q": "The bar is pinned at $A$ and rests on the spool at $B$. A $1$ kN force acts at $C$, so the bar acts as a brake. With $\\mu_s=0.3$, what is the maximum weight $W$ the spool can hold without rolling?  (a) $1.35$ kN  (b) $2.00$ kN  (c) $1.50$ kN  (d) $3.55$ kN",
+   "fig": "fig/engg130-mock1/q21.png",
+   "figAlt": "Bar pinned at A, resting on top of a spool at 2 m, 1 kN down at 3 m, spool with inner radius 0.3 m carrying W and outer radius 0.9 m",
+   "review": [
+    "Two steps: bar equilibrium gives the normal force at $B$, then spool torque balance gives $W$. Friction is $\\mu_sN$ at the outer radius."
+   ],
+   "tips": [
+    "Bar, $\\sum M_A=0$: $N(2)=1(3)$.",
+    "Friction at $B$: $F=\\mu_sN$, acting at the outer radius $r_o=0.9$ m.",
+    "Spool, moments about its centre: $W\\,r_i=F\\,r_o$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "Bar: $N(2)=1(3)$, so $N=1.5$ kN.",
+    "$F_{\\max}=0.3(1.5)=0.45$ kN.",
+    "Spool: $W(0.3)=0.45(0.9)$, so $W=1.35$ kN."
+   ],
+   "answer": "$W=1.35$ kN, choice (a)",
+   "trap": "Using $r_o$ for the rope and $r_i$ for the friction. The rope is wound on the inner barrel, and friction acts on the outer rim."
+  },
+  {
+   "id": "q22",
+   "n": "22",
+   "marks": 4,
+   "topic": "Friction: ladder",
+   "q": "A uniform $100$ N bar of length $4$ m rests against a smooth wall at $A$ and on a rough floor at $B$ ($\\mu_s=0.3$), inclined at $\\theta=20^\\circ$. Which statement is correct?  (a) The bar is in equilibrium but on the verge of slipping  (b) The bar is in static equilibrium and does not slip  (c) The bar is not in static equilibrium and slips down  (d) None of the above",
+   "fig": "fig/engg130-mock1/q22.png",
+   "figAlt": "Bar leaning on a smooth wall at 20 degrees to the floor, rough floor with mu s 0.3",
+   "review": [
+    "Find the friction force needed for equilibrium, then compare it with the most friction available, $\\mu_sN$."
+   ],
+   "tips": [
+    "Floor: $N_B=W=100$ N (the wall is smooth, so vertical forces only from the floor).",
+    "Moments about $B$: $N_A(L\\sin\\theta)=W\\left(\\dfrac L2\\cos\\theta\\right)$.",
+    "The friction needed equals $N_A$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "$N_B=100$ N, so $F_{\\max}=0.3(100)=30$ N.",
+    "$\\sum M_B=0$: $N_A=\\dfrac{W}{2\\tan\\theta}=\\dfrac{50}{\\tan20^\\circ}=137.4$ N.",
+    "Needed friction $=N_A=137.4$ N $>30$ N, so the bar slips."
+   ],
+   "answer": "Not in equilibrium, slips down, choice (c)",
+   "trap": "Using the bar length in the answer. It cancels from the moment equation."
+  },
+  {
+   "id": "q23",
+   "n": "23",
+   "marks": 4,
+   "topic": "Centroid: integration",
+   "q": "What is the $x$ coordinate of the centroid of the shaded area shown?  (a) $\\bar x=0.66$ m  (b) $\\bar x=0.75$ m  (c) $\\bar x=0.85$ m  (d) $\\bar x=0.22$ m",
+   "fig": "fig/engg130-mock1/q23.png",
+   "figAlt": "Area under y = x squared from 0 to 1 m with a circular hole of diameter 0.25 m centred at x = 0.75 m",
+   "review": [
+    "Integration: $\\bar x=\\dfrac{\\int\\tilde x\\,dA}{\\int dA}$ with $dA=y\\,dx$. A hole is a negative area at its own centroid."
+   ],
+   "tips": [
+    "Whole region: $A=\\int_0^1x^2dx=\\dfrac13$ and $\\int x\\,x^2dx=\\dfrac14$.",
+    "Hole: $A_h=\\pi(0.125)^2$, centred at $x=0.75$ (the $0.5+0.25$ marks on the figure).",
+    "$\\bar x=\\dfrac{\\frac14-A_h(0.75)}{\\frac13-A_h}$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Region: $A=\\dfrac13$, $\\int\\tilde x\\,dA=\\int_0^1x^3dx=\\dfrac14$, so $\\bar x_{\\text{region}}=\\dfrac{1/4}{1/3}=0.75$ m.",
+    "The hole is centred at $x=0.75$ m, exactly at that same centroid.",
+    "Removing an area whose centroid is already at $0.75$ leaves the centroid at $0.75$: $\\bar x=\\dfrac{0.25-0.0368}{0.3333-0.0491}=0.75$ m."
+   ],
+   "answer": "$\\bar x=0.75$ m, choice (b)",
+   "trap": "Reporting $\\dfrac23=0.67$, the centroid of a different region (above the curve, or a different exponent)."
+  },
+  {
+   "id": "q24",
+   "n": "24",
+   "marks": 4,
+   "topic": "Moment diagrams: area",
+   "q": "What is the total area under the bending moment diagram for the loaded beam shown?  (a) Area $=-25.5\\ \\text{kN}\\cdot\\text{m}^2$  (b) Area $=25.5\\ \\text{kN}\\cdot\\text{m}^2$  (c) Area $=0$  (d) Area $=-12.5\\ \\text{kN}\\cdot\\text{m}^2$",
+   "fig": "fig/engg130-mock1/q24.png",
+   "figAlt": "6 m beam with 2 kN m couples at both ends (counterclockwise at A, clockwise at B), loads 6 down, 12 up, 6 down at 1.5, 3 and 4.5 m",
+   "review": [
+    "The area under $M$ is $\\int M\\,dx$. Build $M(x)$ from the shear: $M$ changes by $V\\,\\Delta x$ on each interval."
+   ],
+   "tips": [
+    "Loads are symmetric and sum to zero, so the reactions are zero and $V=0$ for $0<x<1.5$.",
+    "A counterclockwise couple at $A$ gives $M(0^+)=-2$ kN$\\cdot$m.",
+    "Then $V=-6$ on $1.5$ to $3$ and $+6$ on $3$ to $4.5$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "$M=-2$ on $0$ to $1.5$ (area $-3$).",
+    "On $1.5$ to $3$: $V=-6$, $M$ falls from $-2$ to $-11$ (area $=1.5\\cdot\\dfrac{-2-11}2=-9.75$).",
+    "On $3$ to $4.5$: $M$ rises back to $-2$ (area $-9.75$). On $4.5$ to $6$: $M=-2$ (area $-3$).",
+    "Total $=-3-9.75-9.75-3=-25.5\\ \\text{kN}\\cdot\\text{m}^2$."
+   ],
+   "answer": "Area $=-25.5\\ \\text{kN}\\cdot\\text{m}^2$, choice (a)",
+   "trap": "Taking $M(0^+)=+2$ (clockwise). The arrow at $A$ is counterclockwise."
+  }
+ ]
+}

@@ -21,6 +21,10 @@ const seenN = (q) => (q.seen ? q.seen.length : 0) + 1;
 const prov = (q) => (q.from || (q.seen && q.seen.length)
   ? el('p', { class: 'fm-seen' }, el('b', {}, q.from ? `From the ${q.from}` : `Seen in ${seenN(q)} exams`), q.seen && q.seen.length ? el('span', {}, `${q.from ? 'also' : 'also on'}: ${q.seen.join(' · ')}`) : null)
   : null);
+// Figures (statics, diagrams): q.fig is one path or a list, relative to /finals/. Tap to open full size.
+const figUrl = (f) => new URL(f, import.meta.url).href;
+const figs = (q) => (q.fig ? [].concat(q.fig).map((f) => el('a', { class: 'fm-figlink', href: figUrl(f), target: '_blank', rel: 'noopener' }, el('img', { class: 'fm-fig', src: figUrl(f), alt: q.figAlt || `Figure for question ${q.n}`, loading: 'lazy' }))) : null);
+const sheetOf = (p) => (p.sheet ? el('details', { class: 'fm-formulas' }, el('summary', {}, p.sheetTitle || 'Formula sheet given on the exam'), el('a', { class: 'fm-figlink', href: figUrl(p.sheet), target: '_blank', rel: 'noopener' }, el('img', { class: 'fm-fig', src: figUrl(p.sheet), alt: 'Formula sheet', loading: 'lazy' }))) : null);
 const panel = (title, code, ...body) => el('section', { class: 'fm-panel' }, el('header', {}, el('h3', {}, title), code ? el('span', {}, code) : null), el('div', { class: 'fm-in' }, ...body));
 const st0 = (score, q) => score >= q.marks;
 const STATE = { open: 'Untouched', lost: 'Marks lost', assisted: 'Full, with hints', secured: 'Secured' };
@@ -195,7 +199,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
       colA.push(nx
         ? btn([el('span', {}, el('small', {}, st.attempted ? 'Next move' : 'First move'), el('strong', {}, `Q${nx.n} · ${nx.topic}`), el('small', {}, `${nx.marks} marks · ${STATE[C.qState(nx, r[nx.id])]}`)), el('em', {}, '›››')], () => openQ(pack, nx), 'fm-order')
         : btn([el('span', {}, el('small', {}, 'Every mark secured'), el('strong', {}, 'Run it against the clock')), el('em', {}, '›››')], () => go({ name: 'brief', pack: pack.id }), 'fm-order'));
-      colA.push(panel('The 100', `${st.banked} banked · ${st.secured} secured`, markMap(pack, r),
+      colA.push(panel(`The ${pack.total}`, `${st.banked} banked · ${st.secured} secured`, markMap(pack, r),
         el('div', { class: 'fm-legend' }, Object.entries(STATE).map(([k, v]) => el('span', { class: `s-${k}` }, el('i', {}), v)))));
       colA.push(panel('Operations', `${mine.length} loaded`, mine.map((p) => {
         const s = C.packStats(p, recs(p.id));
@@ -248,9 +252,10 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
           panel('Protocol', 'Two phases', el('ol', { class: 'fm-list' }, el('li', {}, 'Learn: review, solve on paper, mark, study the full-mark solution.'), el('li', {}, 'Secure: redo each lost question without hints.'), el('li', {}, 'Timed: pick 2 or 3 hours, any question order, no help, then mark it hard.'))),
           fixes.length ? panel('Answer key warning', `${fixes.length} fixes`, el('p', {}, `The posted solutions have problems in ${fixes.map((q) => 'Q' + q.n).join(', ')}. This app uses re-checked answers and explains each one.`)) : null),
         el('div', {},
-          panel('The 100', `${st.secured} secured`, markMap(p, r)),
+          panel(`The ${p.total}`, `${st.secured} secured`, markMap(p, r)),
           run && run.p === p.id ? btn('Return to timed run', () => go({ name: 'run', pack: p.id })) : null,
           nx ? btn(`Engage Q${nx.n} · ${nx.topic}`, () => openQ(p, nx)) : null,
+          run ? null : sheetOf(p),
           run ? null : lenPick,
           run ? null : timedBtn,
           el('ul', { class: 'fm-qs' }, p.questions.map((q) => el('li', {}, btn([el('b', {}, q.n), el('span', {}, q.topic, q.seen && q.seen.length ? el('i', { class: 'fm-seenN', title: `Seen in ${seenN(q)} exams` }, `×${seenN(q)}`) : null), el('em', { class: `s-${C.qState(q, r[q.id])}` }, r[q.id] ? `${r[q.id].s}/${q.marks}` : `${q.marks} pts`)], () => openQ(p, q), 'fm-qrow')))))),
@@ -346,7 +351,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
     const at = STEPS.findIndex((s) => s[0] === w.phase);
     const out = [top(`Q${q.n} · ${i + 1} of ${p.questions.length}`, true),
       el('ol', { class: 'fm-steps' }, STEPS.map(([, label], k) => el('li', { class: k < at ? 'past' : k === at ? 'now' : '' }, label))),
-      el('section', { class: 'fm-problem' }, el('header', {}, el('span', {}, q.topic), el('b', {}, `${q.marks} marks`)), el('p', { class: 'fm-tex', tex: q.q }), prov(q))];
+      el('section', { class: 'fm-problem' }, el('header', {}, el('span', {}, q.topic), el('b', {}, `${q.marks} marks`)), el('p', { class: 'fm-tex', tex: q.q }), figs(q), prov(q))];
     if (w.phase === 'review') {
       out.push(panel('Review', 'Know this first', el('ul', { class: 'fm-list' }, q.review.map((t) => el('li', { class: 'fm-tex', tex: t })))),
         btn('I am ready. Start solving', () => { w.since = Date.now(); phase('solve'); }),
@@ -480,8 +485,8 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
         })));
       return [top(p.code, true),
         el('section', { class: 'fm-clock' }, el('span', {}, `Time remaining · ${lim} min run`), el('b', { 'data-deadline': run.start + lim * 60e3 }, '0:00:00'), el('small', {}, 'Paper and pen only. No hints, no calculator. Work in any order.')),
-        lapBar,
-        el('div', { class: 'fm-sheet' }, p.questions.map((q) => el('section', { class: `fm-problem${q.id === curId ? ' now' : ''}`, 'data-q': q.id }, el('header', { on: () => lap(q.id) }, el('span', {}, `Question ${q.n}`, spent[q.id] && q.id !== curId ? el('i', {}, ` · ${Math.max(1, Math.round(spent[q.id] / 60))} min so far`) : null), el('b', {}, `${q.marks} marks`)), el('p', { class: 'fm-tex', tex: q.q })))),
+        lapBar, sheetOf(p),
+        el('div', { class: 'fm-sheet' }, p.questions.map((q) => el('section', { class: `fm-problem${q.id === curId ? ' now' : ''}`, 'data-q': q.id }, el('header', { on: () => lap(q.id) }, el('span', {}, `Question ${q.n}`, spent[q.id] && q.id !== curId ? el('i', {}, ` · ${Math.max(1, Math.round(spent[q.id] / 60))} min so far`) : null), el('b', {}, `${q.marks} marks`)), el('p', { class: 'fm-tex', tex: q.q }), figs(q)))),
         down, abort];
     }
     if (!marking || marking.start !== run.start) marking = { start: run.start, ticks: {} };
@@ -508,7 +513,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
       ...p.questions.map((q) => {
         const t = (marking.ticks[q.id] ||= q.scheme.map(() => false));
         return el('details', { class: 'fm-mark', open: marking.openId === q.id }, el('summary', { on: (e) => { e.preventDefault(); marking.openId = marking.openId === q.id ? null : q.id; const y = root.scrollTop; paint(); root.scrollTop = y; } }, el('span', {}, `Q${q.n} · ${q.topic}`), el('b', {}, `${C.scoreOf(q, t)}/${q.marks}`)),
-          el('div', {}, el('p', { class: 'fm-tex', tex: q.q }), el('ul', { class: 'fm-scheme' }, q.scheme.map((l, k) => el('li', {}, el('button', { type: 'button', 'aria-pressed': t[k] ? 'true' : 'false', on: () => { t[k] = !t[k]; const y = root.scrollTop; paint(); root.scrollTop = y; } }, el('i', {}), el('span', { class: 'fm-tex', tex: l.t }), el('b', {}, `+${l.m}`))))),
+          el('div', {}, el('p', { class: 'fm-tex', tex: q.q }), figs(q), el('ul', { class: 'fm-scheme' }, q.scheme.map((l, k) => el('li', {}, el('button', { type: 'button', 'aria-pressed': t[k] ? 'true' : 'false', on: () => { t[k] = !t[k]; const y = root.scrollTop; paint(); root.scrollTop = y; } }, el('i', {}), el('span', { class: 'fm-tex', tex: l.t }), el('b', {}, `+${l.m}`))))),
             el('p', { class: 'fm-answer' }, el('span', {}, 'Answer'), el('b', { class: 'fm-tex', tex: q.answer }))));
       }), file];
   }

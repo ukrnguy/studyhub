@@ -4,7 +4,8 @@ import { qState, packStats, nextQuestion, topicStats, timedOpen, campaign, daysL
 import * as C2 from '../public/finals/core.js';
 import { loadPacks } from '../scripts/finals.mjs';
 
-const [pack] = loadPacks();
+const packs = loadPacks();
+const pack = packs.find((p) => p.id === 'math100-mock1');
 const q1 = pack.questions[0];
 const at = Date.parse('2026-12-05T20:00:00-06:00');
 
@@ -111,4 +112,16 @@ test('packs: drills carry their source exam, seen tags are plain strings', async
     for (const s of q.seen || []) assert.equal(typeof s, 'string');
   }
   const ids = packs.map((p) => p.id); assert.equal(new Set(ids).size, ids.length);
+});
+
+test('engg130 mock 1: 24 multiple-choice parts worth 96, figures exist, one scheme line each', async () => {
+  const { existsSync } = await import('node:fs');
+  const p = packs.find((x) => x.id === 'engg130-mock1');
+  assert.equal(p.questions.length, 24);
+  assert.equal(p.total, 96);
+  assert.ok(existsSync(new URL('../public/finals/' + p.sheet, import.meta.url)));
+  for (const q of p.questions) {
+    for (const f of [].concat(q.fig || [])) assert.ok(existsSync(new URL('../public/finals/' + f, import.meta.url)), q.id + ' ' + f);
+    assert.equal(q.scheme.length, 1, q.id);
+  }
 });

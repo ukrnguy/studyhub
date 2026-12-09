@@ -237,3 +237,8 @@ body.fm { overflow: hidden; }
 #fm .fm-seen b { font: 700 11px var(--cond); text-transform: uppercase; letter-spacing: .14em; color: var(--am); }
 #fm .fm-seenN { margin-left: 6px; font: 700 11px var(--cond); font-style: normal; letter-spacing: .06em; color: var(--am); border: 1px solid rgba(240, 180, 90, .45); padding: 0 5px; }
 @media (prefers-reduced-motion: reduce) { #fm, #fm * { animation: none !important; transition: none !important; } }
+
+#fm .fm-figlink { display: block; margin: 12px 0 4px; background: #fff; border: 1px solid var(--ln); padding: 4px; text-align: center; }
+#fm .fm-fig { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+#fm .fm-formulas { margin: 10px 0; border: 1px solid var(--ln); padding: 8px 12px; background: #0e1215; }
+#fm .fm-formulas summary { cursor: pointer; font: 400 11px var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--am); }
