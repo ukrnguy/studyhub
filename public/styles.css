@@ -1035,6 +1035,7 @@ body.ascent-on #ascent { opacity: 1; }
 /* ---------- Torque on the page (roam.js): a small host that rolls to free space, his opening, the mini timer ---------- */
 .tq-roam { position: absolute; left: 0; top: 0; z-index: 3; overflow: visible; touch-action: none; cursor: grab; will-change: transform; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .tq-roam[hidden] { display: none; }
+.tq-roam.behind { z-index: 1; }
 .tq-roam.held { cursor: grabbing; filter: drop-shadow(0 16px 14px rgba(0, 0, 0, .35)); }
 body:is(.intro, .quiz, .inbox, .attend, .film, .ascent, .fm, .focus) .tq-roam, body:is(.intro, .quiz, .inbox, .attend, .film, .ascent, .fm) .tq-say2 { display: none; }
 .tq-timer { position: absolute; left: 50%; bottom: -4px; z-index: 1; transform: translateX(-50%); padding: .14rem .5rem; border-radius: 99px; white-space: nowrap; pointer-events: none;
@@ -1044,22 +1045,22 @@ body:is(.intro, .quiz, .inbox, .attend, .film, .ascent, .fm, .focus) .tq-roam, b
 #focus-min { position: absolute; z-index: 1; top: calc(env(safe-area-inset-top) + 1rem); left: 1rem; padding: .45rem .9rem; font-size: .85rem; }
 
 /* His speech balloon: paper-light, rounded, a tail to his head; it grows out of him and the words arrive one by one */
-.tq-say2 { position: fixed; left: 0; top: 0; z-index: 8; max-width: min(78vw, 300px); transform: translate(var(--bx, 0px), var(--by, 0px)); pointer-events: none; }
+.tq-say2 { position: fixed; left: 0; top: 0; z-index: 8; max-width: min(62vw, 232px); transform: translate(var(--bx, 0px), var(--by, 0px)); pointer-events: auto; cursor: pointer; }
 .tq-say2[hidden] { display: none; }
-.tq-say2-in { position: relative; padding: .7rem .95rem .75rem; border-radius: 20px; background: linear-gradient(180deg, #fffaf1, #f3e9d8); color: #2a1f14;
+.tq-say2-in { position: relative; padding: .42rem .7rem .46rem; border-radius: 15px; background: linear-gradient(180deg, #fffaf1, #f3e9d8); color: #2a1f14;
   box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 12px 34px -8px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .18);
   transform-origin: var(--tx, 50%) calc(100% + 10px); }
 .tq-say2.below .tq-say2-in { transform-origin: var(--tx, 50%) -10px; }
-.tq-say2 .tq-tail { position: absolute; left: var(--tx, 50%); bottom: -9px; width: 20px; height: 12px; margin-left: -10px; background: #f3e9d8; clip-path: path('M0 0 H20 Q12 3 10 12 Q8 3 0 0 Z'); }
-.tq-say2.below .tq-tail { bottom: auto; top: -9px; background: #fffaf1; transform: scaleY(-1); }
+.tq-say2 .tq-tail { position: absolute; left: var(--tx, 50%); bottom: -8px; width: 16px; height: 10px; margin-left: -8px; background: #f3e9d8; clip-path: path('M0 0 H16 Q10 2 8 10 Q6 2 0 0 Z'); }
+.tq-say2.below .tq-tail { bottom: auto; top: -8px; background: #fffaf1; transform: scaleY(-1); }
 .tq-say2.pop .tq-say2-in { animation: tqgrow .42s cubic-bezier(.2, 1.35, .45, 1) both; } .tq-say2.pop .tq-tail { animation: tqfade .25s .08s both; }
 .tq-say2.bye { animation: tqbye .22s ease-in both; }
-.tq-say2 .tq-t { margin: 0; font: 520 .97rem/1.42 var(--body, system-ui); letter-spacing: -.005em; color: #2a1f14; text-shadow: none; }
+.tq-say2 .tq-t { margin: 0; font: 520 .82rem/1.34 var(--body, system-ui); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; letter-spacing: -.005em; color: #2a1f14; text-shadow: none; }
 .tq-say2 .tq-t span { display: inline-block; animation: tqword .32s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.12s + var(--i) * 35ms); }
 .tq-say2 .tq-acts { display: flex; flex-wrap: wrap; gap: .4rem; animation: tqword .35s both; animation-delay: var(--d, .4s); }
 .tq-say2 .tq-acts:empty { display: none; }
-.tq-say2.has-act { pointer-events: auto; } .tq-say2.has-act .tq-acts { margin-top: .6rem; }
-#app .tq-say2 .act { flex: 1 1 auto; min-height: 36px; margin: 0; padding: .45rem .8rem; border: 0; border-radius: 12px; background: rgba(42, 31, 20, .08); color: #2a1f14; font: 600 .88rem/1.2 var(--body, system-ui); box-shadow: none; text-shadow: none; }
+.tq-say2.open .tq-t { -webkit-line-clamp: unset; } .tq-say2.has-act .tq-acts { margin-top: .4rem; }
+#app .tq-say2 .act { flex: 0 1 auto; min-height: 30px; margin: 0; padding: .3rem .65rem; border: 0; border-radius: 99px; background: rgba(42, 31, 20, .08); color: #2a1f14; font: 600 .78rem/1.2 var(--body, system-ui); box-shadow: none; text-shadow: none; }
 #app .tq-say2 .act.start { background: linear-gradient(180deg, #e3b86e, #cf9f50); color: #1c1409; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 4px 10px -4px rgba(160, 110, 30, .6); }
 @keyframes tqgrow { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
 @keyframes tqword { from { opacity: 0; transform: translateY(4px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }

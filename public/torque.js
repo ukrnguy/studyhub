@@ -517,11 +517,17 @@ function make() {
     if (!host || !text) return;
     const secs = act ? 16 : Math.max(4.5, Math.min(12, 2.4 + text.split(/\s+/).length * 0.38));
     speech = text; speechAct = act; fill(text, act); bubbleUntil = now() + secs;
-    balloon.classList.remove('bye', 'pop'); balloon.hidden = false; void balloon.offsetWidth; balloon.classList.add('pop');
+    balloon.classList.remove('bye', 'pop', 'open'); balloon.hidden = false; void balloon.offsetWidth; balloon.classList.add('pop');
     S.talkUntil = now() + Math.min(secs, 2.6);
     placeBubble();
   }
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.tq-say2 button')) bubbleUntil = 0; }, true);
+  // tap the balloon: read all of it (it stays a little longer); tap again: put it away
+  balloon.addEventListener('click', (e) => {
+    if (e.target.closest('button')) return;
+    if (balloon.classList.contains('open')) { bubbleUntil = 0; return; }
+    balloon.classList.add('open'); bubbleUntil = Math.max(bubbleUntil, now() + 7);
+  });
   void bubble;
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   let onTap = null;

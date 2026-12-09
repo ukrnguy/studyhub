@@ -112,7 +112,7 @@ export function roamer(tq, { onTap, onArrive } = {}) {
   const isFree = () => { const [vx, vy] = feetView(); return freeAt(vx, vy, obstacles(), 2); };
 
   // ---------------------------------------------------------------- rolling: a soft curve, smooth start and stop
-  function rollTo(vx, vy, { scale = s, speed = 330 } = {}) {
+  function rollTo(vx, vy, { scale = s, speed = 330, onStep } = {}) {
     const [sx, sy] = feetView(), d = Math.hypot(vx - sx, vy - sy), my = ++token, s0 = s;
     if (d < 2 && Math.abs(scale - s0) < 0.01) { tq.drive(0, 0); return Promise.resolve(true); }
     const dur = clamp(d / speed, 0.7, 2.0), [a0, b0] = toApp(sx, sy), [a1, b1] = toApp(vx, vy);
@@ -126,7 +126,7 @@ export function roamer(tq, { onTap, onArrive } = {}) {
         const k = clamp((t - t0) / (dur * 1000), 0, 1), e = smooth(k), de = dsmooth(k) / dur, u = 1 - e;
         const x = u * u * a0 + 2 * u * e * cx + e * e * a1, y = u * u * b0 + 2 * u * e * cy + e * e * b1;
         const dx = 2 * (u * (cx - a0) + e * (a1 - cx)) * de, dy = 2 * (u * (cy - b0) + e * (b1 - cy)) * de;
-        put(x, y, s0 + (scale - s0) * e); tq.drive(dx / s, dy / s);
+        put(x, y, s0 + (scale - s0) * e); tq.drive(dx / s, dy / s); if (onStep) onStep(x, y);
         if (k < 1) requestAnimationFrame(step); else { moving = false; tq.drive(0, 0); done(true); }
       };
       requestAnimationFrame(step);
@@ -152,7 +152,7 @@ export function roamer(tq, { onTap, onArrive } = {}) {
   // ---------------------------------------------------------------- his room on Progress, through a garage door
   const room = () => document.querySelector('[data-torque="room"]');
   function roomShown() { const r = room(); if (!r) return 0; const b = r.getBoundingClientRect(); return clamp((Math.min(b.bottom, innerHeight) - Math.max(b.top, 0)) / b.height, 0, 1); }
-  // a roll-up door that stands over his spot in the room only while he goes in
+  // A roll-up door in the back wall of his room, at his spot, that exists only while he comes in
   function makeDoor(r, spot) {
     const rb = r.getBoundingClientRect(), w = spot.ppu * 1.05, h = spot.ppu * 1.75;
     const d = document.createElement('div'); d.className = 'tq-door';
@@ -161,18 +161,26 @@ export function roamer(tq, { onTap, onArrive } = {}) {
     r.appendChild(d); return d;
   }
   function enterHomeQuiet() { const r = room(); if (!r) return; mode = 'room'; host.hidden = true; tq.cue('home'); tq.attach(r, 'room'); }
+  // He rolls up to the room's card and goes in BEHIND it (the card is frosted glass, so he is seen softly through it),
+  // growing to the room's scale on the way. Once he is inside, the door in the back wall slides open from the inside
+  // and he is standing there, sharp, at the same size. The door then closes behind him and fades away.
   async function goHome() {
     const r = room(); if (!r) return;
     if (mode !== 'roam') return enterHomeQuiet();
-    const spot = tq.roomSpot(r), door = makeDoor(r, spot);
+    const card = r.closest('.sec') || r, spot = tq.roomSpot(r);
+    let behind = false;
+    const ok = await rollTo(spot.x, spot.y, { scale: spot.ppu / A.ppu, speed: 280, onStep: (ax, ay) => {
+      if (behind) return;
+      const cb = card.getBoundingClientRect(), [vx, vy] = [ax + origin().left, ay + origin().top];
+      if (vx > cb.left + 6 && vx < cb.right - 6 && vy > cb.top + 6 && vy < cb.bottom) { behind = true; host.classList.add('behind'); }
+    } });
+    if (!ok || !r.isConnected) { host.classList.remove('behind'); return; }
+    const door = makeDoor(r, tq.roomSpot(r));
     requestAnimationFrame(() => door.classList.add('on'));
-    setTimeout(() => door.classList.add('open'), 380);
-    // he grows to the room's scale on the way, so the room taking over changes nothing about his size
-    const ok = await rollTo(spot.x, spot.y, { scale: spot.ppu / A.ppu, speed: 280 });
-    if (!ok || !r.isConnected) { door.remove(); return; }
-    tq.cue('home'); tq.attach(r, 'room');
-    mode = 'room'; host.hidden = true; s = 1;
-    door.classList.add('shut');
+    await wait(260);                                   // the closed door fades in over the spot where he stands behind the glass
+    tq.cue('home'); tq.attach(r, 'room'); mode = 'room'; host.hidden = true; host.classList.remove('behind'); s = 1;
+    await wait(140); door.classList.add('open');       // rolls up from inside: he is there
+    await wait(1000); door.classList.add('shut');
     setTimeout(() => door.remove(), 900);
   }
   // out of the room: he starts where and as big as he was in it, and shrinks back to page size as he rolls
