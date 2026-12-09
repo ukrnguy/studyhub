@@ -153,9 +153,9 @@ body[data-tab="home"] #hero, #app .sky-mark { -webkit-touch-callout: none; -webk
 #app nav .nav-dot { position: absolute; top: 0; left: 0; height: 2px; width: 28px; border-radius: 2px; background: var(--tint, #dcae60); transform: translateX(var(--nx, 0px)); transition: transform .35s cubic-bezier(.2, .8, .2, 1), background .6s; pointer-events: none; }
 
 /* swipe direction for the page change */
-html[data-nav="swipe-next"]::view-transition-old(root) { animation: .32s cubic-bezier(.2, .8, .2, 1) both slide-out-l; }
-html[data-nav="swipe-next"]::view-transition-new(root) { animation: .32s cubic-bezier(.2, .8, .2, 1) both slide-in-r; }
-html[data-nav="swipe-prev"]::view-transition-old(root) { animation: .32s cubic-bezier(.2, .8, .2, 1) both slide-out-r; }
-html[data-nav="swipe-prev"]::view-transition-new(root) { animation: .32s cubic-bezier(.2, .8, .2, 1) both slide-in-l; }
+html[data-nav="swipe-next"]::view-transition-old(root), html[data-nav="swipe-next"]::view-transition-old(sheet), html[data-nav="swipe-next"]::view-transition-old(hero) { animation: .32s cubic-bezier(.2, .8, .2, 1) both slide-out-l; }
+html[data-nav="swipe-next"]::view-transition-new(root), html[data-nav="swipe-next"]::view-transition-new(sheet), html[data-nav="swipe-next"]::view-transition-new(hero) { animation: .32s cubic-bezier(.2, .8, .2, 1) both slide-in-r; }
+html[data-nav="swipe-prev"]::view-transition-old(root), html[data-nav="swipe-prev"]::view-transition-old(sheet), html[data-nav="swipe-prev"]::view-transition-old(hero) { animation: .32s cubic-bezier(.2, .8, .2, 1) both slide-out-r; }
+html[data-nav="swipe-prev"]::view-transition-new(root), html[data-nav="swipe-prev"]::view-transition-new(sheet), html[data-nav="swipe-prev"]::view-transition-new(hero) { animation: .32s cubic-bezier(.2, .8, .2, 1) both slide-in-l; }
 @keyframes slide-out-l { to { transform: translateX(-22%); opacity: 0; } } @keyframes slide-in-r { from { transform: translateX(22%); opacity: 0; } }
 @keyframes slide-out-r { to { transform: translateX(22%); opacity: 0; } } @keyframes slide-in-l { from { transform: translateX(-22%); opacity: 0; } }
