@@ -495,7 +495,7 @@ function make() {
   // Tap the mark, or him, and the words open; he never talks unasked. It fades by itself after two minutes.
   const badge = document.createElement('button'); badge.className = 'tq-badge'; badge.hidden = true; badge.type = 'button'; badge.setAttribute('aria-label', 'Torque has something to say');
   (document.getElementById('app') || document.body).appendChild(badge);
-  const GLYPH = { alert: '!', cheer: '★', go: '▶', info: 'i', sleep: 'z' };
+  const GLYPH = { alert: '!', cheer: '✓', go: '›', info: '·', sleep: 'z' };
   let pend = null, pendUntil = 0;
   function placeBadge() {
     if (badge.hidden) return;
@@ -506,7 +506,7 @@ function make() {
     if (!r.width || r.bottom < 0 || r.top > innerHeight) { badge.style.visibility = 'hidden'; return; }
     badge.style.visibility = '';
     const hx = r.left + (headPt.x + 1) / 2 * r.width, hy = r.top + (1 - headPt.y) / 2 * r.height, u = (S.pxPerUnit || 60);
-    badge.style.setProperty('--bx', clamp(hx + u * 0.34, 6, innerWidth - 36).toFixed(1) + 'px'); badge.style.setProperty('--by', clamp(hy - u * 0.2, 6, innerHeight - 36).toFixed(1) + 'px');
+    badge.style.setProperty('--bx', clamp(hx + u * 0.3, 6, innerWidth - 30).toFixed(1) + 'px'); badge.style.setProperty('--by', clamp(hy - u * 0.15, 6, innerHeight - 30).toFixed(1) + 'px');
   }
   function placeBubble() {
     placeBadge();
