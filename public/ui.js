@@ -300,7 +300,7 @@ export function mount(state, hooks) {
     if (!tq) return;
     const m = tqMemo(), l = tqLines(), text = l.find((x) => x !== m.text) || l[0];
     if (!text) return;
-    tq.say(text, tqAct(text)); tqMemo({ ...m, text, at: Date.now() });
+    tq.emote('nod'); tq.say(text, tqAct(text), 'info'); tqMemo({ ...m, text, at: Date.now() });
   }
   // Staying home: he comes out whenever a page has something new to say. With nothing to say he may stay in his room:
   // always when his charge is low, late at night, or the weather is nasty (heavy snow or rain, a storm, -25 or colder),
@@ -324,7 +324,8 @@ export function mount(state, hooks) {
       for (const k in keys) if (keys[k] < Date.now() - 86400e3) delete keys[k];
       keys[talk.key] = Date.now(); tqMemo({ ...m, keys, at: Date.now(), text: talk.text });
       if (talk.emote === 'celebrate') tqCelebrate(); else if (talk.emote) tq.emote(talk.emote);
-      setTimeout(() => tq.say(talk.text, talk.act), talk.emote === 'celebrate' ? 1300 : 500);
+      const kind = talk.emote === 'worried' ? 'alert' : talk.emote === 'celebrate' || talk.emote === 'excited' ? 'cheer' : talk.act ? 'go' : 'info';
+      setTimeout(() => tq.say(talk.text, talk.act, kind), talk.emote === 'celebrate' ? 1300 : 700);
       return;
     }
     if (tab === 'home' && tqHasNews()) setTimeout(() => tqSpeak(), 600);   // the voice task's line for this hour
@@ -332,6 +333,7 @@ export function mount(state, hooks) {
   let tqLastTap = 0;
   function tqTap() {
     if (!tq) return;
+    if (tq.pending) return tq.openSpeech();   // something waiting: a tap on him opens it
     const fz = store.get('focus');
     if (fz && $('focus').hidden) return openFocusScreen();   // the mini timer: a tap takes him back to the block
     if (Date.now() - tqLastTap < 25e3) {
@@ -341,7 +343,7 @@ export function mount(state, hooks) {
     }
     tqLastTap = Date.now();
     const sg = torqueSuggest(state, state.now || Date.now());
-    tq.emote('nod'); tq.say(sg.text, sg.act);
+    tq.emote('nod'); tq.say(sg.text, sg.act, 'go', true);   // he was asked: open at once
   }
 
   // A full week: every committed item done earns one new clip, guaranteed, once per week.
@@ -730,7 +732,7 @@ export function mount(state, hooks) {
       if (mini && asking && tq && f.nudged !== due) {
         f.nudged = due; store.set('focus', f);
         tq.emote('worried');
-        tq.say(`Still working on ${String(f.title || 'this').slice(0, 40)}? ${Math.floor(sec / 60)} min so far.`, `<button class="act start" data-tqfocus="yes">Yes, still working</button><button class="act" data-tqfocus="no">Finished at ${f.planned} min</button>`);
+        tq.say(`Still working on ${String(f.title || 'this').slice(0, 40)}? ${Math.floor(sec / 60)} min so far.`, `<button class="act start" data-tqfocus="yes">Yes, still working</button><button class="act" data-tqfocus="no">Finished at ${f.planned} min</button>`, 'alert', true);   // a question: open at once
       }
     }
     $('focus-sub').textContent = over > 0 ? `Planned ${f.planned} min. ${over} min over so far.` : `Planned ${f.planned} min`;

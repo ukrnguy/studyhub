@@ -55,11 +55,11 @@ export function roamer(tq, { onTap, onArrive } = {}) {
     const walker = document.createTreeWalker(app, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.nodeValue.trim() ? 1 : 2) });
     const range = document.createRange();
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-      const p = n.parentElement; if (!p || host.contains(p) || p.closest('.tq-say2')) continue;
+      const p = n.parentElement; if (!p || host.contains(p) || p.closest('.tq-say2, .tq-badge')) continue;
       const pr = p.getBoundingClientRect(); if (!pr.width || pr.bottom < -40 || pr.top > vh + 40) continue;
       range.selectNodeContents(n); for (const r of range.getClientRects()) if (keep(r)) out.push(r);
     }
-    for (const e of app.querySelectorAll(OBST)) { if (host.contains(e) || e.closest('.tq-say2')) continue; const r = e.getBoundingClientRect(); if (keep(r)) out.push(r); }
+    for (const e of app.querySelectorAll(OBST)) { if (host.contains(e) || e.closest('.tq-say2, .tq-badge')) continue; const r = e.getBoundingClientRect(); if (keep(r)) out.push(r); }
     // pictures drawn with CSS: leaves with a background image or a solid fill (crates, dots, bars, swatches)
     for (const e of app.querySelectorAll('#view *, #hero *')) {
       if (e.childElementCount || host.contains(e)) continue;

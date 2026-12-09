@@ -491,7 +491,25 @@ function make() {
   let bubbleUntil = 0, speech = '', bubble = balloon;
   const headPt = new THREE.Vector3();
   function hideBalloon() { if (balloon.hidden || balloon.classList.contains('bye')) return; balloon.classList.add('bye'); setTimeout(() => { if (balloon.classList.contains('bye')) { balloon.hidden = true; balloon.classList.remove('bye'); } }, 220); }
+  // The badge: when he has something to say he acts it out (an emote) and a small glowing mark appears by his head.
+  // Tap the mark, or him, and the words open; he never talks unasked. It fades by itself after two minutes.
+  const badge = document.createElement('button'); badge.className = 'tq-badge'; badge.hidden = true; badge.type = 'button'; badge.setAttribute('aria-label', 'Torque has something to say');
+  (document.getElementById('app') || document.body).appendChild(badge);
+  const GLYPH = { alert: '!', cheer: '★', go: '▶', info: 'i', sleep: 'z' };
+  let pend = null, pendUntil = 0;
+  function placeBadge() {
+    if (badge.hidden) return;
+    if (!pend || now() > pendUntil || !host || !balloon.hidden) { badge.classList.add('off'); if (!pend || now() > pendUntil || !host) { pend = null; setTimeout(() => { if (!pend) badge.hidden = true; }, 220); } return; }
+    badge.classList.remove('off');
+    bot.head.getWorldPosition(headPt); headPt.y += 0.25; headPt.project(camera);
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || r.bottom < 0 || r.top > innerHeight) { badge.style.visibility = 'hidden'; return; }
+    badge.style.visibility = '';
+    const hx = r.left + (headPt.x + 1) / 2 * r.width, hy = r.top + (1 - headPt.y) / 2 * r.height, u = (S.pxPerUnit || 60);
+    badge.style.setProperty('--bx', clamp(hx + u * 0.34, 6, innerWidth - 36).toFixed(1) + 'px'); badge.style.setProperty('--by', clamp(hy - u * 0.2, 6, innerHeight - 36).toFixed(1) + 'px');
+  }
   function placeBubble() {
+    placeBadge();
     if (balloon.hidden) return;
     if (now() > bubbleUntil || !host) return hideBalloon();
     bot.head.getWorldPosition(headPt); headPt.y += 0.42; headPt.project(camera);
@@ -513,14 +531,24 @@ function make() {
     const acts = balloon.querySelector('.tq-acts'); acts.innerHTML = act || ''; acts.style.setProperty('--d', `${Math.min(1.4, words.length * 0.035 + 0.15)}s`);
     balloon.classList.toggle('has-act', !!act);
   }
-  function say(text, act = '') {
+  function showBalloon(text, act = '') {
     if (!host || !text) return;
     const secs = act ? 16 : Math.max(4.5, Math.min(12, 2.4 + text.split(/\s+/).length * 0.38));
+    pend = null; badge.classList.add('off'); setTimeout(() => { if (!pend) badge.hidden = true; }, 220);
     speech = text; speechAct = act; fill(text, act); bubbleUntil = now() + secs;
     balloon.classList.remove('bye', 'pop', 'open'); balloon.hidden = false; void balloon.offsetWidth; balloon.classList.add('pop');
     S.talkUntil = now() + Math.min(secs, 2.6);
     placeBubble();
   }
+  // say(): quiet by default (badge + the caller's emote); open = true shows the words at once (he was asked, or it's a question)
+  function say(text, act = '', kind = 'info', open = false) {
+    if (!host || !text) return;
+    if (open) return showBalloon(text, act);
+    pend = { text, act }; pendUntil = now() + 120; badge.textContent = GLYPH[kind] || 'i'; badge.dataset.k = kind;
+    badge.hidden = false; badge.classList.remove('off', 'pop'); void badge.offsetWidth; badge.classList.add('pop'); placeBadge();
+  }
+  function openSpeech() { if (pend) { const p = pend; showBalloon(p.text, p.act); return true; } return false; }
+  badge.addEventListener('click', (e) => { e.stopPropagation(); openSpeech(); });
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.tq-say2 button')) bubbleUntil = 0; }, true);
   // tap the balloon: read all of it (it stays a little longer); tap again: put it away
   balloon.addEventListener('click', (e) => {
@@ -582,7 +610,7 @@ function make() {
       if (ev === 'item') start('show', 1.8);
       if (ev === 'talk') S.talkUntil = now() + 2.4;
     },
-    say,
+    say, openSpeech, get pending() { return !!pend && now() < pendUntil; },
     work(w) { if (w && !S.work) S.act = null; S.work = w && w.start ? { start: w.start, planned: w.planned || 25 } : null; },
     flag(on) { if (on && !room.flag.visible && S.act !== 'sleep') start('plant', 1.6); else room.flag.visible = !!on; },
     emote(kind) { const d = { trophy: 3, hop: 0.9, dance: 3, wave: 1.6, nod: 1.1, shrug: 1.2, spin: 1.1, tap: 2.5, slump: 2.5, shiver: 2.4, shade: 2.2, wipe: 2.6, yawn: 2.8, excited: 2.2, worried: 3, celebrate: 2.2 }[kind]; if (d) start(kind, d); },

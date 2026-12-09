@@ -13,11 +13,11 @@ const OVERLAP = () => {
   const r = h.getBoundingClientRect(), [l, t, rr, bb] = h.dataset.body.split(',').map(Number), B = { l: r.left + r.width * l, t: r.top + r.height * t, r: r.left + r.width * rr, b: r.top + r.height * bb - 4 };
   const hits = [], app = document.getElementById('app');
   const w = document.createTreeWalker(app, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.nodeValue.trim() ? 1 : 2 }), rg = document.createRange();
-  for (let n = w.nextNode(); n; n = w.nextNode()) { if (h.contains(n.parentElement) || n.parentElement.closest('.tq-bubble')) continue; rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width && B.l < q.right && B.r > q.left && B.t < q.bottom && B.b > q.top) hits.push('text: ' + n.nodeValue.trim().slice(0, 30)); }
-  for (const e of app.querySelectorAll('button, a[href], input, svg, img')) { if (h.contains(e) || e.closest('.tq-bubble')) continue; const q = e.getBoundingClientRect(); if (q.width && B.l < q.right && B.r > q.left && B.t < q.bottom && B.b > q.top) hits.push(e.tagName + ': ' + (e.textContent || '').trim().slice(0, 30)); }
+  for (let n = w.nextNode(); n; n = w.nextNode()) { if (h.contains(n.parentElement) || n.parentElement.closest('.tq-bubble, .tq-say2, .tq-badge')) continue; rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width && B.l < q.right && B.r > q.left && B.t < q.bottom && B.b > q.top) hits.push('text: ' + n.nodeValue.trim().slice(0, 30)); }
+  for (const e of app.querySelectorAll('button, a[href], input, svg, img')) { if (h.contains(e) || e.closest('.tq-bubble, .tq-say2, .tq-badge')) continue; const q = e.getBoundingClientRect(); if (q.width && B.l < q.right && B.r > q.left && B.t < q.bottom && B.b > q.top) hits.push(e.tagName + ': ' + (e.textContent || '').trim().slice(0, 30)); }
   return { box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], peek: h.classList.contains('peek'), hits };
 };
-const BUBBLE = () => { const b = document.querySelector('.tq-say2'); return b && !b.hidden ? b.textContent.replace(/\s+/g, ' ').trim() : null; };
+const BUBBLE = () => { const b = document.querySelector('.tq-say2'), g = document.querySelector('.tq-badge'); if (b && !b.hidden) return 'balloon: ' + b.textContent.replace(/\s+/g, ' ').trim(); return g && !g.hidden && !g.classList.contains('off') ? 'badge ' + g.dataset.k + ' (' + g.textContent + ')' : null; };
 const CENTER = () => { const r = document.querySelector('.tq-roam').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.55]; };
 const errs = [];
 const log = (...a) => console.log(...a);
@@ -37,7 +37,10 @@ async function page(b, w, h, q) {
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 let pg = await page(b, 390, 844, 'tab=home');
 for (const [t, name] of [[700, 'enter-1'], [500, 'enter-2'], [2300, 'enter-3-perched']]) { await pg.waitForTimeout(t); await pg.screenshot({ path: `${OUT}/${name}.png` }); }
-log('home after entering', JSON.stringify(await pg.evaluate(OVERLAP)), '| says:', await pg.evaluate(BUBBLE));
+log('home after entering', JSON.stringify(await pg.evaluate(OVERLAP)), '| shows:', await pg.evaluate(BUBBLE));
+await pg.screenshot({ path: `${OUT}/badge.png` });
+await pg.click('.tq-badge'); await pg.waitForTimeout(900); await pg.screenshot({ path: `${OUT}/badge-opened.png` });
+log('after tapping the badge:', await pg.evaluate(BUBBLE));
 for (const tab of ['week', 'grades', 'progress', 'home']) {
   await pg.click(`nav button[data-tab="${tab}"]`);
   if (tab === 'progress') { for (const ms of [300, 500, 500, 500, 500, 600]) { await pg.waitForTimeout(ms); await pg.screenshot({ path: `${OUT}/room-${String(ms).padStart(4, '0')}-${Date.now() % 100000}.png` }); } }
