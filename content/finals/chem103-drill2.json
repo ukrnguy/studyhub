@@ -1,0 +1,548 @@
+{
+ "id": "chem103-drill2",
+ "course": "CHEM 103",
+ "n": 3,
+ "kind": "drill",
+ "title": "Drill B: Bonding, Shapes and MO Theory (Problem Sets 3 and 4)",
+ "code": "OP. BOND ORDER",
+ "minutes": 80,
+ "source": "CHEM 103 Problem Set 3 (Models of chemical bonding, Sept 24) and Problem Set 4 (Molecular shapes, valence-bond and MO theory, Oct 6), A. Mar, 2026. Marks are my own estimate (about 1.2 min a mark).",
+ "sheet": "fig/chem103-datasheet.png",
+ "sheetTitle": "Data sheet given on the exam (CHEM 103)",
+ "specifics": [
+  "Problem Sets 3 and 4 in order. Lewis structures and orbital drawings are described in words: draw them on paper first, then compare",
+  "The data sheet gives the bond energies you need for $\\Delta H\\approx\\sum BE(\\text{broken})-\\sum BE(\\text{formed})$",
+  "Marks and the 80 min clock are estimates"
+ ],
+ "total": 65,
+ "questions": [
+  {
+   "id": "p3q1",
+   "n": "PS3.1",
+   "marks": 4,
+   "topic": "Properties of ionic, covalent and metallic solids",
+   "q": "(a) When liquid benzene boils, does the gas consist of molecules, ions or separate atoms? (b) Why is magnesium metal deformed by a force while magnesium fluoride shatters? (c) Describe the bonding and draw Lewis structures (if possible) for CuZn(s), H$_2$S(g), CaO(s).",
+   "review": [
+    "Boiling overcomes intermolecular forces, not covalent bonds."
+   ],
+   "tips": [
+    "Ask what happens to the layers of ions or atoms when they slide."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) Molecules: boiling breaks only the weak dispersion forces between {{C6H6}} molecules, not covalent bonds."
+    },
+    {
+     "m": 1,
+     "t": "(b) In Mg, delocalised electrons keep all the cations bound when layers slide, so the metal deforms. In {{MgF2}}, sliding puts like-charged ions next to each other; repulsion splits the crystal."
+    },
+    {
+     "m": 2,
+     "t": "(c) CuZn: metallic (an alloy), no Lewis structure. {{H2S}}: covalent, H–S–H with two lone pairs on S. CaO: ionic, {{Ca^{2+}}} and [:Ö:]$^{2-}$ (eight electrons around O)."
+    }
+   ],
+   "solution": [
+    "(a) Molecules: boiling breaks only the weak dispersion forces between {{C6H6}} molecules, not covalent bonds.",
+    "(b) In Mg, delocalised electrons keep all the cations bound when layers slide, so the metal deforms. In {{MgF2}}, sliding puts like-charged ions next to each other; repulsion splits the crystal.",
+    "(c) CuZn: metallic (an alloy), no Lewis structure. {{H2S}}: covalent, H–S–H with two lone pairs on S. CaO: ionic, {{Ca^{2+}}} and [:Ö:]$^{2-}$ (eight electrons around O)."
+   ],
+   "answer": "(a) molecules; (b) delocalised electrons vs ion repulsion; (c) metallic, covalent, ionic",
+   "trap": "Writing a Lewis structure for a metal alloy.",
+   "from": "Problem Set 3"
+  },
+  {
+   "id": "p3q2",
+   "n": "PS3.2",
+   "marks": 4,
+   "topic": "Rankings: lattice energy, bond strength, length, ionic character",
+   "q": "Rank with reasoning: (a) increasing magnitude of lattice energy: CaO, CaS, KCl. (b) Increasing bond strength: S–H, S–Br, S–Cl. (c) Increasing bond length: C–S, C=O, C–O. (d) Increasing ionic character: H$_2$O, CH$_4$, HF (draw arrows for polarity).",
+   "review": [
+    "Lattice energy $\\propto q_+q_-/d$. Bonds with larger atoms are longer and weaker; multiple bonds are shorter."
+   ],
+   "tips": [
+    "Compare charge first, then size."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) KCl ($1+/1-$) < CaS ($2+/2-$, larger S$^{2-}$ means larger distance) < CaO (smaller O$^{2-}$)."
+    },
+    {
+     "m": 1,
+     "t": "(b) S–Br < S–Cl < S–H (bond strength falls as the other atom gets bigger and the overlap worse)."
+    },
+    {
+     "m": 1,
+     "t": "(c) C=O < C–O < C–S (double bond shorter than single; S is larger than O)."
+    },
+    {
+     "m": 1,
+     "t": "(d) Electronegativity differences: C–H 0.4, O–H 1.4, H–F 1.9. So CH$_4$ < H$_2$O < HF; arrows point toward the more electronegative atom, with $\\delta+$ on H."
+    }
+   ],
+   "solution": [
+    "(a) KCl ($1+/1-$) < CaS ($2+/2-$, larger S$^{2-}$ means larger distance) < CaO (smaller O$^{2-}$).",
+    "(b) S–Br < S–Cl < S–H (bond strength falls as the other atom gets bigger and the overlap worse).",
+    "(c) C=O < C–O < C–S (double bond shorter than single; S is larger than O).",
+    "(d) Electronegativity differences: C–H 0.4, O–H 1.4, H–F 1.9. So CH$_4$ < H$_2$O < HF; arrows point toward the more electronegative atom, with $\\delta+$ on H."
+   ],
+   "answer": "(a) KCl<CaS<CaO; (b) S–Br<S–Cl<S–H; (c) C=O<C–O<C–S; (d) CH$_4$<H$_2$O<HF",
+   "trap": "Comparing CaO and CaS by cation only. The anion size also changes $d$.",
+   "from": "Problem Set 3"
+  },
+  {
+   "id": "p3q3",
+   "n": "PS3.3",
+   "marks": 5,
+   "topic": "Enthalpy of combustion by bond energies",
+   "q": "Two stranded campers have a bottle of vinegar (acetic acid, CH$_3$COOH) and a bottle of vodka (ethanol, CH$_3$CH$_2$OH). (a) Which would give the greater enthalpy of combustion per mole, by inspection of their structures? (b) Confirm by calculating the enthalpy of combustion of each using the bond energies.",
+   "review": [
+    "$\\Delta H\\approx\\sum BE(\\text{broken})-\\sum BE(\\text{formed})$. Use H$_2$O(g) and CO$_2$ ($C=O$ 799)."
+   ],
+   "tips": [
+    "Write the balanced combustion equation first and count bonds.",
+    "Acetic acid is already partly oxidized."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) Ethanol is more reduced (no C=O, more C–H); acetic acid is already partly oxidized, so it releases less energy: ethanol is the better fuel."
+    },
+    {
+     "m": 1,
+     "t": "(b) Ethanol: {{C2H5OH + 3 O2 -> 2 CO2 + 3 H2O}}. Broken: 5 C–H (2065) + C–C (347) + C–O (358) + O–H (467) + 3 O=O (1494) = 4731 kJ. Formed: 4 C=O (3196) + 6 O–H (2802) = 5998 kJ. $\\Delta H=4731-5998=-1267$ kJ/mol."
+    },
+    {
+     "m": 3,
+     "t": "Acetic acid: {{CH3COOH + 2 O2 -> 2 CO2 + 2 H2O}}. Broken: 3 C–H (1239) + C–C (347) + C=O (745) + C–O (358) + O–H (467) + 2 O=O (996) = 4152 kJ. Formed: 4 C=O (3196) + 4 O–H (1868) = 5064 kJ. $\\Delta H=-912$ kJ/mol."
+    }
+   ],
+   "solution": [
+    "(a) Ethanol is more reduced (no C=O, more C–H); acetic acid is already partly oxidized, so it releases less energy: ethanol is the better fuel.",
+    "(b) Ethanol: {{C2H5OH + 3 O2 -> 2 CO2 + 3 H2O}}. Broken: 5 C–H (2065) + C–C (347) + C–O (358) + O–H (467) + 3 O=O (1494) = 4731 kJ. Formed: 4 C=O (3196) + 6 O–H (2802) = 5998 kJ. $\\Delta H=4731-5998=-1267$ kJ/mol.",
+    "Acetic acid: {{CH3COOH + 2 O2 -> 2 CO2 + 2 H2O}}. Broken: 3 C–H (1239) + C–C (347) + C=O (745) + C–O (358) + O–H (467) + 2 O=O (996) = 4152 kJ. Formed: 4 C=O (3196) + 4 O–H (1868) = 5064 kJ. $\\Delta H=-912$ kJ/mol."
+   ],
+   "answer": "Ethanol: $-1267$ kJ/mol; acetic acid: $-912$ kJ/mol; ethanol is the better fuel",
+   "trap": "Counting O=O bonds wrong: two for acetic acid, three for ethanol. Check the oxygen balance.",
+   "from": "Problem Set 3"
+  },
+  {
+   "id": "p3q4",
+   "n": "PS3.4",
+   "marks": 4,
+   "topic": "Bond energy in ozone",
+   "q": "In the atmosphere O$_3$(g) + O(g) $\\to$ 2 O$_2$(g), $\\Delta H=-394$ kJ. If the bond energy for O=O is 498 kJ/mol, estimate the bond energy for the O–O bond in ozone. Compare it with O–O (204) and O=O (498), and with the bond order from the Lewis structure of ozone.",
+   "review": [
+    "Bonds broken: the two O–O bonds in O$_3$ (the free O atom has none). Bonds formed: two O=O bonds."
+   ],
+   "tips": [
+    "$\\Delta H=BE(\\text{O}_3\\text{ bonds})-2(498)$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$-394=2\\,BE_{\\text{(O–O in O}_3)}-2(498)$, so $2\\,BE=-394+996=602$ kJ."
+    },
+    {
+     "m": 1,
+     "t": "$BE\\approx301$ kJ/mol per bond."
+    },
+    {
+     "m": 2,
+     "t": "This lies between O–O (204) and O=O (498), closer to the single bond. Ozone has two resonance forms (one O–O, one O=O), so each bond has bond order 1.5: consistent with an intermediate bond strength."
+    }
+   ],
+   "solution": [
+    "$-394=2\\,BE_{\\text{(O–O in O}_3)}-2(498)$, so $2\\,BE=-394+996=602$ kJ.",
+    "$BE\\approx301$ kJ/mol per bond.",
+    "This lies between O–O (204) and O=O (498), closer to the single bond. Ozone has two resonance forms (one O–O, one O=O), so each bond has bond order 1.5: consistent with an intermediate bond strength."
+   ],
+   "answer": "$\\approx301$ kJ/mol, between 204 and 498, consistent with bond order 1.5",
+   "trap": "Dividing 602 by 3 or forgetting that the free O atom contributes no bond energy.",
+   "from": "Problem Set 3"
+  },
+  {
+   "id": "p3q5",
+   "n": "PS3.5",
+   "marks": 3,
+   "topic": "Formal charge vs oxidation number",
+   "q": "Both oxidation state and formal charge involve conventions for assigning valence electrons, but they are not the same. Describe several ways in which they differ.",
+   "review": [
+    "Formal charge: electrons shared equally. Oxidation state: shared electrons go entirely to the more electronegative atom."
+   ],
+   "tips": [
+    "Think of $\\text{NH}_4^+$ or CO.",
+    "Which depends on the Lewis structure you draw?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Formal charge splits every shared pair equally between the two atoms (assumes pure covalence); oxidation state gives both electrons of each bond to the more electronegative atom (assumes pure ionic)."
+    },
+    {
+     "m": 1,
+     "t": "Formal charge depends on which resonance structure you draw and measures how well a structure works; oxidation state is independent of structure and is used for redox bookkeeping. Example: N in {{NH4^+}} has formal charge $+1$ and oxidation number $-3$; C i..."
+    },
+    {
+     "m": 1,
+     "t": "Both sum to the overall charge of the species."
+    }
+   ],
+   "solution": [
+    "Formal charge splits every shared pair equally between the two atoms (assumes pure covalence); oxidation state gives both electrons of each bond to the more electronegative atom (assumes pure ionic).",
+    "Formal charge depends on which resonance structure you draw and measures how well a structure works; oxidation state is independent of structure and is used for redox bookkeeping. Example: N in {{NH4^+}} has formal charge $+1$ and oxidation number $-3$; C in CO has formal charge $-1$ and oxidation number $+2$.",
+    "Both sum to the overall charge of the species."
+   ],
+   "answer": "Equal sharing vs all to the more electronegative atom; FC depends on the structure drawn, oxidation state does not",
+   "trap": "Believing a formal charge of $+1$ means oxidation number $+1$.",
+   "from": "Problem Set 3"
+  },
+  {
+   "id": "p3q6",
+   "n": "PS3.6",
+   "marks": 6,
+   "topic": "Lewis structures with formal charges",
+   "q": "Write Lewis structures, assigning formal charges: (a) H$_2$NCH$_2$COOH, (b) sulfuric acid, (c) beryllium hydride, (d) nitrogen dioxide, (e) bromine trifluoride, (f) sodium nitrite, (g) SOCl$_2$ (decide the central atom first), (h) SbF$_4^-$.",
+   "review": [
+    "Count valence electrons, put the least electronegative atom in the centre (not H), then minimise formal charges, using expanded octets for period 3+ centres."
+   ],
+   "tips": [
+    "For each, state valence electrons, then bonds, then lone pairs."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) H$_2$N–CH$_2$–C(=O)–O–H: all formal charges 0."
+    },
+    {
+     "m": 1,
+     "t": "(b) {{H2SO4}}: S central with 2 S=O and 2 S–O–H, 32 electrons, all formal charges 0."
+    },
+    {
+     "m": 1,
+     "t": "(c) H–Be–H: only 4 electrons around Be (electron-deficient), all 0."
+    },
+    {
+     "m": 1,
+     "t": "(d) {{NO2}} (17 e$^-$): O=N$^+$–O$^-$ with one electron on N; N $+1$, O $-1$ (resonance)."
+    },
+    {
+     "m": 1,
+     "t": "(e) {{BrF3}} (28 e$^-$): Br central, 3 Br–F, 2 lone pairs on Br; all 0."
+    },
+    {
+     "m": 1,
+     "t": "(f) Na$^+$ and nitrite [O=N–O]$^-$ (N has a lone pair): N 0, O 0, O $-1$. (g) SOCl$_2$ (26 e$^-$): S central; best: S=O, two S–Cl, one lone pair on S, all formal charges 0 (alternative S–O single with S $+1$, O $-1$). (h) {{SbF4^-}} (34 e$^-$): Sb central, ..."
+    }
+   ],
+   "solution": [
+    "(a) H$_2$N–CH$_2$–C(=O)–O–H: all formal charges 0.",
+    "(b) {{H2SO4}}: S central with 2 S=O and 2 S–O–H, 32 electrons, all formal charges 0.",
+    "(c) H–Be–H: only 4 electrons around Be (electron-deficient), all 0.",
+    "(d) {{NO2}} (17 e$^-$): O=N$^+$–O$^-$ with one electron on N; N $+1$, O $-1$ (resonance).",
+    "(e) {{BrF3}} (28 e$^-$): Br central, 3 Br–F, 2 lone pairs on Br; all 0.",
+    "(f) Na$^+$ and nitrite [O=N–O]$^-$ (N has a lone pair): N 0, O 0, O $-1$.",
+    "(g) SOCl$_2$ (26 e$^-$): S central; best: S=O, two S–Cl, one lone pair on S, all formal charges 0 (alternative S–O single with S $+1$, O $-1$).",
+    "(h) {{SbF4^-}} (34 e$^-$): Sb central, 4 Sb–F, one lone pair on Sb; Sb $-1$, F 0."
+   ],
+   "answer": "Formal charges: (a) all 0; (b) all 0; (c) all 0; (d) N +1, O$^-$ −1; (e) all 0; (f) O$^-$ −1; (g) all 0; (h) Sb −1",
+   "trap": "Putting S as the terminal atom in SOCl$_2$. Sulfur is the least electronegative.",
+   "from": "Problem Set 3"
+  },
+  {
+   "id": "p3q7",
+   "n": "PS3.7",
+   "marks": 5,
+   "topic": "Resonance: azide and nitrous oxide",
+   "q": "(a) Draw three resonance structures for the azide ion, N$_3^-$, identify the most important one, and say if the N–N bond lengths are equal. (b) Draw three resonance structures for N$_2$O (one N central) and use formal charges to rank them.",
+   "review": [
+    "Prefer small formal charges, with negative charge on the more electronegative atom."
+   ],
+   "tips": [
+    "Both ions have 16 valence electrons. Write all three combinations of double and triple bonds."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) N$_3^-$: [:N$\\equiv$N$^+$–N$^{2-}$:] with formal charges (0, +1, −2); [N$^-$=N$^+$=N$^-$] with (−1, +1, −1); and the mirror image of the first. The symmetric structure with formal charges $-1,+1,-1$ is most important."
+    },
+    {
+     "m": 1,
+     "t": "Both N–N bonds are equal (average bond order 2), because the two outer resonance forms are equivalent and mix."
+    },
+    {
+     "m": 3,
+     "t": "(b) N$_2$O: :N$\\equiv$N$^+$–O$^-$: (0, +1, −1); N$^-$=N$^+$=O: (−1, +1, 0); N$^{2-}$–N$^+\\equiv$O$^+$: (−2, +1, +1). The first is most important (negative charge on the most electronegative atom, O), the second is a minor contributor, and the third (large c..."
+    }
+   ],
+   "solution": [
+    "(a) N$_3^-$: [:N$\\equiv$N$^+$–N$^{2-}$:] with formal charges (0, +1, −2); [N$^-$=N$^+$=N$^-$] with (−1, +1, −1); and the mirror image of the first. The symmetric structure with formal charges $-1,+1,-1$ is most important.",
+    "Both N–N bonds are equal (average bond order 2), because the two outer resonance forms are equivalent and mix.",
+    "(b) N$_2$O: :N$\\equiv$N$^+$–O$^-$: (0, +1, −1); N$^-$=N$^+$=O: (−1, +1, 0); N$^{2-}$–N$^+\\equiv$O$^+$: (−2, +1, +1). The first is most important (negative charge on the most electronegative atom, O), the second is a minor contributor, and the third (large charges, positive on O) contributes little."
+   ],
+   "answer": "(a) symmetric N$^-$=N$^+$=N$^-$; equal bond lengths; (b) N$\\equiv$N$^+$–O$^-$ best",
+   "trap": "Choosing the structure with fewest formal charges on the wrong atoms: negative charge should sit on the more electronegative atom.",
+   "from": "Problem Set 3"
+  },
+  {
+   "id": "p4q1",
+   "n": "PS4.1",
+   "marks": 3,
+   "topic": "Criticising statements",
+   "q": "Criticize each: (a) Lewis structures with nonzero formal charges are incorrect. (b) Triatomic molecules have a planar shape. (c) Molecules with an electronegativity difference between bonded atoms are polar.",
+   "review": [
+    "Each statement is partly true: find the counterexample."
+   ],
+   "tips": [
+    "Think of ions, CO$_2$ and CCl$_4$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) False: ions, and molecules such as O$_3$, NO$_2$ and CO, have valid structures with nonzero formal charges; the best structure minimises, not eliminates, them."
+    },
+    {
+     "m": 1,
+     "t": "(b) Three points always define a plane, so this is trivially true but says nothing about shape: the real question is linear (CO$_2$) or bent (H$_2$O)."
+    },
+    {
+     "m": 1,
+     "t": "(c) Polar bonds do not make a molecule polar: bond dipoles can cancel, as in CO$_2$, BF$_3$, CCl$_4$ (it is the vector sum that matters)."
+    }
+   ],
+   "solution": [
+    "(a) False: ions, and molecules such as O$_3$, NO$_2$ and CO, have valid structures with nonzero formal charges; the best structure minimises, not eliminates, them.",
+    "(b) Three points always define a plane, so this is trivially true but says nothing about shape: the real question is linear (CO$_2$) or bent (H$_2$O).",
+    "(c) Polar bonds do not make a molecule polar: bond dipoles can cancel, as in CO$_2$, BF$_3$, CCl$_4$ (it is the vector sum that matters)."
+   ],
+   "answer": "(a) ions and CO have nonzero FC; (b) true but uninformative; (c) dipoles can cancel",
+   "trap": "Equating polar bonds with a polar molecule.",
+   "from": "Problem Set 4"
+  },
+  {
+   "id": "p4q2",
+   "n": "PS4.2",
+   "marks": 6,
+   "topic": "VSEPR table",
+   "q": "Complete for ClO$_2$, ClO$_3^-$, CO$_3^{2-}$, BrF$_3$, BrF$_4^-$, SF$_4$, IF$_5$: best Lewis structure (with formal charges), molecular shape, hybridization of the central atom, and whether polar.",
+   "review": [
+    "Count electron domains (bonds + lone pairs) on the central atom: 4 = sp$^3$, 5 = sp$^3$d, 6 = sp$^3$d$^2$. Multiple bonds count as one domain."
+   ],
+   "tips": [
+    "Shape from lone-pair positions: equatorial first in a trigonal bipyramid; opposite each other in an octahedron."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "{{ClO2}} (19 e$^-$): bent, about $sp^2$ with one unpaired electron on Cl, polar. {{ClO3^-}}: trigonal pyramidal, $sp^3$, polar; best structure two Cl=O and one Cl–O$^-$ (Cl 0, O$^-$ −1)."
+    },
+    {
+     "m": 1,
+     "t": "{{CO3^{2-}}}: trigonal planar, $sp^2$, nonpolar; C 0, one O 0 (C=O) and two O$^-$ (−1 each), three resonance forms."
+    },
+    {
+     "m": 1,
+     "t": "{{BrF3}}: T-shaped, $sp^3d$, polar, all formal charges 0."
+    },
+    {
+     "m": 1,
+     "t": "{{BrF4^-}}: square planar (two lone pairs opposite), $sp^3d^2$, nonpolar; Br −1."
+    },
+    {
+     "m": 2,
+     "t": "{{SF4}}: seesaw (one equatorial lone pair), $sp^3d$, polar, all 0. {{IF5}}: square pyramidal (one lone pair), $sp^3d^2$, polar, all 0."
+    }
+   ],
+   "solution": [
+    "{{ClO2}} (19 e$^-$): bent, about $sp^2$ with one unpaired electron on Cl, polar. {{ClO3^-}}: trigonal pyramidal, $sp^3$, polar; best structure two Cl=O and one Cl–O$^-$ (Cl 0, O$^-$ −1).",
+    "{{CO3^{2-}}}: trigonal planar, $sp^2$, nonpolar; C 0, one O 0 (C=O) and two O$^-$ (−1 each), three resonance forms.",
+    "{{BrF3}}: T-shaped, $sp^3d$, polar, all formal charges 0.",
+    "{{BrF4^-}}: square planar (two lone pairs opposite), $sp^3d^2$, nonpolar; Br −1.",
+    "{{SF4}}: seesaw (one equatorial lone pair), $sp^3d$, polar, all 0. {{IF5}}: square pyramidal (one lone pair), $sp^3d^2$, polar, all 0."
+   ],
+   "answer": "ClO$_2$ bent; ClO$_3^-$ pyramidal; CO$_3^{2-}$ trigonal planar; BrF$_3$ T-shaped; BrF$_4^-$ square planar; SF$_4$ seesaw; IF$_5$ square pyramidal",
+   "trap": "Calling BrF$_4^-$ tetrahedral. Count the lone pairs: 6 domains, 2 lone pairs.",
+   "from": "Problem Set 4"
+  },
+  {
+   "id": "p4q3",
+   "n": "PS4.3",
+   "marks": 5,
+   "topic": "Formamide: resonance and bonding",
+   "q": "Formamide is H–C(=O)–NH$_2$ (C–N is 138 pm, angles at N about 119°). (a) Draw possible Lewis structures with formal charges and say which is more important. (b) Propose a bonding scheme based on it. (c) Predict the geometry and bond angles at N from VSEPR, then explain why the observed angles are 119°.",
+   "review": [
+    "A lone pair on N next to a C=O can delocalise into the C=O $\\pi$ system."
+   ],
+   "tips": [
+    "Draw O=C–NH$_2$ and the charge-separated form."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) Structure I: O=C–NH$_2$ with all formal charges 0 (more important, no charge separation). Structure II: $^-$O–C=N$^+$H$_2$ (O −1, N +1), a minor contributor."
+    },
+    {
+     "m": 1,
+     "t": "(b) Valence bond: C is $sp^2$ with $\\sigma$ bonds to O, N and H and a $\\pi$ bond to O from its $p$ orbital; O has $sp^2$ lone pairs; N is bonded by $\\sigma$ bonds to C and two H."
+    },
+    {
+     "m": 3,
+     "t": "(c) VSEPR on structure I: N has three bonds and one lone pair, so trigonal pyramidal with angles near 107°. Observed 119° and planar: structure II contributes, so the N lone pair is delocalised into a $\\pi$ system with C and O, N becomes $sp^2$ planar, and ..."
+    }
+   ],
+   "solution": [
+    "(a) Structure I: O=C–NH$_2$ with all formal charges 0 (more important, no charge separation). Structure II: $^-$O–C=N$^+$H$_2$ (O −1, N +1), a minor contributor.",
+    "(b) Valence bond: C is $sp^2$ with $\\sigma$ bonds to O, N and H and a $\\pi$ bond to O from its $p$ orbital; O has $sp^2$ lone pairs; N is bonded by $\\sigma$ bonds to C and two H.",
+    "(c) VSEPR on structure I: N has three bonds and one lone pair, so trigonal pyramidal with angles near 107°. Observed 119° and planar: structure II contributes, so the N lone pair is delocalised into a $\\pi$ system with C and O, N becomes $sp^2$ planar, and the C–N bond (138 pm) is shorter than a single bond (147 pm)."
+   ],
+   "answer": "Structure I dominates; N is planar $sp^2$ because of resonance (lone pair delocalised), so angles are about 120°, not 107°",
+   "trap": "Applying VSEPR to a single structure when resonance changes the geometry.",
+   "fig": "fig/chem103/ps4q3.png",
+   "figAlt": "Formamide with bond angles 123, 124, 119 degrees and 138 pm",
+   "from": "Problem Set 4"
+  },
+  {
+   "id": "p4q4",
+   "n": "PS4.4",
+   "marks": 6,
+   "topic": "Lewis, shape and valence-bond for C–O species",
+   "q": "For (a) CO, (b) CO$_3^{2-}$, (c) H$_2$CO, (d) CH$_3$OH, (e) HCO$_3^-$: draw Lewis structures, predict the shape, propose a bonding scheme, then rank in order of increasing C–O bond length and increasing C–O bond strength.",
+   "review": [
+    "Bond order up: shorter and stronger. Hybridization from the number of domains on C."
+   ],
+   "tips": [
+    "Work out the average C–O bond order of each species."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "(a) :C$\\equiv$O: linear, $sp$ on C; one $\\sigma$, two $\\pi$ (bond order 3). (b) CO$_3^{2-}$: trigonal planar, $sp^2$, three equivalent resonance forms, bond order 4/3. (c) H$_2$C=O: trigonal planar at C, $sp^2$, angles near 120° (H–C–H a bit less); bond ord..."
+    },
+    {
+     "m": 2,
+     "t": "(d) CH$_3$OH: C and O both $sp^3$; C–O–H bent about 109°; bond order 1. (e) HCO$_3^-$: C is $sp^2$ planar; one C=O (1.25 average with the O$^-$ resonance) and one C–OH, average bond order about 4/3."
+    },
+    {
+     "m": 2,
+     "t": "Increasing length: CO (113 pm) < H$_2$CO (121) < CO$_3^{2-}$ ($\\approx$129) ≈ HCO$_3^-$ < CH$_3$OH (143). Bond strength increases in the reverse order: CH$_3$OH < HCO$_3^-$ ≈ CO$_3^{2-}$ < H$_2$CO < CO."
+    }
+   ],
+   "solution": [
+    "(a) :C$\\equiv$O: linear, $sp$ on C; one $\\sigma$, two $\\pi$ (bond order 3). (b) CO$_3^{2-}$: trigonal planar, $sp^2$, three equivalent resonance forms, bond order 4/3. (c) H$_2$C=O: trigonal planar at C, $sp^2$, angles near 120° (H–C–H a bit less); bond order 2.",
+    "(d) CH$_3$OH: C and O both $sp^3$; C–O–H bent about 109°; bond order 1. (e) HCO$_3^-$: C is $sp^2$ planar; one C=O (1.25 average with the O$^-$ resonance) and one C–OH, average bond order about 4/3.",
+    "Increasing length: CO (113 pm) < H$_2$CO (121) < CO$_3^{2-}$ ($\\approx$129) ≈ HCO$_3^-$ < CH$_3$OH (143). Bond strength increases in the reverse order: CH$_3$OH < HCO$_3^-$ ≈ CO$_3^{2-}$ < H$_2$CO < CO."
+   ],
+   "answer": "Length: CO < H$_2$CO < CO$_3^{2-}$ $\\approx$ HCO$_3^-$ < CH$_3$OH; strength: reverse",
+   "trap": "Ignoring resonance: carbonate's C–O bonds are all equal, not 1 double + 2 single.",
+   "from": "Problem Set 4"
+  },
+  {
+   "id": "p4q5",
+   "n": "PS4.5",
+   "marks": 3,
+   "topic": "Glyphosate shapes",
+   "q": "For glyphosate (HO)$_2$P(=O)–CH$_2$–NH–CH$_2$–C(=O)OH, describe the shape around and the hybridization of the P, N, and three C atoms.",
+   "review": [
+    "Count domains on each atom."
+   ],
+   "tips": [
+    "P has 4 domains (one P=O counts as one)."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "P: four bonds, tetrahedral, $sp^3$. N: three bonds and one lone pair, trigonal pyramidal, $sp^3$."
+    },
+    {
+     "m": 1,
+     "t": "C bonded to P and N (CH$_2$): four single bonds, tetrahedral, $sp^3$. C bonded to N and COOH (CH$_2$): tetrahedral, $sp^3$."
+    },
+    {
+     "m": 1,
+     "t": "Carboxyl C (C=O and two single bonds): trigonal planar, $sp^2$."
+    }
+   ],
+   "solution": [
+    "P: four bonds, tetrahedral, $sp^3$. N: three bonds and one lone pair, trigonal pyramidal, $sp^3$.",
+    "C bonded to P and N (CH$_2$): four single bonds, tetrahedral, $sp^3$. C bonded to N and COOH (CH$_2$): tetrahedral, $sp^3$.",
+    "Carboxyl C (C=O and two single bonds): trigonal planar, $sp^2$."
+   ],
+   "answer": "P tetrahedral $sp^3$; N pyramidal $sp^3$; two CH$_2$ carbons tetrahedral $sp^3$; COOH carbon trigonal planar $sp^2$",
+   "trap": "Treating P=O as two domains.",
+   "from": "Problem Set 4"
+  },
+  {
+   "id": "p4q6",
+   "n": "PS4.6",
+   "marks": 5,
+   "topic": "MO shapes and energy ordering",
+   "q": "The MOs derived from the $n=2$ atomic orbitals are drawn as A to F: A = two side-by-side lobes pairs with a node between the nuclei (out of phase), B = large lobe between nuclei with small outer lobes, C = side-by-side lobes above and below the axis in phase, D = large and small lobes with a node between nuclei, E = one large region around both nuclei, F = two lobes of opposite sign. (a) Give the designations. (b) Which is highest in energy? (c) Lowest? (d) Rank for B$_2$.",
+   "review": [
+    "Bonding MOs have no node between the nuclei; antibonding MOs (marked *) do. Sideways overlap gives $\\pi$; head-on overlap gives $\\sigma$."
+   ],
+   "tips": [
+    "For B$_2$ (like C$_2$, N$_2$), s–p mixing puts $\\pi_{2p}$ below $\\sigma_{2p}$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) A = $\\pi^*_{2p}$, B = $\\sigma_{2p}$, C = $\\pi_{2p}$, D = $\\sigma^*_{2p}$, E = $\\sigma_{2s}$, F = $\\sigma^*_{2s}$."
+    },
+    {
+     "m": 1,
+     "t": "(b) Highest: D ($\\sigma^*_{2p}$). (c) Lowest: E ($\\sigma_{2s}$)."
+    },
+    {
+     "m": 3,
+     "t": "(d) B$_2$ increasing energy: $\\sigma_{2s}$ (E) < $\\sigma^*_{2s}$ (F) < $\\pi_{2p}$ (C) < $\\sigma_{2p}$ (B) < $\\pi^*_{2p}$ (A) < $\\sigma^*_{2p}$ (D)."
+    }
+   ],
+   "solution": [
+    "(a) A = $\\pi^*_{2p}$, B = $\\sigma_{2p}$, C = $\\pi_{2p}$, D = $\\sigma^*_{2p}$, E = $\\sigma_{2s}$, F = $\\sigma^*_{2s}$.",
+    "(b) Highest: D ($\\sigma^*_{2p}$). (c) Lowest: E ($\\sigma_{2s}$).",
+    "(d) B$_2$ increasing energy: $\\sigma_{2s}$ (E) < $\\sigma^*_{2s}$ (F) < $\\pi_{2p}$ (C) < $\\sigma_{2p}$ (B) < $\\pi^*_{2p}$ (A) < $\\sigma^*_{2p}$ (D)."
+   ],
+   "answer": "A $\\pi^*_{2p}$, B $\\sigma_{2p}$, C $\\pi_{2p}$, D $\\sigma^*_{2p}$, E $\\sigma_{2s}$, F $\\sigma^*_{2s}$; B$_2$ order E<F<C<B<A<D",
+   "trap": "Using the O$_2$/F$_2$ order for B$_2$. Before O, $\\pi_{2p}$ is below $\\sigma_{2p}$.",
+   "fig": "fig/chem103/ps4q6.png",
+   "figAlt": "Six molecular orbitals labelled A to F",
+   "from": "Problem Set 4"
+  },
+  {
+   "id": "p4q7",
+   "n": "PS4.7",
+   "marks": 6,
+   "topic": "MO configurations of C2+, O2-, F2+",
+   "q": "For C$_2^+$, O$_2^-$ and F$_2^+$: (a) the ground-state valence configuration from the MO diagram; (b) bond order and whether stable; (c) diamagnetic or paramagnetic, with the number of unpaired electrons; (d) sketch the HOMO as a combination of atomic orbitals.",
+   "review": [
+    "Bond order $=\\tfrac12(\\text{bonding}-\\text{antibonding})$. Count valence electrons: C$_2^+$ 7, O$_2^-$ 13, F$_2^+$ 13."
+   ],
+   "tips": [
+    "C$_2$ uses the $\\pi$-below-$\\sigma$ order; O$_2$ and F$_2$ use $\\sigma_{2p}$ below $\\pi_{2p}$."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "C$_2^+$ (7 e$^-$): $(\\sigma_{2s})^2(\\sigma^*_{2s})^2(\\pi_{2p})^3$; bond order $(5-2)/2=1.5$, stable; 1 unpaired electron, paramagnetic; HOMO is a $\\pi_{2p}$ bonding MO (side-by-side $p$ lobes in phase, above and below the axis)."
+    },
+    {
+     "m": 2,
+     "t": "O$_2^-$ (13 e$^-$): $(\\sigma_{2s})^2(\\sigma^*_{2s})^2(\\sigma_{2p})^2(\\pi_{2p})^4(\\pi^*_{2p})^3$; bond order $(8-5)/2=1.5$, stable (superoxide); 1 unpaired, paramagnetic; HOMO is $\\pi^*_{2p}$ (side-by-side $p$ lobes out of phase, node between nuclei)."
+    },
+    {
+     "m": 2,
+     "t": "F$_2^+$ (13 e$^-$): same configuration as O$_2^-$, bond order 1.5, stable, 1 unpaired electron, paramagnetic; HOMO $\\pi^*_{2p}$."
+    }
+   ],
+   "solution": [
+    "C$_2^+$ (7 e$^-$): $(\\sigma_{2s})^2(\\sigma^*_{2s})^2(\\pi_{2p})^3$; bond order $(5-2)/2=1.5$, stable; 1 unpaired electron, paramagnetic; HOMO is a $\\pi_{2p}$ bonding MO (side-by-side $p$ lobes in phase, above and below the axis).",
+    "O$_2^-$ (13 e$^-$): $(\\sigma_{2s})^2(\\sigma^*_{2s})^2(\\sigma_{2p})^2(\\pi_{2p})^4(\\pi^*_{2p})^3$; bond order $(8-5)/2=1.5$, stable (superoxide); 1 unpaired, paramagnetic; HOMO is $\\pi^*_{2p}$ (side-by-side $p$ lobes out of phase, node between nuclei).",
+    "F$_2^+$ (13 e$^-$): same configuration as O$_2^-$, bond order 1.5, stable, 1 unpaired electron, paramagnetic; HOMO $\\pi^*_{2p}$."
+   ],
+   "answer": "All three: bond order 1.5, stable, 1 unpaired electron, paramagnetic; HOMO: C$_2^+$ $\\pi_{2p}$, O$_2^-$ and F$_2^+$ $\\pi^*_{2p}$",
+   "trap": "Putting the extra electron of O$_2^-$ in a bonding orbital. It goes into the antibonding $\\pi^*_{2p}$.",
+   "from": "Problem Set 4"
+  }
+ ]
+}

@@ -1,0 +1,582 @@
+{
+ "id": "chem103-drill3",
+ "course": "CHEM 103",
+ "n": 4,
+ "kind": "drill",
+ "title": "Drill C: Main-Group Chemistry, Acids and Bases, Gases (Problem Sets 5 and 6)",
+ "code": "OP. GAS LAW",
+ "minutes": 85,
+ "source": "CHEM 103 Problem Set 5 (Main-group elements; acids and bases, Oct 15) and Problem Set 6 (Gases, Nov 3), A. Mar, 2026. Marks are my own estimate (about 1.2 min a mark).",
+ "sheet": "fig/chem103-datasheet.png",
+ "sheetTitle": "Data sheet given on the exam (CHEM 103)",
+ "specifics": [
+  "Problem Sets 5 and 6 in order. Equations are balanced in the course convention: \"excess oxygen or fluorine\" gives the highest oxide or fluoride",
+  "Gas problems use $R=0.08206$ L atm/(mol K) from the data sheet; temperatures must be in kelvin",
+  "Marks and the 85 min clock are estimates"
+ ],
+ "total": 69,
+ "questions": [
+  {
+   "id": "p5q1",
+   "n": "PS5.1",
+   "marks": 4,
+   "topic": "Anomalous second-period behaviour",
+   "q": "Explain: (a) O forms OF$_2$ but S forms SF$_6$. (b) The N$_2$ bond energy is 946 kJ/mol but P$_2$ only 488. (c) Li gives Li$_2$O with excess oxygen but Na gives Na$_2$O$_2$. (d) Molten BeCl$_2$ is a poor conductor but molten CaCl$_2$ an excellent one.",
+   "review": [
+    "Second-period atoms are small, have no d orbitals and form strong $\\pi$ bonds; cation size and charge density decide ionic vs covalent."
+   ],
+   "tips": [
+    "For each, ask: what is small, and what is lacking in period 2?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) O has no accessible d orbitals (n = 2 has only 2s, 2p) so cannot exceed an octet; S in period 3 can expand its octet to 12 electrons."
+    },
+    {
+     "m": 1,
+     "t": "(b) N is small, so its 2p orbitals overlap well sideways: a strong $\\pi$ bond and a triple bond. P is larger; 3p–3p $\\pi$ overlap is poor, so P$_2$ is weak and P prefers P$_4$ with single bonds."
+    },
+    {
+     "m": 1,
+     "t": "(c) The small {{Li^+}} stabilises the small oxide ion {{O^{2-}}}; the larger {{Na^+}} stabilises the larger peroxide ion {{O2^{2-}}} (better lattice energy match)."
+    },
+    {
+     "m": 1,
+     "t": "(d) The small, highly charged {{Be^{2+}}} polarises Cl$^-$ strongly, so BeCl$_2$ is covalent (molecules, no ions in the melt); Ca$^{2+}$ is larger, CaCl$_2$ is ionic and its melt has mobile ions."
+    }
+   ],
+   "solution": [
+    "(a) O has no accessible d orbitals (n = 2 has only 2s, 2p) so cannot exceed an octet; S in period 3 can expand its octet to 12 electrons.",
+    "(b) N is small, so its 2p orbitals overlap well sideways: a strong $\\pi$ bond and a triple bond. P is larger; 3p–3p $\\pi$ overlap is poor, so P$_2$ is weak and P prefers P$_4$ with single bonds.",
+    "(c) The small {{Li^+}} stabilises the small oxide ion {{O^{2-}}}; the larger {{Na^+}} stabilises the larger peroxide ion {{O2^{2-}}} (better lattice energy match).",
+    "(d) The small, highly charged {{Be^{2+}}} polarises Cl$^-$ strongly, so BeCl$_2$ is covalent (molecules, no ions in the melt); Ca$^{2+}$ is larger, CaCl$_2$ is ionic and its melt has mobile ions."
+   ],
+   "answer": "(a) no d orbitals; (b) good $\\pi$ overlap in N; (c) cation size; (d) Be polarising power",
+   "trap": "Explaining (c) by 'Na is more reactive'. It is about matching cation and anion size.",
+   "from": "Problem Set 5"
+  },
+  {
+   "id": "p5q2",
+   "n": "PS5.2",
+   "marks": 6,
+   "topic": "Balanced equations",
+   "q": "Write balanced equations (NR if none): (a) H$_2$(g) + Na(s); (b) H$_2$(g) + Cl$_2$(g); (c) BeO(s) + H$_2$O(l); (d) CaO(s) + H$_2$O(l); (e) Br$_2$(l) + Rb(s); (f) Br$_2$(l) + I$^-$(aq); (g) Br$_2$(l) + Cl$^-$(aq); (h) As(s) + excess O$_2$(g); (i) Bi(s) + excess F$_2$(g); (j) S$_8$(s) + excess F$_2$(g); (k) SO$_3$(g) + H$_2$O(l); (l) NaHSO$_4$(aq) + NaOH(aq).",
+   "review": [
+    "Excess oxidant gives the highest oxidation state: As(+5), Bi(+5), S(+6). Group 2 oxides react with water, except BeO."
+   ],
+   "tips": [
+    "Balance last the element that appears in one compound only."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) {{2 Na + H2 -> 2 NaH}} (b) {{H2 + Cl2 -> 2 HCl}} (c) NR (BeO is insoluble, amphoteric) (d) {{CaO + H2O -> Ca(OH)2}}"
+    },
+    {
+     "m": 1,
+     "t": "(e) {{Br2 + 2 Rb -> 2 RbBr}} (f) {{Br2 + 2 I^- -> 2 Br^- + I2}} (g) NR (Cl$_2$ is a stronger oxidizer than Br$_2$)."
+    },
+    {
+     "m": 1,
+     "t": "(h) {{4 As + 5 O2 -> As4O10}} (i) {{2 Bi + 5 F2 -> 2 BiF5}} (j) {{S8 + 24 F2 -> 8 SF6}}"
+    },
+    {
+     "m": 3,
+     "t": "(k) {{SO3 + H2O -> H2SO4}} (l) {{NaHSO4 + NaOH -> Na2SO4 + H2O}}"
+    }
+   ],
+   "solution": [
+    "(a) {{2 Na + H2 -> 2 NaH}} (b) {{H2 + Cl2 -> 2 HCl}} (c) NR (BeO is insoluble, amphoteric) (d) {{CaO + H2O -> Ca(OH)2}}",
+    "(e) {{Br2 + 2 Rb -> 2 RbBr}} (f) {{Br2 + 2 I^- -> 2 Br^- + I2}} (g) NR (Cl$_2$ is a stronger oxidizer than Br$_2$).",
+    "(h) {{4 As + 5 O2 -> As4O10}} (i) {{2 Bi + 5 F2 -> 2 BiF5}} (j) {{S8 + 24 F2 -> 8 SF6}}",
+    "(k) {{SO3 + H2O -> H2SO4}} (l) {{NaHSO4 + NaOH -> Na2SO4 + H2O}}"
+   ],
+   "answer": "See equations: (c) and (g) are NR",
+   "trap": "Writing As$_2$O$_5$ or AsO$_2$. The molecular formula of the oxide is As$_4$O$_{10}$.",
+   "from": "Problem Set 5"
+  },
+  {
+   "id": "p5q3",
+   "n": "PS5.3",
+   "marks": 5,
+   "topic": "Trends: basicity and covalency",
+   "q": "(a) Which gives the more basic solution: (i) CaO or SO$_3$, (ii) BeO or BaO, (iii) P$_4$O$_{10}$ or K$_2$O? (b) Which has more covalent character: (i) LiCl or KCl, (ii) AlCl$_3$ or PCl$_3$, (iii) NCl$_3$ or AsCl$_3$? (c) Identify the fluorides of the Period 2 elements, draw Lewis structures and comment on the trend.",
+   "review": [
+    "Metal oxides are basic, nonmetal oxides acidic; basicity increases down a group. Covalency rises with smaller electronegativity difference and more polarising cations."
+   ],
+   "tips": [
+    "Electronegativities: Li 1.0, K 0.8, Al 1.6, P 2.2, N 3.0, As 2.0, Cl 3.2."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) (i) CaO, (ii) BaO (BeO is amphoteric), (iii) K$_2$O (P$_4$O$_{10}$ is acidic)."
+    },
+    {
+     "m": 1,
+     "t": "(b) (i) LiCl (small Li$^+$ polarises Cl$^-$), (ii) PCl$_3$ (smaller $\\Delta$EN), (iii) NCl$_3$ (N and Cl almost equal in electronegativity)."
+    },
+    {
+     "m": 3,
+     "t": "(c) LiF, BeF$_2$, BF$_3$, CF$_4$, NF$_3$, OF$_2$, F$_2$: LiF is ionic; BeF$_2$ is mostly covalent and linear; BF$_3$ trigonal planar (6 e$^-$ on B); CF$_4$ tetrahedral; NF$_3$ pyramidal; OF$_2$ bent; F$_2$ nonpolar. Across the period the bonding changes fro..."
+    }
+   ],
+   "solution": [
+    "(a) (i) CaO, (ii) BaO (BeO is amphoteric), (iii) K$_2$O (P$_4$O$_{10}$ is acidic).",
+    "(b) (i) LiCl (small Li$^+$ polarises Cl$^-$), (ii) PCl$_3$ (smaller $\\Delta$EN), (iii) NCl$_3$ (N and Cl almost equal in electronegativity).",
+    "(c) LiF, BeF$_2$, BF$_3$, CF$_4$, NF$_3$, OF$_2$, F$_2$: LiF is ionic; BeF$_2$ is mostly covalent and linear; BF$_3$ trigonal planar (6 e$^-$ on B); CF$_4$ tetrahedral; NF$_3$ pyramidal; OF$_2$ bent; F$_2$ nonpolar. Across the period the bonding changes from ionic to covalent as the electronegativity difference falls."
+   ],
+   "answer": "(a) CaO, BaO, K$_2$O; (b) LiCl, PCl$_3$, NCl$_3$; (c) ionic to covalent across the period",
+   "trap": "Choosing AlCl$_3$ as purely ionic. It is largely covalent (it forms Al$_2$Cl$_6$), but PCl$_3$ is more so.",
+   "from": "Problem Set 5"
+  },
+  {
+   "id": "p5q4",
+   "n": "PS5.4",
+   "marks": 4,
+   "topic": "Classifying acid-base reactions",
+   "q": "Classify as Arrhenius, Brønsted-Lowry or Lewis; identify acid and base: (a) Ag$^+$ + 2 NH$_3$ $\\to$ [Ag(NH$_3$)$_2$]$^+$; (b) H$_2$SO$_4$ + NH$_3$ $\\to$ HSO$_4^-$ + NH$_4^+$; (c) 2 HCl $\\to$ H$_2$ + Cl$_2$; (d) AlCl$_3$ + Cl$^-$ $\\to$ AlCl$_4^-$.",
+   "review": [
+    "Brønsted-Lowry: proton transfer. Lewis: electron-pair donation, which covers all four of Arrhenius and BL, and more."
+   ],
+   "tips": [
+    "Look for a proton moving, or a lone pair forming a coordinate bond."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) Lewis only: Ag$^+$ accepts electron pairs (acid), NH$_3$ donates (base)."
+    },
+    {
+     "m": 1,
+     "t": "(b) Brønsted-Lowry (H$_2$SO$_4$ acid, NH$_3$ base); also Lewis; in water it fits Arrhenius too (H$_2$SO$_4$ makes H$^+$, NH$_3$ makes OH$^-$)."
+    },
+    {
+     "m": 1,
+     "t": "(c) None: it is a redox reaction (H$^+$ reduced, Cl$^-$ oxidised), no proton or pair is transferred."
+    },
+    {
+     "m": 1,
+     "t": "(d) Lewis only: AlCl$_3$ (acid, electron-deficient Al) accepts a lone pair from Cl$^-$ (base)."
+    }
+   ],
+   "solution": [
+    "(a) Lewis only: Ag$^+$ accepts electron pairs (acid), NH$_3$ donates (base).",
+    "(b) Brønsted-Lowry (H$_2$SO$_4$ acid, NH$_3$ base); also Lewis; in water it fits Arrhenius too (H$_2$SO$_4$ makes H$^+$, NH$_3$ makes OH$^-$).",
+    "(c) None: it is a redox reaction (H$^+$ reduced, Cl$^-$ oxidised), no proton or pair is transferred.",
+    "(d) Lewis only: AlCl$_3$ (acid, electron-deficient Al) accepts a lone pair from Cl$^-$ (base)."
+   ],
+   "answer": "(a) Lewis; (b) BL and Lewis; (c) none (redox); (d) Lewis",
+   "trap": "Calling (c) an acid-base reaction because HCl is an acid.",
+   "from": "Problem Set 5"
+  },
+  {
+   "id": "p5q5",
+   "n": "PS5.5",
+   "marks": 5,
+   "topic": "pH of solutions of salts, acids, bases",
+   "q": "Is the aqueous solution strongly acidic, weakly acidic, neutral, weakly basic or strongly basic? (a) RbOH, (b) HBr, (c) HClO$_2$, (d) CH$_3$C$_6$H$_4$NH$_2$, (e) HCN, (f) NH$_4$I, (g) NaNO$_2$, (h) Na$^+$ClCH$_2$COO$^-$, (i) KNO$_3$, (j) HCOOH.",
+   "review": [
+    "Strong acids: HCl, HBr, HI, HNO$_3$, HClO$_4$, H$_2$SO$_4$ (first). Strong bases: group 1 and heavy group 2 hydroxides. Salt ions: weak acid parent gives a basic anion; weak base parent gives an acidic cation."
+   ],
+   "tips": [
+    "Split each salt into ions and judge each."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) Strongly basic ({{RbOH}} is a strong base). (b) Strongly acidic. (c) Weakly acidic (HClO$_2$ is a weak acid). (d) Weakly basic (an amine). (e) Weakly acidic."
+    },
+    {
+     "m": 1,
+     "t": "(f) {{NH4I}}: {{NH4^+ + H2O <=> NH3 + H3O^+}}; I$^-$ neutral: weakly acidic. (g) {{NaNO2}}: {{NO2^- + H2O <=> HNO2 + OH^-}}: weakly basic."
+    },
+    {
+     "m": 3,
+     "t": "(h) Chloroacetate is the conjugate base of the weak chloroacetic acid: weakly basic. (i) {{KNO3}}: both ions neutral. (j) Weakly acidic."
+    }
+   ],
+   "solution": [
+    "(a) Strongly basic ({{RbOH}} is a strong base). (b) Strongly acidic. (c) Weakly acidic (HClO$_2$ is a weak acid). (d) Weakly basic (an amine). (e) Weakly acidic.",
+    "(f) {{NH4I}}: {{NH4^+ + H2O <=> NH3 + H3O^+}}; I$^-$ neutral: weakly acidic. (g) {{NaNO2}}: {{NO2^- + H2O <=> HNO2 + OH^-}}: weakly basic.",
+    "(h) Chloroacetate is the conjugate base of the weak chloroacetic acid: weakly basic. (i) {{KNO3}}: both ions neutral. (j) Weakly acidic."
+   ],
+   "answer": "(a) strong base; (b) strong acid; (c) weak acid; (d) weak base; (e) weak acid; (f) weakly acidic; (g) weakly basic; (h) weakly basic; (i) neutral; (j) weak acid",
+   "trap": "Calling NO$_2^-$ neutral. HNO$_2$ is weak, so its conjugate base is a (weak) base.",
+   "from": "Problem Set 5"
+  },
+  {
+   "id": "p5q6",
+   "n": "PS5.6",
+   "marks": 3,
+   "topic": "Amphiprotic species",
+   "q": "Which are amphiprotic in aqueous solution: OH$^-$, NH$_4^+$, H$_2$O, HS$^-$, NO$_2^-$, HCO$_3^-$, HBr? For these, write equations acting as an acid and as a base.",
+   "review": [
+    "Amphiprotic means it can both donate and accept a proton: it needs an H to give and a lone pair to take one."
+   ],
+   "tips": [
+    "Look for species that still have an H and are anions or neutral."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Amphiprotic: {{H2O}}, {{HS^-}}, {{HCO3^-}}. Not: {{NH4^+}} (acid only), {{NO2^-}} (base only), {{HBr}} (strong acid only); {{OH^-}} acts as a base in water (its acid role would give {{O^{2-}}}, not seen in water)."
+    },
+    {
+     "m": 1,
+     "t": "{{H2O + NH3 <=> OH^- + NH4^+}} (acid), {{H2O + HCl -> H3O^+ + Cl^-}} (base). {{HS^- + H2O <=> S^{2-} + H3O^+}} (acid), {{HS^- + H2O <=> H2S + OH^-}} (base)."
+    },
+    {
+     "m": 1,
+     "t": "{{HCO3^- + H2O <=> CO3^{2-} + H3O^+}} (acid), {{HCO3^- + H2O <=> H2CO3 + OH^-}} (base)."
+    }
+   ],
+   "solution": [
+    "Amphiprotic: {{H2O}}, {{HS^-}}, {{HCO3^-}}. Not: {{NH4^+}} (acid only), {{NO2^-}} (base only), {{HBr}} (strong acid only); {{OH^-}} acts as a base in water (its acid role would give {{O^{2-}}}, not seen in water).",
+    "{{H2O + NH3 <=> OH^- + NH4^+}} (acid), {{H2O + HCl -> H3O^+ + Cl^-}} (base). {{HS^- + H2O <=> S^{2-} + H3O^+}} (acid), {{HS^- + H2O <=> H2S + OH^-}} (base).",
+    "{{HCO3^- + H2O <=> CO3^{2-} + H3O^+}} (acid), {{HCO3^- + H2O <=> H2CO3 + OH^-}} (base)."
+   ],
+   "answer": "H$_2$O, HS$^-$, HCO$_3^-$",
+   "trap": "Naming NH$_4^+$ amphiprotic because it has an H. It has no lone pair to accept a proton.",
+   "from": "Problem Set 5"
+  },
+  {
+   "id": "p5q7",
+   "n": "PS5.7",
+   "marks": 3,
+   "topic": "Ranking basicity and acidity",
+   "q": "Rank in the order specified with Lewis structures: (a) increasing basicity: hypochlorite, chlorite, chlorate, perchlorate ion; (b) increasing acidity: ammonia, water, hydrogen fluoride.",
+   "review": [
+    "The stronger the parent acid, the weaker its conjugate base. Acidity across period 2 follows electronegativity of the atom bearing H."
+   ],
+   "tips": [
+    "More terminal O atoms on Cl spread the negative charge of the anion."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) Perchlorate (four O on Cl, charge spread over 4 O) is the weakest base; hypochlorite (one O, charge concentrated) the strongest: {{ClO4^-}} < {{ClO3^-}} < {{ClO2^-}} < {{ClO^-}}."
+    },
+    {
+     "m": 2,
+     "t": "(b) N, O and F increase in electronegativity, so the X–H bond becomes more polar and the conjugate base ({{NH2^-}}, {{OH^-}}, {{F^-}}) more stable: {{NH3}} < {{H2O}} < {{HF}}."
+    }
+   ],
+   "solution": [
+    "(a) Perchlorate (four O on Cl, charge spread over 4 O) is the weakest base; hypochlorite (one O, charge concentrated) the strongest: {{ClO4^-}} < {{ClO3^-}} < {{ClO2^-}} < {{ClO^-}}.",
+    "(b) N, O and F increase in electronegativity, so the X–H bond becomes more polar and the conjugate base ({{NH2^-}}, {{OH^-}}, {{F^-}}) more stable: {{NH3}} < {{H2O}} < {{HF}}."
+   ],
+   "answer": "(a) ClO$_4^-$ < ClO$_3^-$ < ClO$_2^-$ < ClO$^-$; (b) NH$_3$ < H$_2$O < HF",
+   "trap": "Reversing the oxyanion order. The most oxidised chlorine gives the weakest base.",
+   "from": "Problem Set 5"
+  },
+  {
+   "id": "p5q8",
+   "n": "PS5.8",
+   "marks": 3,
+   "topic": "Previous-exam multiple choice",
+   "q": "(a) Which is true about B$_2$O$_3$: (i) used in Pyrex, (ii) used in ruby gems, (iii) insecticide, (iv) basic oxide? (b) Which is true about xenon: (i) forms no compounds, (ii) lowest bp of elements, (iii) used in MRI machines, (iv) has a filled valence shell? (c) Which is not prepared industrially by electrolysis: (i) aluminum, (ii) magnesium, (iii) boron, (iv) sodium?",
+   "review": [
+    "Boron oxide goes into borosilicate glass. Xenon forms XeF$_2$, XeF$_4$, XeO$_3$. B is made by reducing B$_2$O$_3$ with Mg or Na."
+   ],
+   "tips": [
+    "Eliminate by facts: is it true that Xe forms no compounds?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) (i) Pyrex (borosilicate glass); B$_2$O$_3$ is an acidic oxide."
+    },
+    {
+     "m": 1,
+     "t": "(b) (iv): Xe has a filled valence shell ($5s^25p^6$), but it does form compounds, and helium has the lowest boiling point."
+    },
+    {
+     "m": 1,
+     "t": "(c) (iii) boron: Al (Hall–Héroult), Mg (from MgCl$_2$) and Na (Downs cell) are electrolysed, boron is made by chemical reduction."
+    }
+   ],
+   "solution": [
+    "(a) (i) Pyrex (borosilicate glass); B$_2$O$_3$ is an acidic oxide.",
+    "(b) (iv): Xe has a filled valence shell ($5s^25p^6$), but it does form compounds, and helium has the lowest boiling point.",
+    "(c) (iii) boron: Al (Hall–Héroult), Mg (from MgCl$_2$) and Na (Downs cell) are electrolysed, boron is made by chemical reduction."
+   ],
+   "answer": "(a) i; (b) iv; (c) iii",
+   "trap": "Believing noble gases form no compounds. Xe, Kr and Rn do.",
+   "from": "Problem Set 5"
+  },
+  {
+   "id": "p6q1",
+   "n": "PS6.1",
+   "marks": 6,
+   "topic": "Gas volume from a decomposition",
+   "q": "Three metric tonnes of ammonium nitrate (3000 kg) decompose explosively to nitrogen, oxygen and water vapour. Calculate the total volume (L) of gases formed at 307 °C and 1.00 atm, and the partial pressure of each gas.",
+   "review": [
+    "Balance: 2 NH$_4$NO$_3$ $\\to$ 2 N$_2$ + O$_2$ + 4 H$_2$O. Then $n_{gas}$, $V=nRT/p$, partial pressures from mole fractions."
+   ],
+   "tips": [
+    "Count gas moles per 2 mol of salt: 2 + 1 + 4 = 7."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "{{2 NH4NO3 -> 2 N2 + O2 + 4 H2O}}. $n(\\text{NH}_4\\text{NO}_3)=\\dfrac{3.00\\times10^6}{80.04}=3.748\\times10^4$ mol."
+    },
+    {
+     "m": 1,
+     "t": "$n_{gas}=3.748\\times10^4\\times\\dfrac72=1.312\\times10^5$ mol."
+    },
+    {
+     "m": 1,
+     "t": "$T=307+273.15=580.15$ K; $V=\\dfrac{nRT}{p}=\\dfrac{(1.312\\times10^5)(0.08206)(580.15)}{1.00}=6.2\\times10^6$ L."
+    },
+    {
+     "m": 3,
+     "t": "Partial pressures ($p_{total}=1.00$ atm): N$_2$ $=\\tfrac27=0.286$ atm, O$_2$ $=\\tfrac17=0.143$ atm, H$_2$O $=\\tfrac47=0.571$ atm."
+    }
+   ],
+   "solution": [
+    "{{2 NH4NO3 -> 2 N2 + O2 + 4 H2O}}. $n(\\text{NH}_4\\text{NO}_3)=\\dfrac{3.00\\times10^6}{80.04}=3.748\\times10^4$ mol.",
+    "$n_{gas}=3.748\\times10^4\\times\\dfrac72=1.312\\times10^5$ mol.",
+    "$T=307+273.15=580.15$ K; $V=\\dfrac{nRT}{p}=\\dfrac{(1.312\\times10^5)(0.08206)(580.15)}{1.00}=6.2\\times10^6$ L.",
+    "Partial pressures ($p_{total}=1.00$ atm): N$_2$ $=\\tfrac27=0.286$ atm, O$_2$ $=\\tfrac17=0.143$ atm, H$_2$O $=\\tfrac47=0.571$ atm."
+   ],
+   "answer": "$V=6.2\\times10^6$ L; $p(\\text{N}_2)=0.286$, $p(\\text{O}_2)=0.143$, $p(\\text{H}_2\\text{O})=0.571$ atm",
+   "trap": "Using 307 K instead of 580 K, or forgetting that water is a gas at that temperature.",
+   "from": "Problem Set 6"
+  },
+  {
+   "id": "p6q2",
+   "n": "PS6.2",
+   "marks": 4,
+   "topic": "Gas sketches without calculation",
+   "q": "1 mol of gas at STP is in a cylinder. Describe (draw) the final state when: (a) the pressure is changed to 1520 mmHg at constant T; (b) the temperature is changed to $-137$ °C at constant p; (c) the pressure is changed to 0.5 atm while T is changed to 546 K; (d) another mole is added and the pressure is changed to 2 atm at constant T.",
+   "review": [
+    "$V\\propto nT/p$. Particle speed depends only on T ($u\\propto\\sqrt T$)."
+   ],
+   "tips": [
+    "Convert: 1520 mmHg = 2 atm; $-137$ °C = 136 K ($\\approx$ half of 273 K); 546 K = 2 × 273 K."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) 2 atm: volume halves, same number of particles in half the space, same speed."
+    },
+    {
+     "m": 1,
+     "t": "(b) 136 K (half): volume halves at constant pressure, same number of particles, speeds reduced by $\\sqrt2$ (shorter contrails)."
+    },
+    {
+     "m": 1,
+     "t": "(c) 0.5 atm and 546 K: $V=\\dfrac{nRT}{p}$ is $2\\times2=4\\times$ the initial volume; same particles, speeds $\\sqrt2$ times higher (longer contrails)."
+    },
+    {
+     "m": 1,
+     "t": "(d) $n=2$, 2 atm, 273 K: $V=\\dfrac{2RT}{2}$ = the initial volume, twice as many particles, same speed."
+    }
+   ],
+   "solution": [
+    "(a) 2 atm: volume halves, same number of particles in half the space, same speed.",
+    "(b) 136 K (half): volume halves at constant pressure, same number of particles, speeds reduced by $\\sqrt2$ (shorter contrails).",
+    "(c) 0.5 atm and 546 K: $V=\\dfrac{nRT}{p}$ is $2\\times2=4\\times$ the initial volume; same particles, speeds $\\sqrt2$ times higher (longer contrails).",
+    "(d) $n=2$, 2 atm, 273 K: $V=\\dfrac{2RT}{2}$ = the initial volume, twice as many particles, same speed."
+   ],
+   "answer": "(a) V/2, same speed; (b) V/2, slower; (c) 4V, faster; (d) same V, 2× particles, same speed",
+   "trap": "Changing the speed in (a) or (d). Constant temperature means constant average speed.",
+   "from": "Problem Set 6"
+  },
+  {
+   "id": "p6q3",
+   "n": "PS6.3",
+   "marks": 4,
+   "topic": "Molecular formula from % composition and gas data",
+   "q": "An anaesthetic gas contains 64.81% C, 13.60% H and 21.59% O by mass. If 2.00 L of the gas at 25 °C and 0.420 atm weighs 2.57 g, what is the molecular formula?",
+   "review": [
+    "Empirical formula from percentages, molar mass from $M=mRT/(pV)$."
+   ],
+   "tips": [
+    "Gas molar mass: $n=pV/RT$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Moles in 100 g: C 5.396, H 13.49, O 1.349; divide by 1.349: C 4.00, H 10.0, O 1.00 so the empirical formula is {{C4H10O}} (74.1 g/mol)."
+    },
+    {
+     "m": 1,
+     "t": "$n=\\dfrac{(0.420)(2.00)}{(0.08206)(298.15)}=0.03433$ mol, $M=\\dfrac{2.57}{0.03433}=74.9$ g/mol."
+    },
+    {
+     "m": 2,
+     "t": "$M\\approx$ empirical mass, so the molecular formula is {{C4H10O}} (diethyl ether)."
+    }
+   ],
+   "solution": [
+    "Moles in 100 g: C 5.396, H 13.49, O 1.349; divide by 1.349: C 4.00, H 10.0, O 1.00 so the empirical formula is {{C4H10O}} (74.1 g/mol).",
+    "$n=\\dfrac{(0.420)(2.00)}{(0.08206)(298.15)}=0.03433$ mol, $M=\\dfrac{2.57}{0.03433}=74.9$ g/mol.",
+    "$M\\approx$ empirical mass, so the molecular formula is {{C4H10O}} (diethyl ether)."
+   ],
+   "answer": "{{C4H10O}}",
+   "trap": "Using 25 °C without converting to kelvin.",
+   "from": "Problem Set 6"
+  },
+  {
+   "id": "p6q4",
+   "n": "PS6.4",
+   "marks": 5,
+   "topic": "Balloon density",
+   "q": "(a) Density of air ($M=28.96$ g/mol) at 25 °C and 1 atm in g/L. (b) Show that a CO$_2$-filled balloon at 25 °C and 1 atm will not rise. (c) Minimum temperature to which the CO$_2$ balloon must be heated to rise (ignore the mass of the balloon).",
+   "review": [
+    "$\\rho=pM/RT$. It rises when the gas inside is less dense than air."
+   ],
+   "tips": [
+    "For (c) keep the pressure at 1 atm and set $\\rho_{CO_2}=\\rho_{air}$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) $\\rho_{air}=\\dfrac{(1)(28.96)}{(0.08206)(298.15)}=1.184$ g/L."
+    },
+    {
+     "m": 1,
+     "t": "(b) $\\rho_{CO_2}=\\dfrac{(1)(44.01)}{(0.08206)(298.15)}=1.799$ g/L $>1.184$, so the balloon is heavier than the air it displaces and does not rise."
+    },
+    {
+     "m": 3,
+     "t": "(c) Need $\\dfrac{44.01}{RT}<1.184$ g/L at 1 atm: $T>\\dfrac{44.01}{(1.184)(0.08206)}=453$ K ($180$ °C)."
+    }
+   ],
+   "solution": [
+    "(a) $\\rho_{air}=\\dfrac{(1)(28.96)}{(0.08206)(298.15)}=1.184$ g/L.",
+    "(b) $\\rho_{CO_2}=\\dfrac{(1)(44.01)}{(0.08206)(298.15)}=1.799$ g/L $>1.184$, so the balloon is heavier than the air it displaces and does not rise.",
+    "(c) Need $\\dfrac{44.01}{RT}<1.184$ g/L at 1 atm: $T>\\dfrac{44.01}{(1.184)(0.08206)}=453$ K ($180$ °C)."
+   ],
+   "answer": "(a) 1.184 g/L; (b) 1.799 g/L > 1.184; (c) 453 K (180 °C)",
+   "trap": "Using 25 °C in (c). The temperature of the gas inside changes, while the air stays at 298 K.",
+   "from": "Problem Set 6"
+  },
+  {
+   "id": "p6q5",
+   "n": "PS6.5",
+   "marks": 5,
+   "topic": "Gas collected over water",
+   "q": "Electrolysis of 1.32 g water makes a mixture of H$_2$ and O$_2$ collected over water at 30 °C, barometric pressure 748 mmHg, wet volume 2.90 L. (a) What must the vapour pressure of water at 30 °C be? (b) What are the mole fractions of the components in the wet gas?",
+   "review": [
+    "$p_{total}=p_{H_2}+p_{O_2}+p_{H_2O}$. The dry gas moles come from the stoichiometry of 2 H$_2$O $\\to$ 2 H$_2$ + O$_2$."
+   ],
+   "tips": [
+    "Find the total moles in the wet gas from $pV=nRT$, then subtract the dry gas moles."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$n(\\text{H}_2\\text{O})=1.32/18.015=0.07327$ mol, giving $n(\\text{H}_2)=0.07327$ and $n(\\text{O}_2)=0.03664$ mol: $n_{dry}=0.1099$ mol."
+    },
+    {
+     "m": 1,
+     "t": "Wet gas: $n_{tot}=\\dfrac{(748/760)(2.90)}{(0.08206)(303.15)}=0.1147$ mol, so water vapour is $0.1147-0.1099=0.00483$ mol."
+    },
+    {
+     "m": 1,
+     "t": "(a) $p_{H_2O}=\\dfrac{0.00483}{0.1147}(748)=31.5$ mmHg."
+    },
+    {
+     "m": 2,
+     "t": "(b) $x(\\text{H}_2)=0.639$, $x(\\text{O}_2)=0.319$, $x(\\text{H}_2\\text{O})=0.042$. Sketch: out of about 24 particles, 15 H$_2$, 8 O$_2$, 1 H$_2$O, spread evenly."
+    }
+   ],
+   "solution": [
+    "$n(\\text{H}_2\\text{O})=1.32/18.015=0.07327$ mol, giving $n(\\text{H}_2)=0.07327$ and $n(\\text{O}_2)=0.03664$ mol: $n_{dry}=0.1099$ mol.",
+    "Wet gas: $n_{tot}=\\dfrac{(748/760)(2.90)}{(0.08206)(303.15)}=0.1147$ mol, so water vapour is $0.1147-0.1099=0.00483$ mol.",
+    "(a) $p_{H_2O}=\\dfrac{0.00483}{0.1147}(748)=31.5$ mmHg.",
+    "(b) $x(\\text{H}_2)=0.639$, $x(\\text{O}_2)=0.319$, $x(\\text{H}_2\\text{O})=0.042$. Sketch: out of about 24 particles, 15 H$_2$, 8 O$_2$, 1 H$_2$O, spread evenly."
+   ],
+   "answer": "(a) 31.5 mmHg; (b) 0.639, 0.319, 0.042",
+   "trap": "Forgetting that the 2.90 L of wet gas includes water vapour.",
+   "from": "Problem Set 6"
+  },
+  {
+   "id": "p6q6",
+   "n": "PS6.6",
+   "marks": 6,
+   "topic": "Kinetic molecular theory: Ne, Ar, He on the moon",
+   "q": "Neon, argon and helium at 370 K. (a) Without calculation rank by (i) increasing average kinetic energy, (ii) increasing $u_{rms}$, then confirm numerically. (b) Sketch the speed distribution curves. (c) Interpret temperature by KMT; what does 0 K imply? (d) When can equal-volume samples of Ne and Ar have the same average speed?",
+   "review": [
+    "$KE_{avg}=\\tfrac32RT$ depends only on $T$. $u_{rms}=\\sqrt{3RT/M}$ with $M$ in kg/mol."
+   ],
+   "tips": [
+    "At the same $T$, heavier gas moves slower."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a)(i) All three have the same average KE (same $T$). (ii) $u_{rms}$: Ar < Ne < He. Numbers: He $\\sqrt{3(8.314)(370)/0.004003}=1.52\\times10^3$ m/s; Ne 676 m/s; Ar 481 m/s."
+    },
+    {
+     "m": 1,
+     "t": "(b) Three curves with the same area: Ar narrow and tall, peaking at lowest speed; Ne in the middle; He broad, low and peaking at highest speed."
+    },
+    {
+     "m": 1,
+     "t": "(c) Temperature is a measure of the average translational KE of particles; at 0 K particle motion would stop (zero KE)."
+    },
+    {
+     "m": 3,
+     "t": "(d) The same average speed requires the same $M/T$, so Ne would have to be at a lower temperature: $T_{Ne}/T_{Ar}=20.18/39.95=0.505$, about half the temperature of the argon sample."
+    }
+   ],
+   "solution": [
+    "(a)(i) All three have the same average KE (same $T$). (ii) $u_{rms}$: Ar < Ne < He. Numbers: He $\\sqrt{3(8.314)(370)/0.004003}=1.52\\times10^3$ m/s; Ne 676 m/s; Ar 481 m/s.",
+    "(b) Three curves with the same area: Ar narrow and tall, peaking at lowest speed; Ne in the middle; He broad, low and peaking at highest speed.",
+    "(c) Temperature is a measure of the average translational KE of particles; at 0 K particle motion would stop (zero KE).",
+    "(d) The same average speed requires the same $M/T$, so Ne would have to be at a lower temperature: $T_{Ne}/T_{Ar}=20.18/39.95=0.505$, about half the temperature of the argon sample."
+   ],
+   "answer": "KE equal; $u_{rms}$ Ar < Ne < He (481, 676, 1520 m/s); Ne at about half the temperature of Ar",
+   "trap": "Ranking the kinetic energies by mass. KE depends on $T$ only.",
+   "from": "Problem Set 6"
+  },
+  {
+   "id": "p6q7",
+   "n": "PS6.7",
+   "marks": 6,
+   "topic": "Real gases: compressibility and van der Waals",
+   "q": "H$_2$, O$_2$, CO$_2$. (a) In the compressibility plot ($Z=pV/nRT$), what causes negative and positive deviations from 1.0? Which gas has the greatest attractions? (b) Why does $Z\\to1$ at low pressure? (c) Match H$_2$, O$_2$, CO$_2$ to $(a,b)$ = (0.244, 0.0266), (1.36, 0.0318), (3.59, 0.0427) and explain $a$ and $b$. (d) Rank by boiling point.",
+   "review": [
+    "Attractions lower $pV$ ($Z<1$); repulsion and finite molecular volume raise it ($Z>1$). At high $p$ the volume term wins."
+   ],
+   "tips": [
+    "Size and polarizability decide $a$ and $b$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) Negative deviation ($Z<1$): attractions pull molecules together, reducing the pressure. Positive ($Z>1$, high pressure): the molecules' own volume dominates. CO$_2$ shows the largest dip, so it has the strongest attractions."
+    },
+    {
+     "m": 1,
+     "t": "(b) At low pressure molecules are far apart: attractions and molecular volume are negligible, so the gas is ideal."
+    },
+    {
+     "m": 1,
+     "t": "(c) H$_2$ (0.244, 0.0266), O$_2$ (1.36, 0.0318), CO$_2$ (3.59, 0.0427). $a$ measures the intermolecular attraction; $b$ the volume excluded by the molecules."
+    },
+    {
+     "m": 3,
+     "t": "(d) Boiling point: H$_2$ (20 K) < O$_2$ (90 K) < CO$_2$ (sublimes at 195 K)."
+    }
+   ],
+   "solution": [
+    "(a) Negative deviation ($Z<1$): attractions pull molecules together, reducing the pressure. Positive ($Z>1$, high pressure): the molecules' own volume dominates. CO$_2$ shows the largest dip, so it has the strongest attractions.",
+    "(b) At low pressure molecules are far apart: attractions and molecular volume are negligible, so the gas is ideal.",
+    "(c) H$_2$ (0.244, 0.0266), O$_2$ (1.36, 0.0318), CO$_2$ (3.59, 0.0427). $a$ measures the intermolecular attraction; $b$ the volume excluded by the molecules.",
+    "(d) Boiling point: H$_2$ (20 K) < O$_2$ (90 K) < CO$_2$ (sublimes at 195 K)."
+   ],
+   "answer": "CO$_2$ has the strongest attractions; H$_2$ (0.244, 0.0266), O$_2$ (1.36, 0.0318), CO$_2$ (3.59, 0.0427); bp H$_2$<O$_2$<CO$_2$",
+   "trap": "Saying $a$ is size. It is attraction; $b$ is the size term.",
+   "fig": "fig/chem103/ps6q7.png",
+   "figAlt": "Compressibility factor vs pressure for H2, O2, CO2",
+   "from": "Problem Set 6"
+  }
+ ]
+}

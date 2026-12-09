@@ -125,3 +125,15 @@ test('engg130 mock 1: 24 multiple-choice parts worth 96, figures exist, one sche
     assert.equal(q.scheme.length, 1, q.id);
   }
 });
+
+test('chem103 packs: one mock and four drills, all with a data sheet and existing figures', async () => {
+  const { existsSync } = await import('node:fs');
+  const ch = packs.filter((x) => x.course === 'CHEM 103');
+  assert.equal(ch.length, 5);
+  assert.equal(ch.filter((x) => x.kind === 'drill').length, 4);
+  assert.equal(ch.find((x) => x.id === 'chem103-mock1').total, 100);
+  for (const p of ch) {
+    assert.ok(existsSync(new URL('../public/finals/' + p.sheet, import.meta.url)), p.id);
+    for (const q of p.questions) for (const f of [].concat(q.fig || [])) assert.ok(existsSync(new URL('../public/finals/' + f, import.meta.url)), q.id + ' ' + f);
+  }
+});

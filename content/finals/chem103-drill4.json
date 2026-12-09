@@ -1,0 +1,439 @@
+{
+ "id": "chem103-drill4",
+ "course": "CHEM 103",
+ "n": 5,
+ "kind": "drill",
+ "title": "Drill D: Phases, Intermolecular Forces and Solids (Problem Sets 7 and 8)",
+ "code": "OP. CRYSTAL",
+ "minutes": 70,
+ "source": "CHEM 103 Problem Set 7 (Phase changes and intermolecular forces, Nov 17) and Problem Set 8 (Solids, Nov 26), A. Mar, 2026. Marks are my own estimate (about 1.2 min a mark).",
+ "sheet": "fig/chem103-datasheet.png",
+ "sheetTitle": "Data sheet given on the exam (CHEM 103)",
+ "specifics": [
+  "Problem Sets 7 and 8 in order. Phase diagrams and unit cells come as figures; sketch your own first, then compare",
+  "Unit cell counts: corner 1/8, edge 1/4, face 1/2, body 1. Density $=ZM/(N_Aa^3)$ with $a$ in cm",
+  "Marks and the 70 min clock are estimates"
+ ],
+ "total": 55,
+ "questions": [
+  {
+   "id": "p7q1",
+   "n": "PS7.1",
+   "marks": 4,
+   "topic": "Evaporation and the collapsing can",
+   "q": "(a) When a liquid evaporates from an open container the temperature stays roughly constant; from a thermally insulated container it drops. Explain. (b) A metal can with a little boiling water is submerged in cold water and collapses with a pop. Explain.",
+   "review": [
+    "Evaporation removes the most energetic molecules and needs heat (endothermic). Condensing steam makes the internal pressure collapse."
+   ],
+   "tips": [
+    "Where does the heat for evaporation come from in each case?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "(a) Evaporation absorbs heat (the highest-energy molecules escape). In an open container heat flows in from the surroundings, so the temperature stays about constant; in an insulated container no heat can flow in, so the heat comes from the liquid, and it c..."
+    },
+    {
+     "m": 2,
+     "t": "(b) Boiling fills the can with steam, pushing out the air. When the can is submerged in cold water the steam condenses, and the pressure inside drops almost to zero. The atmospheric pressure outside, now much larger than inside, crushes the can."
+    }
+   ],
+   "solution": [
+    "(a) Evaporation absorbs heat (the highest-energy molecules escape). In an open container heat flows in from the surroundings, so the temperature stays about constant; in an insulated container no heat can flow in, so the heat comes from the liquid, and it cools.",
+    "(b) Boiling fills the can with steam, pushing out the air. When the can is submerged in cold water the steam condenses, and the pressure inside drops almost to zero. The atmospheric pressure outside, now much larger than inside, crushes the can."
+   ],
+   "answer": "(a) evaporation is endothermic; (b) steam condenses, internal pressure falls, outside pressure crushes the can",
+   "trap": "Saying the water inside contracts. The key is the steam condensing, which removes the gas pressure.",
+   "from": "Problem Set 7"
+  },
+  {
+   "id": "p7q2",
+   "n": "PS7.2",
+   "marks": 3,
+   "topic": "Atmospheric gases and rain",
+   "q": "The atmosphere contains N$_2$, O$_2$, Ar and H$_2$O. (a) Rank in order of (i) increasing vapour pressure and (ii) increasing boiling point. (b) What kind of rain falls on Earth, and is rainfall endothermic or exothermic?",
+   "review": [
+    "Higher boiling point means stronger intermolecular forces and lower vapour pressure at a given T."
+   ],
+   "tips": [
+    "Boiling points: N$_2$ 77 K, Ar 87 K, O$_2$ 90 K, H$_2$O 373 K."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a)(i) Vapour pressure at a given temperature: H$_2$O < O$_2$ < Ar < N$_2$. (ii) Boiling point: N$_2$ < Ar < O$_2$ < H$_2$O (H-bonding)."
+    },
+    {
+     "m": 2,
+     "t": "(b) Liquid water; rain forms by condensation of water vapour, which releases heat: exothermic."
+    }
+   ],
+   "solution": [
+    "(a)(i) Vapour pressure at a given temperature: H$_2$O < O$_2$ < Ar < N$_2$. (ii) Boiling point: N$_2$ < Ar < O$_2$ < H$_2$O (H-bonding).",
+    "(b) Liquid water; rain forms by condensation of water vapour, which releases heat: exothermic."
+   ],
+   "answer": "(a) vapour pressure H$_2$O<O$_2$<Ar<N$_2$; bp N$_2$<Ar<O$_2$<H$_2$O; (b) liquid water, exothermic",
+   "trap": "Ranking vapour pressure in the same order as boiling point. They go opposite ways.",
+   "from": "Problem Set 7"
+  },
+  {
+   "id": "p7q3",
+   "n": "PS7.3",
+   "marks": 3,
+   "topic": "Phase diagram of ethylene",
+   "q": "Sketch the phase diagram of C$_2$H$_4$: normal boiling point $-103.7$ °C, normal melting point $-169.16$ °C, critical point (9.9 °C, 50.5 atm), triple point ($-169.17$ °C, $1.20\\times10^{-3}$ atm). Label these points. Is C$_2$H$_4$(s) more or less dense than C$_2$H$_4$(l)?",
+   "review": [
+    "Triple point to critical point is the vaporization curve. Normal points lie on the 1 atm line. Slope of the fusion line tells density."
+   ],
+   "tips": [
+    "Compare the melting point at 1 atm ($-169.16$) with the triple-point temperature ($-169.17$)."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Axes: $p$ (atm, log scale helps) vs $T$. Triple point at ($-169.17$ °C, 0.0012 atm), critical point at (9.9 °C, 50.5 atm); the 1 atm line meets the fusion curve at $-169.16$ °C and the vaporization curve at $-103.7$ °C."
+    },
+    {
+     "m": 1,
+     "t": "Regions: solid (left), liquid (between fusion curve and vaporization curve), gas (below and right of the vaporization curve), supercritical fluid above the critical point."
+    },
+    {
+     "m": 1,
+     "t": "The melting point rises with pressure ($-169.17$ to $-169.16$ °C), so the fusion line tilts to the right: the solid is denser than the liquid."
+    }
+   ],
+   "solution": [
+    "Axes: $p$ (atm, log scale helps) vs $T$. Triple point at ($-169.17$ °C, 0.0012 atm), critical point at (9.9 °C, 50.5 atm); the 1 atm line meets the fusion curve at $-169.16$ °C and the vaporization curve at $-103.7$ °C.",
+    "Regions: solid (left), liquid (between fusion curve and vaporization curve), gas (below and right of the vaporization curve), supercritical fluid above the critical point.",
+    "The melting point rises with pressure ($-169.17$ to $-169.16$ °C), so the fusion line tilts to the right: the solid is denser than the liquid."
+   ],
+   "answer": "Labelled diagram; solid more dense than liquid (positive slope)",
+   "trap": "Drawing the fusion line leaning left (that is water's behaviour).",
+   "fig": "fig/chem103/ethylene.png",
+   "figAlt": "Schematic phase diagram of ethylene",
+   "from": "Problem Set 7"
+  },
+  {
+   "id": "p7q4",
+   "n": "PS7.4",
+   "marks": 5,
+   "topic": "Phase diagram of phosphorus",
+   "q": "A portion of the phase diagram for phosphorus is shown (triple point at 43 atm and 590 °C). (a) Indicate the phases in the regions marked (?). (b) Which is denser, liquid or solid? If pressure rises, does the melting point increase or decrease? (c) Why can't solid red phosphorus be melted by heating in a container open to the atmosphere? (d) Trace the phase changes when the pressure is reduced from A to B at constant temperature.",
+   "review": [
+    "Left of the steep line is solid, upper right is liquid, lower right is vapour. A steep line leaning right means solid is denser."
+   ],
+   "tips": [
+    "Where does 1 atm lie relative to the triple-point pressure of 43 atm?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) Upper right region: liquid. Lower right region: vapour (gas)."
+    },
+    {
+     "m": 1,
+     "t": "(b) The solid–liquid line tilts to the right (higher T at higher p), so the solid is denser than the liquid and the melting point increases with pressure."
+    },
+    {
+     "m": 1,
+     "t": "(c) An open container is at about 1 atm, far below the triple-point pressure of 43 atm; heating moves along a horizontal line that crosses only the sublimation curve, so the solid sublimes to vapour instead of melting."
+    },
+    {
+     "m": 2,
+     "t": "(d) At 590 °C, reducing pressure from A (solid red P at high p) the sample stays solid until it reaches the triple point at 43 atm (solid, liquid and vapour coexist), then below 43 atm exists as vapour: solid $\\to$ (triple point) $\\to$ vapour."
+    }
+   ],
+   "solution": [
+    "(a) Upper right region: liquid. Lower right region: vapour (gas).",
+    "(b) The solid–liquid line tilts to the right (higher T at higher p), so the solid is denser than the liquid and the melting point increases with pressure.",
+    "(c) An open container is at about 1 atm, far below the triple-point pressure of 43 atm; heating moves along a horizontal line that crosses only the sublimation curve, so the solid sublimes to vapour instead of melting.",
+    "(d) At 590 °C, reducing pressure from A (solid red P at high p) the sample stays solid until it reaches the triple point at 43 atm (solid, liquid and vapour coexist), then below 43 atm exists as vapour: solid $\\to$ (triple point) $\\to$ vapour."
+   ],
+   "answer": "(a) liquid, vapour; (b) solid denser, mp rises with pressure; (c) 1 atm < 43 atm, so it sublimes; (d) solid $\\to$ triple point $\\to$ vapour",
+   "trap": "Reading the region right of the line as the solid. The label 'solid red P' is on the left.",
+   "fig": "fig/chem103/ps7q4.png",
+   "figAlt": "Partial phase diagram of phosphorus with points A and B",
+   "from": "Problem Set 7"
+  },
+  {
+   "id": "p7q5",
+   "n": "PS7.5",
+   "marks": 2,
+   "topic": "Solid iodine distances",
+   "q": "In solid I$_2$, is the distance between the two I nuclei of one I$_2$ molecule longer or shorter than the distance between two I nuclei of adjacent I$_2$ molecules?",
+   "review": [
+    "Covalent bonds are much stronger and shorter than intermolecular dispersion forces."
+   ],
+   "tips": [
+    "Which interaction is a bond?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Shorter. The I–I covalent bond within a molecule is short (about 267 pm); adjacent molecules are held only by weak dispersion forces and sit farther apart (about 350 pm), roughly the sum of van der Waals radii."
+    }
+   ],
+   "solution": [
+    "Shorter. The I–I covalent bond within a molecule is short (about 267 pm); adjacent molecules are held only by weak dispersion forces and sit farther apart (about 350 pm), roughly the sum of van der Waals radii."
+   ],
+   "answer": "Shorter within a molecule (covalent bond) than between molecules (dispersion forces)",
+   "trap": "Assuming nuclei in the same crystal are all equally spaced.",
+   "from": "Problem Set 7"
+  },
+  {
+   "id": "p7q6",
+   "n": "PS7.6",
+   "marks": 5,
+   "topic": "Entities and intermolecular forces",
+   "q": "(a) Identify the entities (molecules, atoms, ions) and the dominant forces: (i) CH$_3$OH(l), (ii) NH$_4$Cl(s), (iii) IBr(s), (iv) O$_2$(aq), (v) graphite, (vi) Xe(s), (vii) KBr(aq), (viii) NH$_3$(l). (b) Which exhibits H-bonding: (i) (CH$_3$)$_2$NH or (CH$_3$)$_3$N, (ii) HOCH$_2$CH$_2$OH or FCH$_2$CH$_2$F?",
+   "review": [
+    "H-bonding needs H bonded to N, O or F in the molecule, and a lone pair to accept it."
+   ],
+   "tips": [
+    "Ion-dipole forces operate in aqueous ionic solutions."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "(a)(i) molecules, H-bonding (plus dispersion). (ii) ions {{NH4^+}} and {{Cl^-}}, ionic attraction. (iii) IBr molecules, dipole–dipole. (iv) O$_2$ molecules in water, dipole–induced dipole. (v) carbon atoms in a covalent network of layers (covalent bonds in ..."
+    },
+    {
+     "m": 3,
+     "t": "(b)(i) (CH$_3$)$_2$NH has an N–H bond and H-bonds (N–H$\\cdots$N); (CH$_3$)$_3$N has none. (ii) HOCH$_2$CH$_2$OH has O–H groups and H-bonds (O–H$\\cdots$O); FCH$_2$CH$_2$F has no H on F."
+    }
+   ],
+   "solution": [
+    "(a)(i) molecules, H-bonding (plus dispersion). (ii) ions {{NH4^+}} and {{Cl^-}}, ionic attraction. (iii) IBr molecules, dipole–dipole. (iv) O$_2$ molecules in water, dipole–induced dipole. (v) carbon atoms in a covalent network of layers (covalent bonds in the layers, dispersion between layers). (vi) Xe atoms, dispersion. (vii) {{K^+}} and {{Br^-}} ions in water, ion–dipole. (viii) molecules, H-bonding.",
+    "(b)(i) (CH$_3$)$_2$NH has an N–H bond and H-bonds (N–H$\\cdots$N); (CH$_3$)$_3$N has none. (ii) HOCH$_2$CH$_2$OH has O–H groups and H-bonds (O–H$\\cdots$O); FCH$_2$CH$_2$F has no H on F."
+   ],
+   "answer": "See (a); (b) (CH$_3$)$_2$NH and HOCH$_2$CH$_2$OH",
+   "trap": "Saying anything containing H and F H-bonds. The H must be bonded to the N, O or F.",
+   "from": "Problem Set 7"
+  },
+  {
+   "id": "p7q7",
+   "n": "PS7.7",
+   "marks": 7,
+   "topic": "Property comparisons",
+   "q": "Pick the substance with the property: (a) highest boiling point: CF$_4$, CCl$_4$, CBr$_4$; (b) lowest freezing point: LiF, Cl$_2$, HBr; (c) lowest vapour pressure at 25 °C: CH$_3$OCH$_3$, CH$_3$CH$_2$OH, CH$_3$CH$_2$CH$_3$; (d) greatest viscosity: H$_2$S, HF, H$_2$O$_2$; (e) greatest heat of vaporization: H$_2$CO, CH$_3$CH$_3$, CH$_4$; (f) smallest enthalpy of fusion: I$_2$, CsBr, CaO; (g) smallest surface tension: CH$_3$OH, CH$_3$CH$_3$, H$_2$C=O.",
+   "review": [
+    "Rank the forces: ionic > H-bonding > dipole–dipole > dispersion. For the same type, larger molar mass wins."
+   ],
+   "tips": [
+    "For each, say which force dominates in each substance."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "(a) CBr$_4$ (largest, most polarizable: dispersion). (b) Cl$_2$ (nonpolar molecular, weakest forces; LiF ionic, HBr dipolar). (c) CH$_3$CH$_2$OH (H-bonding). (d) H$_2$O$_2$ (extensive H-bonding and bigger than HF)."
+    },
+    {
+     "m": 4,
+     "t": "(e) H$_2$CO (dipole–dipole, and larger than CH$_4$ and CH$_3$CH$_3$ has only dispersion). (f) I$_2$ (molecular solid, weak forces). (g) CH$_3$CH$_3$ (nonpolar, no H-bonding)."
+    }
+   ],
+   "solution": [
+    "(a) CBr$_4$ (largest, most polarizable: dispersion). (b) Cl$_2$ (nonpolar molecular, weakest forces; LiF ionic, HBr dipolar). (c) CH$_3$CH$_2$OH (H-bonding). (d) H$_2$O$_2$ (extensive H-bonding and bigger than HF).",
+    "(e) H$_2$CO (dipole–dipole, and larger than CH$_4$ and CH$_3$CH$_3$ has only dispersion). (f) I$_2$ (molecular solid, weak forces). (g) CH$_3$CH$_3$ (nonpolar, no H-bonding)."
+   ],
+   "answer": "(a) CBr$_4$; (b) Cl$_2$; (c) CH$_3$CH$_2$OH; (d) H$_2$O$_2$; (e) H$_2$CO; (f) I$_2$; (g) CH$_3$CH$_3$",
+   "trap": "Choosing CH$_3$CH$_2$CH$_3$ for (c) because it is the largest. Lowest vapour pressure means strongest forces.",
+   "from": "Problem Set 7"
+  },
+  {
+   "id": "p8q1",
+   "n": "PS8.1",
+   "marks": 5,
+   "topic": "Types of solids; SiC and BN",
+   "q": "(a) Classify as molecular (nonpolar or polar), ionic, network covalent or metallic: (i) SiC, (ii) Na$_2$SO$_4$, (iii) SF$_6$, (iv) NH$_3$, (v) Cu$_5$Zn$_8$, (vi) BN. (b) SiC crystallizes like diamond and one form of BN like graphite: sketch, propose bonding and predict properties.",
+   "review": [
+    "Network covalent solids are hard with very high melting points; layered ones are soft along the layers."
+   ],
+   "tips": [
+    "What is the hybridization on each atom in each structure?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) (i) network covalent; (ii) ionic; (iii) molecular, nonpolar; (iv) molecular, polar; (v) metallic (alloy); (vi) network covalent."
+    },
+    {
+     "m": 1,
+     "t": "(b) SiC: each Si bonded tetrahedrally to four C and each C to four Si ($sp^3$, zinc-blende structure like diamond): very hard, very high melting point, chemically inert, a semiconductor with a wide band gap (used as an abrasive and in high-temperature elect..."
+    },
+    {
+     "m": 3,
+     "t": "BN (graphite-like): flat hexagonal sheets with alternating B and N, $sp^2$ with $\\sigma$ bonds and a $\\pi$ system, layers held together by dispersion forces: soft and slippery, high melting point, but a white insulator (the large electronegativity differenc..."
+    }
+   ],
+   "solution": [
+    "(a) (i) network covalent; (ii) ionic; (iii) molecular, nonpolar; (iv) molecular, polar; (v) metallic (alloy); (vi) network covalent.",
+    "(b) SiC: each Si bonded tetrahedrally to four C and each C to four Si ($sp^3$, zinc-blende structure like diamond): very hard, very high melting point, chemically inert, a semiconductor with a wide band gap (used as an abrasive and in high-temperature electronics).",
+    "BN (graphite-like): flat hexagonal sheets with alternating B and N, $sp^2$ with $\\sigma$ bonds and a $\\pi$ system, layers held together by dispersion forces: soft and slippery, high melting point, but a white insulator (the large electronegativity difference localises the $\\pi$ electrons), unlike graphite."
+   ],
+   "answer": "(a) network, ionic, molecular nonpolar, molecular polar, metallic, network; SiC hard $sp^3$ network; BN layered $sp^2$ insulator",
+   "trap": "Predicting that graphite-like BN conducts like graphite. B and N electrons are localised on N.",
+   "from": "Problem Set 8"
+  },
+  {
+   "id": "p8q2",
+   "n": "PS8.2",
+   "marks": 5,
+   "topic": "Atomic radius and density from cubic cells",
+   "q": "Pb is fcc; W is bcc. (a) Pb has density 11.56 g/cm$^3$: calculate its atomic radius. (b) W has radius 139 pm: calculate its density.",
+   "review": [
+    "fcc: 4 atoms/cell, atoms touch along a face diagonal: $4r=\\sqrt2\\,a$. bcc: 2 atoms/cell, touch along the body diagonal: $4r=\\sqrt3\\,a$."
+   ],
+   "tips": [
+    "Work in cm: 1 pm $=10^{-10}$ cm."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) $a^3=\\dfrac{ZM}{N_A\\rho}=\\dfrac{4(207.2)}{(6.022\\times10^{23})(11.56)}=1.190\\times10^{-22}$ cm$^3$, so $a=4.92\\times10^{-8}$ cm $=492$ pm."
+    },
+    {
+     "m": 1,
+     "t": "$r=\\dfrac{\\sqrt2\\,a}{4}=\\dfrac{1.414(492)}{4}=174$ pm."
+    },
+    {
+     "m": 1,
+     "t": "(b) $a=\\dfrac{4r}{\\sqrt3}=\\dfrac{4(139)}{1.732}=321$ pm $=3.21\\times10^{-8}$ cm."
+    },
+    {
+     "m": 2,
+     "t": "$\\rho=\\dfrac{2(183.84)}{(6.022\\times10^{23})(3.21\\times10^{-8})^3}=18.5$ g/cm$^3$."
+    }
+   ],
+   "solution": [
+    "(a) $a^3=\\dfrac{ZM}{N_A\\rho}=\\dfrac{4(207.2)}{(6.022\\times10^{23})(11.56)}=1.190\\times10^{-22}$ cm$^3$, so $a=4.92\\times10^{-8}$ cm $=492$ pm.",
+    "$r=\\dfrac{\\sqrt2\\,a}{4}=\\dfrac{1.414(492)}{4}=174$ pm.",
+    "(b) $a=\\dfrac{4r}{\\sqrt3}=\\dfrac{4(139)}{1.732}=321$ pm $=3.21\\times10^{-8}$ cm.",
+    "$\\rho=\\dfrac{2(183.84)}{(6.022\\times10^{23})(3.21\\times10^{-8})^3}=18.5$ g/cm$^3$."
+   ],
+   "answer": "(a) $r=174$ pm; (b) $\\rho=18.5$ g/cm$^3$",
+   "trap": "Mixing up the contact lines: the fcc contact is along the face diagonal, bcc along the body diagonal.",
+   "from": "Problem Set 8"
+  },
+  {
+   "id": "p8q3",
+   "n": "PS8.3",
+   "marks": 6,
+   "topic": "Unit cells",
+   "q": "(a) For the three cubic cells shown (CsCl-type with Cs at the centre; a Na/Cl cell; a Pt/Hg cell with Pt at the corners and centre and 8 Hg inside) give the lattice type, empirical formula and class of solid. (b) Determine the formula of the YBaCuO superconductor from the figure.",
+   "review": [
+    "Count: corner $\\tfrac18$, edge $\\tfrac14$, face $\\tfrac12$, inside 1. The lattice is the pattern of identical points."
+   ],
+   "tips": [
+    "A body-centre atom different from the corner atom means the lattice is primitive."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "First cell (CsCl): Cs 1 (centre) and Cl $8\\times\\tfrac18=1$: CsCl, primitive cubic, ionic."
+    },
+    {
+     "m": 1,
+     "t": "Second cell (NaCl type): Cl at corners and face centres ($4$), Na at edge centres and body centre ($4$): NaCl, face-centred cubic, ionic."
+    },
+    {
+     "m": 1,
+     "t": "Third cell: Pt at 8 corners plus one at the centre ($1+1=2$), Hg 8 inside: Pt$_2$Hg$_8$ = PtHg$_4$, body-centred cubic, metallic (an alloy)."
+    },
+    {
+     "m": 3,
+     "t": "(b) Counting atoms in the tetragonal cell (Ba 2, Y 1, Cu 3, O 7): {{YBa2Cu3O7}}."
+    }
+   ],
+   "solution": [
+    "First cell (CsCl): Cs 1 (centre) and Cl $8\\times\\tfrac18=1$: CsCl, primitive cubic, ionic.",
+    "Second cell (NaCl type): Cl at corners and face centres ($4$), Na at edge centres and body centre ($4$): NaCl, face-centred cubic, ionic.",
+    "Third cell: Pt at 8 corners plus one at the centre ($1+1=2$), Hg 8 inside: Pt$_2$Hg$_8$ = PtHg$_4$, body-centred cubic, metallic (an alloy).",
+    "(b) Counting atoms in the tetragonal cell (Ba 2, Y 1, Cu 3, O 7): {{YBa2Cu3O7}}."
+   ],
+   "answer": "CsCl, primitive cubic, ionic; NaCl, fcc, ionic; PtHg$_4$, bcc, metallic; YBa$_2$Cu$_3$O$_7$",
+   "trap": "Calling the CsCl structure body-centred cubic. The Cl and Cs are different atoms.",
+   "fig": [
+    "fig/chem103/ps8q3a.png",
+    "fig/chem103/ps8q3b.png"
+   ],
+   "figAlt": "Unit cells for part (a) and the YBaCuO cell for part (b)",
+   "from": "Problem Set 8"
+  },
+  {
+   "id": "p8q4",
+   "n": "PS8.4",
+   "marks": 5,
+   "topic": "Rocksalt KF",
+   "q": "Potassium fluoride has the rocksalt structure. Describe it as closest-packed layers with filled interstices, draw the unit cell, and calculate the density of KF (g/cm$^3$) and the K–F bond length (Å) if the cell edge is 5.39 Å.",
+   "review": [
+    "Rocksalt: anions in a cubic closest-packed (fcc) array, cations in all the octahedral holes. 4 formula units per cell."
+   ],
+   "tips": [
+    "Bond length is half the cell edge along an edge."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Structure: the larger ions in a cubic closest-packed (fcc) arrangement (ABCABC layers), the other ion fills all the octahedral holes (4 per cell), giving 6:6 coordination."
+    },
+    {
+     "m": 1,
+     "t": "Unit cell: 4 K$^+$ and 4 F$^-$ (8 corners $\\tfrac18$ + 6 faces $\\tfrac12$ = 4 of one ion; 12 edges $\\tfrac14$ + 1 centre = 4 of the other)."
+    },
+    {
+     "m": 1,
+     "t": "$\\rho=\\dfrac{4(39.098+18.998)}{(6.022\\times10^{23})(5.39\\times10^{-8})^3}=2.46$ g/cm$^3$."
+    },
+    {
+     "m": 2,
+     "t": "Bond length K–F $=a/2=2.695$ Å."
+    }
+   ],
+   "solution": [
+    "Structure: the larger ions in a cubic closest-packed (fcc) arrangement (ABCABC layers), the other ion fills all the octahedral holes (4 per cell), giving 6:6 coordination.",
+    "Unit cell: 4 K$^+$ and 4 F$^-$ (8 corners $\\tfrac18$ + 6 faces $\\tfrac12$ = 4 of one ion; 12 edges $\\tfrac14$ + 1 centre = 4 of the other).",
+    "$\\rho=\\dfrac{4(39.098+18.998)}{(6.022\\times10^{23})(5.39\\times10^{-8})^3}=2.46$ g/cm$^3$.",
+    "Bond length K–F $=a/2=2.695$ Å."
+   ],
+   "answer": "$\\rho=2.46$ g/cm$^3$; K–F $=2.70$ Å",
+   "trap": "Using 2 formula units per cell. Rocksalt has 4.",
+   "from": "Problem Set 8"
+  },
+  {
+   "id": "p8q5",
+   "n": "PS8.5",
+   "marks": 5,
+   "topic": "Band gaps and conductivity",
+   "q": "Group 14 band gaps: C (diamond) 5.4 eV, Si 1.1, Ge 0.7, grey Sn 0.08, white Sn 0, Pb 0. Classify each as metal, semiconductor or insulator, draw a band diagram, and give the wavelengths of light that cause conduction. (1 eV $=1.6\\times10^{-19}$ J)",
+   "review": [
+    "Large gap: insulator. Small gap: semiconductor. Zero gap or overlapping bands: metal. $\\lambda=hc/E_g$ is the longest wavelength that works."
+   ],
+   "tips": [
+    "Convert eV to J first."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Diamond: insulator, $E=8.64\\times10^{-19}$ J, $\\lambda\\le230$ nm (UV). Si: semiconductor, $\\lambda\\le1130$ nm (near IR). Ge: semiconductor, $\\lambda\\le1770$ nm."
+    },
+    {
+     "m": 1,
+     "t": "Grey Sn: semiconductor (narrow gap), $\\lambda\\le1.55\\times10^4$ nm (about 15.5 µm, IR). White Sn and Pb: metals, bands overlap or the valence band is partly filled, so any wavelength works (and they conduct without light)."
+    },
+    {
+     "m": 3,
+     "t": "Band diagram: a filled valence band, an empty conduction band above it, and a gap between: large for C, small for Si, Ge, grey Sn; for metals, no gap."
+    }
+   ],
+   "solution": [
+    "Diamond: insulator, $E=8.64\\times10^{-19}$ J, $\\lambda\\le230$ nm (UV). Si: semiconductor, $\\lambda\\le1130$ nm (near IR). Ge: semiconductor, $\\lambda\\le1770$ nm.",
+    "Grey Sn: semiconductor (narrow gap), $\\lambda\\le1.55\\times10^4$ nm (about 15.5 µm, IR). White Sn and Pb: metals, bands overlap or the valence band is partly filled, so any wavelength works (and they conduct without light).",
+    "Band diagram: a filled valence band, an empty conduction band above it, and a gap between: large for C, small for Si, Ge, grey Sn; for metals, no gap."
+   ],
+   "answer": "C insulator (230 nm); Si semiconductor (1130 nm); Ge semiconductor (1770 nm); grey Sn semiconductor (15,500 nm); white Sn, Pb metals",
+   "trap": "Mixing up the direction: smaller gap needs a longer, not shorter, wavelength.",
+   "from": "Problem Set 8"
+  }
+ ]
+}

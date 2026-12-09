@@ -1,0 +1,665 @@
+{
+ "id": "chem103-drill1",
+ "course": "CHEM 103",
+ "n": 2,
+ "kind": "drill",
+ "title": "Drill A: Atoms and Periodic Trends (Problem Sets 1 and 2)",
+ "code": "OP. QUANTA",
+ "minutes": 90,
+ "source": "CHEM 103 Problem Set 1 (Atomic structure, Sept 1) and Problem Set 2 (Many-electron atoms, Sept 15), A. Mar, 2026. Marks are my own estimate (about 1.2 min a mark).",
+ "sheet": "fig/chem103-datasheet.png",
+ "sheetTitle": "Data sheet given on the exam (CHEM 103)",
+ "specifics": [
+  "Problem Set 1 and 2 questions in order, with worked answers. Marks and the 90 min clock are estimates",
+  "Orbital drawings are described in words: draw them on paper and check the labels and signs against the solution",
+  "Numbers use the exam data sheet: tap \"Data sheet\". Sb is 121.8 there, so isotope-abundance answers differ by a percent or two depending on the mass you use"
+ ],
+ "total": 77,
+ "questions": [
+  {
+   "id": "p1q1",
+   "n": "PS1.1",
+   "marks": 2,
+   "topic": "Periodic table lookups",
+   "q": "Refer to a periodic table. (a) Heaviest alkaline-earth metal: symbol and atomic number. (b) Lightest group 14 metalloid. (c) The coinage metal (group 11) with the fewest electrons: symbol and atomic mass. (d) The halogen in period 4: symbol and atomic mass.",
+   "review": [
+    "Group 2 = alkaline earth, group 14 metalloids are Si and Ge, group 11 = Cu, Ag, Au, group 17 = halogens."
+   ],
+   "tips": [
+    "Read the data sheet: the lowest element in the group is the heaviest."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) and (b)"
+    },
+    {
+     "m": 1,
+     "t": "(c) and (d)"
+    }
+   ],
+   "solution": [
+    "(a) Ra, 88. (b) Si, 14 (C is a nonmetal). (c) Cu, 63.55. (d) Br, 79.90."
+   ],
+   "answer": "(a) Ra, 88; (b) Si, 14; (c) Cu, 63.55; (d) Br, 79.90",
+   "trap": "Picking C as the group 14 metalloid: it is a nonmetal.",
+   "from": "Problem Set 1"
+  },
+  {
+   "id": "p1q2",
+   "n": "PS1.2",
+   "marks": 4,
+   "topic": "Isotopes and average mass",
+   "q": "Antimony occurs as two isotopes, one with mass 120.904 u and the other 122.904 u. (a) Write the ${}^A_ZX$ notation for each isotope with the numbers of neutrons, protons and electrons. (b) Use the atomic mass of Sb to calculate the natural abundance of each.",
+   "review": [
+    "Mass number $A$ = rounded isotope mass; neutrons $=A-Z$; average mass $=\\sum(\\text{fraction})(\\text{mass})$."
+   ],
+   "tips": [
+    "Sb has $Z=51$.",
+    "Let $x$ be the fraction of the lighter isotope."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) ${}^{121}_{51}$Sb: 70 n, 51 p, 51 e$^-$. ${}^{123}_{51}$Sb: 72 n, 51 p, 51 e$^-$."
+    },
+    {
+     "m": 1,
+     "t": "(b) $121.76=120.904\\,x+122.904\\,(1-x)$."
+    },
+    {
+     "m": 1,
+     "t": "$x=\\dfrac{122.904-121.76}{2.000}=0.572$."
+    },
+    {
+     "m": 1,
+     "t": "${}^{121}$Sb is 57.2% and ${}^{123}$Sb is 42.8%. (With the data sheet's 121.8: 55%/45%.)"
+    }
+   ],
+   "solution": [
+    "(a) ${}^{121}_{51}$Sb: 70 n, 51 p, 51 e$^-$. ${}^{123}_{51}$Sb: 72 n, 51 p, 51 e$^-$.",
+    "(b) $121.76=120.904\\,x+122.904\\,(1-x)$.",
+    "$x=\\dfrac{122.904-121.76}{2.000}=0.572$.",
+    "${}^{121}$Sb is 57.2% and ${}^{123}$Sb is 42.8%. (With the data sheet's 121.8: 55%/45%.)"
+   ],
+   "answer": "${}^{121}$Sb 57.2%, ${}^{123}$Sb 42.8%",
+   "trap": "Using $x$ and $(1-x)$ on the wrong isotopes. Check: the average must sit nearer the more abundant isotope.",
+   "from": "Problem Set 1"
+  },
+  {
+   "id": "p1q3",
+   "n": "PS1.3",
+   "marks": 5,
+   "topic": "Naming compounds",
+   "q": "Name the compound or write the formula. (a) HClO$_4$ (b) KIO (c) Na$_2$Cr$_2$O$_7$ (d) S$_4$N$_4$ (e) an oxyacid of nitrogen with N in the +3 state (f) lead(II) acetate (g) dinitrogen tetraoxide (h) sodium hydrogen sulfite (i) phosphorous acid (j) a chlorine oxyanion with Cl in the +5 state and charge 1$-$.",
+   "review": [
+    "-ate / -ite and per- / hypo- prefixes follow the number of oxygens. Acids: -ic from -ate, -ous from -ite."
+   ],
+   "tips": [
+    "Work out the oxidation number for (e) and (j) first."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) perchloric acid. (b) potassium hypoiodite. (c) sodium dichromate. (d) tetrasulfur tetranitride."
+    },
+    {
+     "m": 1,
+     "t": "(e) {{HNO2}}, nitrous acid. (f) {{Pb(CH3COO)2}} (or {{Pb(C2H3O2)2}}). (g) {{N2O4}}."
+    },
+    {
+     "m": 3,
+     "t": "(h) {{NaHSO3}}. (i) {{H3PO3}}. (j) chlorate, {{ClO3^-}} ($+5+3(-2)=-1$)."
+    }
+   ],
+   "solution": [
+    "(a) perchloric acid. (b) potassium hypoiodite. (c) sodium dichromate. (d) tetrasulfur tetranitride.",
+    "(e) {{HNO2}}, nitrous acid. (f) {{Pb(CH3COO)2}} (or {{Pb(C2H3O2)2}}). (g) {{N2O4}}.",
+    "(h) {{NaHSO3}}. (i) {{H3PO3}}. (j) chlorate, {{ClO3^-}} ($+5+3(-2)=-1$)."
+   ],
+   "answer": "(a) perchloric acid; (b) potassium hypoiodite; (c) sodium dichromate; (d) tetrasulfur tetranitride; (e) HNO$_2$; (f) Pb(CH$_3$COO)$_2$; (g) N$_2$O$_4$; (h) NaHSO$_3$; (i) H$_3$PO$_3$; (j) ClO$_3^-$",
+   "trap": "Mixing up -ite and -ate: sulfite is {{SO3^{2-}}}, sulfate is {{SO4^{2-}}}.",
+   "from": "Problem Set 1"
+  },
+  {
+   "id": "p1q4",
+   "n": "PS1.4",
+   "marks": 5,
+   "topic": "Photoelectric effect",
+   "q": "Blue light causes metallic sodium to emit electrons, but red light has no effect. If sodium has a work function $\\phi=266$ kJ/mol, what ranges of wavelength and frequency of light can cause emission? Why does red light have no effect?",
+   "review": [
+    "Per-photon energy $=\\phi/N_A$. A photon must have $E\\ge\\phi$: $\\nu\\ge\\phi/h$, $\\lambda\\le hc/\\phi$."
+   ],
+   "tips": [
+    "Convert kJ/mol to J per photon first."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\phi=\\dfrac{266\\times10^3}{6.022\\times10^{23}}=4.417\\times10^{-19}$ J per electron."
+    },
+    {
+     "m": 1,
+     "t": "$\\nu_{min}=\\dfrac{4.417\\times10^{-19}}{6.626\\times10^{-34}}=6.67\\times10^{14}$ s$^{-1}$."
+    },
+    {
+     "m": 1,
+     "t": "$\\lambda_{max}=\\dfrac{hc}{\\phi}=\\dfrac{(6.626\\times10^{-34})(2.998\\times10^{8})}{4.417\\times10^{-19}}=4.50\\times10^{-7}$ m $=450$ nm."
+    },
+    {
+     "m": 2,
+     "t": "Light with $\\lambda\\le450$ nm (i.e. $\\nu\\ge6.67\\times10^{14}$ Hz) works. Red light (about 650 nm) has a photon energy of about $3.1\\times10^{-19}$ J, below $\\phi$, and making the light brighter only adds more photons of the same energy, not a larger energy ..."
+    }
+   ],
+   "solution": [
+    "$\\phi=\\dfrac{266\\times10^3}{6.022\\times10^{23}}=4.417\\times10^{-19}$ J per electron.",
+    "$\\nu_{min}=\\dfrac{4.417\\times10^{-19}}{6.626\\times10^{-34}}=6.67\\times10^{14}$ s$^{-1}$.",
+    "$\\lambda_{max}=\\dfrac{hc}{\\phi}=\\dfrac{(6.626\\times10^{-34})(2.998\\times10^{8})}{4.417\\times10^{-19}}=4.50\\times10^{-7}$ m $=450$ nm.",
+    "Light with $\\lambda\\le450$ nm (i.e. $\\nu\\ge6.67\\times10^{14}$ Hz) works. Red light (about 650 nm) has a photon energy of about $3.1\\times10^{-19}$ J, below $\\phi$, and making the light brighter only adds more photons of the same energy, not a larger energy per photon."
+   ],
+   "answer": "$\\lambda\\le450$ nm, $\\nu\\ge6.67\\times10^{14}$ s$^{-1}$; red photons are too low in energy",
+   "trap": "Thinking intensity can substitute for frequency. Each electron absorbs one photon.",
+   "from": "Problem Set 1"
+  },
+  {
+   "id": "p1q5",
+   "n": "PS1.5",
+   "marks": 5,
+   "topic": "Lyman series",
+   "q": "For the Lyman series $\\nu=3.2881\\times10^{15}\\ \\text{s}^{-1}\\left(\\dfrac1{1^2}-\\dfrac1{n^2}\\right)$, $n=2,3,\\dots$ (a) Calculate the maximum and minimum wavelength lines in nm. (b) What $n$ corresponds to a line at 95.0 nm? (c) Is there a line at 108.5 nm? Explain.",
+   "review": [
+    "$\\lambda=c/\\nu$. Longest wavelength: smallest $\\nu$ ($n=2$). Shortest: $n\\to\\infty$."
+   ],
+   "tips": [
+    "For (b) and (c), solve for $n$ and check it is a whole number $\\ge2$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) $n=2$: $\\nu=3.2881\\times10^{15}(3/4)=2.466\\times10^{15}$, $\\lambda=\\dfrac{2.998\\times10^8}{2.466\\times10^{15}}=121.6$ nm (maximum)."
+    },
+    {
+     "m": 1,
+     "t": "$n\\to\\infty$: $\\nu=3.2881\\times10^{15}$, $\\lambda=91.18$ nm (minimum, the series limit)."
+    },
+    {
+     "m": 1,
+     "t": "(b) $\\nu=c/95.0\\text{ nm}=3.156\\times10^{15}$, so $1-1/n^2=0.9598$, $n^2=24.9$, $n=5$."
+    },
+    {
+     "m": 2,
+     "t": "(c) 108.5 nm: $1-1/n^2=0.8403$, $n=2.50$, not an integer, so there is no line at 108.5 nm."
+    }
+   ],
+   "solution": [
+    "(a) $n=2$: $\\nu=3.2881\\times10^{15}(3/4)=2.466\\times10^{15}$, $\\lambda=\\dfrac{2.998\\times10^8}{2.466\\times10^{15}}=121.6$ nm (maximum).",
+    "$n\\to\\infty$: $\\nu=3.2881\\times10^{15}$, $\\lambda=91.18$ nm (minimum, the series limit).",
+    "(b) $\\nu=c/95.0\\text{ nm}=3.156\\times10^{15}$, so $1-1/n^2=0.9598$, $n^2=24.9$, $n=5$.",
+    "(c) 108.5 nm: $1-1/n^2=0.8403$, $n=2.50$, not an integer, so there is no line at 108.5 nm."
+   ],
+   "answer": "(a) 121.6 nm and 91.18 nm; (b) $n=5$; (c) no, $n=2.5$ is not an integer",
+   "trap": "Forgetting that the allowed $n$ are integers. Energy levels are quantised.",
+   "from": "Problem Set 1"
+  },
+  {
+   "id": "p1q6",
+   "n": "PS1.6",
+   "marks": 3,
+   "topic": "Balmer line",
+   "q": "Excited hydrogen atoms emit 656.16 nm radiation in a transition from an upper level $n$ to $n=2$. What is $n$? What is the colour?",
+   "review": [
+    "$\\Delta E=R_H(1/2^2-1/n^2)=hc/\\lambda$."
+   ],
+   "tips": [
+    "Compute $hc/\\lambda$ then divide by $R_H=2.179\\times10^{-18}$ J."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\Delta E=\\dfrac{hc}{\\lambda}=3.027\\times10^{-19}$ J."
+    },
+    {
+     "m": 1,
+     "t": "$\\dfrac14-\\dfrac1{n^2}=\\dfrac{3.027\\times10^{-19}}{2.179\\times10^{-18}}=0.1389$, so $\\dfrac1{n^2}=0.1111$ and $n=3$."
+    },
+    {
+     "m": 1,
+     "t": "656 nm is red (650 nm on the data sheet)."
+    }
+   ],
+   "solution": [
+    "$\\Delta E=\\dfrac{hc}{\\lambda}=3.027\\times10^{-19}$ J.",
+    "$\\dfrac14-\\dfrac1{n^2}=\\dfrac{3.027\\times10^{-19}}{2.179\\times10^{-18}}=0.1389$, so $\\dfrac1{n^2}=0.1111$ and $n=3$.",
+    "656 nm is red (650 nm on the data sheet)."
+   ],
+   "answer": "$n=3$ (the $3\\to2$ line), red",
+   "trap": "Using $1/1^2$. The lower level here is 2.",
+   "from": "Problem Set 1"
+  },
+  {
+   "id": "p1q7",
+   "n": "PS1.7",
+   "marks": 5,
+   "topic": "Hydrogen-like ion",
+   "q": "The lines shown are the emission spectrum of an unknown one-electron ion relaxing to $n=3$. Which transitions give lines A and B (the spectrum contains only lines ending at $n=3$)? If B is at 142.5 nm, find $\\lambda$ for A. What is the ion?",
+   "review": [
+    "$E_n=-R_HZ^2/n^2$. The series limit lines crowd at short wavelength; the longest wavelength line is $4\\to3$."
+   ],
+   "tips": [
+    "Wavelength increases to the right: the rightmost line is $4\\to3$, then $5\\to3$, then $6\\to3$ (A, left of B).",
+    "Find $Z$ from B, then A."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "The longest wavelength (rightmost) line is $4\\to3$, B is next, $5\\to3$, and A is the next shorter, $6\\to3$."
+    },
+    {
+     "m": 1,
+     "t": "$\\dfrac{hc}{142.5\\text{ nm}}=1.394\\times10^{-18}$ J $=R_HZ^2\\left(\\dfrac19-\\dfrac1{25}\\right)=R_HZ^2(0.0711)$, so $Z^2=9.0$, $Z=3$: {{Li^{2+}}}."
+    },
+    {
+     "m": 3,
+     "t": "A ($6\\to3$): $\\Delta E=R_H(9)\\left(\\dfrac19-\\dfrac1{36}\\right)=1.471\\times10^{-18}$ J, so $\\lambda=\\dfrac{hc}{\\Delta E}=121.6$ nm."
+    }
+   ],
+   "solution": [
+    "The longest wavelength (rightmost) line is $4\\to3$, B is next, $5\\to3$, and A is the next shorter, $6\\to3$.",
+    "$\\dfrac{hc}{142.5\\text{ nm}}=1.394\\times10^{-18}$ J $=R_HZ^2\\left(\\dfrac19-\\dfrac1{25}\\right)=R_HZ^2(0.0711)$, so $Z^2=9.0$, $Z=3$: {{Li^{2+}}}.",
+    "A ($6\\to3$): $\\Delta E=R_H(9)\\left(\\dfrac19-\\dfrac1{36}\\right)=1.471\\times10^{-18}$ J, so $\\lambda=\\dfrac{hc}{\\Delta E}=121.6$ nm."
+   ],
+   "answer": "A is $6\\to3$ at 121.6 nm, B is $5\\to3$; ion is {{Li^{2+}}}",
+   "trap": "Forgetting $Z^2$ in the energy: for $Z=3$ the lines are 9 times as energetic as for H.",
+   "fig": "fig/chem103/ps1q7.png",
+   "figAlt": "Emission lines A and B, wavelength increasing to the right",
+   "from": "Problem Set 1"
+  },
+  {
+   "id": "p1q8",
+   "n": "PS1.8",
+   "marks": 5,
+   "topic": "Orbital shapes and nodes",
+   "q": "Describe the boundary surface of the hydrogen orbitals $3d_{xy}$, $3d_{x^2-y^2}$, $2p_z$ and $1s$ (axes labelled, relative signs of the wavefunction). For each give $n$ and $\\ell$ and locate the nodes. Which are degenerate in H?",
+   "review": [
+    "Number of angular nodes $=\\ell$; radial nodes $=n-\\ell-1$. In hydrogen the energy depends only on $n$."
+   ],
+   "tips": [
+    "Sketch each on a set of axes. Lobes of $d_{x^2-y^2}$ lie on the axes; lobes of $d_{xy}$ lie between them."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "1s: $n=1,\\ell=0$, a sphere with one sign, no nodes."
+    },
+    {
+     "m": 1,
+     "t": "$2p_z$: $n=2,\\ell=1$, two lobes along $z$ ($+$ above, $-$ below); one nodal plane, the $xy$-plane ($z=0$)."
+    },
+    {
+     "m": 1,
+     "t": "$3d_{xy}$: $n=3,\\ell=2$, four lobes in the $xy$-plane between the axes, signs $+,-,+,-$ in successive quadrants; nodal planes $x=0$ and $y=0$."
+    },
+    {
+     "m": 1,
+     "t": "$3d_{x^2-y^2}$: $n=3,\\ell=2$, four lobes along $\\pm x$ ($+$) and $\\pm y$ ($-$); nodal planes $y=x$ and $y=-x$. No radial nodes for either 3d."
+    },
+    {
+     "m": 1,
+     "t": "Degenerate: $3d_{xy}$ and $3d_{x^2-y^2}$ (same $n$, hence same energy in H)."
+    }
+   ],
+   "solution": [
+    "1s: $n=1,\\ell=0$, a sphere with one sign, no nodes.",
+    "$2p_z$: $n=2,\\ell=1$, two lobes along $z$ ($+$ above, $-$ below); one nodal plane, the $xy$-plane ($z=0$).",
+    "$3d_{xy}$: $n=3,\\ell=2$, four lobes in the $xy$-plane between the axes, signs $+,-,+,-$ in successive quadrants; nodal planes $x=0$ and $y=0$.",
+    "$3d_{x^2-y^2}$: $n=3,\\ell=2$, four lobes along $\\pm x$ ($+$) and $\\pm y$ ($-$); nodal planes $y=x$ and $y=-x$. No radial nodes for either 3d.",
+    "Degenerate: $3d_{xy}$ and $3d_{x^2-y^2}$ (same $n$, hence same energy in H)."
+   ],
+   "answer": "$3d_{xy}$ and $3d_{x^2-y^2}$ are degenerate; nodal planes: 1s none, $2p_z$ one, each 3d two",
+   "trap": "Placing the $d_{x^2-y^2}$ lobes between the axes (that is $d_{xy}$).",
+   "from": "Problem Set 1"
+  },
+  {
+   "id": "p1q9",
+   "n": "PS1.9",
+   "marks": 5,
+   "topic": "Quantum numbers",
+   "q": "(a) $n$ describes the ____ of an orbital and $\\ell$ describes its ____. (b) For $n=3$, the possible $\\ell$. (c) The orbital type for $\\ell=3$. (d) For a 4d orbital: $n$, $\\ell$ and a possible $m_\\ell$. (f) Which is not a valid set: (i) $n=3,\\ell=2,m=1$; (ii) $n=2,\\ell=1,m=2$; (iii) $n=4,\\ell=1,m=0$? (g) Maximum number of orbitals for: (i) $n=2$, $\\ell=1$; (ii) $n=3$; (iii) $n=3$, $\\ell=3$; (iv) $n=2$, $\\ell=1$, $m=0$.",
+   "review": [
+    "$\\ell=0,\\dots,n-1$; $m_\\ell=-\\ell,\\dots,+\\ell$; an $n$ shell holds $n^2$ orbitals, a subshell $2\\ell+1$."
+   ],
+   "tips": [
+    "Check each set against both rules."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) size (and energy); shape. (b) $\\ell=0,1,2$. (c) f."
+    },
+    {
+     "m": 1,
+     "t": "(d) $n=4$, $\\ell=2$, $m_\\ell\\in\\{-2,-1,0,1,2\\}$."
+    },
+    {
+     "m": 1,
+     "t": "(f) (ii) is invalid: $m_\\ell=2$ exceeds $\\ell=1$."
+    },
+    {
+     "m": 2,
+     "t": "(g) (i) 3; (ii) $3^2=9$; (iii) 0 (no such orbital, since $\\ell\\le n-1=2$); (iv) 1."
+    }
+   ],
+   "solution": [
+    "(a) size (and energy); shape. (b) $\\ell=0,1,2$. (c) f.",
+    "(d) $n=4$, $\\ell=2$, $m_\\ell\\in\\{-2,-1,0,1,2\\}$.",
+    "(f) (ii) is invalid: $m_\\ell=2$ exceeds $\\ell=1$.",
+    "(g) (i) 3; (ii) $3^2=9$; (iii) 0 (no such orbital, since $\\ell\\le n-1=2$); (iv) 1."
+   ],
+   "answer": "(a) size, shape; (b) 0, 1, 2; (c) f; (d) 4, 2, any of $-2$ to $+2$; (f) (ii); (g) 3, 9, 0, 1",
+   "trap": "Counting $\\ell=3$ orbitals for $n=3$. The f subshell starts at $n=4$.",
+   "from": "Problem Set 1"
+  },
+  {
+   "id": "p2q1",
+   "n": "PS2.1",
+   "marks": 4,
+   "topic": "Shielding, penetration, Zeff",
+   "q": "Define shielding, penetration and effective nuclear charge and describe how they are related. Use them to explain why a 3p orbital is lower in energy than a 3d orbital in a many-electron atom.",
+   "review": [
+    "$Z_{eff}=Z-S$. Orbitals that penetrate closer to the nucleus feel less shielding."
+   ],
+   "tips": [
+    "Say what each term means in one line, then link them.",
+    "Compare how close 3s, 3p and 3d electrons get to the nucleus."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Shielding: inner (and same-shell) electrons repel an outer electron, reducing the nuclear attraction it feels. Penetration: how much of an orbital's probability lies close to the nucleus, inside the shielding electrons. Effective nuclear charge $Z_{eff}$: t..."
+    },
+    {
+     "m": 1,
+     "t": "Related: the more an orbital penetrates, the less it is shielded, so the higher its $Z_{eff}$ and the lower its energy."
+    },
+    {
+     "m": 2,
+     "t": "A 3p electron has a small inner radial maximum and penetrates more than a 3d electron, which has no radial nodes and stays outside. So 3p is less shielded, has a larger $Z_{eff}$, and lies lower in energy: $E_{3s}<E_{3p}<E_{3d}$."
+    }
+   ],
+   "solution": [
+    "Shielding: inner (and same-shell) electrons repel an outer electron, reducing the nuclear attraction it feels. Penetration: how much of an orbital's probability lies close to the nucleus, inside the shielding electrons. Effective nuclear charge $Z_{eff}$: the net nuclear charge an electron feels, $Z$ minus the shielding.",
+    "Related: the more an orbital penetrates, the less it is shielded, so the higher its $Z_{eff}$ and the lower its energy.",
+    "A 3p electron has a small inner radial maximum and penetrates more than a 3d electron, which has no radial nodes and stays outside. So 3p is less shielded, has a larger $Z_{eff}$, and lies lower in energy: $E_{3s}<E_{3p}<E_{3d}$."
+   ],
+   "answer": "More penetration $\\to$ less shielding $\\to$ larger $Z_{eff}$ $\\to$ lower energy; 3p penetrates more than 3d",
+   "trap": "Saying 3d is higher because it is farther away. Penetration is the cause, not distance alone.",
+   "from": "Problem Set 2"
+  },
+  {
+   "id": "p2q2",
+   "n": "PS2.2",
+   "marks": 6,
+   "topic": "Electron configurations table",
+   "q": "Complete the table of: Ge; O$^{1-}$; (14 p, 14 e); (17 p, 18 e); Zn$^{2+}$; (29 p, config [Ar]4s$^1$3d$^{10}$); Co$^{3+}$; (15 p, 18 e). Give groups, periods, ground-state configurations, unpaired electrons, para- or diamagnetic. Which have a noble-gas-type configuration? Which is isoelectronic with Ni?",
+   "review": [
+    "Anions add electrons to the lowest empty orbital; cations lose 4s before 3d. Unpaired electrons make a species paramagnetic."
+   ],
+   "tips": [
+    "Identify each species by its number of protons first."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Ge (32 e): group 14, period 4, [Ar]4s$^2$3d$^{10}$4p$^2$, 2 unpaired, paramagnetic. O$^-$ (8 p, 9 e): group 16, period 2, [He]2s$^2$2p$^5$, 1 unpaired, paramagnetic."
+    },
+    {
+     "m": 1,
+     "t": "14 p, 14 e = Si: group 14, period 3, [Ne]3s$^2$3p$^2$, 2 unpaired, paramagnetic. 17 p, 18 e = {{Cl^-}}: group 17, period 3, [Ne]3s$^2$3p$^6$, 0 unpaired, diamagnetic."
+    },
+    {
+     "m": 1,
+     "t": "Zn$^{2+}$ (30 p, 28 e): group 12, period 4, [Ar]3d$^{10}$, diamagnetic. 29 p = Cu: group 11, period 4, 1 unpaired, paramagnetic. Co$^{3+}$ (27 p, 24 e): group 9, period 4, [Ar]3d$^6$, 4 unpaired, paramagnetic. 15 p, 18 e = {{P^{3-}}}: group 15, period 3, [N..."
+    },
+    {
+     "m": 3,
+     "t": "Noble-gas-type: {{Cl^-}} and {{P^{3-}}} (both [Ar]). Isoelectronic with Ni (28 e$^-$): Zn$^{2+}$."
+    }
+   ],
+   "solution": [
+    "Ge (32 e): group 14, period 4, [Ar]4s$^2$3d$^{10}$4p$^2$, 2 unpaired, paramagnetic. O$^-$ (8 p, 9 e): group 16, period 2, [He]2s$^2$2p$^5$, 1 unpaired, paramagnetic.",
+    "14 p, 14 e = Si: group 14, period 3, [Ne]3s$^2$3p$^2$, 2 unpaired, paramagnetic. 17 p, 18 e = {{Cl^-}}: group 17, period 3, [Ne]3s$^2$3p$^6$, 0 unpaired, diamagnetic.",
+    "Zn$^{2+}$ (30 p, 28 e): group 12, period 4, [Ar]3d$^{10}$, diamagnetic. 29 p = Cu: group 11, period 4, 1 unpaired, paramagnetic. Co$^{3+}$ (27 p, 24 e): group 9, period 4, [Ar]3d$^6$, 4 unpaired, paramagnetic. 15 p, 18 e = {{P^{3-}}}: group 15, period 3, [Ne]3s$^2$3p$^6$, 0 unpaired, diamagnetic.",
+    "Noble-gas-type: {{Cl^-}} and {{P^{3-}}} (both [Ar]). Isoelectronic with Ni (28 e$^-$): Zn$^{2+}$."
+   ],
+   "answer": "Noble-gas configuration: Cl$^-$, P$^{3-}$; isoelectronic with Ni: Zn$^{2+}$",
+   "trap": "Removing 3d electrons before 4s when forming transition-metal cations.",
+   "from": "Problem Set 2"
+  },
+  {
+   "id": "p2q3",
+   "n": "PS2.3",
+   "marks": 5,
+   "topic": "Superheavy element 114 (flerovium)",
+   "q": "Flerovium (Z = 114) should resemble Pb. (a) Write the configuration of Pb and a plausible one for Fl, and a full set of quantum numbers for the outermost electron in Fl. (b) Group, period, metal or nonmetal, main-group or transition? (c) Number of unpaired electrons, para- or diamagnetic? (d) For the Fl$^{2+}$ ion: para- or diamagnetic, unpaired electrons?",
+   "review": [
+    "Fl sits below Pb in group 14: same valence pattern $ns^2np^2$ with $n=7$."
+   ],
+   "tips": [
+    "Pb: [Xe]6s$^2$4f$^{14}$5d$^{10}$6p$^2$. Shift down one period."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) Pb: [Xe]4f$^{14}$5d$^{10}$6s$^2$6p$^2$. Fl: [Rn]5f$^{14}$6d$^{10}$7s$^2$7p$^2$. Outermost (7p) electron: $n=7$, $\\ell=1$, $m_\\ell=0$ (or $\\pm1$), $m_s=+\\tfrac12$ (or $-\\tfrac12$)."
+    },
+    {
+     "m": 1,
+     "t": "(b) Group 14, period 7, a metal (like Pb), main-group."
+    },
+    {
+     "m": 1,
+     "t": "(c) Hund's rule puts the two 7p electrons in different orbitals with parallel spins: 2 unpaired, paramagnetic."
+    },
+    {
+     "m": 2,
+     "t": "(d) Fl$^{2+}$ loses the 7p electrons: [Rn]5f$^{14}$6d$^{10}$7s$^2$, no unpaired electrons: diamagnetic."
+    }
+   ],
+   "solution": [
+    "(a) Pb: [Xe]4f$^{14}$5d$^{10}$6s$^2$6p$^2$. Fl: [Rn]5f$^{14}$6d$^{10}$7s$^2$7p$^2$. Outermost (7p) electron: $n=7$, $\\ell=1$, $m_\\ell=0$ (or $\\pm1$), $m_s=+\\tfrac12$ (or $-\\tfrac12$).",
+    "(b) Group 14, period 7, a metal (like Pb), main-group.",
+    "(c) Hund's rule puts the two 7p electrons in different orbitals with parallel spins: 2 unpaired, paramagnetic.",
+    "(d) Fl$^{2+}$ loses the 7p electrons: [Rn]5f$^{14}$6d$^{10}$7s$^2$, no unpaired electrons: diamagnetic."
+   ],
+   "answer": "[Rn]5f$^{14}$6d$^{10}$7s$^2$7p$^2$; group 14, period 7, metal, main-group; paramagnetic (2); Fl$^{2+}$ diamagnetic (0)",
+   "trap": "Removing the 7s electrons first. Main-group cations lose the highest-$n$ $p$ electrons first.",
+   "from": "Problem Set 2"
+  },
+  {
+   "id": "p2q4",
+   "n": "PS2.4",
+   "marks": 5,
+   "topic": "Identify elements and rank",
+   "q": "Ground-state valence configurations: A $3s^2 3p^2$ (two unpaired p); B $2s^2 2p^5$; C $5s^2 5p^0$; D $3s^2 3p^4$. (a) Identify each element. (b) Rank in order of: (i) increasing atomic size, (ii) increasing IE$_1$, (iii) more negative EA$_1$.",
+   "review": [
+    "Across a period: size decreases, IE and EA rise. Down a group: size increases, IE falls."
+   ],
+   "tips": [
+    "Name them from the period and the valence count.",
+    "Sr is far to the left, F far to the right."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) A = Si, B = F, C = Sr, D = S."
+    },
+    {
+     "m": 1,
+     "t": "(b)(i) Size: F < S < Si < Sr."
+    },
+    {
+     "m": 1,
+     "t": "(ii) IE$_1$ increases: Sr < Si < S < F."
+    },
+    {
+     "m": 2,
+     "t": "(iii) EA$_1$ becomes more negative: Sr (about 0) < Si < S < F."
+    }
+   ],
+   "solution": [
+    "(a) A = Si, B = F, C = Sr, D = S.",
+    "(b)(i) Size: F < S < Si < Sr.",
+    "(ii) IE$_1$ increases: Sr < Si < S < F.",
+    "(iii) EA$_1$ becomes more negative: Sr (about 0) < Si < S < F."
+   ],
+   "answer": "A Si, B F, C Sr, D S; size F<S<Si<Sr; IE$_1$ Sr<Si<S<F",
+   "trap": "Ranking EA$_1$ by IE$_1$ blindly: Cl is more negative than F, but among these four F wins.",
+   "from": "Problem Set 2"
+  },
+  {
+   "id": "p2q5",
+   "n": "PS2.5",
+   "marks": 4,
+   "topic": "Ionic compounds from isoelectronic ions",
+   "q": "Write the formula and name of the compound formed by: (a) the 2+ and 1$-$ ions both isoelectronic with the unreactive Period 4 element; (b) the 2+ and 2$-$ ions both isoelectronic with the Period 3 noble gas; (c) the smallest 2+ ion with a filled d subshell and the anion from the smallest halogen; (d) the ions from the largest and smallest ionizable atoms in Period 2.",
+   "review": [
+    "Isoelectronic with Kr (36 e) or Ar (18 e). Work out the atomic numbers by adding or subtracting charge."
+   ],
+   "tips": [
+    "2+ cation has $Z=$ electrons $+2$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) Kr (36 e): $Z=38$ is Sr, $Z=35$ is Br: {{SrBr2}}, strontium bromide."
+    },
+    {
+     "m": 1,
+     "t": "(b) Ar (18 e): $Z=20$ Ca, $Z=16$ S: {{CaS}}, calcium sulfide."
+    },
+    {
+     "m": 1,
+     "t": "(c) Zn$^{2+}$ ([Ar]3d$^{10}$) and F$^-$: {{ZnF2}}, zinc fluoride."
+    },
+    {
+     "m": 1,
+     "t": "(d) Li (largest) and F (smallest, since Ne does not ionize): {{LiF}}, lithium fluoride."
+    }
+   ],
+   "solution": [
+    "(a) Kr (36 e): $Z=38$ is Sr, $Z=35$ is Br: {{SrBr2}}, strontium bromide.",
+    "(b) Ar (18 e): $Z=20$ Ca, $Z=16$ S: {{CaS}}, calcium sulfide.",
+    "(c) Zn$^{2+}$ ([Ar]3d$^{10}$) and F$^-$: {{ZnF2}}, zinc fluoride.",
+    "(d) Li (largest) and F (smallest, since Ne does not ionize): {{LiF}}, lithium fluoride."
+   ],
+   "answer": "(a) SrBr$_2$; (b) CaS; (c) ZnF$_2$; (d) LiF",
+   "trap": "Choosing Ne for (d). It forms no ion.",
+   "from": "Problem Set 2"
+  },
+  {
+   "id": "p2q6",
+   "n": "PS2.6",
+   "marks": 4,
+   "topic": "Third ionization energy of Li",
+   "q": "Explain why the third ionization energy of Li(g) is easier to calculate than IE$_1$ or IE$_2$. Calculate IE$_3$ for Li in kJ/mol.",
+   "review": [
+    "{{Li^{2+}}} has one electron: the Bohr/hydrogenic energy $E_n=-R_HZ^2/n^2$ is exact for it."
+   ],
+   "tips": [
+    "IE$_3$ takes the electron from $n=1$ to $n=\\infty$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "IE$_1$ and IE$_2$ involve electron-electron repulsion in multi-electron species, which we cannot calculate exactly. IE$_3$ removes the last electron from the one-electron ion {{Li^{2+}}}, which is hydrogen-like."
+    },
+    {
+     "m": 1,
+     "t": "IE$_3=R_H\\dfrac{Z^2}{1^2}=(2.179\\times10^{-18})(9)=1.961\\times10^{-17}$ J per ion."
+    },
+    {
+     "m": 2,
+     "t": "Per mole: $1.961\\times10^{-17}\\times6.022\\times10^{23}=1.181\\times10^{7}$ J/mol $=1.18\\times10^4$ kJ/mol."
+    }
+   ],
+   "solution": [
+    "IE$_1$ and IE$_2$ involve electron-electron repulsion in multi-electron species, which we cannot calculate exactly. IE$_3$ removes the last electron from the one-electron ion {{Li^{2+}}}, which is hydrogen-like.",
+    "IE$_3=R_H\\dfrac{Z^2}{1^2}=(2.179\\times10^{-18})(9)=1.961\\times10^{-17}$ J per ion.",
+    "Per mole: $1.961\\times10^{-17}\\times6.022\\times10^{23}=1.181\\times10^{7}$ J/mol $=1.18\\times10^4$ kJ/mol."
+   ],
+   "answer": "$\\text{IE}_3=1.18\\times10^{4}$ kJ/mol",
+   "trap": "Using $Z=1$. The nucleus has charge 3.",
+   "from": "Problem Set 2"
+  },
+  {
+   "id": "p2q7",
+   "n": "PS2.7",
+   "marks": 5,
+   "topic": "Oxidizing and reducing agents",
+   "q": "(a) Are these likely to be good oxidizing or reducing agents: (i) sulfuric acid, (ii) sodium metal, (iii) chlorine gas, (iv) lithium hydride? (b) Is a good oxidizing or reducing agent needed to: (i) extract K from KCl, (ii) turn SiO$_2$ into Si, (iii) remove H$_2$S by converting it to S, (iv) turn H$_2$O into H$_2$?",
+   "review": [
+    "A reducing agent gives up electrons (is oxidized). Elements in high oxidation states oxidize; low oxidation states or metals reduce."
+   ],
+   "tips": [
+    "For (b), decide whether the target is oxidized or reduced."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) (i) H$_2$SO$_4$: S is +6, its highest state: oxidizing. (ii) Na: gives up an electron easily: reducing. (iii) {{Cl2}}: strong electron acceptor: oxidizing. (iv) {{LiH}}: hydride ion H$^-$ gives electrons: reducing."
+    },
+    {
+     "m": 1,
+     "t": "(b)(i) K$^+$ to K is reduction: a good reducing agent (or electrolysis). (ii) Si(+4) to Si(0): reduction: reducing agent (coke)."
+    },
+    {
+     "m": 3,
+     "t": "(iii) S$^{2-}$ to S(0) is oxidation: oxidizing agent (e.g., O$_2$ or SO$_2$). (iv) H(+1) to H$_2$(0) is reduction: reducing agent (or electrolysis)."
+    }
+   ],
+   "solution": [
+    "(a) (i) H$_2$SO$_4$: S is +6, its highest state: oxidizing. (ii) Na: gives up an electron easily: reducing. (iii) {{Cl2}}: strong electron acceptor: oxidizing. (iv) {{LiH}}: hydride ion H$^-$ gives electrons: reducing.",
+    "(b)(i) K$^+$ to K is reduction: a good reducing agent (or electrolysis). (ii) Si(+4) to Si(0): reduction: reducing agent (coke).",
+    "(iii) S$^{2-}$ to S(0) is oxidation: oxidizing agent (e.g., O$_2$ or SO$_2$). (iv) H(+1) to H$_2$(0) is reduction: reducing agent (or electrolysis)."
+   ],
+   "answer": "(a) ox, red, ox, red; (b) reducing, reducing, oxidizing, reducing",
+   "trap": "Confusing the agent with what it does to the substance: an oxidizing agent is itself reduced.",
+   "from": "Problem Set 2"
+  },
+  {
+   "id": "p2q8",
+   "n": "PS2.8",
+   "marks": 5,
+   "topic": "Balanced equations",
+   "q": "Write balanced equations (NR if no reaction): (a) Rb(s) + H$_2$O(l); (b) I$_2$(s) + Na$^+$(aq) + Br$^-$(aq); (c) SrO(s) + H$_2$O(l); (d) SO$_3$(g) + H$_2$O(l); (e) displacement of a halide from solution by liquid bromine; (f) an alkali metal with $Z>50$ with water; (g) tetraphosphorus decaoxide with water.",
+   "review": [
+    "Halogen activity: F$_2$ > Cl$_2$ > Br$_2$ > I$_2$. Metal oxides and nonmetal oxides give bases and acids."
+   ],
+   "tips": [
+    "For (e) which halide can bromine oxidize? Only a weaker oxidizer's anion: I$^-$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) {{2 Rb + 2 H2O -> 2 RbOH + H2}}. (b) NR: I$_2$ cannot oxidize Br$^-$."
+    },
+    {
+     "m": 1,
+     "t": "(c) {{SrO + H2O -> Sr(OH)2}}. (d) {{SO3 + H2O -> H2SO4}}."
+    },
+    {
+     "m": 3,
+     "t": "(e) {{Br2 + 2 I^- -> 2 Br^- + I2}}. (f) Cs: {{2 Cs + 2 H2O -> 2 CsOH + H2}}. (g) {{P4O10 + 6 H2O -> 4 H3PO4}}."
+    }
+   ],
+   "solution": [
+    "(a) {{2 Rb + 2 H2O -> 2 RbOH + H2}}. (b) NR: I$_2$ cannot oxidize Br$^-$.",
+    "(c) {{SrO + H2O -> Sr(OH)2}}. (d) {{SO3 + H2O -> H2SO4}}.",
+    "(e) {{Br2 + 2 I^- -> 2 Br^- + I2}}. (f) Cs: {{2 Cs + 2 H2O -> 2 CsOH + H2}}. (g) {{P4O10 + 6 H2O -> 4 H3PO4}}."
+   ],
+   "answer": "See equations: (b) is NR",
+   "trap": "Writing a reaction for (b): iodine is a weaker oxidizing agent than bromine.",
+   "from": "Problem Set 2"
+  }
+ ]
+}

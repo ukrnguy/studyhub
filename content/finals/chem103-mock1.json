@@ -1,0 +1,1061 @@
+{
+ "id": "chem103-mock1",
+ "course": "CHEM 103",
+ "n": 1,
+ "title": "Sample Final Exam Questions (A. Mar, 2026)",
+ "code": "OP. ELEMENT ZERO",
+ "minutes": 180,
+ "source": "CHEM 103 Section A02 sample final exam questions (A. Mar, University of Alberta, 2026): questions from previous exams, representative of difficulty. No marks or answer key were posted; every answer was solved and checked by computation.",
+ "sheet": "fig/chem103-datasheet.png",
+ "sheetTitle": "Data sheet given on the exam (CHEM 103)",
+ "specifics": [
+  "10 questions split into 32 parts. The posted sheet gives no marks, so marks are my own estimate (100 total, about 1.8 min a mark). Treat both the marks and the 180 min clock as planning numbers",
+  "Real exam: Saturday Dec 19, 8:30 to 11:30, Pavilion (Butterdome), closed book, approved non-programmable calculator, 9 pages of questions plus a data sheet. Tap \"Data sheet\" to open it",
+  "The posted sheet warns that you will not get the same questions: use these to test your range, not to guess the paper",
+  "Footnotes on the sheet: Q2 (sodium lamp, CD player) is outdated in setting only; Q4(c) atmospheric abundance and effusion were not taught this term",
+  "You draw structures and diagrams on paper: Lewis structures, orbital and phase-diagram sketches are given in words in the solution; mark yourself on the labels, shapes and signs"
+ ],
+ "total": 100,
+ "questions": [
+  {
+   "id": "q1a",
+   "n": "1a",
+   "marks": 5,
+   "topic": "Empirical formula",
+   "q": "Caffeine has the composition 49.4% C, 5.2% H, 28.8% N and 16.6% O by mass. What is the empirical formula of caffeine?",
+   "review": [
+    "Percent to grams (take 100 g), grams to moles, then divide every mole value by the smallest."
+   ],
+   "tips": [
+    "Take 100 g: 49.4 g C, 5.2 g H, 28.8 g N, 16.6 g O.",
+    "Convert each to moles using the periodic table, then divide by the smallest number of moles.",
+    "Round only when every ratio is within about 0.05 of a whole number."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Moles: C $49.4/12.011=4.113$; H $5.2/1.008=5.159$; N $28.8/14.007=2.056$; O $16.6/15.999=1.038$."
+    },
+    {
+     "m": 1,
+     "t": "Divide by 1.038: C 3.96, H 4.97, N 1.98, O 1.00, so the ratio is about 4 : 5 : 2 : 1."
+    },
+    {
+     "m": 3,
+     "t": "Empirical formula {{C4H5N2O}} (empirical mass 97.1 g/mol)."
+    }
+   ],
+   "solution": [
+    "Moles: C $49.4/12.011=4.113$; H $5.2/1.008=5.159$; N $28.8/14.007=2.056$; O $16.6/15.999=1.038$.",
+    "Divide by 1.038: C 3.96, H 4.97, N 1.98, O 1.00, so the ratio is about 4 : 5 : 2 : 1.",
+    "Empirical formula {{C4H5N2O}} (empirical mass 97.1 g/mol)."
+   ],
+   "answer": "{{C4H5N2O}}",
+   "trap": "Dividing by the wrong number or rounding 3.96 down to 3. Divide by the smallest, then check each ratio is a whole number."
+  },
+  {
+   "id": "q1b",
+   "n": "1b",
+   "marks": 3,
+   "topic": "Molecular formula",
+   "q": "If the molar mass of caffeine is 194 g/mol, what is its molecular formula?",
+   "review": [
+    "Molecular formula = (molar mass / empirical mass) times the empirical formula."
+   ],
+   "tips": [
+    "Work out the empirical formula mass first.",
+    "Divide the molar mass by it and make sure the result is a whole number."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Empirical mass: $4(12.011)+5(1.008)+2(14.007)+15.999=97.1$ g/mol."
+    },
+    {
+     "m": 1,
+     "t": "$194/97.1=2.0$."
+    },
+    {
+     "m": 1,
+     "t": "Molecular formula $=2\\times$ empirical: {{C8H10N4O2}}."
+    }
+   ],
+   "solution": [
+    "Empirical mass: $4(12.011)+5(1.008)+2(14.007)+15.999=97.1$ g/mol.",
+    "$194/97.1=2.0$.",
+    "Molecular formula $=2\\times$ empirical: {{C8H10N4O2}}."
+   ],
+   "answer": "{{C8H10N4O2}}",
+   "trap": "Forgetting to multiply every subscript by the factor."
+  },
+  {
+   "id": "q2a",
+   "n": "2a",
+   "marks": 4,
+   "topic": "Photon energy and colour",
+   "q": "Sodium lamps emit radiation corresponding to an electronic transition between energy states that are $3.371\\times10^{-19}$ J apart. What is the wavelength (in nm) and the colour?",
+   "review": [
+    "$E=h\\nu=hc/\\lambda$ so $\\lambda=hc/E$. Use the data-sheet colour table."
+   ],
+   "tips": [
+    "Rearrange $E=hc/\\lambda$ for $\\lambda$.",
+    "Convert metres to nm at the end. Compare with the visible-spectrum table on the data sheet."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\lambda=\\dfrac{(6.626\\times10^{-34})(2.998\\times10^{8})}{3.371\\times10^{-19}}=5.893\\times10^{-7}$ m."
+    },
+    {
+     "m": 1,
+     "t": "$\\lambda=589$ nm."
+    },
+    {
+     "m": 2,
+     "t": "On the data sheet 580 nm is yellow and 570 nm is yellow-green, so 589 nm is yellow (the sodium D line)."
+    }
+   ],
+   "solution": [
+    "$\\lambda=\\dfrac{(6.626\\times10^{-34})(2.998\\times10^{8})}{3.371\\times10^{-19}}=5.893\\times10^{-7}$ m.",
+    "$\\lambda=589$ nm.",
+    "On the data sheet 580 nm is yellow and 570 nm is yellow-green, so 589 nm is yellow (the sodium D line)."
+   ],
+   "answer": "$589$ nm, yellow",
+   "trap": "Leaving the answer in metres, or using $h\\nu$ with the wrong constant. $hc/E$ in one step."
+  },
+  {
+   "id": "q2b",
+   "n": "2b",
+   "marks": 4,
+   "topic": "Electron configurations",
+   "q": "The red colour of ruby arises from the {{Cr^{3+}}} ion. Write the electron configuration and the number of unpaired electrons for a Cr atom and for a {{Cr^{3+}}} ion.",
+   "review": [
+    "Cr is an exception: a half-filled d subshell is extra stable. For cations, remove the 4s electrons first."
+   ],
+   "tips": [
+    "Cr (Z = 24): move one 4s electron into 3d.",
+    "For {{Cr^{3+}}} remove three electrons: the 4s electron first, then two from 3d."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Cr atom: {{[Ar] 4s^1 3d^5}}, with $1+5=6$ unpaired electrons (paramagnetic)."
+    },
+    {
+     "m": 2,
+     "t": "{{Cr^{3+}}}: remove the 4s electron and two 3d electrons: {{[Ar] 3d^3}}, with 3 unpaired electrons."
+    }
+   ],
+   "solution": [
+    "Cr atom: {{[Ar] 4s^1 3d^5}}, with $1+5=6$ unpaired electrons (paramagnetic).",
+    "{{Cr^{3+}}}: remove the 4s electron and two 3d electrons: {{[Ar] 3d^3}}, with 3 unpaired electrons."
+   ],
+   "answer": "Cr: [Ar]4s$^1$3d$^5$, 6 unpaired. {{Cr^{3+}}}: [Ar]3d$^3$, 3 unpaired.",
+   "trap": "Writing [Ar]4s$^2$3d$^4$ for Cr, or removing the 3d electrons before the 4s."
+  },
+  {
+   "id": "q2c",
+   "n": "2c",
+   "marks": 4,
+   "topic": "Orbital shape: 3d x2-y2",
+   "q": "Sketch the hydrogen $3d_{x^2-y^2}$ orbital on a coordinate system, labelling the axes and showing the signs of the wavefunction. Indicate $n$, $\\ell$, and the number of nodal planes.",
+   "review": [
+    "d orbitals have $\\ell=2$ and two angular nodes (nodal planes). $n=3$ gives $n-\\ell-1=0$ radial nodes."
+   ],
+   "tips": [
+    "This d orbital has its lobes along the axes, not between them.",
+    "Number of angular nodes equals $\\ell$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$n=3$, $\\ell=2$."
+    },
+    {
+     "m": 1,
+     "t": "Four lobes along $+x$, $-x$, $+y$, $-y$ in the $xy$-plane. Signs: $+$ on the $\\pm x$ lobes, $-$ on the $\\pm y$ lobes."
+    },
+    {
+     "m": 2,
+     "t": "Two nodal planes, the planes $x=y$ and $x=-y$ (each contains the $z$-axis and bisects the axes). No radial nodes."
+    }
+   ],
+   "solution": [
+    "$n=3$, $\\ell=2$.",
+    "Four lobes along $+x$, $-x$, $+y$, $-y$ in the $xy$-plane. Signs: $+$ on the $\\pm x$ lobes, $-$ on the $\\pm y$ lobes.",
+    "Two nodal planes, the planes $x=y$ and $x=-y$ (each contains the $z$-axis and bisects the axes). No radial nodes."
+   ],
+   "answer": "$n=3,\\ \\ell=2$; four lobes on the $x$ and $y$ axes with signs $+,-,+,-$; 2 nodal planes ($y=\\pm x$)",
+   "trap": "Drawing the lobes between the axes (that is $3d_{xy}$) or calling the nodes the axes."
+  },
+  {
+   "id": "q3a1",
+   "n": "3a (ClF3)",
+   "marks": 4,
+   "topic": "VSEPR: ClF3",
+   "q": "For the molecule {{ClF3}} give the Lewis structure (all valence electrons), the molecular shape, the hybridization around the central atom, and whether it is polar (show the dipole moment).",
+   "review": [
+    "Count electron domains on the central atom. Lone pairs go in equatorial positions of a trigonal bipyramid."
+   ],
+   "tips": [
+    "Valence electrons: $7+3(7)=28$, so 14 pairs. Cl is the central atom with expanded octet.",
+    "Domains: 3 bonds + 2 lone pairs = 5."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Lewis: Cl in the centre, three Cl–F single bonds, 2 lone pairs on Cl, 3 lone pairs on each F (28 e$^-$). Formal charges all 0."
+    },
+    {
+     "m": 1,
+     "t": "5 electron domains, trigonal bipyramidal; 2 lone pairs in equatorial positions: molecular shape T-shaped (AX$_3$E$_2$). Hybridization $sp^3d$."
+    },
+    {
+     "m": 2,
+     "t": "Polar: the bond dipoles do not cancel. Net dipole points toward the F atoms from the lone-pair side (along the axis of the unique equatorial F)."
+    }
+   ],
+   "solution": [
+    "Lewis: Cl in the centre, three Cl–F single bonds, 2 lone pairs on Cl, 3 lone pairs on each F (28 e$^-$). Formal charges all 0.",
+    "5 electron domains, trigonal bipyramidal; 2 lone pairs in equatorial positions: molecular shape T-shaped (AX$_3$E$_2$). Hybridization $sp^3d$.",
+    "Polar: the bond dipoles do not cancel. Net dipole points toward the F atoms from the lone-pair side (along the axis of the unique equatorial F)."
+   ],
+   "answer": "T-shaped, $sp^3d$, polar",
+   "trap": "Calling it trigonal planar or putting the lone pairs on the axial positions."
+  },
+  {
+   "id": "q3a2",
+   "n": "3a (HCN)",
+   "marks": 4,
+   "topic": "VSEPR: HCN",
+   "q": "For the molecule HCN give the Lewis structure (all valence electrons), the molecular shape, the hybridization around the central atom, and whether it is polar (show the dipole moment).",
+   "review": [
+    "Central atom is C (least electronegative, not H). Triple bond to N."
+   ],
+   "tips": [
+    "Valence electrons: $1+4+5=10$.",
+    "Two electron domains on carbon."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Lewis: H–C$\\equiv$N: with one lone pair on N, none on C. Formal charges all 0."
+    },
+    {
+     "m": 1,
+     "t": "2 domains, linear shape, hybridization $sp$."
+    },
+    {
+     "m": 2,
+     "t": "Polar: N is more electronegative than C, and C–N pulls more than C–H; dipole moment points from H toward N."
+    }
+   ],
+   "solution": [
+    "Lewis: H–C$\\equiv$N: with one lone pair on N, none on C. Formal charges all 0.",
+    "2 domains, linear shape, hybridization $sp$.",
+    "Polar: N is more electronegative than C, and C–N pulls more than C–H; dipole moment points from H toward N."
+   ],
+   "answer": "Linear, $sp$, polar (dipole toward N)",
+   "trap": "Calling a linear molecule nonpolar by reflex. Linear is only nonpolar if the two ends are the same."
+  },
+  {
+   "id": "q3b",
+   "n": "3b",
+   "marks": 5,
+   "topic": "Resonance, formal charge, oxidation number",
+   "q": "{{NO2}} forms in photochemical smog. Draw all resonance structures. What are the formal charge and oxidation number of N in this molecule?",
+   "review": [
+    "{{NO2}} has an odd number of electrons: 17. The unpaired electron sits on N.",
+    "Formal charge = valence e$^-$ $-$ (lone-pair e$^-$ + ½ bonding e$^-$). Oxidation number gives all shared electrons to the more electronegative atom."
+   ],
+   "tips": [
+    "Place the single electron on N and give each O an octet.",
+    "The two resonance forms differ by which O has the double bond."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Valence electrons: $5+6+6=17$."
+    },
+    {
+     "m": 1,
+     "t": "Two equivalent resonance structures: O=N$^+$–O$^-$ with the unpaired electron on N (N has one lone electron, one double bond, one single bond), and the mirror image with the double bond to the other O."
+    },
+    {
+     "m": 1,
+     "t": "Formal charge of N: N has 1 nonbonding electron and 3 bonds (6 bonding electrons), so $5-1-3=+1$; the singly bonded O carries $-1$ and the double-bonded O is 0, which sums to the molecule's charge of 0."
+    },
+    {
+     "m": 2,
+     "t": "Oxidation number of N: each O is $-2$, so N is $+4$."
+    }
+   ],
+   "solution": [
+    "Valence electrons: $5+6+6=17$.",
+    "Two equivalent resonance structures: O=N$^+$–O$^-$ with the unpaired electron on N (N has one lone electron, one double bond, one single bond), and the mirror image with the double bond to the other O.",
+    "Formal charge of N: N has 1 nonbonding electron and 3 bonds (6 bonding electrons), so $5-1-3=+1$; the singly bonded O carries $-1$ and the double-bonded O is 0, which sums to the molecule's charge of 0.",
+    "Oxidation number of N: each O is $-2$, so N is $+4$."
+   ],
+   "answer": "Two resonance forms; formal charge of N $=+1$; oxidation number of N $=+4$",
+   "trap": "Mixing up formal charge and oxidation number; they are different conventions and rarely equal."
+  },
+  {
+   "id": "q4a",
+   "n": "4a",
+   "marks": 5,
+   "topic": "Gas identification (collected over water)",
+   "q": "A 1.072 g sample of one of CO$_2$, He and Ar is collected by displacement of water at 24 °C. The volume is 693 mL and the total pressure is 739 torr. Water has a vapour pressure of 22.4 torr at this temperature. Identify the gas.",
+   "review": [
+    "Dalton: $p_{total}=p_{gas}+p_{H_2O}$. Then $n=pV/RT$ and $M=m/n$."
+   ],
+   "tips": [
+    "Subtract the water vapour pressure first and convert torr to atm.",
+    "Use $R=0.08206$ L atm/(mol K) and $T$ in kelvin."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$p_{gas}=739-22.4=716.6$ torr $=0.9429$ atm."
+    },
+    {
+     "m": 1,
+     "t": "$n=\\dfrac{pV}{RT}=\\dfrac{(0.9429)(0.693)}{(0.08206)(297.15)}=0.02680$ mol."
+    },
+    {
+     "m": 3,
+     "t": "$M=1.072/0.02680=40.0$ g/mol, which is argon (He 4.0, CO$_2$ 44.0)."
+    }
+   ],
+   "solution": [
+    "$p_{gas}=739-22.4=716.6$ torr $=0.9429$ atm.",
+    "$n=\\dfrac{pV}{RT}=\\dfrac{(0.9429)(0.693)}{(0.08206)(297.15)}=0.02680$ mol.",
+    "$M=1.072/0.02680=40.0$ g/mol, which is argon (He 4.0, CO$_2$ 44.0)."
+   ],
+   "answer": "Argon ($M=40.0$ g/mol)",
+   "trap": "Forgetting to subtract the vapour pressure of water. Without it, $M=38.7$ g/mol."
+  },
+  {
+   "id": "q4b",
+   "n": "4b",
+   "marks": 4,
+   "topic": "van der Waals constants",
+   "q": "Match He, Ar and CO$_2$ with the van der Waals constants $(a,\\ b)$ = (0.0341, 0.0237), (1.35, 0.0322), (3.59, 0.0427) (a in atm L$^2$/mol$^2$, b in L/mol). Give your reasoning and explain the physical meaning of $a$ and $b$.",
+   "review": [
+    "$a$ measures intermolecular attraction (grows with polarizability and size); $b$ is the excluded volume of the molecules."
+   ],
+   "tips": [
+    "Order the gases by size and polarizability.",
+    "The larger molecule has the larger $b$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "He: smallest, weakest dispersion forces, so $a=0.0341$, $b=0.0237$."
+    },
+    {
+     "m": 1,
+     "t": "Ar: $a=1.35$, $b=0.0322$. CO$_2$: biggest and most polarizable, so $a=3.59$, $b=0.0427$."
+    },
+    {
+     "m": 2,
+     "t": "Meaning: $a$ corrects the pressure for attractions between molecules (stronger attraction, bigger $a$); $b$ corrects the volume for the space the molecules themselves occupy."
+    }
+   ],
+   "solution": [
+    "He: smallest, weakest dispersion forces, so $a=0.0341$, $b=0.0237$.",
+    "Ar: $a=1.35$, $b=0.0322$. CO$_2$: biggest and most polarizable, so $a=3.59$, $b=0.0427$.",
+    "Meaning: $a$ corrects the pressure for attractions between molecules (stronger attraction, bigger $a$); $b$ corrects the volume for the space the molecules themselves occupy."
+   ],
+   "answer": "He (0.0341, 0.0237); Ar (1.35, 0.0322); CO$_2$ (3.59, 0.0427)",
+   "trap": "Saying $a$ is the molecule's size; that is $b$."
+  },
+  {
+   "id": "q4c",
+   "n": "4c",
+   "marks": 3,
+   "topic": "Ranking gases",
+   "q": "Rank He, Ar and CO$_2$ in order of: (i) increasing abundance in the atmosphere (at sea level), (ii) increasing rate of effusion, (iii) increasing boiling point. (The sheet notes that atmospheric composition and effusion were not taught this term.)",
+   "review": [
+    "Graham: rate of effusion is proportional to $1/\\sqrt{M}$. Boiling point follows intermolecular forces."
+   ],
+   "tips": [
+    "Abundance is a memorised fact: Ar is about 0.9%, CO$_2$ about 0.04%, He about 5 ppm.",
+    "Lighter molecules effuse faster."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(i) Abundance: He $<$ CO$_2$ $<$ Ar."
+    },
+    {
+     "m": 1,
+     "t": "(ii) Effusion rate $\\propto 1/\\sqrt{M}$: CO$_2$ (44) $<$ Ar (40) $<$ He (4)."
+    },
+    {
+     "m": 1,
+     "t": "(iii) Boiling point: He (4 K) $<$ Ar (87 K) $<$ CO$_2$ (sublimes at 195 K), following the strength of dispersion forces and size."
+    }
+   ],
+   "solution": [
+    "(i) Abundance: He $<$ CO$_2$ $<$ Ar.",
+    "(ii) Effusion rate $\\propto 1/\\sqrt{M}$: CO$_2$ (44) $<$ Ar (40) $<$ He (4).",
+    "(iii) Boiling point: He (4 K) $<$ Ar (87 K) $<$ CO$_2$ (sublimes at 195 K), following the strength of dispersion forces and size."
+   ],
+   "answer": "(i) He < CO$_2$ < Ar; (ii) CO$_2$ < Ar < He; (iii) He < Ar < CO$_2$",
+   "trap": "Reversing the effusion order. The lightest gas is the fastest."
+  },
+  {
+   "id": "q5a",
+   "n": "5a",
+   "marks": 3,
+   "topic": "Unit cell: nitinol",
+   "q": "The structure of nitinol has Ni atoms at all corners and Ti atoms at the centres of cubic unit cells. What is the empirical formula of nitinol? What is the lattice?",
+   "review": [
+    "Corner atom counts $1/8$; body-centre atom counts 1. The lattice describes the repeating points, not the atoms."
+   ],
+   "tips": [
+    "Count atoms in one cell: corners and centre.",
+    "Is there an identical atom at the centre of the Ni cell?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Ni: $8\\times\\tfrac18=1$. Ti: 1 at the centre. Formula {{NiTi}}."
+    },
+    {
+     "m": 2,
+     "t": "The centre atom (Ti) differs from the corner atom (Ni), so the centre is not a lattice point: the lattice is primitive (simple) cubic, with a two-atom basis (this is the CsCl structure)."
+    }
+   ],
+   "solution": [
+    "Ni: $8\\times\\tfrac18=1$. Ti: 1 at the centre. Formula {{NiTi}}.",
+    "The centre atom (Ti) differs from the corner atom (Ni), so the centre is not a lattice point: the lattice is primitive (simple) cubic, with a two-atom basis (this is the CsCl structure)."
+   ],
+   "answer": "{{NiTi}}; primitive (simple) cubic lattice",
+   "trap": "Calling it body-centred cubic. That needs identical atoms at corners and centre."
+  },
+  {
+   "id": "q5b",
+   "n": "5b",
+   "marks": 5,
+   "topic": "Unit cell edge and density",
+   "q": "The atomic radius of Ni is 1.15 Å and of Ti is 1.32 Å. Calculate the unit cell edge length (in Å) and the density of nitinol (in g/cm$^3$).",
+   "review": [
+    "Ni and Ti touch along the body diagonal: corner to centre distance is $\\tfrac{\\sqrt3}{2}a=r_{Ni}+r_{Ti}$.",
+    "Density $=$ (mass of atoms in cell) / (volume of cell)."
+   ],
+   "tips": [
+    "The body diagonal of a cube is $\\sqrt3\\,a$. Half of it runs from a corner to the centre.",
+    "One NiTi unit per cell. Convert Å to cm: $1$ Å $=10^{-8}$ cm."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\tfrac{\\sqrt3}{2}a=1.15+1.32=2.47$ Å, so $a=2.47(2)/\\sqrt3=2.852$ Å."
+    },
+    {
+     "m": 1,
+     "t": "Mass per cell: $(58.693+47.867)/6.022\\times10^{23}=1.770\\times10^{-22}$ g."
+    },
+    {
+     "m": 3,
+     "t": "Volume: $(2.852\\times10^{-8}\\ \\text{cm})^3=2.320\\times10^{-23}$ cm$^3$; density $=7.63$ g/cm$^3$."
+    }
+   ],
+   "solution": [
+    "$\\tfrac{\\sqrt3}{2}a=1.15+1.32=2.47$ Å, so $a=2.47(2)/\\sqrt3=2.852$ Å.",
+    "Mass per cell: $(58.693+47.867)/6.022\\times10^{23}=1.770\\times10^{-22}$ g.",
+    "Volume: $(2.852\\times10^{-8}\\ \\text{cm})^3=2.320\\times10^{-23}$ cm$^3$; density $=7.63$ g/cm$^3$."
+   ],
+   "answer": "$a=2.85$ Å; $\\rho=7.63$ g/cm$^3$",
+   "trap": "Using the face diagonal or edge contact. The atoms touch along the body diagonal."
+  },
+  {
+   "id": "q5c",
+   "n": "5c",
+   "marks": 4,
+   "topic": "Band theory of metals",
+   "q": "Describe how band theory accounts for the electrical conduction of metallic solids.",
+   "review": [
+    "N atomic orbitals combine into N molecular orbitals that are so close in energy they form a band."
+   ],
+   "tips": [
+    "Say what the band is made of and whether it is full.",
+    "Say what happens when a voltage is applied."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Overlap of the valence atomic orbitals of many atoms gives a huge number of closely spaced MOs, forming a band."
+    },
+    {
+     "m": 1,
+     "t": "In a metal the valence band is only partly filled (or overlaps an empty band), so there are empty orbitals just above the filled ones."
+    },
+    {
+     "m": 1,
+     "t": "An applied voltage lets electrons move into these empty levels with almost no energy cost, so they are delocalised and carry current: metals conduct."
+    },
+    {
+     "m": 1,
+     "t": "Conductivity falls on heating because lattice vibrations scatter electrons."
+    }
+   ],
+   "solution": [
+    "Overlap of the valence atomic orbitals of many atoms gives a huge number of closely spaced MOs, forming a band.",
+    "In a metal the valence band is only partly filled (or overlaps an empty band), so there are empty orbitals just above the filled ones.",
+    "An applied voltage lets electrons move into these empty levels with almost no energy cost, so they are delocalised and carry current: metals conduct.",
+    "Conductivity falls on heating because lattice vibrations scatter electrons."
+   ],
+   "answer": "Partly filled band of closely spaced delocalised MOs, so electrons are easily excited and carry current",
+   "trap": "Saying the valence band is full. A full band separated by a gap gives an insulator or semiconductor."
+  },
+  {
+   "id": "q6a",
+   "n": "6a",
+   "marks": 3,
+   "topic": "Intermolecular forces: properties",
+   "q": "Circle the substance with the property. (i) Highest vapour pressure at 25 °C: NaBr, CH$_3$OH, CH$_3$Br. (ii) Lowest viscosity: CH$_3$CH$_2$OH, CH$_3$CH$_2$CH$_3$, CH$_3$COCH$_3$. (iii) Greatest heat of fusion: MgO, CO, NO.",
+   "review": [
+    "Weaker intermolecular forces: higher vapour pressure, lower viscosity, lower heat of fusion."
+   ],
+   "tips": [
+    "Order the forces: ionic > hydrogen bonding > dipole-dipole > dispersion.",
+    "For a similar force type, compare molar mass."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(i) NaBr is ionic (negligible vapour pressure); CH$_3$OH hydrogen-bonds; CH$_3$Br has only dipole-dipole forces: CH$_3$Br."
+    },
+    {
+     "m": 1,
+     "t": "(ii) Propane has only weak dispersion forces: CH$_3$CH$_2$CH$_3$ (ethanol H-bonds; acetone dipole-dipole)."
+    },
+    {
+     "m": 1,
+     "t": "(iii) MgO is an ionic solid with $2+/2-$ charges, a very large lattice energy: MgO."
+    }
+   ],
+   "solution": [
+    "(i) NaBr is ionic (negligible vapour pressure); CH$_3$OH hydrogen-bonds; CH$_3$Br has only dipole-dipole forces: CH$_3$Br.",
+    "(ii) Propane has only weak dispersion forces: CH$_3$CH$_2$CH$_3$ (ethanol H-bonds; acetone dipole-dipole).",
+    "(iii) MgO is an ionic solid with $2+/2-$ charges, a very large lattice energy: MgO."
+   ],
+   "answer": "(i) CH$_3$Br; (ii) CH$_3$CH$_2$CH$_3$; (iii) MgO",
+   "trap": "Picking methanol for the highest vapour pressure because it is smallest. Hydrogen bonding lowers vapour pressure."
+  },
+  {
+   "id": "q6b",
+   "n": "6b",
+   "marks": 3,
+   "topic": "Phase diagram of ammonia (sketch)",
+   "q": "Sketch the phase diagram for ammonia from: normal melting point 195.5 K; normal boiling point 239.8 K; triple point 195.4 K, 0.1 atm; critical point 405.4 K, 111.5 atm. Label axes, regions and data points.",
+   "review": [
+    "Axes: pressure (atm) vertical, temperature (K) horizontal. Solid–liquid line leans right if solid is denser (normal substance)."
+   ],
+   "tips": [
+    "Plot the four points first, then draw three curves meeting at the triple point.",
+    "Normal melting and boiling points sit on the 1 atm line."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Axes labelled $p$ (atm) and $T$ (K). Points: triple point (195.4 K, 0.1 atm), normal melting point (195.5 K, 1 atm), normal boiling point (239.8 K, 1 atm), critical point (405.4 K, 111.5 atm)."
+    },
+    {
+     "m": 1,
+     "t": "Curves: sublimation from the origin region up to the triple point; vaporization from the triple point through the boiling point to the critical point (ends there); fusion from the triple point going nearly vertical, tilting slightly right (195.4 to 195.5 K)."
+    },
+    {
+     "m": 1,
+     "t": "Regions: solid on the left, liquid in the middle above the vaporization curve, gas on the right and below, supercritical fluid above the critical point."
+    }
+   ],
+   "solution": [
+    "Axes labelled $p$ (atm) and $T$ (K). Points: triple point (195.4 K, 0.1 atm), normal melting point (195.5 K, 1 atm), normal boiling point (239.8 K, 1 atm), critical point (405.4 K, 111.5 atm).",
+    "Curves: sublimation from the origin region up to the triple point; vaporization from the triple point through the boiling point to the critical point (ends there); fusion from the triple point going nearly vertical, tilting slightly right (195.4 to 195.5 K).",
+    "Regions: solid on the left, liquid in the middle above the vaporization curve, gas on the right and below, supercritical fluid above the critical point."
+   ],
+   "answer": "Labelled diagram with triple point, melting and boiling points, critical point; solid–liquid line tilts slightly right",
+   "trap": "Ending the vaporization curve before the critical point is wrong; it stops AT the critical point, not before.",
+   "fig": "fig/chem103/ammonia.png",
+   "figAlt": "Phase diagram of ammonia with labelled points"
+  },
+  {
+   "id": "q6b1",
+   "n": "6b(i)",
+   "marks": 2,
+   "topic": "Reading the phase diagram",
+   "q": "Clouds of ammonia ice are found in Jupiter's troposphere at about 1 atm. What does this imply about the temperature of the troposphere? Is the formation of these clouds exothermic or endothermic?",
+   "review": [
+    "At 1 atm solid ammonia is stable only below the normal melting point."
+   ],
+   "tips": [
+    "Look at the 1 atm line on your diagram.",
+    "Gas to solid is deposition: does it release or absorb heat?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "At 1 atm ammonia is solid only below its normal melting point, so the temperature there is below about 195.5 K."
+    },
+    {
+     "m": 1,
+     "t": "Forming the ice cloud is deposition (gas to solid): bonds form between molecules and heat is released, so it is exothermic."
+    }
+   ],
+   "solution": [
+    "At 1 atm ammonia is solid only below its normal melting point, so the temperature there is below about 195.5 K.",
+    "Forming the ice cloud is deposition (gas to solid): bonds form between molecules and heat is released, so it is exothermic."
+   ],
+   "answer": "$T<195.5$ K; exothermic",
+   "trap": "Saying endothermic because 'cold'. Making attractions releases energy."
+  },
+  {
+   "id": "q6b2",
+   "n": "6b(ii)",
+   "marks": 2,
+   "topic": "Does the solid float?",
+   "q": "Suppose there are lakes of liquid ammonia on Jupiter. Explain if ammonia ice will float on top of these lakes.",
+   "review": [
+    "The slope of the solid–liquid line tells which phase is denser. Positive slope: solid is denser."
+   ],
+   "tips": [
+    "Which way does the fusion line tilt on your diagram?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "The melting point rises slightly with pressure (195.4 K at 0.1 atm, 195.5 K at 1 atm), so the solid–liquid line tilts to the right."
+    },
+    {
+     "m": 1,
+     "t": "A positive slope means the solid is denser than the liquid, so ammonia ice sinks. (Water is the exception.)"
+    }
+   ],
+   "solution": [
+    "The melting point rises slightly with pressure (195.4 K at 0.1 atm, 195.5 K at 1 atm), so the solid–liquid line tilts to the right.",
+    "A positive slope means the solid is denser than the liquid, so ammonia ice sinks. (Water is the exception.)"
+   ],
+   "answer": "No: solid is denser, so ice sinks",
+   "trap": "Assuming ice floats because it does for water."
+  },
+  {
+   "id": "q6b3",
+   "n": "6b(iii)",
+   "marks": 2,
+   "topic": "Cooling a gas below the triple-point pressure",
+   "q": "Starting with ammonia at 0.01 atm and 500 K, describe what happens when heat is removed.",
+   "review": [
+    "Cooling at constant $p$ is a horizontal line on the diagram. 0.01 atm is below the triple-point pressure 0.1 atm."
+   ],
+   "tips": [
+    "Is 0.01 atm above or below 0.1 atm?",
+    "What phase boundary do you cross?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "At 0.01 atm and 500 K the sample is gas (and above the critical temperature, but the pressure is far below the critical point)."
+    },
+    {
+     "m": 1,
+     "t": "Cooling at 0.01 atm, which is below the triple-point pressure, the horizontal line crosses only the sublimation curve: the gas cools until it deposits directly as solid; the liquid phase is never formed. Further heat removal just cools the solid."
+    }
+   ],
+   "solution": [
+    "At 0.01 atm and 500 K the sample is gas (and above the critical temperature, but the pressure is far below the critical point).",
+    "Cooling at 0.01 atm, which is below the triple-point pressure, the horizontal line crosses only the sublimation curve: the gas cools until it deposits directly as solid; the liquid phase is never formed.",
+    "Further heat removal just cools the solid."
+   ],
+   "answer": "Gas cools, then condenses directly to solid (deposition); no liquid forms",
+   "trap": "Adding a liquid stage. Liquid cannot exist below the triple-point pressure."
+  },
+  {
+   "id": "q7a",
+   "n": "7a",
+   "marks": 4,
+   "topic": "Acid-base character of salt solutions",
+   "q": "Explain with chemical equations whether aqueous solutions of these are strongly acidic, weakly acidic, neutral, weakly basic or strongly basic: (i) ammonium perchlorate, (ii) sodium hypochlorite, (iii) potassium iodide.",
+   "review": [
+    "Split the salt into ions. A cation from a weak base is a weak acid; an anion from a weak acid is a weak base; cations from strong bases and anions of strong acids are neutral."
+   ],
+   "tips": [
+    "Identify the parent acid and base of each ion.",
+    "Only ions of weak parents react with water."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(i) {{NH4ClO4}}: {{ClO4^-}} (conjugate base of strong HClO$_4$) is neutral; {{NH4^+ + H2O <=> NH3 + H3O^+}} so the solution is weakly acidic."
+    },
+    {
+     "m": 1,
+     "t": "(ii) NaClO: {{Na^+}} neutral; {{ClO^- + H2O <=> HClO + OH^-}} (HClO is a weak acid), so weakly basic."
+    },
+    {
+     "m": 2,
+     "t": "(iii) KI: {{K^+}} and {{I^-}} (conjugate base of strong HI) are both neutral: neutral solution."
+    }
+   ],
+   "solution": [
+    "(i) {{NH4ClO4}}: {{ClO4^-}} (conjugate base of strong HClO$_4$) is neutral; {{NH4^+ + H2O <=> NH3 + H3O^+}} so the solution is weakly acidic.",
+    "(ii) NaClO: {{Na^+}} neutral; {{ClO^- + H2O <=> HClO + OH^-}} (HClO is a weak acid), so weakly basic.",
+    "(iii) KI: {{K^+}} and {{I^-}} (conjugate base of strong HI) are both neutral: neutral solution."
+   ],
+   "answer": "(i) weakly acidic; (ii) weakly basic; (iii) neutral",
+   "trap": "Calling the perchlorate ion basic. It comes from a strong acid."
+  },
+  {
+   "id": "q7b",
+   "n": "7b",
+   "marks": 3,
+   "topic": "Acid strength of the chlorine oxyacids",
+   "q": "Rank in order of increasing acidity and explain with the aid of Lewis structures: HClO$_4$, HClO$_3$, HClO$_2$, HClO.",
+   "review": [
+    "More terminal O atoms on Cl: more electron withdrawal, weaker O–H bond and a more stabilised (delocalised) conjugate base."
+   ],
+   "tips": [
+    "Count the terminal oxygens (Cl=O) in each.",
+    "Look at the resonance in the conjugate base."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Lewis structures: H–O–Cl (HClO); H–O–Cl=O (HClO$_2$); H–O–Cl(=O)$_2$ (HClO$_3$); H–O–Cl(=O)$_3$ (HClO$_4$)."
+    },
+    {
+     "m": 1,
+     "t": "Each additional terminal O pulls electron density from the O–H bond through Cl and gives more resonance forms of the conjugate base, which spreads the negative charge."
+    },
+    {
+     "m": 1,
+     "t": "Acidity increases with the number of terminal oxygens."
+    }
+   ],
+   "solution": [
+    "Lewis structures: H–O–Cl (HClO); H–O–Cl=O (HClO$_2$); H–O–Cl(=O)$_2$ (HClO$_3$); H–O–Cl(=O)$_3$ (HClO$_4$).",
+    "Each additional terminal O pulls electron density from the O–H bond through Cl and gives more resonance forms of the conjugate base, which spreads the negative charge.",
+    "Acidity increases with the number of terminal oxygens."
+   ],
+   "answer": "HClO < HClO$_2$ < HClO$_3$ < HClO$_4$",
+   "trap": "Ordering by the number of H atoms or by oxidation state alone without the structural reason."
+  },
+  {
+   "id": "q7c",
+   "n": "7c",
+   "marks": 3,
+   "topic": "Acid-base definitions",
+   "q": "HCl(g) and NH$_3$(g) react in the gas phase to produce a white solid. Classify these substances as Arrhenius, Brønsted-Lowry or Lewis acids or bases, showing that you understand the differences between these definitions.",
+   "review": [
+    "Arrhenius: in water, acid gives $H^+$, base gives $OH^-$. Brønsted-Lowry: proton donor/acceptor. Lewis: electron-pair acceptor/donor."
+   ],
+   "tips": [
+    "There is no water here: can Arrhenius apply?",
+    "Write the equation: {{HCl + NH3 -> NH4Cl}}."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "{{HCl(g) + NH3(g) -> NH4Cl(s)}}."
+    },
+    {
+     "m": 1,
+     "t": "Arrhenius: not applicable, since there is no aqueous solution."
+    },
+    {
+     "m": 1,
+     "t": "Brønsted-Lowry: HCl is the acid (donates $H^+$), NH$_3$ is the base (accepts $H^+$). Lewis: NH$_3$ is the base (donates its lone pair to $H^+$), and HCl (really its $H^+$) is the acid (accepts the pair)."
+    }
+   ],
+   "solution": [
+    "{{HCl(g) + NH3(g) -> NH4Cl(s)}}.",
+    "Arrhenius: not applicable, since there is no aqueous solution.",
+    "Brønsted-Lowry: HCl is the acid (donates $H^+$), NH$_3$ is the base (accepts $H^+$).",
+    "Lewis: NH$_3$ is the base (donates its lone pair to $H^+$), and HCl (really its $H^+$) is the acid (accepts the pair)."
+   ],
+   "answer": "Not Arrhenius (no water); HCl is a Brønsted-Lowry and Lewis acid, NH$_3$ a Brønsted-Lowry and Lewis base",
+   "trap": "Forcing the Arrhenius definition onto a gas-phase reaction."
+  },
+  {
+   "id": "q8a",
+   "n": "8a",
+   "marks": 1,
+   "topic": "Balanced equation: Mg burns",
+   "q": "A strip of magnesium is ignited in a Bunsen burner, producing a blinding white light. Write the balanced equation.",
+   "review": [
+    "Metal + oxygen gives the metal oxide."
+   ],
+   "tips": [
+    "Mg forms {{Mg^{2+}}}, oxide is {{O^{2-}}}."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "{{2 Mg(s) + O2(g) -> 2 MgO(s)}}"
+    }
+   ],
+   "solution": [
+    "{{2 Mg(s) + O2(g) -> 2 MgO(s)}}"
+   ],
+   "answer": "{{2 Mg + O2 -> 2 MgO}}",
+   "trap": "Writing MgO$_2$."
+  },
+  {
+   "id": "q8b",
+   "n": "8b",
+   "marks": 1,
+   "topic": "Balanced equation: Mg in water",
+   "q": "Magnesium powder is tossed into a beaker of water. Write the balanced equation.",
+   "review": [
+    "Active metal + water gives hydroxide + hydrogen (Mg reacts slowly; powder reacts faster)."
+   ],
+   "tips": [
+    "Mg is a Group 2 metal, so the hydroxide is {{Mg(OH)2}}."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "{{Mg(s) + 2 H2O(l) -> Mg(OH)2(s) + H2(g)}}"
+    }
+   ],
+   "solution": [
+    "{{Mg(s) + 2 H2O(l) -> Mg(OH)2(s) + H2(g)}}"
+   ],
+   "answer": "{{Mg + 2 H2O -> Mg(OH)2 + H2}}",
+   "trap": "Writing MgOH."
+  },
+  {
+   "id": "q8c",
+   "n": "8c",
+   "marks": 1,
+   "topic": "Balanced equation: H2O2 and KI",
+   "q": "To aqueous hydrogen peroxide (and some detergent) a few crystals of KI catalyse a reaction that produces a column of foam. Write the balanced equation.",
+   "review": [
+    "The catalyst is not consumed: decomposition of hydrogen peroxide gives water and oxygen."
+   ],
+   "tips": [
+    "Balance O atoms last."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "{{2 H2O2(aq) -> 2 H2O(l) + O2(g)}} (KI catalyst written over the arrow)."
+    }
+   ],
+   "solution": [
+    "{{2 H2O2(aq) -> 2 H2O(l) + O2(g)}} (KI catalyst written over the arrow)."
+   ],
+   "answer": "{{2 H2O2 -> 2 H2O + O2}}",
+   "trap": "Putting KI on the reactant side as a reactant."
+  },
+  {
+   "id": "q8d",
+   "n": "8d",
+   "marks": 1,
+   "topic": "Balanced equation: hydrogen balloon",
+   "q": "A balloon containing hydrogen gas is ignited with a candle. Write the balanced equation.",
+   "review": [
+    "Hydrogen burns in oxygen to give water."
+   ],
+   "tips": [
+    "Check that O is balanced."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "{{2 H2(g) + O2(g) -> 2 H2O(g)}}"
+    }
+   ],
+   "solution": [
+    "{{2 H2(g) + O2(g) -> 2 H2O(g)}}"
+   ],
+   "answer": "{{2 H2 + O2 -> 2 H2O}}",
+   "trap": "Writing H$_2$O$_2$."
+  },
+  {
+   "id": "q8e",
+   "n": "8e",
+   "marks": 1,
+   "topic": "Balanced equation: K in water",
+   "q": "A small piece of potassium metal is tossed into a beaker of water. Write the balanced equation.",
+   "review": [
+    "Alkali metal + water gives hydroxide and hydrogen; strongly exothermic."
+   ],
+   "tips": [
+    "Balance H with a 2 in front of the metal."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "{{2 K(s) + 2 H2O(l) -> 2 KOH(aq) + H2(g)}}"
+    }
+   ],
+   "solution": [
+    "{{2 K(s) + 2 H2O(l) -> 2 KOH(aq) + H2(g)}}"
+   ],
+   "answer": "{{2 K + 2 H2O -> 2 KOH + H2}}",
+   "trap": "Forgetting to balance H."
+  },
+  {
+   "id": "q8f",
+   "n": "8f",
+   "marks": 2,
+   "topic": "Acid rain: sulfur in excess oxygen",
+   "q": "Write two equations showing how acid rain forms when sulfur is burned in excess oxygen and the resulting product further reacts with water.",
+   "review": [
+    "In this course 'excess oxygen' gives the highest oxide ($P_4O_{10}$, $As_4O_{10}$). Sulfur's highest oxide is SO$_3$, which reacts with water to give sulfuric acid."
+   ],
+   "tips": [
+    "Sulfur is S$_8$.",
+    "Second equation: an acidic oxide plus water."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "{{S8(s) + 12 O2(g) -> 8 SO3(g)}}"
+    },
+    {
+     "m": 1,
+     "t": "{{SO3(g) + H2O(l) -> H2SO4(aq)}} (If your lecture notes burn sulfur only to SO$_2$, that also gives {{SO2 + H2O -> H2SO3}}; the SO$_3$ route is what 'excess oxygen' implies.)"
+    }
+   ],
+   "solution": [
+    "{{S8(s) + 12 O2(g) -> 8 SO3(g)}}",
+    "{{SO3(g) + H2O(l) -> H2SO4(aq)}} (If your lecture notes burn sulfur only to SO$_2$, that also gives {{SO2 + H2O -> H2SO3}}; the SO$_3$ route is what 'excess oxygen' implies.)"
+   ],
+   "answer": "{{S8 + 12 O2 -> 8 SO3}}; {{SO3 + H2O -> H2SO4}}",
+   "trap": "Writing S instead of S$_8$ without a mole ratio of 1:1. {{S + O2 -> SO2}} is also balanced, but check which oxide the course expects."
+  },
+  {
+   "id": "q9a",
+   "n": "9a",
+   "marks": 4,
+   "topic": "Descriptive chemistry: multiple choice",
+   "q": "Circle the correct answer. (i) Limestone, chalk, marble: CaO, MgO, CaCO$_3$, MgCO$_3$. (ii) 'Sour gas', an impurity in natural gas: H$_2$S, SO$_3$, SO$_2$, H$_2$SO$_4$. (iii) Whipped cream propellant: N$_2$O, NO$_2$, NO, N$_2$O$_2$. (iv) Transistors, solar cells: Si, SiO$_2$, Na$_2$SiO$_3$, SiS$_2$.",
+   "review": [
+    "Know the common names and uses of the main-group compounds from lecture."
+   ],
+   "tips": [
+    "Limestone is a carbonate. 'Laughing gas' is also the cream propellant."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(i) CaCO3"
+    },
+    {
+     "m": 1,
+     "t": "(ii) H2S"
+    },
+    {
+     "m": 1,
+     "t": "(iii) N2O"
+    },
+    {
+     "m": 1,
+     "t": "(iv) Si"
+    }
+   ],
+   "solution": [
+    "(i) CaCO$_3$ (C). (ii) H$_2$S (A), rotten egg smell. (iii) N$_2$O (A). (iv) Si (A), a semiconductor."
+   ],
+   "answer": "(i) C, (ii) A, (iii) A, (iv) A",
+   "trap": "Choosing SiO$_2$ for solar cells: it is sand, an insulator."
+  },
+  {
+   "id": "q9b1",
+   "n": "9b(i)",
+   "marks": 2,
+   "topic": "White phosphorus",
+   "q": "An allotrope of elemental phosphorus is P$_4$. What is the colour of P$_4$? What is the oxidation number of phosphorus in P$_4$? Draw the structure of P$_4$.",
+   "review": [
+    "White phosphorus is tetrahedral P$_4$ with 60° angles (strained)."
+   ],
+   "tips": [
+    "Elements in their standard state have oxidation number zero."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "P$_4$ is white (waxy, also called yellow when impure); oxidation number 0."
+    },
+    {
+     "m": 1,
+     "t": "Structure: four P atoms at the corners of a tetrahedron, each P bonded to the other three by single bonds and with one lone pair; $P$–$P$–$P$ angles are 60°, a strained, very reactive molecule."
+    }
+   ],
+   "solution": [
+    "P$_4$ is white (waxy, also called yellow when impure); oxidation number 0.",
+    "Structure: four P atoms at the corners of a tetrahedron, each P bonded to the other three by single bonds and with one lone pair; $P$–$P$–$P$ angles are 60°, a strained, very reactive molecule."
+   ],
+   "answer": "White; oxidation number 0; tetrahedral P$_4$ with 6 P–P single bonds",
+   "trap": "Calling it red. Red phosphorus is a polymeric network."
+  },
+  {
+   "id": "q9b2",
+   "n": "9b(ii)",
+   "marks": 2,
+   "topic": "P4 in limited oxygen",
+   "q": "Consider the reaction of P$_4$ in a limited supply of oxygen: P$_4$ + limited O$_2$ gives A. Give the name and formula for A. Is A ionic or covalent? Is A an acidic or basic oxide?",
+   "review": [
+    "Limited oxygen: lower oxide, P(III). Excess oxygen: P$_4$O$_{10}$, P(V)."
+   ],
+   "tips": [
+    "Balance: {{P4 + 3 O2 -> P4O6}}."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "A is tetraphosphorus hexaoxide, {{P4O6}} (phosphorus(III) oxide)."
+    },
+    {
+     "m": 1,
+     "t": "Nonmetal–nonmetal compound: covalent molecular. It is an acidic oxide (reacts with water to give phosphorous acid {{H3PO3}})."
+    }
+   ],
+   "solution": [
+    "A is tetraphosphorus hexaoxide, {{P4O6}} (phosphorus(III) oxide).",
+    "Nonmetal–nonmetal compound: covalent molecular. It is an acidic oxide (reacts with water to give phosphorous acid {{H3PO3}})."
+   ],
+   "answer": "{{P4O6}}, tetraphosphorus hexaoxide; covalent; acidic oxide",
+   "trap": "Writing P$_2$O$_3$ as the molecular formula; the molecule is P$_4$O$_6$."
+  },
+  {
+   "id": "q10",
+   "n": "10",
+   "marks": 6,
+   "topic": "Allotropes of carbon",
+   "q": "Describe the structures (geometry, bonding, hybridization) of the three allotropes of carbon that you have learned, and relate them to their properties (physical appearance, electrical conductivity, uses).",
+   "review": [
+    "Link structure to property: network or layers or molecules; hybridization; delocalised electrons."
+   ],
+   "tips": [
+    "Make a three-row comparison: diamond, graphite, fullerene.",
+    "State conductivity and a use for each."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Diamond: each C is $sp^3$, tetrahedral, bonded to four others in a 3D covalent network. Colourless, transparent, the hardest known material; electrical insulator (no delocalised electrons); used in cutting tools and gems."
+    },
+    {
+     "m": 2,
+     "t": "Graphite: each C is $sp^2$, trigonal planar, in flat hexagonal sheets held together by weak dispersion forces; the leftover $p$ orbitals form delocalised $\\pi$ bonds. Grey-black, shiny, soft and slippery; conducts electricity along the sheets; used in penci..."
+    },
+    {
+     "m": 2,
+     "t": "Fullerene ({{C60}}): molecular, each C is roughly $sp^2$ (curved), in a football-shaped cage of 12 pentagons and 20 hexagons with delocalised $\\pi$ electrons. Black or dark solid, soluble in organic solvents, a poor conductor/semiconductor in the solid stat..."
+    }
+   ],
+   "solution": [
+    "Diamond: each C is $sp^3$, tetrahedral, bonded to four others in a 3D covalent network. Colourless, transparent, the hardest known material; electrical insulator (no delocalised electrons); used in cutting tools and gems.",
+    "Graphite: each C is $sp^2$, trigonal planar, in flat hexagonal sheets held together by weak dispersion forces; the leftover $p$ orbitals form delocalised $\\pi$ bonds. Grey-black, shiny, soft and slippery; conducts electricity along the sheets; used in pencils, lubricants and electrodes.",
+    "Fullerene ({{C60}}): molecular, each C is roughly $sp^2$ (curved), in a football-shaped cage of 12 pentagons and 20 hexagons with delocalised $\\pi$ electrons. Black or dark solid, soluble in organic solvents, a poor conductor/semiconductor in the solid state; studied for materials and medicine."
+   ],
+   "answer": "Diamond ($sp^3$ network, hard insulator); graphite ($sp^2$ layers, conductor, soft); fullerene ($sp^2$ cages, molecular)",
+   "trap": "Saying graphite conducts because it is a metal. It conducts through delocalised $\\pi$ electrons, but only along the layers."
+  }
+ ]
+}
