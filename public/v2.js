@@ -207,3 +207,74 @@ function hydrate() {
 }
 const view = $('view');
 if (view) { let q = 0; new MutationObserver(() => { cancelAnimationFrame(q); q = requestAnimationFrame(hydrate); }).observe(view, { childList: true }); hydrate(); }
+
+// ---------- 5. Hold the sky to launch Ascent ----------
+(() => {
+  const ring = document.createElement('div'); ring.className = 'hold-ring'; document.body.appendChild(ring);
+  const HOLD = 650;
+  let h = null;
+  const stop = (fire) => {
+    if (!h) return;
+    cancelAnimationFrame(h.raf); ring.classList.remove('on'); ring.style.setProperty('--p', '0');
+    const done = fire && h.p >= 1; const mark = h.mark; h = null;
+    if (!done && mark && fire !== 'quiet') { mark.classList.remove('hint'); void mark.offsetWidth; mark.classList.add('hint'); }
+  };
+  document.addEventListener('pointerdown', (e) => {
+    if (e.button > 0 || document.body.dataset.tab !== 'home' || ['ascent', 'fm', 'focus', 'quiz', 'inbox', 'intro', 'film'].some((c) => document.body.classList.contains(c))) return;
+    const mark = document.querySelector('.sky-mark'); if (!mark) return;
+    const t = e.target;
+    const onMark = mark.contains(t);
+    if (!onMark && (!t.closest('#hero') || t.closest('button,a,input,select,summary,[data-open],[data-act],.next,.dial,.sec'))) return;
+    h = { x: e.clientX, y: e.clientY, t0: performance.now(), p: 0, mark, raf: 0 };
+    const r = mark.getBoundingClientRect();
+    ring.style.left = (onMark ? r.left + 20 : e.clientX) + 'px'; ring.style.top = (onMark ? r.top + r.height / 2 : e.clientY) + 'px'; ring.classList.add('on');
+    const step = (t1) => {
+      if (!h) return; h.p = Math.min(1, (t1 - h.t0) / HOLD); ring.style.setProperty('--p', String(h.p));
+      if (h.p >= 1) { const m = h.mark; stop(true); launch(m); return; }
+      h.raf = requestAnimationFrame(step);
+    };
+    h.raf = requestAnimationFrame(step);
+  }, { passive: true });
+  document.addEventListener('pointermove', (e) => { if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 10) stop('quiet'); }, { passive: true });
+  ['pointerup', 'pointercancel'].forEach((ev) => document.addEventListener(ev, () => stop(false), { passive: true }));
+  document.addEventListener('scroll', () => stop('quiet'), { passive: true });
+  function launch(mark) {
+    if (navigator.vibrate) try { navigator.vibrate(18); } catch { /* not supported */ }
+    const stage = $('stage'); if (stage && !calm) stage.classList.add('launch');
+    mark.dataset.go = '1';
+    setTimeout(() => { mark.click(); setTimeout(() => stage && stage.classList.remove('launch'), 400); }, calm ? 0 : 420);
+  }
+  // A plain tap on the mark teaches the gesture instead of launching.
+  document.addEventListener('click', (e) => {
+    const m = e.target.closest('.sky-mark'); if (!m) return;
+    if (m.dataset.go) { delete m.dataset.go; return; }
+    e.stopPropagation(); e.preventDefault(); m.classList.remove('hint'); void m.offsetWidth; m.classList.add('hint');
+  }, true);
+})();
+
+// ---------- 6. Finals door by keyboard ----------
+document.addEventListener('keydown', (e) => { const d = e.target.closest && e.target.closest('.lede.door'); if (d && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); d.click(); } });
+
+// ---------- 7. Swipe between tabs, sliding indicator ----------
+(() => {
+  const nav = document.querySelector('nav'); if (!nav) return;
+  const btns = [...nav.querySelectorAll('button[data-tab]')];
+  const dot = document.createElement('i'); dot.className = 'nav-dot'; nav.appendChild(dot);
+  const place = () => { const on = nav.querySelector('button.on') || btns[0], nr = nav.getBoundingClientRect(), br = on.getBoundingClientRect(); dot.style.setProperty('--nx', `${br.left - nr.left + br.width / 2 - 14}px`); };
+  new MutationObserver(place).observe(nav, { attributes: true, subtree: true, attributeFilter: ['class'] });
+  window.addEventListener('resize', place); setTimeout(place, 50); setTimeout(place, 600);
+  let g = null;
+  const blocked = 'input,select,textarea,canvas,svg.dial-svg,[data-dial],[data-land],.rings,.chart,.strip,details[open] summary~*,[contenteditable],#fm,#ascent,#inbox,.sheet';
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1 || ['ascent', 'fm', 'focus', 'quiz', 'inbox', 'intro', 'film', 'attend'].some((c) => document.body.classList.contains(c))) { g = null; return; }
+    if (e.target.closest(blocked)) { g = null; return; }
+    const t = e.touches[0]; g = { x: t.clientX, y: t.clientY, t: Date.now() };
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (!g) return; const t = e.changedTouches[0], dx = t.clientX - g.x, dy = t.clientY - g.y, dt = Date.now() - g.t; g = null;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || dt > 600) return;
+    const i = btns.findIndex((b) => b.classList.contains('on')), j = i + (dx < 0 ? 1 : -1);
+    if (i < 0 || j < 0 || j >= btns.length) return;
+    btns[j].click(); root.dataset.nav = dx < 0 ? 'swipe-next' : 'swipe-prev';
+  }, { passive: true });
+})();

@@ -122,3 +122,40 @@ html.lite #app .card, html.lite #app .sec, html.lite #app .course2, html.lite #a
 ::view-transition-group(*) { animation-duration: .45s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
 ::view-transition-old(course-head), ::view-transition-new(course-head) { height: 100%; object-fit: none; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*) { animation-duration: .01s; } }
+
+/* ---------- Ascent: a small mark in the sky; hold the footage to launch ---------- */
+#app .sky-mark { display: inline-flex; align-items: center; gap: .55rem; margin: .9rem 0 0; padding: .3rem .8rem .3rem .45rem; background: none; border: 0; color: rgba(255, 244, 225, .82); font: inherit; cursor: pointer; min-height: 40px; border-radius: 99px; text-align: left; -webkit-tap-highlight-color: transparent; }
+#app .sky-mark svg { width: 26px; height: 26px; padding: 5px; border-radius: 50%; background: hsla(var(--tint-h), 30%, 20%, .45); border: 1px solid rgba(255, 238, 210, .22); color: var(--tint, #dcae60); box-sizing: border-box; }
+#app .sky-mark span { display: grid; line-height: 1.15; }
+#app .sky-mark b { font: 600 .95rem var(--display); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+#app .sky-mark small { font-size: .72rem; color: rgba(255, 244, 225, .55); }
+#app .sky-mark.hint { animation: nudge .5s ease 2; }
+@keyframes nudge { 50% { transform: translateY(-3px); } }
+body[data-tab="home"] #hero, #app .sky-mark { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.hold-ring { position: fixed; z-index: 60; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .15s;
+  background: conic-gradient(var(--tint, #dcae60) calc(var(--p, 0) * 360deg), rgba(255, 238, 210, .12) 0);
+  -webkit-mask: radial-gradient(circle, transparent 21px, #000 22px, #000 25px, transparent 26px); mask: radial-gradient(circle, transparent 21px, #000 22px, #000 25px, transparent 26px); }
+.hold-ring.on { opacity: 1; }
+#stage.launch { transition: transform .7s cubic-bezier(.5, 0, .2, 1), filter .7s; transform: scale(1.18); filter: brightness(1.25); }
+
+/* ---------- Finals: the headline is the door ---------- */
+#app .lede.door { cursor: pointer; display: block; -webkit-tap-highlight-color: transparent; }
+#app .lede.door .chev { display: inline-block; width: .42em; height: .42em; margin-left: .35em; border-top: .07em solid var(--c, #dcae60); border-right: .07em solid var(--c, #dcae60); transform: translateY(-.12em) rotate(45deg); opacity: .75; transition: transform .25s, opacity .25s; }
+#app .lede.door:hover .chev, #app .lede.door:active .chev { transform: translate(.15em, -.12em) rotate(45deg); opacity: 1; }
+#app .lede.door:focus-visible { outline: 2px solid var(--tint, #dcae60); outline-offset: 6px; border-radius: 6px; }
+
+/* ---------- Quieter nav: icons, label only on the active tab, sliding indicator ---------- */
+#app nav { position: fixed; }
+#app nav button { font-size: 0; gap: 0; }
+#app nav button svg { width: 24px; height: 24px; }
+#app nav button.on { font-size: .72rem; }
+#app nav button::before { display: none; }
+#app nav .nav-dot { position: absolute; top: 0; left: 0; height: 2px; width: 28px; border-radius: 2px; background: var(--tint, #dcae60); transform: translateX(var(--nx, 0px)); transition: transform .35s cubic-bezier(.2, .8, .2, 1), background .6s; pointer-events: none; }
+
+/* swipe direction for the page change */
+html[data-nav="swipe-next"]::view-transition-old(root) { animation: .32s cubic-bezier(.2, .8, .2, 1) both slide-out-l; }
+html[data-nav="swipe-next"]::view-transition-new(root) { animation: .32s cubic-bezier(.2, .8, .2, 1) both slide-in-r; }
+html[data-nav="swipe-prev"]::view-transition-old(root) { animation: .32s cubic-bezier(.2, .8, .2, 1) both slide-out-r; }
+html[data-nav="swipe-prev"]::view-transition-new(root) { animation: .32s cubic-bezier(.2, .8, .2, 1) both slide-in-l; }
+@keyframes slide-out-l { to { transform: translateX(-22%); opacity: 0; } } @keyframes slide-in-r { from { transform: translateX(22%); opacity: 0; } }
+@keyframes slide-out-r { to { transform: translateX(22%); opacity: 0; } } @keyframes slide-in-l { from { transform: translateX(-22%); opacity: 0; } }

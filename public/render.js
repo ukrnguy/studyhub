@@ -5,6 +5,7 @@ function finalsDoor(state) {
   const f = (((state.data.week || {}).finals) || []).filter((x) => x.date >= key).sort((a, b) => a.date.localeCompare(b.date))[0];
   if (!f) return '';
   const n = Math.round((Date.parse(f.date) - Date.parse(key)) / 86400e3);
+  if (n <= 14) return ''; // inside two weeks the headline itself is the door
   return `<button class="fm-door" data-open="fmode"><span><b>Finals Mode</b><small>${String(f.code).replace(/[<>&]/g, '')} ${n === 0 ? 'is today' : `in ${n} day${n === 1 ? '' : 's'}`}</small></span><i></i></button>`;
 }
 
@@ -530,7 +531,7 @@ export function heroOf(tab, state) {
   const next = today.items.find((i) => i.at && (i.end || i.at) > now && !isDone(i) && i.kind !== 'task');
   // Ascent, the memory game: sits under the next-up card, with the best height for the last mode played.
   const rec = (state.controls || {}).recall || {}, ascBest = (rec.best || {})[rec.last || 'math100'];
-  const ascent = `<div class="next ascent-card" style="--c:#8fd3ff"><span class="bar"></span><span class="nb"><b>Ascent</b><span class="k">${ascBest > 0 ? `Best ${esc(fmtKm(ascBest))}` : 'Memorize while you play'}</span></span><button class="act" data-act="ascent">Play</button></div>`;
+  const ascent = `<button class="sky-mark" data-act="ascent" aria-label="Ascent, the memory game. Press and hold to launch."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 3 4.5 7 4 11l2 3-3.5-.5L12 22l-2.5-6.5L6 16l2-3c-.5-4 1-8 4-11z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="1.6" fill="currentColor"/></svg><span><b>${ascBest > 0 ? esc(fmtKm(ascBest)) : 'Ascent'}</b><small>Hold to launch</small></span></button>`;
   let card = '';
   if (next) {
     const live = next.at <= now;
@@ -551,7 +552,7 @@ export function heroOf(tab, state) {
     const after = ahead.length - 1;
     const tm2 = todayMin(state, now);
     const pc2 = perfectChain(state, now), pd2 = pc2.today, pbadge = pd2.total ? `<span class="pday${pd2.ok ? ' on' : ''}">${pd2.ok ? '◆ Perfect day' : `◇ ${pd2.n} of ${pd2.total} for a perfect day`}${pc2.run > 1 ? ` · ${pc2.run} in a row` : ''}</span>` : '';
-    return `${hello}<p class="studied"><b>${tm2 ? esc(hm(tm2)) : '0 min'}</b> studied today${pbadge}</p><h1 class="lede exam" style="--c:${COLORS[exam.code] || '#f0b45a'}">${esc(head)}</h1><p class="under">${esc(lede)}${after ? ` ${after} more final${after === 1 ? '' : 's'} after it.` : ''}</p>${today.health ? `<p class="under hnote">${esc(today.health)}</p>` : ''}${card}${ascent}`;
+    return `${hello}<p class="studied"><b>${tm2 ? esc(hm(tm2)) : '0 min'}</b> studied today${pbadge}</p><h1 class="lede exam door" role="button" tabindex="0" data-open="fmode" aria-label="${esc(head)} Open Finals Mode" style="--c:${COLORS[exam.code] || '#f0b45a'}">${esc(head)}<i class="chev" aria-hidden="true"></i></h1><p class="under">${esc(lede)}${after ? ` ${after} more final${after === 1 ? '' : 's'} after it.` : ''}</p>${today.health ? `<p class="under hnote">${esc(today.health)}</p>` : ''}${card}${ascent}`;
   }
   const tm = todayMin(state, now);
   const cm = commitOf(state);
