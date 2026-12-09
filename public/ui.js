@@ -264,16 +264,13 @@ export function mount(state, hooks) {
       tq.flags(torqueFlags(state, now));
       if (full) { roam.hide(); tq.attach($('focus-tq'), 'focus'); return; }
       tq.onTap(tqTap);
-      // the opening plays when the app is opened after 20+ minutes away; it waits for the arrival screen to finish
-      if (!tqWoke && document.body.classList.contains('intro')) { setTimeout(mountTorque, 400); return; }
-      const open = !tqWoke && !fz && state.tab === 'home' && Date.now() - Number(store.get('tqSeen') || 0) > 20 * 60e3;
-      if (!tqWoke) { tqWoke = true; store.set('tqSeen', Date.now()); }
-      roam.show(state.tab, { open, night: ts.night });
+      if (document.body.classList.contains('intro')) { setTimeout(mountTorque, 400); return; }   // after the arrival screen
+      roam.show(state.tab, { stay: !fz && tqStay(state.tab, ts) });
       tq.flag(perfectToday(state, now).ok);
       if (tqTrophy) { tqTrophy = false; tq.emote('trophy'); }
       if (tqCheer) { tqCheer = false; tqCelebrate(); }
       const n = Object.keys((state.controls || {}).doneAt || {}).length;
-      if (tqDone >= 0 && n > tqDone && !open) { tq.emote('celebrate'); if (tqHasNews()) setTimeout(() => tqSpeak(), 1400); }
+      if (tqDone >= 0 && n > tqDone) { tq.emote('celebrate'); if (tqHasNews()) setTimeout(() => tqSpeak(), 1400); }
       tqDone = n;
     };
     if (tq) return go();
@@ -282,7 +279,6 @@ export function mount(state, hooks) {
     Promise.all([import('./torque.js'), import('./roam.js')]).then(([m, r]) => {
       tq = m.torque(); if (!tq) return;
       roam = r.roamer(tq, { onTap: () => tqTap(), onArrive: tqArrive });
-      document.addEventListener('visibilitychange', () => { if (document.hidden) store.set('tqSeen', Date.now()); });
       go();
     }).catch((e) => console.error(e));
   }
@@ -304,9 +300,22 @@ export function mount(state, hooks) {
     if (!tq) return;
     const m = tqMemo(), l = tqLines(), text = l.find((x) => x !== m.text) || l[0];
     if (!text) return;
-    tq.say(text, tqAct(text)); tqMemo({ ...m, text, at: Date.now() });
+    tq.emote('nod'); tq.say(text, tqAct(text), 'info'); tqMemo({ ...m, text, at: Date.now() });
   }
-  function tqArrive(tab, opened) {
+  // Staying home: he comes out whenever a page has something new to say. With nothing to say he may stay in his room:
+  // always when his charge is low, late at night, or the weather is nasty (heavy snow or rain, a storm, -25 or colder),
+  // and otherwise on about a third of pages, chosen per 20 minutes so he doesn't flicker in and out.
+  function tqStay(tab, ts) {
+    if (state.debug && state.debug.tqStay != null) return state.debug.tqStay;
+    const now = state.now || Date.now(), m = tqMemo(), keys = m.keys || {};
+    const talk = torqueTalk(state, now, tab, { gradeSeen: Number(store.get('tqGrade') || 0) });
+    if (talk && !(keys[talk.key] > Date.now() - 3 * 3600e3)) return false;
+    const w = skyNow || {}, nasty = w.thunder || ((w.k === 'snow' || w.k === 'rain') && (w.n || 0) >= 40) || (w.temp != null && w.temp <= -25);
+    if (ts.mood === 'low' || ts.night || nasty) return true;
+    const seed = Math.floor(now / (20 * 60e3)) * 7 + tab.length * 13;
+    return (Math.sin(seed) * 10000 % 1 + 1) % 1 < 0.33;
+  }
+  function tqArrive(tab) {
     if (!tq || tqBusy() || store.get('focus')) return;
     const now = state.now || Date.now(), m = tqMemo(), keys = m.keys || {};
     const talk = torqueTalk(state, now, tab, { gradeSeen: Number(store.get('tqGrade') || 0) });
@@ -315,14 +324,16 @@ export function mount(state, hooks) {
       for (const k in keys) if (keys[k] < Date.now() - 86400e3) delete keys[k];
       keys[talk.key] = Date.now(); tqMemo({ ...m, keys, at: Date.now(), text: talk.text });
       if (talk.emote === 'celebrate') tqCelebrate(); else if (talk.emote) tq.emote(talk.emote);
-      setTimeout(() => tq.say(talk.text, talk.act), talk.emote === 'celebrate' ? 1300 : 500);
+      const kind = talk.emote === 'worried' ? 'alert' : talk.emote === 'celebrate' || talk.emote === 'excited' ? 'cheer' : talk.act ? 'go' : 'info';
+      setTimeout(() => tq.say(talk.text, talk.act, kind), talk.emote === 'celebrate' ? 1300 : 700);
       return;
     }
-    if (opened && tab === 'home' && tqHasNews()) setTimeout(() => tqSpeak(), 600);   // the voice task's line for this hour
+    if (tab === 'home' && tqHasNews()) setTimeout(() => tqSpeak(), 600);   // the voice task's line for this hour
   }
   let tqLastTap = 0;
   function tqTap() {
     if (!tq) return;
+    if (tq.pending) return tq.openSpeech();   // something waiting: a tap on him opens it
     const fz = store.get('focus');
     if (fz && $('focus').hidden) return openFocusScreen();   // the mini timer: a tap takes him back to the block
     if (Date.now() - tqLastTap < 25e3) {
@@ -332,7 +343,7 @@ export function mount(state, hooks) {
     }
     tqLastTap = Date.now();
     const sg = torqueSuggest(state, state.now || Date.now());
-    tq.emote('nod'); tq.say(sg.text, sg.act);
+    tq.emote('nod'); tq.say(sg.text, sg.act, 'go', true);   // he was asked: open at once
   }
 
   // A full week: every committed item done earns one new clip, guaranteed, once per week.
@@ -721,7 +732,7 @@ export function mount(state, hooks) {
       if (mini && asking && tq && f.nudged !== due) {
         f.nudged = due; store.set('focus', f);
         tq.emote('worried');
-        tq.say(`Still working on ${String(f.title || 'this').slice(0, 40)}? ${Math.floor(sec / 60)} min so far.`, `<button class="act start" data-tqfocus="yes">Yes, still working</button><button class="act" data-tqfocus="no">Finished at ${f.planned} min</button>`);
+        tq.say(`Still working on ${String(f.title || 'this').slice(0, 40)}? ${Math.floor(sec / 60)} min so far.`, `<button class="act start" data-tqfocus="yes">Yes, still working</button><button class="act" data-tqfocus="no">Finished at ${f.planned} min</button>`, 'alert', true);   // a question: open at once
       }
     }
     $('focus-sub').textContent = over > 0 ? `Planned ${f.planned} min. ${over} min over so far.` : `Planned ${f.planned} min`;
@@ -864,7 +875,7 @@ export function mount(state, hooks) {
     document.documentElement.dataset.nav = tab === 'home' ? 'to-home' : state.tab === 'home' ? 'from-home' : 'between';
     if (roam) roam.leaving();
     const swap = () => { state.tab = tab; scrollTo(0, 0); render(); };
-    if (document.startViewTransition && !calm) document.startViewTransition(swap); else swap();
+    if (document.startViewTransition && !calm) { const vt = document.startViewTransition(swap); if (roam) roam.transition = vt.finished; } else { if (roam) roam.transition = null; swap(); }
   }
   document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => go(b.dataset.tab)));
   $('app').addEventListener('click', (e) => {

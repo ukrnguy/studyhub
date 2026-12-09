@@ -802,7 +802,7 @@ const views = {
     const tq = torqueState(state, now), item = TQ_ITEMS[tq.month] || TQ_ITEMS['2026-11'];
     const moodWord = { full: 'fully charged', steady: 'steady', low: 'low on charge' }[tq.mood];
     html += `<section class="sec tq-room"><div class="head"><h3>Torque</h3><span>${tq.pct}% · ${moodWord}</span></div>
-      <div class="tq-host room" data-torque="room"><p class="tq-bubble" hidden></p></div>
+      <div class="tq-host room" data-torque="room"></div>
       <div class="tq-bat ${tq.mood}"><i style="width:${tq.pct}%"></i></div>
       <p class="tq-item">${tq.unlocked ? `<b>${esc(item)}</b> earned. He wears it until the month ends.` : `This month: <b>${esc(item)}</b> at ${esc(tq.total)} h of study. ${esc(tq.done)} h so far.`}</p></section>`;
     if (state.clips) {
