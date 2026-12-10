@@ -273,14 +273,40 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
     }
     const topics = (f.map || []).filter((m) => m.state !== 'ready').slice(0, 5);
     if (!pack && topics.length) colA.push(panel('Weak points', `${(f.map || []).filter((m) => m.state !== 'ready').length} open`, el('ul', { class: 'fm-list' }, topics.map((m) => el('li', {}, m.t)))));
+    const intel = ((S().data.finals || {}).intel || {})[f.code];
+    if (intel) colB.unshift(intelPanel(intel, mine));
     colB.push(panel('Campaign', `To ${f.code}`, el('ol', { class: 'fm-plan' }, C.campaign(f.date, Date.now()).map((d) => el('li', { class: `${d.today ? 'now' : ''}${d.left === 0 ? ' zero' : ''}` }, el('b', {}, d.label), el('span', {}, pack ? d.order : d.left === 0 ? 'Exam day' : 'Review topics'))))));
     colB.push(panel('Exam sequence', `${list.length} targets`, el('ul', { class: 'fm-seq' }, list.map((x) => el('li', { class: `${x.code === f.code ? 'on' : ''}${x.done ? ' done' : ''}` }, el('b', {}, new Date(x.date + 'T12:00:00Z').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' })), el('span', {}, x.code), el('em', {}, x.done ? 'Done' : x.start))))));
 
     const packRail = mine.length > 1 ? el('div', { class: 'fm-rail fm-packs' }, mine.map((p) => {
       const s = C.packStats(p, recs(p.id));
-      return el('button', { type: 'button', class: pack && p.id === pack.id ? 'on' : '', 'aria-selected': pack && p.id === pack.id ? 'true' : 'false', on: () => swap({ name: 'war', course: f.code, pack: p.id }) }, el('b', {}, p.kind === 'drill' ? 'Drill' : `Mock ${p.n}`), el('span', {}, `${s.banked}/${s.total} · ${s.secured} secured`));
+      return el('button', { type: 'button', class: pack && p.id === pack.id ? 'on' : '', 'aria-selected': pack && p.id === pack.id ? 'true' : 'false', on: () => swap({ name: 'war', course: f.code, pack: p.id }) }, el('b', {}, p.label || (p.kind === 'drill' ? 'Drill' : `Mock ${p.n}`)), el('span', {}, `${s.banked}/${s.total} · ${s.secured} secured`));
     })) : null;
     return [top('War room'), rail, hero, rankStrip(), packRail, el('div', { class: 'fm-cols' }, el('div', {}, colA), el('div', {}, colB))];
+  }
+
+  // Course intel: marks against the class average and the instructor's review order (from the course's own coach site),
+  // each review week linked to a practice pack on that topic when one is loaded.
+  function intelPanel(intel, mine) {
+    const P = C.intelPlan(intel), pct = (v) => (v == null ? '–' : `${Math.round(v * 10) / 10}%`);
+    const packOf = (w) => mine.find((p) => (p.weeks || []).includes(w.w));
+    const firstQ = (p, w) => p.questions.find((q) => q.week === w.w) || p.questions[0];
+    const weekRow = (w, i) => {
+      const p = packOf(w);
+      return el('li', { class: w.weakLab ? 'weak' : '' }, el('button', { type: 'button', disabled: p ? null : true, on: p ? () => openQ(p, firstQ(p, w)) : null },
+        el('b', {}, i != null ? String(i + 1) : `W${w.w}`), el('span', {}, el('strong', {}, `Week ${w.w} · ${w.topic}`),
+          el('small', {}, `Lab ${pct(w.lab)} (class ${pct(w.labCls)}) · Assignment ${pct(w.asg)}`)),
+        el('em', {}, w.weakLab ? 'Below class' : i === 0 ? 'First' : p ? 'Practise ›' : 'Keep fresh')));
+    };
+    return panel('Course intel', `${intel.asOf ? 'As of ' + new Date(intel.asOf + 'T12:00:00Z').toLocaleDateString('en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : ''}`,
+      el('div', { class: 'fm-intel-tiles' }, (intel.totals || []).map((t) => el('div', {}, el('small', {}, t.label), el('b', {}, pct(t.you)), el('span', {}, `class ${pct(t.cls)} · ${t.you >= t.cls ? '+' : ''}${Math.round((t.you - t.cls) * 10) / 10}`)))),
+      P.review.length ? el('p', { class: 'fm-sub' }, intel.reviewNote || 'Review order for the final') : null,
+      el('ol', { class: 'fm-intel' }, P.review.map((w, i) => weekRow(w, i))),
+      P.rest.length ? el('p', { class: 'fm-sub' }, 'Rest of the term, weakest first') : null,
+      el('ul', { class: 'fm-topics' }, P.rest.map((w) => el('li', {}, el('div', { class: 'fm-trow' }, el('span', {}, `W${w.w} ${w.topic}`), el('b', {}, `${pct(w.lab)} lab`),
+        el('i', {}, el('u', { style: `width:${w.lab || 0}%` }), el('s', { style: `left:${w.labCls || 0}%` })))))),
+      intel.mistakes && intel.mistakes.you && intel.mistakes.you.length ? el('p', { class: 'fm-sub' }, `Lab feedback: ${intel.mistakes.you.map((m) => `${m.type} ×${m.n} (${m.where})`).join(', ')}. Most common in the class: ${(intel.mistakes.classMix || []).slice(0, 2).map((x) => `${x[0].toLowerCase()} ${x[1]}%`).join(', ')}.`) : null,
+      intel.habit ? el('p', { class: 'fm-intel-habit' }, el('b', {}, 'Habit · '), intel.habit) : null);
   }
 
   const railTab = (f) => (x) => el('button', { type: 'button', role: 'tab', 'aria-selected': x.code === f.code ? 'true' : 'false', class: `${x.code === f.code ? 'on' : ''}${x.done ? ' done' : ''}`, on: () => swap({ name: 'war', course: x.code }) }, el('b', {}, x.code), el('span', {}, x.done ? 'DONE' : `D-${C.daysLeft(x.date, Date.now())}`));

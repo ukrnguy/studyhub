@@ -1,0 +1,343 @@
+{
+ "id": "engg130-picked",
+ "course": "ENGG 130",
+ "n": 2,
+ "kind": "drill",
+ "label": "Picked for me",
+ "weeks": [
+  3,
+  4,
+  6,
+  7,
+  8
+ ],
+ "title": "Picked for me: MarkAssist review plan",
+ "code": "OP. WEAK LINK",
+ "minutes": 64,
+ "total": 32,
+ "source": "ENGG 130 course worked examples, as served with new numbers by the course's MarkAssist practice page (Dec 10). MarkAssist checks answers but shows no answer key here: every answer and solution in this pack was worked out by Claude and checked by computation. The options are built from common mistakes.",
+ "specifics": [
+  "8 problems, each the same set-up as the named course example but with MarkAssist's new numbers. 4 marks each and 8 min a problem are planning numbers, not the exam's",
+  "Picked by MarkAssist from your marks: Week 7 Trusses first (Lab 7 was 13.5/20, class 76%), then one or two examples each from Weeks 8, 6, 4 and 3",
+  "Work it on paper first, then tap the option that matches every value you got",
+  "Weeks covered: 3, 4, 6, 7, 8. Weeks 3, 4, 6, 7 and 8 are the instructor's final-exam review weeks",
+  "Your final: ENGG 130, Mon Dec 14, 13:00, Van Vliet Complex Pavilion"
+ ],
+ "questions": [
+  {
+   "id": "w7e1",
+   "n": "1",
+   "marks": 4,
+   "topic": "Truss: method of joints",
+   "week": 7,
+   "q": "A truss is pinned at $A$ and on a roller at $C$. Bottom chord $ABC$ is $5$ m long with $B$ at its middle; $D$ is $1$ m above $B$. $9$ kN acts down at $B$ and $3$ kN pulls right at $D$. Find the force in each member (tension $+$, compression $-$).",
+   "choices": [
+    "$AB=BC=12.8$ (C), $BD=9.0$ (C), $AD=10.5$ (T), $CD=13.7$ (T), kN",
+    "$AB=9.75$, $BC=12.8$ (T), $BD=9.0$ (T), $AD=-10.5$, $CD=-13.7$ (C), kN",
+    "$AB=BC=11.3$ (T), $BD=9.0$ (T), $AD=CD=-12.1$ (C), kN",
+    "$AB=BC=12.8$ (T), $BD=9.0$ (T), $AD=-10.5$ (C), $CD=-13.7$ (C), kN"
+   ],
+   "key": "d",
+   "fig": "fig/engg130-ma/w7e1.png",
+   "figAlt": "Figure for Week 7 Example 1",
+   "from": "course's Week 7 Example 1, with MarkAssist's new numbers",
+   "review": [
+    "Reactions first, then a joint with at most two unknowns.",
+    "Assume every unknown member is in tension; a negative answer is compression."
+   ],
+   "tips": [
+    "$\\sum M_A$: $5C_y=9(2.5)+3(1)\\Rightarrow C_y=5.1$ kN; $A_y=3.9$ kN, $A_x=3$ kN left.",
+    "Joint $B$: $BD$ is the only vertical member, so $F_{BD}=9$ kN."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Reactions: $C_y=5.1$ kN, $A_y=3.9$ kN, $A_x=-3$ kN.",
+    "Joint $B$: $F_{BD}=9.0$ kN (T), and $F_{AB}=F_{BC}$.",
+    "Joint $C$: $5.1+F_{CD}(1/2.693)=0\\Rightarrow F_{CD}=-13.7$ kN; $F_{BC}=-F_{CD}(2.5/2.693)=12.75$ kN.",
+    "Joint $A$: $3.9+F_{AD}(1/2.693)=0\\Rightarrow F_{AD}=-10.5$ kN. Check $x$: $-3+12.75-9.75=0$."
+   ],
+   "answer": "$AB=BC=12.75$ kN (T), $BD=9$ kN (T), $AD=10.5$ kN (C), $CD=13.7$ kN (C), choice (d)",
+   "trap": "Forgetting $A_x$: the $3$ kN at $D$ makes the pin push back, so $AB\\ne$ what symmetry suggests."
+  },
+  {
+   "id": "w7e2",
+   "n": "2",
+   "marks": 4,
+   "topic": "Truss: method of joints without reactions",
+   "week": 7,
+   "q": "Truss $ABCD$ is held by a wall at $A$ and $B$. Top member $CB$ and bottom member $DA$ are $1.6$ m long and $1.2$ m apart, with diagonal $DB$. $10$ kN acts down at $C$ and $20$ kN acts right at $D$. Find the force in each member.",
+   "choices": [
+    "$CB=0$, $CD=10.0$ (T), $DB=16.7$ (C), $DA=6.7$ (C), kN",
+    "$CB=10.0$ (T), $CD=10.0$ (C), $DB=16.7$ (T), $DA=33.3$ (C), kN",
+    "$CB=0$, $CD=10.0$ (C), $DB=16.7$ (T), $DA=33.3$ (C), kN",
+    "$CB=0$, $CD=10.0$ (C), $DB=12.5$ (T), $DA=30.0$ (C), kN"
+   ],
+   "key": "c",
+   "fig": "fig/engg130-ma/w7e2.png",
+   "figAlt": "Figure for Week 7 Example 2",
+   "from": "course's Week 7 Example 2, with MarkAssist's new numbers",
+   "review": [
+    "Start at a joint with only two unknown members: then the wall reactions are never needed.",
+    "At $C$, $CB$ is the only horizontal member."
+   ],
+   "tips": [
+    "Joint $C$: $CB=0$, $CD=-10$ kN.",
+    "Joint $D$: $DB$ has slope $1.2/1.6$, so its parts are $0.8$ and $0.6$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "Joint $C$: $\\sum F_x\\Rightarrow F_{CB}=0$; $\\sum F_y$: $-F_{CD}-10=0\\Rightarrow F_{CD}=-10$ kN (C).",
+    "Joint $D$, $\\sum F_y$: $F_{DC}+0.6F_{DB}=0\\Rightarrow F_{DB}=16.7$ kN (T).",
+    "$\\sum F_x$: $20+F_{DA}+0.8(16.7)=0\\Rightarrow F_{DA}=-33.3$ kN (C)."
+   ],
+   "answer": "$CB=0$, $CD=10$ kN (C), $DB=16.7$ kN (T), $DA=33.3$ kN (C), choice (c)",
+   "trap": "Missing that $CB$ is a zero-force member: nothing at $C$ has a horizontal part."
+  },
+  {
+   "id": "w8e4",
+   "n": "3",
+   "marks": 4,
+   "topic": "Compound beam with a hinge",
+   "week": 8,
+   "q": "A hinge at $B$ joins beams $AB$ and $BC$: $AB$ is fixed at $A$, $BC$ rests on a roller at $C$. $AB$ ($4.5$ m) carries a load growing from $0$ at $A$ to $6$ kN/m at $B$; $BC$ ($4$ m) carries $10$ kN at its middle. Find the internal forces at $B$ and at $D$, $1.5$ m from $A$.",
+   "choices": [
+    "$B$: $N=0$, $V=5$, $M=0$; $D$: $N=0$, $V=12$, $M=-21$ (kN, kN·m)",
+    "$B$: $N=0$, $V=5$, $M=-10$; $D$: $N=0$, $V=17$, $M=-36$ (kN, kN·m)",
+    "$B$: $N=0$, $V=10$, $M=0$; $D$: $N=0$, $V=22$, $M=-51$ (kN, kN·m)",
+    "$B$: $N=0$, $V=5$, $M=0$; $D$: $N=0$, $V=17$, $M=-36$ (kN, kN·m)"
+   ],
+   "key": "d",
+   "fig": "fig/engg130-ma/w8e4.png",
+   "figAlt": "Figure for Week 8 Example 4",
+   "from": "course's Week 8 Example 4, with MarkAssist's new numbers",
+   "review": [
+    "A hinge carries no moment: solve the part beyond it first.",
+    "Pass the hinge force to the other part with the opposite direction."
+   ],
+   "tips": [
+    "$BC$: load at its middle, so $B_y=C_y=5$ kN.",
+    "At $D$ keep the right part of $AB$: load on $1.5\\to4.5$ m plus $5$ kN down at $B$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "$BC$: $B_y=C_y=5$ kN, and $M_B=0$ at the hinge. $V_B=5$ kN, $N_B=0$.",
+    "Load on $D$–$B$: $w$ goes $2\\to6$ kN/m: rectangle $6$ kN at $1.5$ m from $D$, triangle $6$ kN at $2$ m.",
+    "$V_D=6+6+5=17$ kN. $M_D=-[6(1.5)+6(2)+5(3)]=-36$ kN·m."
+   ],
+   "answer": "At $B$: $V=5$ kN, $M=0$. At $D$: $V=17$ kN, $M=-36$ kN·m, choice (d)",
+   "trap": "Forgetting the $5$ kN that $BC$ hands to $AB$ at the hinge."
+  },
+  {
+   "id": "w6e7",
+   "n": "4",
+   "marks": 4,
+   "topic": "Reactions at a fixed support",
+   "week": 6,
+   "q": "A cantilever is fixed at $A$, runs $3.5$ m to $B$, then rises at $45^\\circ$ for $1$ m to its end $C$. $3$ kN acts down $2$ m from $A$, and $7$ kN pulls on $C$, down and to the right at $40^\\circ$ below the horizontal. Find the reactions at $A$.",
+   "choices": [
+    "$A_x=5.36$ kN left, $A_y=7.50$ kN up, $M_A=24.9$ kN·m ccw",
+    "$A_x=4.50$ kN left, $A_y=8.36$ kN up, $M_A=28.7$ kN·m ccw",
+    "$A_x=5.36$ kN left, $A_y=7.50$ kN up, $M_A=28.7$ kN·m cw",
+    "$A_x=5.36$ kN left, $A_y=7.50$ kN up, $M_A=28.7$ kN·m ccw"
+   ],
+   "key": "d",
+   "fig": "fig/engg130-ma/w6e7.png",
+   "figAlt": "Figure for Week 6 Example 7",
+   "from": "course's Week 6 Example 7, with MarkAssist's new numbers",
+   "review": [
+    "A fixed support gives $A_x$, $A_y$ and a couple $M_A$.",
+    "Locate $C$: $(3.5+\\cos45^\\circ,\\,\\sin45^\\circ)=(4.207,0.707)$ m."
+   ],
+   "tips": [
+    "$7$ kN: $(5.362,-4.500)$ kN.",
+    "$\\sum M_A$: $M_A-3(2)+[4.207(-4.5)-0.707(5.362)]=0$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "$\\sum F_x$: $A_x=-5.36$ kN (left). $\\sum F_y$: $A_y=3+4.50=7.50$ kN.",
+    "Moment of the $7$ kN about $A$: $4.207(-4.50)-0.707(5.362)=-22.72$ kN·m.",
+    "$M_A-6-22.72=0\\Rightarrow M_A=28.7$ kN·m counterclockwise."
+   ],
+   "answer": "$A_x=5.36$ kN left, $A_y=7.50$ kN up, $M_A=28.7$ kN·m ccw, choice (d)",
+   "trap": "Forgetting that $C$ is $0.707$ m above the beam line, so the horizontal part of the $7$ kN also has a moment ($24.9$ is the mistake)."
+  },
+  {
+   "id": "w6e8",
+   "n": "5",
+   "marks": 4,
+   "topic": "Reactions of an inclined beam, two cases",
+   "week": 6,
+   "q": "Beam $AB$ is pinned at $A$; $B$ is $3$ m right of and $4$ m above $A$. It carries $18$ kN/m along its length, perpendicular to it. Find the reaction at $B$ when (1) the support at $B$ pushes perpendicular to $AB$, and (2) $B$ rests on a roller on level ground.",
+   "choices": [
+    "(1) $B_x=36.0$ kN left, $B_y=27.0$ kN up; (2) $B_y=75.0$ kN",
+    "(1) $B_x=27.0$ kN left, $B_y=36.0$ kN up; (2) $B_y=75.0$ kN",
+    "(1) $B_x=36.0$ kN left, $B_y=27.0$ kN up; (2) $B_y=45.0$ kN",
+    "(1) $B_x=54.0$ kN left, $B_y=40.5$ kN up; (2) $B_y=112.5$ kN"
+   ],
+   "key": "a",
+   "fig": "fig/engg130-ma/w6e8.png",
+   "figAlt": "Figure for Week 6 Example 8",
+   "from": "course's Week 6 Example 8, with MarkAssist's new numbers",
+   "review": [
+    "The load's resultant is $wL$ at mid-length, perpendicular to the beam.",
+    "A reaction's moment arm is the perpendicular distance from $A$ to its line."
+   ],
+   "tips": [
+    "$L=5$ m, $F=90$ kN, arm $2.5$ m: $M=225$ kN·m.",
+    "Perpendicular reaction: arm $5$ m. Vertical reaction: arm $3$ m."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "Resultant $90$ kN at $2.5$ m from $A$, perpendicular to $AB$: moment about $A$ is $225$ kN·m.",
+    "(1) $5R=225\\Rightarrow R=45$ kN along $(-0.8,0.6)$: $B_x=36.0$ kN left, $B_y=27.0$ kN up.",
+    "(2) $3B_y=225\\Rightarrow B_y=75.0$ kN, $B_x=0$."
+   ],
+   "answer": "(1) $B_x=36.0$ kN left, $B_y=27.0$ kN up; (2) $B_y=75.0$ kN, choice (a)",
+   "trap": "Swapping $\\sin$ and $\\cos$ of the beam slope when splitting the perpendicular reaction."
+  },
+  {
+   "id": "w4e1",
+   "n": "6",
+   "marks": 4,
+   "topic": "Resultant moment of two forces about a point",
+   "week": 4,
+   "q": "$40$ N acts at $B(6,3)$ m, down and to the left at $45^\\circ$ below the horizontal. $90$ N acts at $A$, down and to the left at $40^\\circ$ from the vertical; $A$ is $3$ m below the $x$ axis and $OA=5$ m. Find the resultant moment about $P(-5,-2)$ m and its sense.",
+   "choices": [
+    "$848$ N·m counterclockwise",
+    "$509$ N·m clockwise",
+    "$848$ N·m clockwise",
+    "$678$ N·m clockwise"
+   ],
+   "key": "c",
+   "fig": "fig/engg130-ma/w4e1.png",
+   "figAlt": "Figure for Week 4 Example 1",
+   "from": "course's Week 4 Example 1, with MarkAssist's new numbers",
+   "review": [
+    "Find missing coordinates first: $A=(4,-3)$ since $\\sqrt{4^2+3^2}=5$.",
+    "$M_P=\\sum[(x-x_P)F_y-(y-y_P)F_x]$."
+   ],
+   "tips": [
+    "$40$ N: $(-28.28,-28.28)$; $90$ N: $(-57.85,-68.94)$.",
+    "Relative to $P$: $B$ is at $(11,5)$, $A$ at $(9,-1)$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "$A=(4,-3)$ m. Components: $\\mathbf F_B=(-28.28,-28.28)$ N, $\\mathbf F_A=(-90\\sin40^\\circ,-90\\cos40^\\circ)=(-57.85,-68.94)$ N.",
+    "$B$: $11(-28.28)-5(-28.28)=-169.7$ N·m.",
+    "$A$: $9(-68.94)-(-1)(-57.85)=-678.3$ N·m.",
+    "$M_P=-848$ N·m, so $848$ N·m clockwise."
+   ],
+   "answer": "$M_P=848$ N·m clockwise, choice (c)",
+   "trap": "Using the $40^\\circ$ from the vertical as if from the horizontal swaps $\\sin$ and $\\cos$ on the $90$ N force."
+  },
+  {
+   "id": "w4e2",
+   "n": "7",
+   "marks": 4,
+   "topic": "Moment about a point in 3D (cross product)",
+   "week": 4,
+   "q": "Rod $OA$ is a quarter circle in the $xy$ plane, radius $2.5$ m, centre $(2.5,0,0)$, from $O$ to $A(2.5,2.5,0)$ m. $B$ is on the rod $45^\\circ$ around the arc from $O$. A $50$ N force at $A$ is directed from $A$ toward $C(4.5,0,-1)$ m. Find the moment of this force about $B$.",
+   "choices": [
+    "$\\mathbf M_B=\\{10.9\\,\\mathbf i-26.4\\,\\mathbf j+87.7\\,\\mathbf k\\}$ N·m",
+    "$\\mathbf M_B=\\{-10.9\\,\\mathbf i+26.4\\,\\mathbf j-87.7\\,\\mathbf k\\}$ N·m",
+    "$\\mathbf M_B=\\{-37.3\\,\\mathbf i+74.5\\,\\mathbf j-93.2\\,\\mathbf k\\}$ N·m",
+    "$\\mathbf M_B=\\{-10.9\\,\\mathbf i+26.4\\,\\mathbf j-21.1\\,\\mathbf k\\}$ N·m"
+   ],
+   "key": "b",
+   "fig": "fig/engg130-ma/w4e2.png",
+   "figAlt": "Figure for Week 4 Example 2",
+   "from": "course's Week 4 Example 2, with MarkAssist's new numbers",
+   "review": [
+    "$\\mathbf M_B=\\mathbf r_{BA}\\times\\mathbf F$ with $\\mathbf r_{BA}=\\mathbf r_A-\\mathbf r_B$.",
+    "A point on an arc: centre plus radius times $(\\cos\\phi,\\sin\\phi)$."
+   ],
+   "tips": [
+    "$O$ is at $180^\\circ$ from the centre and $A$ at $90^\\circ$, so $B$ is at $135^\\circ$: $B=(0.732,1.768,0)$ m.",
+    "$\\mathbf F=50\\,(2,-2.5,-1)/3.354=(29.81,-37.27,-14.91)$ N."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "$B=(2.5+2.5\\cos135^\\circ,\\,2.5\\sin135^\\circ,0)=(0.732,1.768,0)$ m, so $\\mathbf r_{BA}=(1.768,0.732,0)$ m.",
+    "$\\mathbf F=(29.81,-37.27,-14.91)$ N.",
+    "$\\mathbf r_{BA}\\times\\mathbf F=\\big(0.732(-14.91)-0,\\;0-1.768(-14.91),\\;1.768(-37.27)-0.732(29.81)\\big)$.",
+    "$\\mathbf M_B=\\{-10.9\\,\\mathbf i+26.4\\,\\mathbf j-87.7\\,\\mathbf k\\}$ N·m."
+   ],
+   "answer": "$\\mathbf M_B=\\{-10.9\\mathbf i+26.4\\mathbf j-87.7\\mathbf k\\}$ N·m, choice (b)",
+   "trap": "Using $\\mathbf r_{AB}$ instead of $\\mathbf r_{BA}$, or $\\mathbf F\\times\\mathbf r$, flips every sign."
+  },
+  {
+   "id": "w3e4",
+   "n": "8",
+   "marks": 4,
+   "topic": "Particle equilibrium in 3D: cable tensions",
+   "week": 3,
+   "q": "Point $A(0,0,6)$ m is held by cables to $B(4,2,0)$, $C(-3,4,0)$ and $D(-4,-3,0)$, while a $400$ N force pulls $A$ straight up. Find the tension in each cable.",
+   "choices": [
+    "$T_{AB}=225$ N, $T_{AC}=40.8$ N, $T_{AD}=245$ N",
+    "$T_{AB}=133$ N, $T_{AC}=133$ N, $T_{AD}=133$ N",
+    "$T_{AB}=245$ N, $T_{AC}=40.8$ N, $T_{AD}=225$ N",
+    "$T_{AB}=245$ N, $T_{AC}=225$ N, $T_{AD}=40.8$ N"
+   ],
+   "key": "c",
+   "fig": "fig/engg130-ma/w3e4.png",
+   "figAlt": "Figure for Week 3 Example 4",
+   "from": "course's Week 3 Example 4, with MarkAssist's new numbers",
+   "review": [
+    "Each cable force is $T\\,\\mathbf u$, with $\\mathbf u$ the unit vector from $A$ toward its support.",
+    "Three components of $\\sum\\mathbf F=\\mathbf 0$ give three equations."
+   ],
+   "tips": [
+    "$\\mathbf r_{AB}=(4,2,-6)$, length $7.483$; $\\mathbf r_{AC}=(-3,4,-6)$, length $7.810$; $\\mathbf r_{AD}=(-4,-3,-6)$, length $7.810$.",
+    "$z$: $-0.802T_{AB}-0.768T_{AC}-0.768T_{AD}+400=0$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "Unit vectors: $\\mathbf u_{AB}=(0.535,0.267,-0.802)$, $\\mathbf u_{AC}=(-0.384,0.512,-0.768)$, $\\mathbf u_{AD}=(-0.512,-0.384,-0.768)$.",
+    "$x$: $0.535T_{AB}-0.384T_{AC}-0.512T_{AD}=0$. $y$: $0.267T_{AB}+0.512T_{AC}-0.384T_{AD}=0$. $z$: $0.802T_{AB}+0.768(T_{AC}+T_{AD})=400$.",
+    "Solving: $T_{AB}=245$ N, $T_{AC}=40.8$ N, $T_{AD}=225$ N."
+   ],
+   "answer": "$T_{AB}=245$ N, $T_{AC}=40.8$ N, $T_{AD}=225$ N, choice (c)",
+   "trap": "Writing position vectors from the support to $A$ for some cables and from $A$ for others; every cable pulls $A$ toward its support."
+  }
+ ]
+}

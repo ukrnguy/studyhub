@@ -200,7 +200,7 @@ test('every multiple-choice question has tappable options keyed to its scheme an
     assert.ok(!/\s\([a-fA-F]\)\s+\S/.test(q.q.replace(/\(a\) to \(d\)/g, '')), `${p.id} ${q.id} still prints its options in the text`);
     for (const c of q.choices) assert.equal((c.split('$').length - 1) % 2, 0, `${p.id} ${q.id} ${c}`);
   }
-  assert.equal(n, 60 + 30 + 24 + 4 + 3 + 7);
+  assert.equal(n, 60 + 30 + 24 + 4 + 3 + 7 + 8 + 26);
 });
 
 test('multiple choice grading: a tap ticks the single scheme line only when it hits the key', () => {
@@ -213,4 +213,28 @@ test('multiple choice grading: a tap ticks the single scheme line only when it h
   assert.equal(C2.mcLabel({ ...q, key: 'b' }, 1), 'b');
   assert.equal(C2.isMC({ ...q, key: 'G' }), false);
   assert.equal(C2.isMC({ q: 'x', scheme: [] }), false);
+});
+
+test('ENGG 130 intel: review weeks in the instructor order, Trusses flagged below the class', async () => {
+  const { loadIntel } = await import('../scripts/finals.mjs');
+  const intel = loadIntel()['ENGG 130'];
+  assert.ok(intel && intel.asOf);
+  const P = C2.intelPlan(intel);
+  assert.deepEqual(P.review.map((w) => w.w), [7, 8, 6, 4, 3]);
+  assert.equal(P.review[0].weakLab, true);
+  assert.equal(P.rest[0].w, 1);                       // Lab 1 is the weakest week outside the review list
+  assert.ok(!P.rest.some((w) => w.w === 12));         // Friction has no released mark yet
+  assert.deepEqual(C2.intelPlan(null), { review: [], rest: [] });
+});
+
+test('ENGG 130 MarkAssist packs: picked (8) and bank (26), each question tied to a course week with its figure', async () => {
+  const { existsSync } = await import('node:fs');
+  const picked = packs.find((p) => p.id === 'engg130-picked'), bank = packs.find((p) => p.id === 'engg130-bank');
+  assert.equal(picked.questions.length, 8); assert.equal(bank.questions.length, 26);
+  assert.equal(picked.questions[0].week, 7);                     // MarkAssist's plan: Trusses first
+  for (const p of [picked, bank]) for (const q of p.questions) {
+    assert.ok(p.weeks.includes(q.week), q.id);
+    assert.ok(existsSync(new URL(`../public/finals/${q.fig}`, import.meta.url)), q.fig);
+    assert.ok(q.from.includes(`Week ${q.week} Example`), q.id);
+  }
 });

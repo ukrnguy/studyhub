@@ -1,0 +1,1047 @@
+{
+ "id": "engg130-bank",
+ "course": "ENGG 130",
+ "n": 3,
+ "kind": "drill",
+ "label": "Bank",
+ "weeks": [
+  3,
+  4,
+  6,
+  7,
+  8,
+  9
+ ],
+ "title": "Practice bank: course examples, new numbers",
+ "code": "OP. LOAD PATH",
+ "minutes": 156,
+ "total": 104,
+ "source": "ENGG 130 course worked examples, as served with new numbers by the course's MarkAssist practice page (Dec 10). MarkAssist checks answers but shows no answer key here: every answer and solution in this pack was worked out by Claude and checked by computation. The options are built from common mistakes.",
+ "specifics": [
+  "26 problems, each the same set-up as the named course example but with MarkAssist's new numbers. 4 marks each and 6 min a problem are planning numbers, not the exam's",
+  "Work it on paper first, then tap the option that matches every value you got",
+  "Weeks covered: 3, 4, 6, 7, 8, 9. Weeks 3, 4, 6, 7 and 8 are the instructor's final-exam review weeks",
+  "Your final: ENGG 130, Mon Dec 14, 13:00, Van Vliet Complex Pavilion"
+ ],
+ "questions": [
+  {
+   "id": "w3e1",
+   "n": "1",
+   "marks": 4,
+   "topic": "Particle equilibrium: unknown force and angle",
+   "week": 3,
+   "q": "Four forces act on a particle: $11$ kN up and to the left at $25^\\circ$ above the horizontal, $7$ kN to the right along $x$, $3$ kN down and to the left at $55^\\circ$ below the horizontal, and $F$ down and to the right at $\\theta$ from the negative $y$ axis. Find $F$ and $\\theta$ for equilibrium.",
+   "choices": [
+    "$F=5.18$ kN, $\\theta=25.0^\\circ$",
+    "$F=5.18$ kN, $\\theta=65.0^\\circ$",
+    "$F=4.69$ kN, $\\theta=65.0^\\circ$",
+    "$F=7.29$ kN, $\\theta=40.1^\\circ$"
+   ],
+   "key": "b",
+   "fig": "fig/engg130-ma/w3e1.png",
+   "figAlt": "Figure for Week 3 Example 1",
+   "from": "course's Week 3 Example 1, with MarkAssist's new numbers",
+   "review": [
+    "Equilibrium of a particle: $\\sum F_x=0$ and $\\sum F_y=0$, two equations for two unknowns.",
+    "An angle measured from the $y$ axis puts $\\sin$ on the $x$ part and $\\cos$ on the $y$ part."
+   ],
+   "tips": [
+    "Write $F$ as $(F\\sin\\theta,\\,-F\\cos\\theta)$.",
+    "Collect the known $x$ parts and $y$ parts first, then divide to get $\\tan\\theta$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "$\\sum F_x$: $-11\\cos25^\\circ+7-3\\cos55^\\circ+F\\sin\\theta=0\\Rightarrow F\\sin\\theta=4.690$ kN.",
+    "$\\sum F_y$: $11\\sin25^\\circ-3\\sin55^\\circ-F\\cos\\theta=0\\Rightarrow F\\cos\\theta=2.192$ kN.",
+    "$\\tan\\theta=4.690/2.192\\Rightarrow\\theta=65.0^\\circ$; $F=\\sqrt{4.690^2+2.192^2}=5.18$ kN."
+   ],
+   "answer": "$F=5.18$ kN at $\\theta=65.0^\\circ$ from the $-y$ axis, choice (b)",
+   "trap": "Putting $\\cos\\theta$ on the $x$ part because you are used to angles from the $x$ axis gives $\\theta=25^\\circ$."
+  },
+  {
+   "id": "w3e2",
+   "n": "2",
+   "marks": 4,
+   "topic": "Particle equilibrium with a spring",
+   "week": 3,
+   "q": "A $35$ kg crate hangs from point $D$ by cord $DA$. $D$ is held by cable $DC$ and spring $DB$; supports $C$ and $B$ are $1.5$ m above $D$, $C$ is $2.5$ m left of $D$ and $B$ is $2$ m right. The spring\\'s unstretched length is $1.5$ m. Find the spring stiffness $k$.",
+   "choices": [
+    "$k=212$ N/m",
+    "$k=297$ N/m",
+    "$k=318$ N/m",
+    "$k=159$ N/m"
+   ],
+   "key": "c",
+   "fig": "fig/engg130-ma/w3e2.png",
+   "figAlt": "Figure for Week 3 Example 2",
+   "from": "course's Week 3 Example 2, with MarkAssist's new numbers",
+   "review": [
+    "Spring force $F=k\\,\\Delta$, where $\\Delta$ is stretched length minus unstretched length.",
+    "Unit vectors along each cable come straight from the geometry."
+   ],
+   "tips": [
+    "Spring length now: $\\sqrt{2^2+1.5^2}=2.5$ m, so $\\Delta=1.0$ m.",
+    "Weight $W=35(9.81)=343.4$ N. Solve $\\sum F_x=0$, $\\sum F_y=0$ at $D$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "$W=343.4$ N. Directions from $D$: to $C$ $(-2.5,1.5)/2.915$, to $B$ $(2,1.5)/2.5$.",
+    "$\\sum F_x$: $-0.8575T_{DC}+0.8F_{DB}=0$; $\\sum F_y$: $0.5145T_{DC}+0.6F_{DB}=343.4$.",
+    "Solving: $T_{DC}=296.6$ N, $F_{DB}=317.9$ N.",
+    "$\\Delta=2.5-1.5=1.0$ m, so $k=317.9/1.0=318$ N/m."
+   ],
+   "answer": "$k=318$ N/m, choice (c)",
+   "trap": "Dividing by the full spring length ($2.5$ m) instead of the stretch ($1.0$ m) gives $127$ N/m; using $1.5$ m gives $212$ N/m."
+  },
+  {
+   "id": "w3e3",
+   "n": "3",
+   "marks": 4,
+   "topic": "Particle equilibrium at a pulley: largest load",
+   "week": 3,
+   "q": "Block $W$ hangs from cord $CAD$, which passes over a small pulley at $A$; the free end $D$ is pulled by $F$ at $\\theta$ from the vertical. The pulley hangs from cord $AB$ at $10^\\circ$ from the vertical. Cords $AB$ and $CAD$ can each carry at most $150$ N. Find the largest $W$ and the angle $\\theta$.",
+   "choices": [
+    "$W=76.2$ N, $\\theta=20^\\circ$",
+    "$W=150$ N, $\\theta=20^\\circ$",
+    "$W=76.2$ N, $\\theta=10^\\circ$",
+    "$W=74.6$ N, $\\theta=20^\\circ$"
+   ],
+   "key": "a",
+   "fig": "fig/engg130-ma/w3e3.png",
+   "figAlt": "Figure for Week 3 Example 3",
+   "from": "course's Week 3 Example 3, with MarkAssist's new numbers",
+   "review": [
+    "A cord over a frictionless pulley has the same tension on both sides, so $F=W=T$.",
+    "Check which cord reaches its limit first."
+   ],
+   "tips": [
+    "$\\sum F_x$: $T_{AB}\\sin10^\\circ=T\\sin\\theta$. $\\sum F_y$: $T_{AB}\\cos10^\\circ=T(1+\\cos\\theta)$.",
+    "Divide: $\\tan10^\\circ=\\dfrac{\\sin\\theta}{1+\\cos\\theta}=\\tan\\dfrac{\\theta}{2}$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "Dividing the two equations gives $\\tan(\\theta/2)=\\tan10^\\circ$, so $\\theta=20^\\circ$.",
+    "$T_{AB}=T\\,\\dfrac{1+\\cos20^\\circ}{\\cos10^\\circ}=1.970\\,T$, so $AB$ is always the more loaded cord.",
+    "Set $T_{AB}=150$ N: $T=150/1.970=76.2$ N, and $W=T=76.2$ N."
+   ],
+   "answer": "$W_{max}=76.2$ N with $\\theta=20^\\circ$, choice (a)",
+   "trap": "Assuming the cord $CAD$ governs ($W=150$ N) without checking $AB$, which carries about twice as much."
+  },
+  {
+   "id": "w4e0",
+   "n": "4",
+   "marks": 4,
+   "topic": "Moment of a force by components",
+   "week": 4,
+   "q": "A bracket is fixed to a wall at $O$. Its arm runs $900$ mm right of $O$, then $300$ mm down to its end $E$. A $425$ N force pushes on $E$, down and to the left at $50^\\circ$ below the horizontal. Find the moment of the force about $O$.",
+   "choices": [
+    "$375$ N·m counterclockwise",
+    "$375$ N·m clockwise",
+    "$211$ N·m clockwise",
+    "$293$ N·m clockwise"
+   ],
+   "key": "b",
+   "fig": "fig/engg130-ma/w4e0.png",
+   "figAlt": "Figure for Week 4 Example 0",
+   "from": "course's Week 4 Example 0, with MarkAssist's new numbers",
+   "review": [
+    "Varignon: the moment of a force equals the sum of the moments of its components.",
+    "Counterclockwise positive: $M_O=xF_y-yF_x$."
+   ],
+   "tips": [
+    "$F_x=-425\\cos50^\\circ=-273.2$ N, $F_y=-425\\sin50^\\circ=-325.6$ N.",
+    "$E$ is at $(0.9,\\,-0.3)$ m from $O$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Components: $F_x=-273.2$ N, $F_y=-325.6$ N, acting at $(0.9,-0.3)$ m.",
+    "$M_O=xF_y-yF_x=0.9(-325.6)-(-0.3)(-273.2)=-293.0-82.0=-375$ N·m.",
+    "Negative means clockwise: $375$ N·m clockwise."
+   ],
+   "answer": "$M_O=375$ N·m clockwise, choice (b)",
+   "trap": "Giving the horizontal part the wrong sign: it pushes left $0.3$ m below $O$, which turns the bracket clockwise too ($293-82=211$ is the mistake)."
+  },
+  {
+   "id": "w4e2n",
+   "n": "5",
+   "marks": 4,
+   "topic": "A force with no moment about a point",
+   "week": 4,
+   "q": "A curved rod is fixed at $O$: an arc of radius $2$ m centred at $Q$, $2$ m right of $O$ on the $x$ axis. It ends where the radius from $Q$ makes $40^\\circ$ with the $x$ axis. A $400$ N force acts at the end, at $\\theta$ above the $x$ axis ($0^\\circ<\\theta<90^\\circ$). Find $\\theta$ for zero moment about $Q$, then the moment about $O$.",
+   "choices": [
+    "$\\theta=50^\\circ$, $M_O=514$ N·m counterclockwise",
+    "$\\theta=40^\\circ$, $M_O=613$ N·m counterclockwise",
+    "$\\theta=40^\\circ$, $M_O=514$ N·m counterclockwise",
+    "$\\theta=40^\\circ$, $M_O=0$"
+   ],
+   "key": "c",
+   "fig": "fig/engg130-ma/w4e2n.png",
+   "figAlt": "Figure for Week 4 Example 2 (new version)",
+   "from": "course's Week 4 Example 2 (new version), with MarkAssist's new numbers",
+   "review": [
+    "A force has no moment about a point on its line of action.",
+    "A force can slide along its line without changing its moment."
+   ],
+   "tips": [
+    "The line must pass through $Q$: it lies along the radius, so $\\theta=40^\\circ$.",
+    "Slide the force to $Q$: $M_O=2\\,F_y$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "Zero moment about $Q$ means the line of action passes through $Q$, i.e. along the radius at $40^\\circ$: $\\theta=40^\\circ$.",
+    "Slide the force to $Q(2,0)$: $M_O=x_QF_y=2(400\\sin40^\\circ)=514$ N·m.",
+    "Positive, so counterclockwise."
+   ],
+   "answer": "$\\theta=40^\\circ$; $M_O=514$ N·m counterclockwise, choice (c)",
+   "trap": "Taking the force perpendicular to the radius (that maximises the moment about $Q$ instead of zeroing it)."
+  },
+  {
+   "id": "w4e3",
+   "n": "6",
+   "marks": 4,
+   "topic": "Moment of a force about an axis",
+   "week": 4,
+   "q": "A door is hinged along the $x$ axis and held open at $20^\\circ$ above the horizontal by chain $AB$. Its edge $OB$ is $1$ m long. The chain is tied at $A(0.4,0,0.8)$ m and pulls on $B$ with $90$ N. Find the magnitude of the moment of this force about the $x$ axis.",
+   "choices": [
+    "$60.4$ N·m",
+    "$70.8$ N·m",
+    "$30.2$ N·m",
+    "$84.6$ N·m"
+   ],
+   "key": "a",
+   "fig": "fig/engg130-ma/w4e3.png",
+   "figAlt": "Figure for Week 4 Example 3",
+   "from": "course's Week 4 Example 3, with MarkAssist's new numbers",
+   "review": [
+    "$M_x=\\mathbf i\\cdot(\\mathbf r\\times\\mathbf F)$ with $\\mathbf r$ from any point on the axis to the force.",
+    "For the $x$ axis: $M_x=yF_z-zF_y$."
+   ],
+   "tips": [
+    "$B=(0,\\cos20^\\circ,\\sin20^\\circ)=(0,0.940,0.342)$ m.",
+    "$\\mathbf F=90\\,\\mathbf u_{BA}$, $\\mathbf r_{BA}=(0.4,-0.940,0.458)$, length $1.119$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "$B=(0,0.940,0.342)$ m; $\\mathbf r_{BA}=(0.4,-0.940,0.458)$ m, length $1.119$ m.",
+    "$\\mathbf F=90\\,\\mathbf r_{BA}/1.119=(32.2,-75.6,36.8)$ N.",
+    "$M_x=y_BF_z-z_BF_y=0.940(36.8)-0.342(-75.6)=34.6+25.8=60.4$ N·m."
+   ],
+   "answer": "$|M_x|=60.4$ N·m, choice (a)",
+   "trap": "Putting $B$ at $(0,1,0)$, as if the door were flat, ignores the $20^\\circ$ opening."
+  },
+  {
+   "id": "w6e1",
+   "n": "7",
+   "marks": 4,
+   "topic": "Resultant of a linearly varying load",
+   "week": 6,
+   "q": "A beam is pinned at $A$, on a roller at $B$ ($5$ m from $A$), and extends $1$ m past $B$. The load grows linearly from $1$ kN/m at $A$ to $6$ kN/m at the right end. Find the equivalent resultant and where it acts from $A$.",
+   "choices": [
+    "$F_R=21$ kN at $3.00$ m",
+    "$F_R=42$ kN at $4.00$ m",
+    "$F_R=17.5$ kN at $3.57$ m",
+    "$F_R=21$ kN at $3.71$ m"
+   ],
+   "key": "d",
+   "fig": "fig/engg130-ma/w6e1.png",
+   "figAlt": "Figure for Week 6 Example 1",
+   "from": "course's Week 6 Example 1, with MarkAssist's new numbers",
+   "review": [
+    "Split a trapezoid into a rectangle and a triangle; resultant = area, at the centroid.",
+    "A triangle's centroid is one third of its base from the tall side."
+   ],
+   "tips": [
+    "Rectangle: $1\\times6=6$ kN at $3$ m.",
+    "Triangle: $\\tfrac12(6)(5)=15$ kN at $\\tfrac23(6)=4$ m."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Rectangle: $6$ kN at $3$ m. Triangle (0 to 5 kN/m over $6$ m): $15$ kN at $4$ m.",
+    "$F_R=6+15=21$ kN.",
+    "$\\bar x=\\dfrac{6(3)+15(4)}{21}=3.71$ m from $A$."
+   ],
+   "answer": "$F_R=21$ kN acting $3.71$ m from $A$, choice (d)",
+   "trap": "Stopping the load at $B$ ($5$ m) instead of the beam end ($6$ m)."
+  },
+  {
+   "id": "w6e2",
+   "n": "8",
+   "marks": 4,
+   "topic": "Resultant of a distributed load",
+   "week": 6,
+   "q": "Beam $CB$ is pinned at $C$ and on a roller at $A$, $2$ m from $C$. It carries $7000$ N/m from $C$ to $A$; from $A$ the load decreases linearly to zero at the free end $B$, $6$ m further on. Find the resultant and where it acts from $C$.",
+   "choices": [
+    "$F_R=35.0$ kN at $2.80$ m",
+    "$F_R=35.0$ kN at $3.00$ m",
+    "$F_R=56.0$ kN at $2.80$ m",
+    "$F_R=35.0$ kN at $4.00$ m"
+   ],
+   "key": "a",
+   "fig": "fig/engg130-ma/w6e2.png",
+   "figAlt": "Figure for Week 6 Example 2",
+   "from": "course's Week 6 Example 2, with MarkAssist's new numbers",
+   "review": [
+    "Resultant of each shape = its area, at its centroid.",
+    "The triangle's tall side is at $A$, so its centroid is $2$ m past $A$."
+   ],
+   "tips": [
+    "Rectangle: $7000(2)=14$ kN at $1$ m.",
+    "Triangle: $\\tfrac12(6)(7000)=21$ kN at $2+2=4$ m."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "Rectangle $C$–$A$: $14$ kN at $1$ m. Triangle $A$–$B$: $21$ kN at $4$ m from $C$.",
+    "$F_R=35.0$ kN.",
+    "$\\bar x=\\dfrac{14(1)+21(4)}{35}=2.80$ m from $C$."
+   ],
+   "answer": "$F_R=35.0$ kN at $2.80$ m from $C$, choice (a)",
+   "trap": "Putting the triangle's centroid two thirds from the tall end ($6$ m from $C$) instead of one third."
+  },
+  {
+   "id": "w6e3",
+   "n": "9",
+   "marks": 4,
+   "topic": "Support reactions of a beam",
+   "week": 6,
+   "q": "Beam $AB$ is $5$ m long, roller at $A$, pin at $B$. Over the first $2.5$ m from $A$ the load decreases linearly from $1250$ N/m to $900$ N/m; over the remaining $2.5$ m it is a uniform $900$ N/m. Find the reactions.",
+   "choices": [
+    "$A_y=2.32$ kN, $B_y=2.61$ kN, $B_x=0$",
+    "$A_y=2.47$ kN, $B_y=2.47$ kN, $B_x=0$",
+    "$A_y=2.61$ kN, $B_y=2.32$ kN, $B_x=0$",
+    "$A_y=2.70$ kN, $B_y=2.24$ kN, $B_x=0$"
+   ],
+   "key": "c",
+   "fig": "fig/engg130-ma/w6e3.png",
+   "figAlt": "Figure for Week 6 Example 3",
+   "from": "course's Week 6 Example 3, with MarkAssist's new numbers",
+   "review": [
+    "Moments about the pin remove its two unknowns.",
+    "Split the first part into a $900$ N/m rectangle and a $350$ N/m triangle."
+   ],
+   "tips": [
+    "Parts: $2250$ N at $1.25$ m; $437.5$ N at $0.833$ m; $2250$ N at $3.75$ m (from $A$).",
+    "$\\sum M_B=0$ gives $A_y$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "Resultants: $2250$ N at $1.25$ m, $437.5$ N at $0.833$ m, $2250$ N at $3.75$ m; total $4937.5$ N.",
+    "$\\sum M_B=0$: $5A_y=2250(3.75)+437.5(4.167)+2250(1.25)=13\\,073$ N·m, so $A_y=2615$ N.",
+    "$\\sum F_y$: $B_y=4937.5-2615=2323$ N. No horizontal loads, so $B_x=0$."
+   ],
+   "answer": "$A_y=2.61$ kN, $B_y=2.32$ kN, $B_x=0$, choice (c)",
+   "trap": "Putting the small triangle's centroid at $\\tfrac23$ of $2.5$ m from $A$: its tall side is at $A$."
+  },
+  {
+   "id": "w6e4",
+   "n": "10",
+   "marks": 4,
+   "topic": "Support reactions: cable over a pulley",
+   "week": 6,
+   "q": "Beam $AC$ is pinned at $A$. A cable runs from $B$ ($4$ m from $A$) straight up to a frictionless pulley at $D$, then down to $E$ ($3$ m further) at a slope of $2$ up to $1$ across. A $100$ kg cylinder hangs at $C$, $5$ m beyond $E$. Find the cable tension and the pin reactions.",
+   "choices": [
+    "$T=1.15$ kN, $A_x=513$ N left, $A_y=1.19$ kN up",
+    "$T=1.15$ kN, $A_x=513$ N right, $A_y=1.19$ kN down",
+    "$T=2.94$ kN, $A_x=0$, $A_y=1.96$ kN down",
+    "$T=1.15$ kN, $A_x=1.03$ kN right, $A_y=681$ N down"
+   ],
+   "key": "b",
+   "fig": "fig/engg130-ma/w6e4.png",
+   "figAlt": "Figure for Week 6 Example 4",
+   "from": "course's Week 6 Example 4, with MarkAssist's new numbers",
+   "review": [
+    "A cable over a frictionless pulley has the same tension on both sides.",
+    "A force along the beam's axis has no moment about $A$."
+   ],
+   "tips": [
+    "$W=100(9.81)=981$ N at $12$ m.",
+    "The cable at $E$ pulls with $T(-1,2)/\\sqrt5$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "$\\sum M_A=0$: $4T+\\tfrac{2}{\\sqrt5}T(7)-981(12)=0\\Rightarrow T=1147$ N.",
+    "$\\sum F_x$: $A_x-\\tfrac{1}{\\sqrt5}T=0\\Rightarrow A_x=513$ N (right).",
+    "$\\sum F_y$: $A_y+T+\\tfrac{2}{\\sqrt5}T-981=0\\Rightarrow A_y=-1192$ N, i.e. $1.19$ kN down."
+   ],
+   "answer": "$T=1.15$ kN; $A_x=513$ N right; $A_y=1.19$ kN down, choice (b)",
+   "trap": "Counting the cable only once: it pulls up at both $B$ and $E$."
+  },
+  {
+   "id": "w6e5",
+   "n": "11",
+   "marks": 4,
+   "topic": "Support reactions: a pin and a cord",
+   "week": 6,
+   "q": "Beam $AB$ is held by a pin at $A$ and cord $BC$ at its end $B$, $4.5$ m from $A$. A $26$ kN force acts $1.5$ m from $A$, down and to the left on a $5$-$12$-$13$ slope ($12$ down for $5$ across), and $F=20$ kN acts down at $B$. The cord rises from $B$ to $C$ at $4$ up for $3$ across. Find the pin reactions and the cord tension.",
+   "choices": [
+    "$T=35.0$ kN, $A_x=11.0$ kN left, $A_y=16.0$ kN up",
+    "$T=35.0$ kN, $A_x=31.0$ kN left, $A_y=16.0$ kN up",
+    "$T=26.3$ kN, $A_x=5.8$ kN left, $A_y=23.0$ kN up",
+    "$T=35.0$ kN, $A_x=11.0$ kN right, $A_y=16.0$ kN down"
+   ],
+   "key": "a",
+   "fig": "fig/engg130-ma/w6e5.png",
+   "figAlt": "Figure for Week 6 Example 5",
+   "from": "course's Week 6 Example 5, with MarkAssist's new numbers",
+   "review": [
+    "Moments about the pin leave $T$ as the only unknown.",
+    "Split sloped forces with their triangles: $12/13$, $5/13$ and $4/5$, $3/5$."
+   ],
+   "tips": [
+    "$26$ kN: $(-10,-24)$ kN. Cord: $T(0.6,0.8)$.",
+    "$\\sum M_A$: $-24(1.5)-20(4.5)+0.8T(4.5)=0$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "$\\sum M_A=0$: $3.6T=36+90\\Rightarrow T=35.0$ kN.",
+    "$\\sum F_x$: $A_x-10+0.6(35)=0\\Rightarrow A_x=-11.0$ kN (left).",
+    "$\\sum F_y$: $A_y-24-20+0.8(35)=0\\Rightarrow A_y=16.0$ kN (up)."
+   ],
+   "answer": "$T=35.0$ kN; $A_x=11.0$ kN left; $A_y=16.0$ kN up, choice (a)",
+   "trap": "Adding the $10$ kN horizontal part with the wrong sign gives $A_x=31$ kN."
+  },
+  {
+   "id": "w6e6",
+   "n": "12",
+   "marks": 4,
+   "topic": "Support reactions of a bulkhead under pressure",
+   "week": 6,
+   "q": "Bulkhead $AD$, $6$ m high, is pinned at $A$ and has mass $600$ kg. Water $4$ m deep pushes from the left, its pressure growing to $118$ kN/m at $A$; soil pushes from the right over the full height, growing to $320$ kN/m at $A$. A horizontal anchor $BC$ is tied at $B$, $0.5$ m below the top $D$. Find the reactions at $A$ and the anchor tension.",
+   "choices": [
+    "$T=146$ kN, $A_x=578$ kN, $A_y=5.89$ kN",
+    "$T=292$ kN, $A_x=432$ kN, $A_y=0$",
+    "$T=320$ kN, $A_x=404$ kN, $A_y=5.89$ kN",
+    "$T=292$ kN, $A_x=432$ kN, $A_y=5.89$ kN"
+   ],
+   "key": "d",
+   "fig": "fig/engg130-ma/w6e6.png",
+   "figAlt": "Figure for Week 6 Example 6",
+   "from": "course's Week 6 Example 6, with MarkAssist's new numbers",
+   "review": [
+    "A triangular pressure's resultant is its area, at one third of its height from the base.",
+    "Moments about the pin $A$ leave $T$ alone."
+   ],
+   "tips": [
+    "Water: $\\tfrac12(4)(118)=236$ kN at $1.33$ m. Soil: $\\tfrac12(6)(320)=960$ kN at $2$ m.",
+    "Anchor at $5.5$ m above $A$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Water $236$ kN (right) at $1.333$ m; soil $960$ kN (left) at $2$ m; weight $5.89$ kN.",
+    "$\\sum M_A=0$: $960(2)-236(1.333)-5.5T=0\\Rightarrow T=291.9$ kN.",
+    "$\\sum F_x$: $A_x+236-960+291.9=0\\Rightarrow A_x=432$ kN (toward the water side, right). $\\sum F_y$: $A_y=5.89$ kN."
+   ],
+   "answer": "$T=292$ kN; $A_x=432$ kN; $A_y=5.89$ kN up, choice (d)",
+   "trap": "Putting the pressure resultants at mid-height instead of one third up from $A$."
+  },
+  {
+   "id": "w7e3",
+   "n": "13",
+   "marks": 4,
+   "topic": "Truss: method of sections",
+   "week": 7,
+   "q": "A truss has $4$ panels of $3$ m along its bottom chord $ABCDE$ and depth $4$ m (top joints $H$, $G$, $F$ above $B$, $C$, $D$; diagonals $BG$ and $GD$). Pin at $A$, roller at $E$; $5$ kN at $B$, $2$ kN at $C$ and $2$ kN at $D$, all down. Find $FG$, $DG$ and $CD$.",
+   "choices": [
+    "$FG=2.81$ (T), $DG=2.19$ (T), $CD=-4.13$ (C), kN",
+    "$FG=-3.94$ (C), $DG=-2.19$ (C), $CD=5.25$ (T), kN",
+    "$FG=-2.81$ (C), $DG=-1.31$ (C), $CD=4.13$ (T), kN",
+    "$FG=-2.81$ (C), $DG=-2.19$ (C), $CD=4.13$ (T), kN"
+   ],
+   "key": "d",
+   "fig": "fig/engg130-ma/w7e3.png",
+   "figAlt": "Figure for Week 7 Example 3",
+   "from": "course's Week 7 Example 3, with MarkAssist's new numbers",
+   "review": [
+    "Cut three members and take moments where two of them meet.",
+    "A diagonal comes from $\\sum F_y$ on the cut part."
+   ],
+   "tips": [
+    "$\\sum M_A$: $12E_y=5(3)+2(6)+2(9)\\Rightarrow E_y=3.75$ kN.",
+    "Keep the right part ($D$, $E$, $F$). Moments about $D$ give $FG$; about $G$ give $CD$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "$E_y=3.75$ kN, $A_y=5.25$ kN.",
+    "$\\sum M_D$ (right part): $3.75(3)+4F_{FG}=0\\Rightarrow F_{FG}=-2.81$ kN (C).",
+    "$\\sum M_G$: $3.75(6)-2(3)-4F_{CD}=0\\Rightarrow F_{CD}=4.13$ kN (T).",
+    "$\\sum F_y$: $3.75-2+0.8F_{DG}=0\\Rightarrow F_{DG}=-2.19$ kN (C)."
+   ],
+   "answer": "$FG=2.81$ kN (C), $DG=2.19$ kN (C), $CD=4.13$ kN (T), choice (d)",
+   "trap": "Forgetting the $2$ kN load at $D$ when it sits on the part you keep."
+  },
+  {
+   "id": "w7e4",
+   "n": "14",
+   "marks": 4,
+   "topic": "Truss: method of sections",
+   "week": 7,
+   "q": "Same truss shape with $4$ panels of $2.5$ m and depth $3$ m. Pin at $A$, roller at $E$; $6$ kN at $B$, $10$ kN at $C$, $6$ kN at $D$, all down. Find $GH$, $BG$ and $BC$.",
+   "choices": [
+    "$GH=9.17$ (T), $BG=6.51$ (T), $BC=-13.3$ (C), kN",
+    "$GH=-9.17$ (C), $BG=-4.17$ (C), $BC=13.3$ (T), kN",
+    "$GH=-9.17$ (C), $BG=-6.51$ (C), $BC=13.3$ (T), kN",
+    "$GH=-13.3$ (C), $BG=-6.51$ (C), $BC=9.17$ (T), kN"
+   ],
+   "key": "c",
+   "fig": "fig/engg130-ma/w7e4.png",
+   "figAlt": "Figure for Week 7 Example 4",
+   "from": "course's Week 7 Example 4, with MarkAssist's new numbers",
+   "review": [
+    "Symmetric loads: $A_y=E_y=11$ kN.",
+    "Cut $HG$, $BG$, $BC$ and keep the left part."
+   ],
+   "tips": [
+    "$\\sum M_G$ gives $BC$ ($G$ is at $(5,3)$).",
+    "$\\sum M_B$ gives $HG$; $\\sum F_y$ gives $BG$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "$A_y=11$ kN.",
+    "$\\sum M_G$: $-11(5)+6(2.5)+3F_{BC}=0\\Rightarrow F_{BC}=13.3$ kN (T).",
+    "$\\sum M_B$: $-11(2.5)-3F_{HG}=0\\Rightarrow F_{HG}=-9.17$ kN (C).",
+    "$\\sum F_y$: $11-6+F_{BG}(3/3.905)=0\\Rightarrow F_{BG}=-6.51$ kN (C)."
+   ],
+   "answer": "$GH=9.17$ kN (C), $BG=6.51$ kN (C), $BC=13.3$ kN (T), choice (c)",
+   "trap": "Using $\\sum F_x$ for the diagonal with the wrong component ($2.5/3.905$ instead of $3/3.905$)."
+  },
+  {
+   "id": "w8e1",
+   "n": "15",
+   "marks": 4,
+   "topic": "Internal forces at a point of a beam",
+   "week": 8,
+   "q": "Simply supported beam $AB$, $6$ m, pin at $A$, roller at $B$. At $3.5$ m from $A$ it carries $9$ kN down and $4$ kN to the right. $C$ is $1.5$ m from $A$. Find $N_C$, $V_C$, $M_C$.",
+   "choices": [
+    "$N_C=-4.0$ kN, $V_C=3.75$ kN, $M_C=5.63$ kN·m",
+    "$N_C=4.0$ kN, $V_C=5.25$ kN, $M_C=7.88$ kN·m",
+    "$N_C=0$, $V_C=3.75$ kN, $M_C=5.63$ kN·m",
+    "$N_C=4.0$ kN, $V_C=3.75$ kN, $M_C=5.63$ kN·m"
+   ],
+   "key": "d",
+   "fig": "fig/engg130-ma/w8e1.png",
+   "figAlt": "Figure for Week 8 Example 1",
+   "from": "course's Week 8 Example 1, with MarkAssist's new numbers",
+   "review": [
+    "Cut and keep the side with fewer forces; show $N$, $V$, $M$ positive.",
+    "On a left part: $N$ pulls away from the cut, $V$ acts down, $M$ counterclockwise."
+   ],
+   "tips": [
+    "$\\sum M_A$: $6B_y=9(3.5)\\Rightarrow B_y=5.25$ kN, $A_y=3.75$ kN, $A_x=4$ kN left.",
+    "Left part of $C$: only $A_x$ and $A_y$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Reactions: $A_x=4$ kN left, $A_y=3.75$ kN, $B_y=5.25$ kN.",
+    "Left part: $\\sum F_x$: $-4+N_C=0\\Rightarrow N_C=4.0$ kN (tension).",
+    "$\\sum F_y$: $3.75-V_C=0\\Rightarrow V_C=3.75$ kN. $\\sum M_C$: $M_C=3.75(1.5)=5.63$ kN·m."
+   ],
+   "answer": "$N_C=4.0$ kN, $V_C=3.75$ kN, $M_C=5.63$ kN·m, choice (d)",
+   "trap": "Forgetting the pin's horizontal reaction, so $N_C=0$."
+  },
+  {
+   "id": "w8e2",
+   "n": "16",
+   "marks": 4,
+   "topic": "Internal forces in an overhanging beam",
+   "week": 8,
+   "q": "Pin at $A$, roller at $B$ ($6$ m from $A$), overhang $1.5$ m to $C$. Uniform $2$ kN/m on $AB$, a $4$ kN·m counterclockwise couple at $B$, and $10$ kN on $C$ down and to the right on a $3$-$4$-$5$ slope ($3$ down for $4$ across). $D$ is midway on $AB$, $E$ midway on $BC$. Find the internal forces at $D$ and $E$.",
+   "choices": [
+    "$D$: $N=8$, $V=0.83$, $M=6.5$; $E$: $N=8$, $V=-6$, $M=4.5$ (kN, kN·m)",
+    "$D$: $N=0$, $V=-0.83$, $M=6.5$; $E$: $N=0$, $V=6$, $M=-4.5$ (kN, kN·m)",
+    "$D$: $N=8$, $V=-1.5$, $M=4.5$; $E$: $N=8$, $V=6$, $M=-4.5$ (kN, kN·m)",
+    "$D$: $N=8$, $V=-0.83$, $M=6.5$; $E$: $N=8$, $V=6$, $M=-4.5$ (kN, kN·m)"
+   ],
+   "key": "d",
+   "fig": "fig/engg130-ma/w8e2.png",
+   "figAlt": "Figure for Week 8 Example 2",
+   "from": "course's Week 8 Example 2, with MarkAssist's new numbers",
+   "review": [
+    "Right part of a cut: $N$ pulls away from the cut (to the left), $V$ acts up, $M$ is clockwise.",
+    "The couple only enters a part that contains $B$."
+   ],
+   "tips": [
+    "$\\sum M_A$: $6B_y-12(3)+4-6(7.5)=0\\Rightarrow B_y=12.83$ kN; $A_y=5.17$ kN; $A_x=8$ kN left.",
+    "For $E$ keep the right part: only the $10$ kN force at $C$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Reactions: $B_y=12.83$ kN, $A_y=5.17$ kN, $A_x=-8$ kN.",
+    "$D$ (left part, $3$ m): $N=8$ kN; $V=5.17-6=-0.83$ kN; $M=5.17(3)-6(1.5)=6.5$ kN·m.",
+    "$E$ (right part, $0.75$ m): $N=8$ kN; $V=6$ kN; $M=-6(0.75)=-4.5$ kN·m."
+   ],
+   "answer": "At $D$: $N=8$ kN, $V=-0.83$ kN, $M=6.5$ kN·m. At $E$: $N=8$ kN, $V=6$ kN, $M=-4.5$ kN·m, choice (d)",
+   "trap": "Using left-part sign conventions on a right part flips $V$ and $M$ at $E$."
+  },
+  {
+   "id": "w8e3",
+   "n": "17",
+   "marks": 4,
+   "topic": "Internal forces from the right part of a cut",
+   "week": 8,
+   "q": "Beam $ABE$: pin at $A$, roller at $B$ ($15$ m from $A$), overhang $BE=6$ m. The load falls linearly from $70$ kN/m at $A$ to $60$ kN/m at $B$, and $260$ kN acts at $E$ down and to the left on a $5$-$12$-$13$ slope ($12$ down, $5$ across). Find the internal forces at $C$ ($3$ m left of $B$) and $D$ ($3$ m left of $E$).",
+   "choices": [
+    "$C$: $N=100$, $V=388$, $M=0$; $D$: $N=100$, $V=-240$, $M=720$ (kN, kN·m)",
+    "$C$: $N=-100$, $V=-388$, $M=-1164$; $D$: $N=-100$, $V=240$, $M=-720$ (kN, kN·m)",
+    "$C$: $N=-100$, $V=-423$, $M=-105$; $D$: $N=-100$, $V=240$, $M=-720$ (kN, kN·m)",
+    "$C$: $N=-100$, $V=-388$, $M=0$; $D$: $N=-100$, $V=240$, $M=-720$ (kN, kN·m)"
+   ],
+   "key": "d",
+   "fig": "fig/engg130-ma/w8e3.png",
+   "figAlt": "Figure for Week 8 Example 3",
+   "from": "course's Week 8 Example 3, with MarkAssist's new numbers",
+   "review": [
+    "Past the last support, the free-end part needs no reaction.",
+    "On a right part: $N$ pulls away from the cut, $V$ acts up, $M$ is clockwise."
+   ],
+   "tips": [
+    "$260$ kN: $240$ kN down, $100$ kN left.",
+    "$\\sum M_A$: $15B_y=900(7.5)+75(5)+240(21)\\Rightarrow B_y=811$ kN."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "$D$ (right part): $-N-100=0\\Rightarrow N=-100$ kN; $V=240$ kN; $M=-240(3)=-720$ kN·m.",
+    "Reactions: load $=900$ kN at $7.5$ m $+\\,75$ kN at $5$ m; $B_y=811$ kN, $A_y=404$ kN, $A_x=100$ kN.",
+    "$C$ (right part, load $62\\to60$ kN/m over $3$ m $=183$ kN): $V=183-811+240=-388$ kN.",
+    "$M_C$: $-180(1.5)-3(1)+811(3)-240(9)=0$, so $M_C=0$; $N_C=-100$ kN."
+   ],
+   "answer": "At $C$: $N=-100$ kN, $V=-388$ kN, $M=0$. At $D$: $N=-100$ kN, $V=240$ kN, $M=-720$ kN·m, choice (d)",
+   "trap": "Forgetting the bit of distributed load between $C$ and $B$ on the right part."
+  },
+  {
+   "id": "w9e1",
+   "n": "18",
+   "marks": 4,
+   "topic": "Shear and moment: cantilever with a couple",
+   "week": 9,
+   "q": "Cantilever $ABC$ fixed at $A$. A $800$ kN·m clockwise couple acts at $B$ ($2$ m from $A$), and $160$ kN acts down at the free end $C$, $2$ m beyond $B$. Which describes the diagrams?",
+   "choices": [
+    "$V=160$ kN throughout; $M$: $-1440$ at $A$, jumps $-1120\\to-320$ at $B$, $0$ at $C$",
+    "$V=160$ kN throughout; $M$: $-1440$ at $A$, jumps $-1120\\to-1920$ at $B$, $0$ at $C$",
+    "$V=160$ kN throughout; $M$: $-640$ at $A$, no jump at $B$, $0$ at $C$",
+    "$V=-160$ kN throughout; $M$: $1440$ at $A$, jumps $1120\\to320$ at $B$, $0$ at $C$"
+   ],
+   "key": "a",
+   "fig": "fig/engg130-ma/w9e1.png",
+   "figAlt": "Figure for Week 9 Example 1",
+   "from": "course's Week 9 Example 1, with MarkAssist's new numbers",
+   "review": [
+    "A couple does not change $V$; it makes $M$ jump by its size.",
+    "A clockwise couple makes $M$ jump up (left to right)."
+   ],
+   "tips": [
+    "$A_y=160$ kN; $M_A=800+160(4)=1440$ kN·m counterclockwise.",
+    "$M(x)=-1440+160x$ until $B$, then add $800$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "Reactions: $A_y=160$ kN, $M_A=1440$ kN·m ccw, so $M(0)=-1440$ kN·m.",
+    "$0<x<2$: $V=160$, $M=-1440+160x$, reaching $-1120$ at $B$.",
+    "At $B$ the clockwise couple adds $800$: $M=-320$; then $M=-640+160x$, which is $0$ at $C$."
+   ],
+   "answer": "$V=160$ kN; $M$ from $-1440$ kN·m, jump $-1120\\to-320$ at $B$, $0$ at $C$, choice (a)",
+   "trap": "Jumping the wrong way at a clockwise couple; the free end must come back to $M=0$, which catches it."
+  },
+  {
+   "id": "w9e2",
+   "n": "19",
+   "marks": 4,
+   "topic": "Shear and moment: uniform load",
+   "week": 9,
+   "q": "Simply supported beam $AB$, $5$ m, pin at $A$, roller at $B$, uniform $50$ N/m over its length. Find $V(x)$, $M(x)$ and the largest moment.",
+   "choices": [
+    "$V=125-50x$, $M=125x-25x^2$, $M_{max}=156$ N·m at $2.5$ m",
+    "$V=125-50x$, $M=125x-50x^2$, $M_{max}=62.5$ N·m at $1.25$ m",
+    "$V=125-50x$, $M=125x-25x^2$, $M_{max}=313$ N·m at $2.5$ m",
+    "$V=250-50x$, $M=250x-25x^2$, $M_{max}=625$ N·m at $5$ m"
+   ],
+   "key": "a",
+   "fig": "fig/engg130-ma/w9e2.png",
+   "figAlt": "Figure for Week 9 Example 2",
+   "from": "course's Week 9 Example 2, with MarkAssist's new numbers",
+   "review": [
+    "$dV/dx=-w$, $dM/dx=V$; $M$ is largest where $V=0$.",
+    "For a uniform load on a simple span: $M_{max}=wL^2/8$."
+   ],
+   "tips": [
+    "$A_y=B_y=125$ N.",
+    "$M(x)=125x-50x\\cdot x/2$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "$A_y=B_y=\\tfrac12(50)(5)=125$ N.",
+    "$V(x)=125-50x$; $M(x)=125x-25x^2$.",
+    "$V=0$ at $x=2.5$ m: $M_{max}=125(2.5)-25(2.5)^2=156$ N·m."
+   ],
+   "answer": "$V=125-50x$ N, $M=125x-25x^2$ N·m, $M_{max}=156$ N·m at midspan, choice (a)",
+   "trap": "Forgetting the $1/2$ in the moment of the load on the cut part ($wx\\cdot x/2$)."
+  },
+  {
+   "id": "w9e3",
+   "n": "20",
+   "marks": 4,
+   "topic": "Shear and moment: linearly varying load",
+   "week": 9,
+   "q": "Simply supported beam $AB$, $8$ m, pin at $A$, roller at $B$. Its load grows linearly from $200$ N/m at $A$ to $300$ N/m at $B$. Find the reactions and the largest moment.",
+   "choices": [
+    "$A_y=1067$ N, $B_y=933$ N, $M_{max}=2.00$ kN·m at $3.87$ m",
+    "$A_y=933$ N, $B_y=1067$ N, $M_{max}=2.00$ kN·m at $4.13$ m",
+    "$A_y=1000$ N, $B_y=1000$ N, $M_{max}=2.00$ kN·m at $4.00$ m",
+    "$A_y=933$ N, $B_y=1067$ N, $M_{max}=3.73$ kN·m at $4.67$ m"
+   ],
+   "key": "b",
+   "fig": "fig/engg130-ma/w9e3.png",
+   "figAlt": "Figure for Week 9 Example 3",
+   "from": "course's Week 9 Example 3, with MarkAssist's new numbers",
+   "review": [
+    "Split the load: a $200$ N/m rectangle plus a triangle from $0$ to $100$ N/m.",
+    "$w(x)=200+12.5x$; $V(x)=A_y-200x-6.25x^2$."
+   ],
+   "tips": [
+    "$\\sum M_A$: $8B_y=1600(4)+400(5.333)\\Rightarrow B_y=1067$ N.",
+    "Solve $6.25x^2+200x-933.3=0$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Total load $2000$ N. $B_y=1067$ N, $A_y=933$ N.",
+    "$V(x)=933.3-200x-6.25x^2=0\\Rightarrow x=4.13$ m.",
+    "$M(x)=933.3x-100x^2-2.083x^3$; at $4.13$ m, $M_{max}=2002$ N·m."
+   ],
+   "answer": "$A_y=933$ N, $B_y=1067$ N, $M_{max}=2.00$ kN·m at $x=4.13$ m, choice (b)",
+   "trap": "Putting the triangle's resultant at its middle; it acts $2/3$ of the span from $A$."
+  },
+  {
+   "id": "w9e4",
+   "n": "21",
+   "marks": 4,
+   "topic": "Shear and moment: shaft with a couple (graphical)",
+   "week": 9,
+   "q": "A shaft is pinned at $A$ and on a roller at $B$, $3.5$ m apart. $900$ N acts down at $C$, $2$ m from $A$, and a $200$ N·m counterclockwise couple acts at the free end $D$, $1$ m beyond $B$. Find the reactions and the largest moment.",
+   "choices": [
+    "$A_y=386$ N, $B_y=514$ N, $M_{max}=771$ N·m at $C$",
+    "$A_y=443$ N, $B_y=457$ N, $M_{max}=886$ N·m at $C$",
+    "$A_y=443$ N, $B_y=457$ N, $M_{max}=200$ N·m at $B$",
+    "$A_y=457$ N, $B_y=443$ N, $M_{max}=914$ N·m at $C$"
+   ],
+   "key": "b",
+   "fig": "fig/engg130-ma/w9e4.png",
+   "figAlt": "Figure for Week 9 Example 4",
+   "from": "course's Week 9 Example 4, with MarkAssist's new numbers",
+   "review": [
+    "A couple changes the moment diagram but not the shear diagram.",
+    "$\\Delta M$ between two points = area under $V$."
+   ],
+   "tips": [
+    "$\\sum M_A$: $3.5B_y-900(2)+200=0$.",
+    "$M_C=A_y(2)$; from $B$ to $D$, $V=0$ so $M$ stays at $200$ N·m."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "$B_y=(1800-200)/3.5=457$ N; $A_y=443$ N.",
+    "$V=443$ N on $AC$, $-457$ N on $CB$, $0$ on $BD$.",
+    "$M_C=443(2)=886$ N·m; $M_B=886-457(1.5)=200$ N·m, constant to $D$, where the couple brings it to $0$."
+   ],
+   "answer": "$A_y=443$ N, $B_y=457$ N, $M_{max}=886$ N·m at $C$, choice (b)",
+   "trap": "Taking the couple as clockwise gives $514$ and $386$ N."
+  },
+  {
+   "id": "w9e5",
+   "n": "22",
+   "marks": 4,
+   "topic": "Shear and moment: cantilever from areas",
+   "week": 9,
+   "q": "Cantilever $ABC$ fixed at $A$. A $9$ kN·m clockwise couple acts at $B$, $1$ m from $A$, and $6$ kN acts down at the free end $C$, $1.5$ m beyond $B$. Which describes the moment diagram?",
+   "choices": [
+    "$M$: $-24$ at $A$, $-18\\to-27$ at $B$, $0$ at $C$ (kN·m)",
+    "$M$: $-15$ at $A$, $-9$ at $B$, $0$ at $C$ (kN·m)",
+    "$M$: $-24$ at $A$, $-18\\to-9$ at $B$, $0$ at $C$ (kN·m)",
+    "$M$: $24$ at $A$, $18\\to9$ at $B$, $0$ at $C$ (kN·m)"
+   ],
+   "key": "c",
+   "fig": "fig/engg130-ma/w9e5.png",
+   "figAlt": "Figure for Week 9 Example 5",
+   "from": "course's Week 9 Example 5, with MarkAssist's new numbers",
+   "review": [
+    "Start at $A$ with $-M_A$, then add areas under $V$.",
+    "A clockwise couple makes $M$ jump up."
+   ],
+   "tips": [
+    "$A_y=6$ kN; $M_A=9+6(2.5)=24$ kN·m ccw.",
+    "$V=6$ kN everywhere."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "$A_y=6$ kN, $M_A=24$ kN·m, so $M(0)=-24$.",
+    "Area $A\\to B$: $6(1)=6$, so $M=-18$ just left of $B$; the couple adds $9$: $-9$.",
+    "Area $B\\to C$: $6(1.5)=9$, so $M=0$ at $C$. Check passes."
+   ],
+   "answer": "$M=-24$ at $A$, $-18$ then $-9$ at $B$, $0$ at $C$ (kN·m), choice (c)",
+   "trap": "Leaving out the couple in $M_A$ ($15$ instead of $24$)."
+  },
+  {
+   "id": "w9e6",
+   "n": "23",
+   "marks": 4,
+   "topic": "Shear and moment from areas: largest moment",
+   "week": 9,
+   "q": "Beam $ABC$: pin at $A$, roller at $C$, $5$ m apart. $35$ kN/m acts over $BC$, the last $3$ m; $AB$ ($2$ m) carries no load. Find the largest moment.",
+   "choices": [
+    "$M_{max}=77.2$ kN·m at $2.9$ m from $A$",
+    "$M_{max}=63.0$ kN·m at $2.0$ m",
+    "$M_{max}=78.8$ kN·m at $3.5$ m",
+    "$M_{max}=77.2$ kN·m at $3.5$ m"
+   ],
+   "key": "a",
+   "fig": "fig/engg130-ma/w9e6.png",
+   "figAlt": "Figure for Week 9 Example 6",
+   "from": "course's Week 9 Example 6, with MarkAssist's new numbers",
+   "review": [
+    "The largest moment is where $V=0$.",
+    "Under a uniform load $V$ drops by $w$ per metre."
+   ],
+   "tips": [
+    "$\\sum M_C$: $5A_y=105(1.5)\\Rightarrow A_y=31.5$ kN.",
+    "$V=0$ at $31.5/35=0.9$ m past $B$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "$A_y=31.5$ kN, $C_y=73.5$ kN.",
+    "$V=31.5$ on $AB$; past $B$, $V=31.5-35u=0$ at $u=0.9$ m, i.e. $x=2.9$ m.",
+    "$M_{max}=31.5(2)+\\tfrac12(31.5)(0.9)=77.2$ kN·m."
+   ],
+   "answer": "$M_{max}=77.2$ kN·m at $x=2.9$ m, choice (a)",
+   "trap": "Assuming the peak is at midspan or at $B$, where the load starts."
+  },
+  {
+   "id": "w9e7",
+   "n": "24",
+   "marks": 4,
+   "topic": "Shear and moment: triangular load, largest moment",
+   "week": 9,
+   "q": "Simply supported beam $AB$, $5$ m, pin at $A$, roller at $B$. Over its right half, from $C$ at midspan to $B$, the load grows linearly from $0$ to $15$ kN/m. Find the largest moment.",
+   "choices": [
+    "$M_{max}=7.81$ kN·m at $2.5$ m",
+    "$M_{max}=9.94$ kN·m at $3.52$ m from $A$",
+    "$M_{max}=9.94$ kN·m at $2.5$ m",
+    "$M_{max}=13.0$ kN·m at $3.33$ m"
+   ],
+   "key": "b",
+   "fig": "fig/engg130-ma/w9e7.png",
+   "figAlt": "Figure for Week 9 Example 7",
+   "from": "course's Week 9 Example 7, with MarkAssist's new numbers",
+   "review": [
+    "Under a triangle the shear falls along a parabola.",
+    "Peak moment where $V=0$."
+   ],
+   "tips": [
+    "Resultant $18.75$ kN at $4.167$ m: $B_y=15.63$ kN, $A_y=3.125$ kN.",
+    "With $u=x-2.5$: $V=3.125-3u^2$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "$A_y=3.125$ kN, $B_y=15.63$ kN.",
+    "Past $C$: $w=6u$, so $V=3.125-3u^2=0\\Rightarrow u=1.02$ m, $x=3.52$ m.",
+    "$M=3.125x-u^3=3.125(3.52)-1.063=9.94$ kN·m."
+   ],
+   "answer": "$M_{max}=9.94$ kN·m at $x=3.52$ m, choice (b)",
+   "trap": "Taking $M$ at $C$ ($7.81$) as the peak: $V$ is still positive there."
+  },
+  {
+   "id": "w9e8",
+   "n": "25",
+   "marks": 4,
+   "topic": "Shear and moment: overhanging beam",
+   "week": 9,
+   "q": "Beam $ABCDE$: pin at $A$, roller at $D$ ($9.5$ m from $A$), overhang $DE=1$ m. $60$ kN acts down at $B$ ($2.5$ m), $50$ kN down at $E$. From $C$ ($3.5$ m) to $D$ the load falls linearly from $60$ kN/m to $0$. Find the reactions and the largest positive and negative moments.",
+   "choices": [
+    "$A_y=175$ kN, $D_y=115$ kN; $M_{max}=438$ kN·m at $2.5$ m, $M_D=-50$ kN·m",
+    "$A_y=115$ kN, $D_y=175$ kN; $M_{max}=368$ kN·m at $4.5$ m, $M_D=-50$ kN·m",
+    "$A_y=115$ kN, $D_y=175$ kN; $M_{max}=342$ kN·m at $3.5$ m, $M_D=-50$ kN·m",
+    "$A_y=115$ kN, $D_y=175$ kN; $M_{max}=368$ kN·m at $4.5$ m, $M_D=0$"
+   ],
+   "key": "b",
+   "fig": "fig/engg130-ma/w9e8.png",
+   "figAlt": "Figure for Week 9 Example 8",
+   "from": "course's Week 9 Example 8, with MarkAssist's new numbers",
+   "review": [
+    "Triangle resultant: area, one third from the tall end.",
+    "Over the overhang $M$ is negative and returns to $0$ at $E$."
+   ],
+   "tips": [
+    "$180$ kN at $5.5$ m. $\\sum M_A$: $9.5D_y=60(2.5)+180(5.5)+50(10.5)$.",
+    "After $C$: $V=54.7-(60u-5u^2)$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "$D_y=175.3$ kN, $A_y=114.7$ kN.",
+    "$V$: $114.7$ to $B$, $54.7$ to $C$; $V=0$ at $u=0.995$ m past $C$ ($x=4.5$ m).",
+    "$M_C=114.7(2.5)+54.7(1)=341.6$; $M_{max}=341.6+\\int_0^{0.995}V\\,du=368$ kN·m.",
+    "$M_D=-50(1)=-50$ kN·m."
+   ],
+   "answer": "$A_y=115$ kN, $D_y=175$ kN, $M_{max}=368$ kN·m at $4.5$ m, $M_D=-50$ kN·m, choice (b)",
+   "trap": "Stopping at $M_C$: $V$ is still positive just past $C$, so $M$ keeps rising."
+  },
+  {
+   "id": "w9e9",
+   "n": "26",
+   "marks": 4,
+   "topic": "Shear and moment: couple and overhang",
+   "week": 9,
+   "q": "Beam $ABE$: pin at $A$, roller at $B$ ($7$ m), overhang $BE=2$ m. A $20$ kN·m clockwise couple at $C$ ($2.5$ m), $6$ kN down at $D$ ($5$ m), and $25$ kN/m over $BE$. Find the reactions and the largest moment in size.",
+   "choices": [
+    "$A_y=8.29$ kN down, $B_y=64.3$ kN; $|M|_{max}=50$ kN·m at $B$",
+    "$A_y=8.29$ kN up, $B_y=47.7$ kN; $|M|_{max}=50$ kN·m at $B$",
+    "$A_y=2.71$ kN up, $B_y=58.6$ kN; $|M|_{max}=50$ kN·m at $B$",
+    "$A_y=8.29$ kN down, $B_y=64.3$ kN; $|M|_{max}=21.4$ kN·m at $D$"
+   ],
+   "key": "a",
+   "fig": "fig/engg130-ma/w9e9.png",
+   "figAlt": "Figure for Week 9 Example 9",
+   "from": "course's Week 9 Example 9, with MarkAssist's new numbers",
+   "review": [
+    "A couple counts in moment equations but not in force sums.",
+    "A negative reaction acts the other way."
+   ],
+   "tips": [
+    "$\\sum M_A$: $7B_y-20-6(5)-50(8)=0$.",
+    "$M_B$ from the overhang alone: $-50(1)$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "$B_y=(20+30+400)/7=64.3$ kN; $A_y=56-64.3=-8.29$ kN (down).",
+    "$M$: $-20.7$ just left of $C$, $-0.7$ after the couple, $-21.4$ at $D$, $-50$ at $B$, $0$ at $E$.",
+    "Largest in size: $50$ kN·m (hogging) at $B$."
+   ],
+   "answer": "$A_y=8.29$ kN down, $B_y=64.3$ kN, $|M|_{max}=50$ kN·m at $B$, choice (a)",
+   "trap": "Dropping the couple from $\\sum M_A$, or giving it the wrong sign."
+  }
+ ]
+}
