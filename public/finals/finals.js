@@ -280,7 +280,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
 
     const packRail = mine.length > 1 ? el('div', { class: 'fm-rail fm-packs' }, mine.map((p) => {
       const s = C.packStats(p, recs(p.id));
-      return el('button', { type: 'button', class: pack && p.id === pack.id ? 'on' : '', 'aria-selected': pack && p.id === pack.id ? 'true' : 'false', on: () => swap({ name: 'war', course: f.code, pack: p.id }) }, el('b', {}, p.kind === 'drill' ? 'Drill' : `Mock ${p.n}`), el('span', {}, `${s.banked}/${s.total} · ${s.secured} secured`));
+      return el('button', { type: 'button', class: pack && p.id === pack.id ? 'on' : '', 'aria-selected': pack && p.id === pack.id ? 'true' : 'false', on: () => swap({ name: 'war', course: f.code, pack: p.id }) }, el('b', {}, p.label || (p.kind === 'drill' ? 'Drill' : `Mock ${p.n}`)), el('span', {}, `${s.banked}/${s.total} · ${s.secured} secured`));
     })) : null;
     return [top('War room'), rail, hero, rankStrip(), packRail, el('div', { class: 'fm-cols' }, el('div', {}, colA), el('div', {}, colB))];
   }
