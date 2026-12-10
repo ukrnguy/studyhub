@@ -126,6 +126,22 @@ test('engg130 mock 1: 24 multiple-choice parts worth 96, figures exist, one sche
   }
 });
 
+test('encmp100 packs: both sample-final parts, every question a five-way choice keyed to a real option', async () => {
+  const { existsSync } = await import('node:fs');
+  const en = packs.filter((x) => x.course === 'ENCMP 100');
+  assert.deepEqual(en.map((p) => [p.id, p.questions.length, p.total]), [['encmp100-p1', 60, 180], ['encmp100-p2', 30, 120]]);
+  for (const p of en) for (const q of p.questions) {
+    assert.equal(q.marks, p.id === 'encmp100-p1' ? 3 : 4, q.id);
+    assert.ok(q.choices.length >= 4 && q.choices.length <= 5, q.id);
+    const key = q.scheme[0].t.match(/^Correct choice \(([a-e])\)$/);
+    assert.ok(key && 'abcde'.indexOf(key[1]) < q.choices.length, p.id + ' ' + q.id);
+    assert.ok(q.answer.startsWith(`(${key[1]})`), q.id);
+    assert.ok(q.review.length && q.tips.length && q.solution.length && q.trap && q.topic, q.id);
+    for (const f of [].concat(q.fig || [])) assert.ok(existsSync(new URL('../public/finals/' + f, import.meta.url)), q.id + ' ' + f);
+  }
+  assert.ok(markPrompt(en[0].questions[0]).includes('(e) np.sqrt(a**2 + b**2)'));
+});
+
 test('chem103 packs: one mock and four drills, all with a data sheet and existing figures', async () => {
   const { existsSync } = await import('node:fs');
   const ch = packs.filter((x) => x.course === 'CHEM 103');
@@ -153,20 +169,4 @@ test('mission report: exam over and totals from saved answers', () => {
   assert.equal(R.days[R.days.length - 1].exam, true); assert.equal(R.days[0].key, '2026-12-07');
   assert.ok(C2.fieldNotes(R).length >= 3);
   assert.deepEqual(C2.missionReport({ items: [{ pack, recs: {} }], f }).days, []);
-});
-
-test('encmp100 packs: both sample-final parts, every question a five-way choice keyed to a real option', async () => {
-  const { existsSync } = await import('node:fs');
-  const en = packs.filter((x) => x.course === 'ENCMP 100');
-  assert.deepEqual(en.map((p) => [p.id, p.questions.length, p.total]), [['encmp100-p1', 60, 180], ['encmp100-p2', 30, 120]]);
-  for (const p of en) for (const q of p.questions) {
-    assert.equal(q.marks, p.id === 'encmp100-p1' ? 3 : 4, q.id);
-    assert.ok(q.choices.length >= 4 && q.choices.length <= 5, q.id);
-    const key = q.scheme[0].t.match(/^Correct choice \(([a-e])\)$/);
-    assert.ok(key && 'abcde'.indexOf(key[1]) < q.choices.length, p.id + ' ' + q.id);
-    assert.ok(q.answer.startsWith(`(${key[1]})`), q.id);
-    assert.ok(q.review.length && q.tips.length && q.solution.length && q.trap && q.topic, q.id);
-    for (const f of [].concat(q.fig || [])) assert.ok(existsSync(new URL('../public/finals/' + f, import.meta.url)), q.id + ' ' + f);
-  }
-  assert.ok(markPrompt(en[0].questions[0]).includes('(e) np.sqrt(a**2 + b**2)'));
 });
