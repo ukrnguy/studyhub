@@ -214,3 +214,15 @@ test('multiple choice grading: a tap ticks the single scheme line only when it h
   assert.equal(C2.isMC({ ...q, key: 'G' }), false);
   assert.equal(C2.isMC({ q: 'x', scheme: [] }), false);
 });
+
+test('ENGG 130 intel: review weeks in the instructor order, Trusses flagged below the class', async () => {
+  const { loadIntel } = await import('../scripts/finals.mjs');
+  const intel = loadIntel()['ENGG 130'];
+  assert.ok(intel && intel.asOf);
+  const P = C2.intelPlan(intel);
+  assert.deepEqual(P.review.map((w) => w.w), [7, 8, 6, 4, 3]);
+  assert.equal(P.review[0].weakLab, true);
+  assert.equal(P.rest[0].w, 1);                       // Lab 1 is the weakest week outside the review list
+  assert.ok(!P.rest.some((w) => w.w === 12));         // Friction has no released mark yet
+  assert.deepEqual(C2.intelPlan(null), { review: [], rest: [] });
+});

@@ -325,3 +325,15 @@ body.fm { overflow: hidden; }
 @keyframes fm-fade { from { opacity: 1; } }
 @keyframes fm-pop { from { opacity: 0; transform: scaleY(.2); } }
 @media (prefers-reduced-motion: reduce) { #fm .fm-opt, #fm .fm-opt * { animation: none !important; transition: none !important; } }
+/* Course intel */
+#fm .fm-intel-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+#fm .fm-intel-tiles div { display: grid; gap: 2px; padding: 8px; background: rgba(150, 175, 195, .07); }
+#fm .fm-intel-tiles small, #fm .fm-intel-tiles span { font-size: 10.5px; opacity: .75; } #fm .fm-intel-tiles b { font: 700 18px var(--cond); color: var(--gr); }
+#fm .fm-intel { list-style: none; margin: 4px 0 10px; padding: 0; }
+#fm .fm-intel button { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; width: 100%; padding: 7px 0; text-align: left; }
+#fm .fm-intel button[disabled] { cursor: default; opacity: 1; }
+#fm .fm-intel span { display: grid; gap: 2px; } #fm .fm-intel strong { font-size: 12.5px; } #fm .fm-intel small { font-size: 11px; opacity: .7; }
+#fm .fm-intel b { font: 700 14px var(--cond); color: var(--am); } #fm .fm-intel em { font-style: normal; font-size: 11px; color: var(--gr); }
+#fm .fm-intel li.weak em { color: var(--am); }
+#fm .fm-trow i { position: relative; } #fm .fm-trow s { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--am); text-decoration: none; }
+#fm .fm-intel-habit { font-size: 12px; margin-top: 8px; } #fm .fm-intel-habit b { color: var(--am); }

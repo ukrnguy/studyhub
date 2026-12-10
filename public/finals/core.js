@@ -259,3 +259,16 @@ export function fieldNotes(R) {
   if (R.worked && R.hints === 0) out.push('Not one hint opened on the final lock of any question.');
   return out;
 }
+
+// Course intel (content/finals/intel): the instructor's review weeks in the given order, each with the gap to the class
+// (labs and assignments averaged over what is released), then the rest of the term weakest first.
+export function intelPlan(intel) {
+  if (!intel || !Array.isArray(intel.weeks)) return { review: [], rest: [] };
+  const pct = (w) => { const v = [w.lab, w.asg].filter((x) => typeof x === 'number'); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const cls = (w) => { const v = [w.labCls, w.asgCls].filter((x) => typeof x === 'number'); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const row = (w) => { const you = pct(w), c = cls(w); return { ...w, you, cls: c, gap: you == null || c == null ? null : Math.round((you - c) * 10) / 10, weakLab: typeof w.lab === 'number' && typeof w.labCls === 'number' && w.lab < w.labCls }; };
+  const order = intel.reviewOrder || [];
+  const review = order.map((n) => intel.weeks.find((w) => w.w === n)).filter(Boolean).map(row);
+  const rest = intel.weeks.filter((w) => !order.includes(w.w) && pct(w) != null).map(row).sort((a, b) => a.you - b.you || a.gap - b.gap);
+  return { review, rest };
+}

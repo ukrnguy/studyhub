@@ -1,0 +1,33 @@
+{
+ "course": "ENGG 130",
+ "source": "MarkAssist student coach (student.markassist.ca), run by the ENGG 130 staff from Canvas marks",
+ "asOf": "2026-12-10",
+ "totals": [
+  { "label": "Labs", "n": 12, "you": 93.8, "cls": 83.6, "note": "Better than about 81 in 100 students" },
+  { "label": "Assignments", "n": 11, "you": 100, "cls": 95.1, "note": "Better than about 58 in 100 students" },
+  { "label": "Midterm", "n": 1, "you": 85, "cls": 73.4, "note": "17 / 20" }
+ ],
+ "weeks": [
+  { "w": 1, "topic": "2D Cartesian Vectors", "lab": 66.2, "labCls": 74.5, "asg": 100, "asgCls": 97.9 },
+  { "w": 2, "topic": "3D Cartesian Vectors", "lab": 94.5, "labCls": 82.6, "asg": 100, "asgCls": 94.8 },
+  { "w": 3, "topic": "Particle Equilibrium", "lab": 100, "labCls": 87, "asg": 100, "asgCls": 96.5, "review": true },
+  { "w": 4, "topic": "Moments of a force", "lab": 100, "labCls": 91.4, "asg": 100, "asgCls": 90.7, "review": true },
+  { "w": 5, "topic": "Force Reduction", "lab": 100, "labCls": 79.9, "asg": 100, "asgCls": 96.8 },
+  { "w": 6, "topic": "Support Reactions", "lab": 100, "labCls": 89, "asg": 100, "asgCls": 95.1, "review": true },
+  { "w": 7, "topic": "Trusses", "lab": 67.5, "labCls": 76.1, "asg": 100, "asgCls": 96.3, "review": true },
+  { "w": 8, "topic": "Internal Forces", "lab": 100, "labCls": 88.9, "asg": 100, "asgCls": 95.7, "review": true },
+  { "w": 9, "topic": "Shear and Bending Moment Diagrams", "lab": 97.5, "labCls": 77.3, "asg": 100, "asgCls": 93.9 },
+  { "w": 10, "topic": "Centroids", "lab": 100, "labCls": 92.3, "asg": 100, "asgCls": 97.8 },
+  { "w": 11, "topic": "Moment of Inertia", "lab": 100, "labCls": 86.6, "asg": 100, "asgCls": 97.6 },
+  { "w": 12, "topic": "Friction", "lab": null, "labCls": null, "asg": null, "asgCls": null, "note": "Assignment 12 not graded, still being marked" }
+ ],
+ "reviewOrder": [7, 8, 6, 4, 3],
+ "reviewNote": "Weeks 3, 4, 6, 7 and 8 are the final-exam review weeks chosen by the instructor. MarkAssist orders them weakest first.",
+ "mistakes": {
+  "from": "Question-by-question feedback of Labs 2 to 6",
+  "you": [ { "type": "Units", "n": 1, "where": "Lab 2" } ],
+  "classMix": [ ["Missing steps", 33.2], ["Calculation slips", 18.8], ["Sign or direction", 13.9], ["Wrong formula or method", 8.8], ["Concept", 7.3], ["Other", 5.7], ["Incomplete", 4.7], ["Units", 4.6], ["Changed on review", 3] ]
+ },
+ "habit": "Carry units on every line and convert everything to one system (N and m, or kN and mm) before you combine numbers.",
+ "trend": "Taking each lab's difficulty into account, your lab results have been rising over your last 5 labs."
+}
