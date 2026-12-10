@@ -120,6 +120,11 @@ body.fm { overflow: hidden; }
 #fm .fm-problem header { display: flex; justify-content: space-between; margin: 0; padding: 6px 12px; background: rgba(240, 180, 90, .12); font-size: 10.5px; text-transform: uppercase; letter-spacing: .12em; }
 #fm .fm-problem header b { color: var(--am); }
 #fm .fm-problem p { padding: 16px 14px; font-size: 14.5px; }
+#fm .fm-problem p.fm-pw { white-space: pre-wrap; }
+#fm .fm-code, #fm .fm-choices pre { margin: 0; font: 13px/1.5 var(--mono); white-space: pre; overflow-x: auto; }
+#fm .fm-code { margin: 0 14px 14px; padding: 10px 12px; border-left: 2px solid rgba(240, 180, 90, .5); background: rgba(0, 0, 0, .35); }
+#fm .fm-choices { margin: 0 14px 16px; padding-left: 2.2em; list-style: lower-alpha; }
+#fm .fm-choices li { padding: 3px 0; } #fm .fm-choices li::marker { color: var(--am); content: "(" counter(list-item, lower-alpha) ") "; }
 #fm .fm-tex { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
 #fm .fm-tex .katex { font-size: 1.08em; }
 #fm .fm-watch, #fm .fm-clock { display: flex; justify-content: space-between; align-items: center; border: 1px dashed var(--ln); padding: 8px 12px; font-size: 11px; color: var(--mu); text-transform: uppercase; letter-spacing: .1em; }

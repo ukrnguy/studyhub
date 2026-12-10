@@ -72,6 +72,7 @@ export function markPrompt(q) {
   return [
     'You are a strict but fair calculus examiner. I attached a photo of MY handwritten solution to a PAST practice exam question.',
     `Question (${q.marks} marks, LaTeX): ${q.q}`,
+    ...(q.code ? ['Code:', q.code] : []), ...(q.choices ? q.choices.map((c, i) => `(${'abcde'[i]}) ${c}`) : []),
     'Marking scheme (award a line only if it is clearly shown in my work):',
     ...q.scheme.map((l, i) => `${i + 1}. [${l.m}] ${l.t}`),
     `Verified final answer: ${q.answer}`,
