@@ -1,0 +1,1017 @@
+{
+ "id": "encmp100-p2",
+ "course": "ENCMP 100",
+ "n": 2,
+ "title": "P2 Sample Final Exam (30 × 4 pt MCQs)",
+ "code": "OP. INFINITE LOOP",
+ "minutes": 72,
+ "total": 120,
+ "source": "ENCMP 100 Fall 2026 \"P2 Sample Final Exam (4 pt MCQs)\" practice quiz on Canvas (30 questions). Canvas shows no answer key until you submit, so every answer was worked out and checked by running the code.",
+ "specifics": [
+  "Part 2 of the two-part sample final: 30 longer code-reading questions, 4 points each (120)",
+  "The clock is 72 min: the real 180 min split by points across both parts (0.6 min a point)",
+  "Q1, Q3, Q26 and Q27 show a figure: tap it to open it full size",
+  "Canvas shuffles the options on each attempt, so the letters here may not match the letters you saw there",
+  "Topics follow the ENCMP 100 Exam Syllabus (Horstmann): 1 Programming Basics, 2 Selection and Repetition, 3 Functions and Structures, 4 Text and File Processing, 5 Additional Topics (graphics, images, classes, exceptions)",
+  "Real final: ENCMP 100, Thu Dec 17, 13:00, 180 min, closed book, no calculator. Part 1 is 60 × 3 pt, Part 2 is 30 × 4 pt, 300 pt total, 30% of the course grade. No penalty for guessing: never leave a bubble blank"
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "n": "1",
+   "marks": 4,
+   "topic": "Graphics and images",
+   "q": "In the script below, which <expression> creates the graph shown?",
+   "code": "import numpy as np\nimport matplotlib.pyplot as plt\nx = np.arange(0., 2., 0.1)\n<expression>\nplt.show()",
+   "choices": [
+    "plot(x, x**2, 'b--', x, x**3, 'rs', x, x**4, 'k^')",
+    "plot(dash,square,triangle)",
+    "plt.plot(x, x^2, 'b--', x, x^3, 'rs', x, x^4, 'k^')",
+    "plot(x, x^2, 'b--', x, x^3, 'rs', x, x^4, 'k^')",
+    "plt.plot(x, x**2, 'b--', x, x**3, 'rs', x, x**4, 'k^')"
+   ],
+   "fig": "fig/encmp100-p2/q01.png",
+   "figAlt": "Blue dashed curve, red squares and black triangles rising from x = 0 to 1.9",
+   "review": [
+    "One plt.plot call can draw several x, y, format triples. 'b--' blue dashed, 'rs' red squares, 'k^' black triangles."
+   ],
+   "tips": [
+    "Two things to check: the plt. prefix and the power operator."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (e)"
+    }
+   ],
+   "solution": [
+    "plot is in the plt module, so it must be plt.plot.",
+    "Powers need **; ^ is XOR and fails on a float array."
+   ],
+   "answer": "(e) plt.plot(x, x**2, 'b--', x, x**3, 'rs', x, x**4, 'k^')",
+   "trap": "Forgetting the plt. prefix: only import ... as plt was done, so bare plot is a NameError."
+  },
+  {
+   "id": "q2",
+   "n": "2",
+   "marks": 4,
+   "topic": "Graphics and images",
+   "q": "What best describes the output of the following script?",
+   "code": "import matplotlib.pyplot as plt\nplt.subplot(2, 1, 1)\nplt.plot([1, 2, 3, 4], [1, 4, 9, 16], 'y^')\nplt.subplot(2, 1, 2)\nplt.plot([1, 2, 3, 4], [1, 8, 27, 64], 'bo')\nplt.show()",
+   "choices": [
+    "Separated plots (one row, two columns) in one figure",
+    "Separated plots (two rows, one column) in one figure",
+    "Separated plots in two figures (one row, two columns)",
+    "Separated plots in two figures (two rows, one column)",
+    "Superimposed plots (one over the other) in one figure"
+   ],
+   "review": [
+    "subplot(rows, cols, index) splits one figure into a grid."
+   ],
+   "tips": [
+    "Read the first two arguments: 2, 1."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "subplot(2, 1, k) is a grid of 2 rows and 1 column in the same figure.",
+    "The plots are stacked, one above the other, in one figure."
+   ],
+   "answer": "(b) Separated plots (two rows, one column) in one figure",
+   "trap": "Swapping rows and columns."
+  },
+  {
+   "id": "q3",
+   "n": "3",
+   "marks": 4,
+   "topic": "Graphics and images",
+   "q": "In the script below, which <statement> produces the figure shown?",
+   "code": "import matplotlib.pyplot as plt\nimport numpy as np\n\nJim_grades = np.array([90, 60, 100, 91])\nTim_grades = np.array([75, 80, 70, 85])\nplt.bar(np.arange(len(Jim_grades)), Jim_grades,\n        color = 'm', label = \"Jim\")\nplt.bar(np.arange(len(Tim_grades)), Tim_grades,\n        color = 'g', label = \"Tim\")\n\nplt.title(\"Results\")\nplt.xlabel(\"Semester\")\nplt.ylabel(\"Grade\")\nplt.legend()\n<statement>\nplt.show()",
+   "choices": [
+    "plt.axis(True)",
+    "plt.axis(False)",
+    "plt.double.bar",
+    "plt.grid(True)",
+    "plt.grid(False)"
+   ],
+   "fig": "fig/encmp100-p2/q03.png",
+   "figAlt": "Bar chart titled Results: magenta Jim bars behind green Tim bars, with grid lines",
+   "review": [
+    "plt.grid(True) draws grid lines; axis(False) hides the axes."
+   ],
+   "tips": [
+    "What does the figure have that the code does not draw yet?"
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Everything else is already drawn; the figure also shows grid lines.",
+    "plt.grid(True) adds them."
+   ],
+   "answer": "(d) plt.grid(True)",
+   "trap": "Picking axis(False): the figure still has axes, ticks and labels."
+  },
+  {
+   "id": "q4",
+   "n": "4",
+   "marks": 4,
+   "topic": "Basics: math and NumPy",
+   "q": "In the script below, what <expression> is best to remove all -99 entries from exam_marks, extracting the valid marks?",
+   "code": "import numpy as np\nexam_marks = np.array([89, 78, 92, 90,\n                       -99, -99, -99, -99,\n                       80, 90, 78, 92,\n                       -99, -99, -99, -99])\nvalid_marks = <expression>",
+   "choices": [
+    "exam_marks[exam_marks != -99]",
+    "exam_marks[exam_marks == -99]",
+    "exam_marks[valid_marks != -99]",
+    "np.array([89, 78, 92, 90, 80, 90, 78, 92])",
+    "exam_marks[valid_marks == -99]"
+   ],
+   "review": [
+    "Logical indexing: arr[condition] keeps the entries where the condition is True."
+   ],
+   "tips": [
+    "Keep the entries that are NOT -99."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "exam_marks != -99 is a True/False mask.",
+    "exam_marks[mask] keeps the 8 valid marks."
+   ],
+   "answer": "(a) exam_marks[exam_marks != -99]",
+   "trap": "Typing the numbers in by hand. It works once but is not \"best\": it breaks for any other data."
+  },
+  {
+   "id": "q5",
+   "n": "5",
+   "marks": 4,
+   "topic": "Basics: math and NumPy",
+   "q": "In the following script, which of the options below is most likely to be the value of rand_array?",
+   "code": "import numpy as np\nrand_array = np.random.random((2,4))",
+   "choices": [
+    "2.34567022",
+    "array([[0.00000000, 0.00000000, 0.00000000, 0.00000000],\n       [1.10000000, 0.00000000, 0.00000000, 0.00000000]])",
+    "0.28732152",
+    "array([[0.26872087, 0.70445403, 0.09523427, 0.01711598],\n       [0.95562945, 0.52853206, 0.12578848, 0.69554842]])",
+    "rand.value()"
+   ],
+   "review": [
+    "np.random.random(shape) gives an array of that shape with floats in [0, 1)."
+   ],
+   "tips": [
+    "Shape (2, 4) means 2 rows, 4 columns."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "The result is a 2 × 4 array.",
+    "Every entry is between 0 and 1, so only the last array fits."
+   ],
+   "answer": "(d) array([[0.26872087, 0.70445403, 0.09523427, 0.01711598],…",
+   "trap": "Picking the array with 1.1 in it: values are always below 1."
+  },
+  {
+   "id": "q6",
+   "n": "6",
+   "marks": 4,
+   "topic": "Loops: while, for, range",
+   "q": "What <statement> is needed in the following script so that the factorial of an integer entered by the user is printed?",
+   "code": "<statement>\nfact_number = int(input(\"Enter a number to get its factorial: \"))\nfor i in range(1, fact_number + 1):\n    factorial = factorial * i\nprint(\"The factorial is\" , factorial)",
+   "choices": [
+    "fact_number = 0",
+    "factorial = 0",
+    "factorial()",
+    "fact_number = 1",
+    "factorial = 1"
+   ],
+   "review": [
+    "A running product starts at 1; a running sum starts at 0."
+   ],
+   "tips": [
+    "factorial is used before it is ever set."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (e)"
+    }
+   ],
+   "solution": [
+    "factorial must exist before the loop, or factorial * i is a NameError.",
+    "Start it at 1 so the product is not stuck at 0."
+   ],
+   "answer": "(e) factorial = 1",
+   "trap": "Starting at 0: every product would stay 0."
+  },
+  {
+   "id": "q7",
+   "n": "7",
+   "marks": 4,
+   "topic": "Selection: if, elif, else",
+   "q": "What <expression> turns on the alarm when the fuel tank is less than 20% full?",
+   "code": "alarm = False\nfuelAmount = float(input(\"Amount of fuel: \"))\nfuelCapacity = float(input(\"Tank capacity: \"))\nif <expression>\n   alarm = True",
+   "choices": [
+    "fuelAmount > 0.20 * fuelCapacity:",
+    "fuelAmount != 20%",
+    "alarm != False",
+    "fuelAmount < 0.20 * fuelCapacity:",
+    "fuelAmount == 20%"
+   ],
+   "review": [
+    "% in Python is the remainder operator, not percent. 20% of x is 0.20 * x."
+   ],
+   "tips": [
+    "The option must also end with the colon."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Less than 20% full means fuelAmount < 0.20 * fuelCapacity.",
+    "The colon completes the if header."
+   ],
+   "answer": "(d) fuelAmount < 0.20 * fuelCapacity:",
+   "trap": "Writing 20% as in maths: that is a SyntaxError."
+  },
+  {
+   "id": "q8",
+   "n": "8",
+   "marks": 4,
+   "topic": "Selection: if, elif, else",
+   "q": "What is the output of the following script if the user enters 8?",
+   "code": "input = int(input(\"Enter a number from 1 to 7: \"))\nif 1 < input and input < 7:\n    print(\"Weekday!\")\nelif 1 == input or input == 7:\n    print(\"Weekend!\")\nelse:\n    print(\"Invalid!\")",
+   "choices": [
+    "Weekend!",
+    "'Weekday!'",
+    "Weekday!",
+    "'Weekend!'",
+    "Invalid!"
+   ],
+   "review": [
+    "if, elif, else: the first True test wins; else catches everything left."
+   ],
+   "tips": [
+    "Test 8 against each condition."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (e)"
+    }
+   ],
+   "solution": [
+    "8 < 7 is False, so not a weekday. 8 is neither 1 nor 7.",
+    "The else runs: Invalid!"
+   ],
+   "answer": "(e) Invalid!",
+   "trap": "Being thrown by the variable named input. It shadows the built-in after the first line but the logic still works."
+  },
+  {
+   "id": "q9",
+   "n": "9",
+   "marks": 4,
+   "topic": "Loops: while, for, range",
+   "q": "What is the output of the following script if the user enters 2 for rows, 3 for columns, and * for symbol?",
+   "code": "rows = int(input('Enter number of rows:'))\ncolumns = int(input('Enter number of columns:'))\nsymbol = input('Enter a symbol to use:')\n\nfor i in range(rows):\n    for j in range(columns):\n        print(symbol, end='')\n    print()",
+   "choices": [
+    "******",
+    "2\n3\n*",
+    "2 3 *",
+    "***\n***",
+    "*\n*\n*\n*\n*\n*"
+   ],
+   "review": [
+    "end='' keeps printing on the same line. A bare print() starts a new line."
+   ],
+   "tips": [
+    "The inner loop prints one row; the print() after it ends the row."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Each row prints 3 stars on one line, then a newline.",
+    "Two rows: *** and ***."
+   ],
+   "answer": "(d) ***…",
+   "trap": "Missing the print() at the end of the outer loop body and answering ******."
+  },
+  {
+   "id": "q10",
+   "n": "10",
+   "marks": 4,
+   "topic": "Loops: while, for, range",
+   "q": "In the script below, what <statement> computes the time required to double an investment?",
+   "code": "RATE = 5.0\nINITIAL_BALANCE = 10000.0\n\nbalance = INITIAL_BALANCE\ntarget = 2*INITIAL_BALANCE\nyear = 0\n\nwhile balance < target:\n   <statement>\n   interest = balance * RATE / 100\n   balance = balance + interest\n\nprint(\"The investment doubled after\", year, \"years.\")",
+   "choices": [
+    "interest = balance",
+    "balance = 0",
+    "year = year + 1",
+    "balance = TARGET",
+    "interest = 0"
+   ],
+   "review": [
+    "A counting loop: each pass adds one to a counter."
+   ],
+   "tips": [
+    "year is printed at the end but never changes yet."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "Each pass is one year of interest, so year = year + 1.",
+    "The loop ends after 15 years (10000 × 1.05^15 ≈ 20789)."
+   ],
+   "answer": "(c) year = year + 1",
+   "trap": "Picking balance = 0: the loop would never end."
+  },
+  {
+   "id": "q11",
+   "n": "11",
+   "marks": 4,
+   "topic": "Basics: math and NumPy",
+   "q": "The following script analyzes the marks of ten students. What is the value of status after the code runs? (dtype=int makes np.zeros create integer entries, like the marks array.)",
+   "code": "import numpy as np\nmarks = np.array([80, 63, 90, 94, 58, 75, 85, 60, 65, 96])\nstatus = np.zeros(2, dtype=int)\n\nfor k in range(len(marks)):\n    if marks[k] >= 90:\n        status[1] = status[1] + 1\n    elif marks[k] < 70:\n        status[0] = status[0] + 1",
+   "choices": [
+    "np.array([4, 3])",
+    "np.array([4, 2])",
+    "np.array([2, 4])",
+    "np.array([3, 4])",
+    "marks.cumsum()"
+   ],
+   "review": [
+    "status[0] counts marks under 70; status[1] counts marks of 90 or more."
+   ],
+   "tips": [
+    "Is 90 counted as >= 90?"
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "Under 70: 63, 58, 60, 65, so status[0] = 4.",
+    "90 or more: 90, 94, 96, so status[1] = 3. status is [4, 3]."
+   ],
+   "answer": "(a) np.array([4, 3])",
+   "trap": "Skipping 90 (>= includes it) or swapping the two slots."
+  },
+  {
+   "id": "q12",
+   "n": "12",
+   "marks": 4,
+   "topic": "Basics: math and NumPy",
+   "q": "What is the value of the variable sum after the following script runs? (dtype=int makes np.zeros create integer entries, like the table array.)",
+   "code": "import numpy as np\n\ntable = np.array([[0, 2, 3, 0],\n                  [5, 0, 0, 8],\n                  [9, 7, 6, 0],\n                  [4, 0, 0, 1]])\n\nsum = np.zeros(table.shape[1], dtype=int)\nfor k in range(table.shape[0]):\n    sum = sum + table[k, :]",
+   "choices": [
+    "np.array([5, 13, 22, 5])",
+    "np.array([[5], [13], [22], [5]])",
+    "np.array([[45]])",
+    "np.array([18, 9, 9, 9])",
+    "np.array([[18], [9], [9], [9]])"
+   ],
+   "review": [
+    "shape[0] is rows, shape[1] is columns. table[k, :] is row k."
+   ],
+   "tips": [
+    "Adding rows together gives the column totals."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "sum adds every row: the result is the sum of each column.",
+    "Columns: 0+5+9+4 = 18, 2+0+7+0 = 9, 3+0+6+0 = 9, 0+8+0+1 = 9, so [18, 9, 9, 9]."
+   ],
+   "answer": "(d) np.array([18, 9, 9, 9])",
+   "trap": "Giving row sums [5, 13, 22, 5]. Adding rows gives column sums."
+  },
+  {
+   "id": "q13",
+   "n": "13",
+   "marks": 4,
+   "topic": "Loops: while, for, range",
+   "q": "What is the output of the following script after execution?",
+   "code": "for i in range(3):\n   for j in range(5):\n      if j % 2 == 0:\n         print(\"a\", end=\"\")\n      else:\n         print(\"*\", end=\"\")\n   print()",
+   "choices": [
+    "*a*a*\n*a*a*\n*a*a*",
+    "***************",
+    "*a*a**a*a**a*a*",
+    "a*a*aa*a*aa*a*a",
+    "a*a*a\na*a*a\na*a*a"
+   ],
+   "review": [
+    "j % 2 == 0 is True for even j. 0 is even."
+   ],
+   "tips": [
+    "The first character of each row is for j = 0."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (e)"
+    }
+   ],
+   "solution": [
+    "j = 0..4 prints a * a * a: \"a*a*a\".",
+    "print() ends each of the 3 rows."
+   ],
+   "answer": "(e) a*a*a…",
+   "trap": "Starting with *: j = 0 is even, so a comes first."
+  },
+  {
+   "id": "q14",
+   "n": "14",
+   "marks": 4,
+   "topic": "Loops: while, for, range",
+   "q": "In the code below, what <expression> stops the user from entering two consecutive inputs that are the same?",
+   "code": "value = int(input('Enter an integer value:'))\ninputStr = input('Enter an integer value:')\nwhile inputStr != '':\n    previous = value\n    value = int(inputStr)\n    if <expression>:\n        print('Duplicate input')\n    else:\n        break\n    inputStr = input('Enter an integer value:')",
+   "choices": [
+    "value == True",
+    "value != previous",
+    "value == previous",
+    "inputStr == 'Duplicate input'",
+    "previous == True"
+   ],
+   "review": [
+    "Keep the last value in a second variable and compare."
+   ],
+   "tips": [
+    "The message is printed for a duplicate."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "previous holds the last value; value holds the new one.",
+    "If they are equal, print 'Duplicate input' and ask again: value == previous."
+   ],
+   "answer": "(c) value == previous",
+   "trap": "Picking value != previous: that flags every non-duplicate."
+  },
+  {
+   "id": "q15",
+   "n": "15",
+   "marks": 4,
+   "topic": "Loops: while, for, range",
+   "q": "For NMAX = 3 and XMAX = 5, what <statement> makes the code print the table below?\n         1         2         3\n        x         x         x\n  --------------------------\n         1         1         1\n         2         4         8\n         3         9        27\n         4        16        64\n         5        25       125",
+   "code": "for n in range(1, NMAX + 1) :\n   print(\"%10d\" %n, end=\"\")\n\nprint()\nfor n in range(1, NMAX + 1) :\n   print(\"%10s\" % \"x \", end=\"\")\n\nprint(\"\\n\", \" \", \"-\" * 26)\n\n<statement> :\n   for n in range(1, NMAX + 1) :\n      print(\"%10.0f\" % x ** n, end=\"\")\n   print()",
+   "choices": [
+    "if x in range(0, XMAX)",
+    "if x in range(1, XMAX + 1)",
+    "for x in range(0, XMAX)",
+    "for x in range(1, XMAX + 1)",
+    "while x in [NMAX, XMAX]"
+   ],
+   "review": [
+    "A table needs nested loops: one per row, one per column."
+   ],
+   "tips": [
+    "The rows go x = 1 to 5. Which range gives exactly that?"
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "The body runs once per row, so it must be a for loop over x.",
+    "range(1, XMAX + 1) gives x = 1 to 5."
+   ],
+   "answer": "(d) for x in range(1, XMAX + 1)",
+   "trap": "Picking range(0, XMAX): that starts at 0 and stops at 4."
+  },
+  {
+   "id": "q16",
+   "n": "16",
+   "marks": 4,
+   "topic": "Functions",
+   "q": "In the code below, what <statement> causes an error when the cubeVolume function is called?",
+   "code": "def main():\n    length = 5\n    result = cubeVolume()\n    print(result)\n\ndef cubeVolume():\n    <statement>\n\nmain()",
+   "choices": [
+    "return 1",
+    "return 125",
+    "return length**3",
+    "return 5**3",
+    "return -1"
+   ],
+   "review": [
+    "A variable made inside a function is local: other functions cannot see it."
+   ],
+   "tips": [
+    "Is length visible inside cubeVolume?"
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "length is local to main.",
+    "cubeVolume has no parameter or variable called length: NameError."
+   ],
+   "answer": "(c) return length**3",
+   "trap": "Thinking the caller's variables are shared. Pass them as arguments."
+  },
+  {
+   "id": "q17",
+   "n": "17",
+   "marks": 4,
+   "topic": "Functions",
+   "q": "What <statement> should be added at the end of the following code so that the volume of a pyramid is printed?",
+   "code": "def main():\n    print(\"Volume:\", pyramidVolume(9, 10))\n\ndef pyramidVolume(height, baseLength):\n    baseArea = baseLength * baseLength\n    return height * baseArea / 3",
+   "choices": [
+    "main",
+    "return()",
+    "main()",
+    "pyramidVolume(height, baseLength)",
+    "return"
+   ],
+   "review": [
+    "Defining a function does not run it. You must call it with brackets."
+   ],
+   "tips": [
+    "Nothing has been called yet."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "main() starts the program; it calls pyramidVolume(9, 10) and prints the result (300.0).",
+    "A bare main only names the function without running it."
+   ],
+   "answer": "(c) main()",
+   "trap": "Writing main without ()."
+  },
+  {
+   "id": "q18",
+   "n": "18",
+   "marks": 4,
+   "topic": "Lists",
+   "q": "What is the output of the following script after execution?",
+   "code": "Guests=['Alex', 'Liz', 'Matt', 'Kate']\nSnacks=['cookies', 'peanuts', 'chips', 'juice']\n\nif 'Liz' in Guests:\n    Snacks.pop(Snacks.index('peanuts'))\nprint('Snacks are: %s' %Snacks)",
+   "choices": [
+    "Snacks are: ['cookies', 'peanuts pop', 'chips', 'juice']",
+    "Snacks are: ['cookies', 'pop', 'chips', 'juice']",
+    "Snacks are: ['cookies', 'chips', 'juice']",
+    "2",
+    "1"
+   ],
+   "review": [
+    "index(x) finds the position of x; pop(i) removes the item at i."
+   ],
+   "tips": [
+    "Liz is a guest, so the if runs."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "Snacks.index('peanuts') is 1, and pop(1) removes it.",
+    "Output: Snacks are: ['cookies', 'chips', 'juice']"
+   ],
+   "answer": "(c) Snacks are: ['cookies', 'chips', 'juice']",
+   "trap": "Printing the popped index. The print shows the list."
+  },
+  {
+   "id": "q19",
+   "n": "19",
+   "marks": 4,
+   "topic": "Lists",
+   "q": "What is the output of the following script after execution?",
+   "code": "Friends = ['Alex', 'Liz', 'Matt']\nGuests = Friends + ['Lee', 'Zoe']\n\nprint('Our guests are:')\nfor i in range(len(Guests)):\n    print('%s' %Guests[i], end =\" \")",
+   "choices": [
+    "['Lee', 'Zoe']",
+    "'Alex' 'Liz' 'Matt'",
+    "Our guests are:\nAlex Liz Matt Lee Zoe",
+    "['Alex', 'Liz', 'Matt']",
+    "'Lee' 'Zoe'"
+   ],
+   "review": [
+    "+ joins two lists into a new list."
+   ],
+   "tips": [
+    "Guests has 5 names."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "Guests is Alex, Liz, Matt, Lee, Zoe.",
+    "The heading prints, then the names on one line separated by spaces."
+   ],
+   "answer": "(c) Our guests are:…",
+   "trap": "Forgetting the heading line."
+  },
+  {
+   "id": "q20",
+   "n": "20",
+   "marks": 4,
+   "topic": "Lists",
+   "q": "What is the purpose of the function below?",
+   "code": "def functionX(values):\n    smallestPosition = 0\n    for i in range(1, len(values)):\n        if values[i] < values[smallestPosition]:\n            smallestPosition = i\n\n    newValues = values.pop(smallestPosition)\n    return newValues",
+   "choices": [
+    "To return the minimum value from a list",
+    "To display a pop up message regarding the smallestPosition",
+    "To return the maximum value from a list",
+    "To add the maximum value to the end of a list",
+    "To add the minimum value to the end of a list"
+   ],
+   "review": [
+    "pop(i) removes the item at i and returns it."
+   ],
+   "tips": [
+    "The loop keeps the position of the smallest value."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "The loop finds the index of the smallest value.",
+    "pop removes that value and returns it: the function returns the minimum (and removes it from the list)."
+   ],
+   "answer": "(a) To return the minimum value from a list",
+   "trap": "Reading pop as a pop-up message."
+  },
+  {
+   "id": "q21",
+   "n": "21",
+   "marks": 4,
+   "topic": "Strings and text",
+   "q": "In the code segment below, what <expression> checks whether the string is a valid phone number of the form (###) ###-####?",
+   "code": "valid = (len(string) == 14)\nposition = 0\nwhile valid and <expression>:\n    if position == 0:\n        valid = string[position] == \"(\"\n    elif position == 4:\n        valid = string[position] == \")\"\n    elif position == 5:\n        valid = string[position].isspace()\n    elif position == 9:\n        valid = string[position] == \"-\"\n    else:\n        valid = string[position].isdigit()\n    position = position + 1\nif valid:\n    print(\"The string contains a valid phone number.\")\nelse:\n    print(\"The string does not contain a valid phone number.\")",
+   "choices": [
+    "string == valid",
+    "position == valid",
+    "position < len(string)",
+    "position <= len(string)",
+    "len(string) == len(valid)"
+   ],
+   "review": [
+    "Valid indexes run from 0 to len(string) - 1."
+   ],
+   "tips": [
+    "What happens at position == len(string)?"
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "The loop checks one character per pass and must stop after the last index, 13.",
+    "position < len(string) does that; <= would read string[14]: IndexError."
+   ],
+   "answer": "(c) position < len(string)",
+   "trap": "Using <=: an off-by-one that reads past the end."
+  },
+  {
+   "id": "q22",
+   "n": "22",
+   "marks": 4,
+   "topic": "Files",
+   "q": "The code below reads a file of floating point numbers (one per line) and sums them. What <expression> should be used?",
+   "code": "inputFileName = input(\"Input file name:\")\ninfile = open(inputFileName,\"r\")\n\ntotal = 0.0\n\nline = infile.readline()\nwhile <expression>:\n    value = float(line)\n    total = total + value\n    line = infile.readline()",
+   "choices": [
+    "infile.readline()",
+    "line != \"\"",
+    "False",
+    "not(infile.readline())",
+    "True"
+   ],
+   "review": [
+    "readline() returns \"\" only at the end of the file. A blank line inside the file is \"\\n\", not \"\"."
+   ],
+   "tips": [
+    "The loop already reads the next line at the bottom."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Keep looping while the last read gave a line: line != \"\".",
+    "Calling readline() in the condition would skip every other line."
+   ],
+   "answer": "(b) line != \"\"",
+   "trap": "Picking infile.readline(): it reads (and throws away) an extra line each pass."
+  },
+  {
+   "id": "q23",
+   "n": "23",
+   "marks": 4,
+   "topic": "Strings and text",
+   "q": "What <statement> is needed so that the code prints only the words in lyrics.txt, without punctuation and extra spaces?\n\nlyrics.txt:\nO Canada!\nOur home and native land!\nTrue patriot love in all of us command.\n\nWith glowing hearts we see thee rise,\nThe True North strong and free!\n...",
+   "code": "inputFile = open(\"lyrics.txt\",\"r\")\n\nfor line in inputFile:\n    line = line.rstrip()\n    wordList = <statement>\n    for word in wordList:\n        word = word.rstrip(\".,?!\")\n        print(word)\n\ninputFile.close()",
+   "choices": [
+    "inputFile.strip()",
+    "line.split()",
+    "line.split(line)",
+    "lyrics.split()",
+    "inputFile.split()"
+   ],
+   "review": [
+    "split() with no argument splits on any run of whitespace and drops empty pieces."
+   ],
+   "tips": [
+    "The words come from the current line, not the file object."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "line.split() gives the list of words on the line.",
+    "rstrip(\".,?!\") then removes the punctuation from each word."
+   ],
+   "answer": "(b) line.split()",
+   "trap": "Calling split on the file object. Files have no split method."
+  },
+  {
+   "id": "q24",
+   "n": "24",
+   "marks": 4,
+   "topic": "Sets and dictionaries",
+   "q": "Which of the following statements is not true?",
+   "choices": [
+    "Variable stored as a data type dict is not changeable",
+    "{ is used to define sets and dictionaries",
+    "Searching a set is faster than a list because it's unordered and unindexed",
+    "In a set, duplicate items are removed automatically",
+    "Values within a data type dict should always be paired with a key"
+   ],
+   "review": [
+    "Dicts are mutable: you can add, change and remove pairs."
+   ],
+   "tips": [
+    "Which claim contradicts d[key] = value?"
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "A dict can be changed after it is made, e.g. d[\"new\"] = 1.",
+    "So \"a dict is not changeable\" is false. The other statements are true."
+   ],
+   "answer": "(a) Variable stored as a data type dict is not changeable",
+   "trap": "Mixing up dicts with tuples or strings, which are immutable."
+  },
+  {
+   "id": "q25",
+   "n": "25",
+   "marks": 4,
+   "topic": "Sets and dictionaries",
+   "q": "What is the output of the following script after execution?",
+   "code": "patientData = {'name':['Matt', 'Liz', 'Tim', 'Lee'],\n               'bloodType':['O-','AB+','A+','O+'],\n               'weight':['130', '200', '175', '150'],\n               'testResult':['positive', 'negative', 'negative', 'positive']}\nhospitalizedPatients = []\nfor i in range(len(patientData['name'])):\n    if patientData['testResult'][i] == 'positive':\n        hospitalizedPatients.append(patientData['name'][i])\nprint(hospitalizedPatients)",
+   "choices": [
+    "['Matt', 'Lee']",
+    "{'Matt', 'Liz', 'Tim', 'Lee'}",
+    "['Matt', 'Liz', 'Tim', 'Lee']",
+    "'name':['Matt', 'Liz', 'Tim', 'Lee'],\n'bloodType':['O-','AB+','A+','O+'],\n'weight':['130', '200', '175', '150'],\n'testResult':['positive', 'negative', 'negative', 'positive']",
+    "{'name':['Matt', 'Liz', 'Tim', 'Lee'],\n'bloodType':['O-','AB+','A+','O+'],\n'weight':['130', '200', '175', '150'],\n'testResult':['positive', 'negative', 'negative', 'positive']}"
+   ],
+   "review": [
+    "d[key] gives the value, here a list. d[key][i] is item i of that list."
+   ],
+   "tips": [
+    "Which indexes have a positive test result?"
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "testResult is positive at i = 0 and i = 3.",
+    "name[0] and name[3] are Matt and Lee: ['Matt', 'Lee']."
+   ],
+   "answer": "(a) ['Matt', 'Lee']",
+   "trap": "Printing the whole dict. Only the appended names go in the list."
+  },
+  {
+   "id": "q26",
+   "n": "26",
+   "marks": 4,
+   "topic": "Graphics and images",
+   "q": "Which <statement> creates the plot shown?",
+   "code": "import numpy as np\nimport matplotlib.pyplot as plt\n\ndef main():\n    makeplot()\n    <statement>\n    plt.show()\n\ndef makeplot():\n    x = np.arange(0, 2.02, 0.02)\n    plt.plot(x, x, x, x**2, x, x**3)\n    plt.xlabel(\"x values\")\n    plt.ylabel(\"y values\")\n    plt.legend([\"linear\", \"quadratic\", \"cubic\"])\n    plt.title(\"Plot comparison\")\n\ndef editaxes(axes):\n    for ax in axes:\n        ax.set_facecolor('lightgray')\n\nmain()",
+   "choices": [
+    "ax.setcolor('lightgray')",
+    "editaxes(plt.axis())",
+    "editaxes([plt.axis()])",
+    "editaxes(plt.gca())",
+    "editaxes([plt.gca()])"
+   ],
+   "fig": "fig/encmp100-p2/q26.png",
+   "figAlt": "Plot comparison: linear, quadratic and cubic curves on a light grey background",
+   "review": [
+    "plt.gca() returns the current Axes object. set_facecolor colours its background."
+   ],
+   "tips": [
+    "editaxes loops over its argument, so it needs a list of axes."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (e)"
+    }
+   ],
+   "solution": [
+    "The grey background needs set_facecolor on the current axes, from plt.gca().",
+    "editaxes does for ax in axes, so pass a list: editaxes([plt.gca()])."
+   ],
+   "answer": "(e) editaxes([plt.gca()])",
+   "trap": "Passing plt.gca() without the list: a single Axes cannot be looped over (TypeError)."
+  },
+  {
+   "id": "q27",
+   "n": "27",
+   "marks": 4,
+   "topic": "Graphics and images",
+   "q": "In the script below, what <statement> creates the image on the right, the negative of the image on the left? The left image is in noodles.jpg.",
+   "code": "import numpy as np\nimport matplotlib.pyplot as plt\n\nim_data = plt.imread('noodles.jpg')\ndata = im_data[:,:,0]\nplt.subplot(121)\nplt.imshow(data, cmap='gray')\nplt.axis('off')\nfor i in range(np.shape(data)[0]):\n    for j in range(np.shape(data)[1]):\n        <statement>\nplt.subplot(122)\nplt.imshow(data, cmap='gray')\nplt.axis('off')",
+   "choices": [
+    "data[i][j]=0.5*data[i][j]",
+    "data[i][j]=2*data[i][j]",
+    "data = im_data[:,:,1]",
+    "data[i][j] = 255 - data[i][j]",
+    "data = im_data[:,:,2]"
+   ],
+   "fig": "fig/encmp100-p2/q27.png",
+   "figAlt": "Left: grey photo of noodles in a bowl. Right: the same photo with light and dark swapped",
+   "review": [
+    "A negative maps each 8-bit value v to 255 - v: dark becomes light."
+   ],
+   "tips": [
+    "Halving or doubling changes brightness but keeps dark areas dark."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Each pixel is replaced by 255 minus itself.",
+    "Light noodles become dark and the dark background becomes light."
+   ],
+   "answer": "(d) data[i][j] = 255 - data[i][j]",
+   "trap": "Picking 0.5 * data: that only darkens the picture."
+  },
+  {
+   "id": "q28",
+   "n": "28",
+   "marks": 4,
+   "topic": "Exceptions",
+   "q": "getnrats, helped by strs2rat, asks the user for integer pairs (rational numbers) and returns them as a list of tuples. It validates input partly with exception handling. What <line of code> completes getnrats correctly?",
+   "code": "def getnrats():\n    rationals = []\n    numstr = input(\"Enter an integer to divide (Q to quit): \")\n    while numstr.upper() != \"Q\":\n        denstr = input(\"Enter a positive integer to divide by: \")\n        try:\n            (num, den) = strs2rat(numstr, denstr)\n            rationals.append((num, den))\n        <line of code>\n            print(str(error))\n        numstr = input(\"Enter an integer to divide (Q to quit): \")\n    return rationals\n\ndef strs2rat(numstr, denstr):\n    num = int(numstr) # May raise exception\n    den = int(denstr) # May raise exception\n    if den == 0:\n        raise ValueError(\"Denominator of rational cannot be 0!\")\n    elif den < 0:\n        (num, den) = (-num, -den)\n    return (num, den)",
+   "choices": [
+    "except IOError as error:",
+    "finally:",
+    "except IOError:",
+    "except ValueError as error:",
+    "except ValueError:"
+   ],
+   "review": [
+    "except Type as name: catches that type and binds the exception object to name."
+   ],
+   "tips": [
+    "Which exception can int() and the raise produce? Which option defines error?"
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "int(\"abc\") and the zero check both raise ValueError.",
+    "The handler uses error, so it must be except ValueError as error:."
+   ],
+   "answer": "(d) except ValueError as error:",
+   "trap": "Picking except ValueError: without as error, the print line is a NameError."
+  },
+  {
+   "id": "q29",
+   "n": "29",
+   "marks": 4,
+   "topic": "Classes and objects",
+   "q": "The code below is part of a class body: each button push advances the counter by one. What <statement> should the click method use?",
+   "code": "## Gets the current value of this counter.\n# @return the current value\ndef getValue(self):\n    return self._value\n\n## Advances the value of this counter by 1.\ndef click(self):\n    <statement>\n\n## Resets the value of this counter to 0.\ndef reset(self):\n    self._value = 0",
+   "choices": [
+    "click._value = click._value + 1",
+    "_value = _value + 1",
+    "self._value = self._value + 1",
+    "self.advance(1)",
+    "_self = _self + 1"
+   ],
+   "review": [
+    "Inside a method, instance variables are reached through self."
+   ],
+   "tips": [
+    "getValue and reset both use self._value."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "The counter lives in the instance variable self._value.",
+    "self._value = self._value + 1 advances it."
+   ],
+   "answer": "(c) self._value = self._value + 1",
+   "trap": "Writing _value without self: that is a new local variable (UnboundLocalError here)."
+  },
+  {
+   "id": "q30",
+   "n": "30",
+   "marks": 4,
+   "topic": "Classes and objects",
+   "q": "The program below uses the Counter class to count clicks. What is the purpose of the statement tally = Counter()?",
+   "code": "from counter import Counter\n\ntally = Counter()\ntally.reset()\ntally.click()\ntally.click()\n\nresult = tally.getValue()\nprint(\"Value:\", result)\n\ntally.click()\nresult = tally.getValue()\nprint(\"Value:\", result)",
+   "choices": [
+    "Constructing a new class",
+    "Counting the value of the click",
+    "Getting the value of the Counter",
+    "Constructing an object of the class",
+    "Printing information regarding the class and how it works"
+   ],
+   "review": [
+    "ClassName() calls the constructor and creates a new object (instance)."
+   ],
+   "tips": [
+    "The class already exists; it was imported."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Counter() builds one Counter object and tally refers to it.",
+    "The program prints Value: 2, then Value: 3."
+   ],
+   "answer": "(d) Constructing an object of the class",
+   "trap": "Saying it constructs a class. The class is defined once with class; calling it makes objects."
+  }
+ ]
+}

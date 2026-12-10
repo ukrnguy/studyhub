@@ -24,6 +24,9 @@ const prov = (q) => (q.from || (q.seen && q.seen.length)
 // Figures (statics, diagrams): q.fig is one path or a list, relative to /finals/. Tap to open full size.
 const figUrl = (f) => new URL(f, import.meta.url).href;
 const figs = (q) => (q.fig ? [].concat(q.fig).map((f) => el('a', { class: 'fm-figlink', href: figUrl(f), target: '_blank', rel: 'noopener' }, el('img', { class: 'fm-fig', src: figUrl(f), alt: q.figAlt || `Figure for question ${q.n}`, loading: 'lazy' }))) : null);
+// Question body. Programming courses (ENCMP 100) add q.code, a script shown as written, and q.choices, the options (a) to (e).
+const stem = (q) => [el('p', { class: q.choices ? 'fm-tex fm-pw' : 'fm-tex', tex: q.q }), q.code ? el('pre', { class: 'fm-code' }, q.code) : null,
+  q.choices ? el('ol', { class: 'fm-choices', type: 'a' }, q.choices.map((c) => el('li', {}, el('pre', {}, c)))) : null];
 const sheetOf = (p) => (p.sheet ? el('details', { class: 'fm-formulas' }, el('summary', {}, p.sheetTitle || 'Formula sheet given on the exam'), el('a', { class: 'fm-figlink', href: figUrl(p.sheet), target: '_blank', rel: 'noopener' }, el('img', { class: 'fm-fig', src: figUrl(p.sheet), alt: 'Formula sheet', loading: 'lazy' }))) : null);
 const panel = (title, code, ...body) => el('section', { class: 'fm-panel' }, el('header', {}, el('h3', {}, title), code ? el('span', {}, code) : null), el('div', { class: 'fm-in' }, ...body));
 const st0 = (score, q) => score >= q.marks;
@@ -401,7 +404,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
     const at = STEPS.findIndex((s) => s[0] === w.phase);
     const out = [top(`Q${q.n} · ${i + 1} of ${p.questions.length}`, true),
       el('ol', { class: 'fm-steps' }, STEPS.map(([, label], k) => el('li', { class: k < at ? 'past' : k === at ? 'now' : '' }, label))),
-      el('section', { class: 'fm-problem' }, el('header', {}, el('span', {}, q.topic), el('b', {}, `${q.marks} marks`)), el('p', { class: 'fm-tex', tex: q.q }), figs(q), prov(q))];
+      el('section', { class: 'fm-problem' }, el('header', {}, el('span', {}, q.topic), el('b', {}, `${q.marks} marks`)), stem(q), figs(q), prov(q))];
     if (w.phase === 'review') {
       out.push(panel('Review', 'Know this first', el('ul', { class: 'fm-list' }, q.review.map((t) => el('li', { class: 'fm-tex', tex: t })))),
         btn('I am ready. Start solving', () => { w.since = Date.now(); phase('solve'); }),
@@ -536,7 +539,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
       return [top(p.code, true),
         el('section', { class: 'fm-clock' }, el('span', {}, `Time remaining · ${lim} min run`), el('b', { 'data-deadline': run.start + lim * 60e3 }, '0:00:00'), el('small', {}, 'Paper and pen only. No hints, no calculator. Work in any order.')),
         lapBar, sheetOf(p),
-        el('div', { class: 'fm-sheet' }, p.questions.map((q) => el('section', { class: `fm-problem${q.id === curId ? ' now' : ''}`, 'data-q': q.id }, el('header', { on: () => lap(q.id) }, el('span', {}, `Question ${q.n}`, spent[q.id] && q.id !== curId ? el('i', {}, ` · ${Math.max(1, Math.round(spent[q.id] / 60))} min so far`) : null), el('b', {}, `${q.marks} marks`)), el('p', { class: 'fm-tex', tex: q.q }), figs(q)))),
+        el('div', { class: 'fm-sheet' }, p.questions.map((q) => el('section', { class: `fm-problem${q.id === curId ? ' now' : ''}`, 'data-q': q.id }, el('header', { on: () => lap(q.id) }, el('span', {}, `Question ${q.n}`, spent[q.id] && q.id !== curId ? el('i', {}, ` · ${Math.max(1, Math.round(spent[q.id] / 60))} min so far`) : null), el('b', {}, `${q.marks} marks`)), stem(q), figs(q)))),
         down, abort];
     }
     if (!marking || marking.start !== run.start) marking = { start: run.start, ticks: {} };
@@ -563,7 +566,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
       ...p.questions.map((q) => {
         const t = (marking.ticks[q.id] ||= q.scheme.map(() => false));
         return el('details', { class: 'fm-mark', open: marking.openId === q.id }, el('summary', { on: (e) => { e.preventDefault(); marking.openId = marking.openId === q.id ? null : q.id; const y = root.scrollTop; paint(); root.scrollTop = y; } }, el('span', {}, `Q${q.n} · ${q.topic}`), el('b', {}, `${C.scoreOf(q, t)}/${q.marks}`)),
-          el('div', {}, el('p', { class: 'fm-tex', tex: q.q }), figs(q), el('ul', { class: 'fm-scheme' }, q.scheme.map((l, k) => el('li', {}, el('button', { type: 'button', 'aria-pressed': t[k] ? 'true' : 'false', on: () => { t[k] = !t[k]; const y = root.scrollTop; paint(); root.scrollTop = y; } }, el('i', {}), el('span', { class: 'fm-tex', tex: l.t }), el('b', {}, `+${l.m}`))))),
+          el('div', {}, stem(q), figs(q), el('ul', { class: 'fm-scheme' }, q.scheme.map((l, k) => el('li', {}, el('button', { type: 'button', 'aria-pressed': t[k] ? 'true' : 'false', on: () => { t[k] = !t[k]; const y = root.scrollTop; paint(); root.scrollTop = y; } }, el('i', {}), el('span', { class: 'fm-tex', tex: l.t }), el('b', {}, `+${l.m}`))))),
             el('p', { class: 'fm-answer' }, el('span', {}, 'Answer'), el('b', { class: 'fm-tex', tex: q.answer }))));
       }), file];
   }

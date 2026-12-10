@@ -1,0 +1,1991 @@
+{
+ "id": "encmp100-p1",
+ "course": "ENCMP 100",
+ "n": 1,
+ "title": "P1 Sample Final Exam (60 × 3 pt MCQs)",
+ "code": "OP. SYNTAX ERROR",
+ "minutes": 108,
+ "total": 180,
+ "source": "ENCMP 100 Fall 2026 \"P1 Sample Final Exam (3 pt MCQs)\" practice quiz on Canvas (60 questions). Canvas shows no answer key until you submit, so every answer was worked out and checked by running the code.",
+ "specifics": [
+  "Part 1 of the two-part sample final: 60 multiple-choice questions, 3 points each (180)",
+  "The clock is 108 min: the real 180 min split by points across both parts (0.6 min a point). Code reading is faster than this on most questions; bank the time for Part 2",
+  "Closed book, no running code: trace it on paper the way you will on the exam",
+  "Canvas shuffles the options on each attempt, so the letters here may not match the letters you saw there",
+  "Topics follow the ENCMP 100 Exam Syllabus (Horstmann): 1 Programming Basics, 2 Selection and Repetition, 3 Functions and Structures, 4 Text and File Processing, 5 Additional Topics (graphics, images, classes, exceptions)",
+  "Real final: ENCMP 100, Thu Dec 17, 13:00, 180 min, closed book, no calculator. Part 1 is 60 × 3 pt, Part 2 is 30 × 4 pt, 300 pt total, 30% of the course grade. No penalty for guessing: never leave a bubble blank"
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "n": "1",
+   "marks": 3,
+   "topic": "Basics: math and NumPy",
+   "q": "In the following script, which <expression> calculates the hypotenuse using the Pythagorean theorem?",
+   "code": "import numpy as np\na = 3\nb = 4\nc = <expression>",
+   "choices": [
+    "np.sqrt(a,b,2)",
+    "np.sqrt(a^^2 + b^^2)",
+    "np.sqrt(a^2 + b^2)",
+    "np.sqrt(a,b)",
+    "np.sqrt(a**2 + b**2)"
+   ],
+   "fig": "fig/encmp100-p1/q01.png",
+   "figAlt": "Right triangle with legs a and b and hypotenuse c",
+   "review": [
+    "In Python the power operator is **. The caret ^ is bitwise XOR, not a power."
+   ],
+   "tips": [
+    "np.sqrt takes one argument: the number to square-root."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (e)"
+    }
+   ],
+   "solution": [
+    "c = sqrt(a² + b²). Square with **, so the argument is a**2 + b**2.",
+    "np.sqrt(a**2 + b**2) gives 5.0."
+   ],
+   "answer": "(e) np.sqrt(a**2 + b**2)",
+   "trap": "Picking a^2 + b^2: it runs, but ^ is XOR, so 3^2 + 4^2 is 1 + 6 = 7, not 25."
+  },
+  {
+   "id": "q2",
+   "n": "2",
+   "marks": 3,
+   "topic": "Graphics and images",
+   "q": "Which answer best describes the figure created by the following script?",
+   "code": "import matplotlib.pyplot as plt\nimport numpy as np\nx = np.arange(-5,5,0.2)\ny = x**2\nplt.plot(x,y,'-')\nplt.show()\nprint('Example')",
+   "choices": [
+    "Upward opening parabola with no title",
+    "Upward opening parabola with the title Example",
+    "Straight line with the title Example",
+    "Straight line with no title",
+    "Circle around the word Example"
+   ],
+   "review": [
+    "print writes text to the console. Only plt.title puts a title on a figure."
+   ],
+   "tips": [
+    "y = x**2 is a parabola that opens upward."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "The plot is y = x², an upward opening parabola drawn as a line ('-').",
+    "No plt.title call, so there is no title. print('Example') only prints to the console, after the figure window."
+   ],
+   "answer": "(a) Upward opening parabola with no title",
+   "trap": "Thinking print adds a title. It never touches the figure."
+  },
+  {
+   "id": "q3",
+   "n": "3",
+   "marks": 3,
+   "topic": "Basics: strings, input, print, plots",
+   "q": "Which of the following expressions will lead to an error?",
+   "choices": [
+    "int(3.14)",
+    "int('3.14')",
+    "str(314E-2)",
+    "float('3.14')",
+    "float(3.14)"
+   ],
+   "review": [
+    "int() of a float truncates. int() of a string needs a string that looks like a whole number."
+   ],
+   "tips": [
+    "Try each: which string cannot be read as an integer?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "int(3.14) is 3, str(314E-2) is '3.14', float('3.14') and float(3.14) are 3.14.",
+    "int('3.14') raises ValueError: the string has a decimal point."
+   ],
+   "answer": "(b) int('3.14')",
+   "trap": "Assuming int('3.14') truncates like int(3.14). Strings are parsed, not truncated."
+  },
+  {
+   "id": "q4",
+   "n": "4",
+   "marks": 3,
+   "topic": "Basics: math and NumPy",
+   "q": "Which of the following variable names is not allowed in Python?",
+   "choices": [
+    "myvar",
+    "export",
+    "_myvar",
+    "import",
+    "int"
+   ],
+   "review": [
+    "A name may use letters, digits and _, cannot start with a digit, and cannot be a reserved keyword."
+   ],
+   "tips": [
+    "Which word is a keyword from the syllabus list (from, import, as, ...)?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "import is a reserved keyword, so it cannot be a variable name.",
+    "int is a built-in function name, not a keyword: assigning to it is legal (just a bad idea). export is an ordinary name."
+   ],
+   "answer": "(d) import",
+   "trap": "Picking int. Shadowing a built-in is allowed; only keywords are forbidden."
+  },
+  {
+   "id": "q5",
+   "n": "5",
+   "marks": 3,
+   "topic": "Basics: math and NumPy",
+   "q": "In an np.ones expression, the argument dtype=int specifies an integer, not floating-point, array. What is the value of mat after the following statements are executed?",
+   "code": "import numpy as np\nmat = np.ones((2, 3), dtype=int)\nmat[1,1] = 5\nmat[0,:] = 25",
+   "choices": [
+    "np.array([[25, 25], [1, 5], [1, 1]])",
+    "np.array([25, 25, 25, 25, 25, 25])",
+    "np.array([[25, 25, 25], [1, 5, 1]])",
+    "np.array([[25, 1, 1], [25, 5, 1]])",
+    "np.array([[25, 1], [25, 5], [25, 1]])"
+   ],
+   "review": [
+    "np.ones((rows, cols)) makes a rows by cols array. Indexes start at 0; mat[r, :] is a whole row."
+   ],
+   "tips": [
+    "Start from [[1,1,1],[1,1,1]].",
+    "mat[0,:] is row 0, not column 0."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "Start: 2 rows, 3 columns of 1.",
+    "mat[1,1] = 5 sets row 1, column 1: [[1,1,1],[1,5,1]].",
+    "mat[0,:] = 25 fills row 0: [[25,25,25],[1,5,1]]."
+   ],
+   "answer": "(c) np.array([[25, 25, 25], [1, 5, 1]])",
+   "trap": "Reading mat[0,:] as column 0 (that would be mat[:,0])."
+  },
+  {
+   "id": "q6",
+   "n": "6",
+   "marks": 3,
+   "topic": "Basics: math and NumPy",
+   "q": "Which one of the following assignment statements is correct?",
+   "choices": [
+    "7 - 1 = my_var",
+    "print(my_var = 7)",
+    "my_var = 7 + 1",
+    "7 = my_var +1",
+    "my_var +1 = 7"
+   ],
+   "review": [
+    "= stores the value on the right into the variable named on the left. The left side must be a name."
+   ],
+   "tips": [
+    "Only one option has a plain variable on the left of =."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "my_var = 7 + 1 evaluates 8 and stores it in my_var.",
+    "All the others put an expression or a number on the left, which is a SyntaxError; print(my_var = 7) passes an unknown keyword argument."
+   ],
+   "answer": "(c) my_var = 7 + 1",
+   "trap": "Reading = as maths equality. In Python it is one-way assignment."
+  },
+  {
+   "id": "q7",
+   "n": "7",
+   "marks": 3,
+   "topic": "Basics: strings, input, print, plots",
+   "q": "What is the output of the following script?",
+   "code": "input1 = \"19\"\ninput2 = 19\nprint(input1*2, input2*2)",
+   "choices": [
+    "'1919' 38",
+    "1919 38",
+    "'38' 38",
+    "\"19\"*2 19*2",
+    "38 38"
+   ],
+   "review": [
+    "str * int repeats the string. int * int multiplies.",
+    "print shows strings without quotes."
+   ],
+   "tips": [
+    "input1 is a string, input2 is a number."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "\"19\" * 2 is \"1919\"; 19 * 2 is 38.",
+    "print separates its arguments with a space and drops the quotes: 1919 38."
+   ],
+   "answer": "(b) 1919 38",
+   "trap": "Choosing the answer with quotes. Quotes only appear when you look at a value in the shell, not in print output."
+  },
+  {
+   "id": "q8",
+   "n": "8",
+   "marks": 3,
+   "topic": "Basics: strings, input, print, plots",
+   "q": "In the script below, what <statement> will cause an error in Python?",
+   "code": "year = '2022'\n<statement>",
+   "choices": [
+    "print(year)",
+    "Message = 'Happy New Year!'",
+    "year = year + 1",
+    "year = 1",
+    "print('year')"
+   ],
+   "review": [
+    "+ with a str and an int raises TypeError. Convert first: int(year) + 1."
+   ],
+   "tips": [
+    "year holds a string, not a number."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "year = year + 1 tries '2022' + 1: TypeError, can only concatenate str (not int) to str.",
+    "Reassigning year = 1 is fine: variables can change type."
+   ],
+   "answer": "(c) year = year + 1",
+   "trap": "Thinking year = 1 is the error. Python lets a variable take a new type."
+  },
+  {
+   "id": "q9",
+   "n": "9",
+   "marks": 3,
+   "topic": "Basics: strings, input, print, plots",
+   "q": "What statement should replace the first line of the code below to avoid an error?",
+   "code": "age = input('How old are you?:')\nage = age + 1",
+   "choices": [
+    "age = int(input('How old are you?:'))",
+    "age = input(age)",
+    "age = 'How old are you?:'",
+    "age = input('age')"
+   ],
+   "review": [
+    "input() always returns a str. Wrap it in int() or float() to do arithmetic."
+   ],
+   "tips": [
+    "Which option makes age a number?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "input returns text, so age + 1 is str + int: TypeError.",
+    "int(input(...)) converts the reply to an integer, so age + 1 works."
+   ],
+   "answer": "(a) age = int(input('How old are you?:'))",
+   "trap": "Forgetting that input never returns a number, even when the user types digits."
+  },
+  {
+   "id": "q10",
+   "n": "10",
+   "marks": 3,
+   "topic": "Basics: strings, input, print, plots",
+   "q": "What is the output of the following script after execution?",
+   "code": "Data=[1,-9,7,0]\nmaximum = max(Data)\nminimum = min(Data)\nprint('max='+str(maximum)+' and min='+str(minimum))",
+   "choices": [
+    "max=7 and min=-9",
+    "max = 7 and min = -9",
+    "max = str(maximum)and min = str(minimum)",
+    "max=str(maximum)and min=str(minimum)",
+    "[maximum, minimum]"
+   ],
+   "review": [
+    "+ joins strings exactly, with no spaces added. str() turns a number into text."
+   ],
+   "tips": [
+    "Copy the spaces exactly as they appear inside the quotes."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "max is 7, min is -9.",
+    "'max=' + '7' + ' and min=' + '-9' gives max=7 and min=-9."
+   ],
+   "answer": "(a) max=7 and min=-9",
+   "trap": "Adding spaces around =. Concatenation keeps only the spaces inside the literals."
+  },
+  {
+   "id": "q11",
+   "n": "11",
+   "marks": 3,
+   "topic": "Basics: math and NumPy",
+   "q": "Assuming num is a scalar, which statement is equivalent to the following?",
+   "code": "if num < 0:\n    num = -(num)",
+   "choices": [
+    "num = absolute(num)",
+    "num = abs(num)",
+    "num = not(transpose(num))",
+    "num = negative(num)",
+    "num = not(transpose(num,not))"
+   ],
+   "review": [
+    "abs() is a built-in: absolute value."
+   ],
+   "tips": [
+    "Negating only negatives leaves every value non-negative."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Negative numbers flip sign; zero and positives stay. That is the absolute value.",
+    "The built-in is abs(num). absolute and negative are not built-ins."
+   ],
+   "answer": "(b) num = abs(num)",
+   "trap": "Picking absolute(num): the name is abs (np.absolute exists, but not a bare absolute)."
+  },
+  {
+   "id": "q12",
+   "n": "12",
+   "marks": 3,
+   "topic": "Loops: while, for, range",
+   "q": "In the following code fragment, we ask the user to vote YES or NO. What is the output if the user enters YES?",
+   "code": "answer = input('Enter YES or NO:')\nfor i in answer:\n    print(i)",
+   "choices": [
+    "YES",
+    "YY\nEE\nSS",
+    "True",
+    "Y\nE\nS",
+    "YYEESS"
+   ],
+   "review": [
+    "for ch in string loops over the characters one at a time. print ends with a newline."
+   ],
+   "tips": [
+    "How many times does the loop run for \"YES\"?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "The loop runs three times with i = \"Y\", \"E\", \"S\".",
+    "Each print puts one letter on its own line."
+   ],
+   "answer": "(d) Y…",
+   "trap": "Choosing YES. Looping over a string gives single characters, each printed on a new line."
+  },
+  {
+   "id": "q13",
+   "n": "13",
+   "marks": 3,
+   "topic": "Loops: while, for, range",
+   "q": "Which of the following statements correctly describes the result of running the code below?",
+   "code": "while 1==1:\n    print('Hello!')",
+   "choices": [
+    "There will be syntax error.",
+    "There will be run-time error.",
+    "This script is an example of an infinite loop, because the loop condition is always True.",
+    "Hello! will be printed 11 time after running the script.",
+    "Hello! will be printed 1 time after running the script."
+   ],
+   "review": [
+    "A while loop runs until its condition becomes False."
+   ],
+   "tips": [
+    "Can 1 == 1 ever be False? Does anything in the body change it?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "1 == 1 is always True, and the body never breaks out.",
+    "Hello! prints forever: an infinite loop."
+   ],
+   "answer": "(c) This script is an example of an infinite loop, because the loop condition is always True.",
+   "trap": "Calling it an error. An infinite loop is valid code; it just never ends. (Canvas shows the lines with a stray leading space; read past that.)"
+  },
+  {
+   "id": "q14",
+   "n": "14",
+   "marks": 3,
+   "topic": "Selection: if, elif, else",
+   "q": "What is the output of the following if the user enters the number 17?",
+   "code": "age = int(input('How old are you?:'))\nif age >= 14 :\n    print(\"You are eligible to get a Learner's License in Alberta\")\nelse:\n    print(\"You are not eligible to get a Learner's License in Alberta\")",
+   "choices": [
+    "You are not eligible to get a Learner's License in Alberta",
+    "else",
+    "if",
+    "int(output)",
+    "You are eligible to get a Learner's License in Alberta"
+   ],
+   "review": [
+    "if runs its block when the condition is True, else otherwise."
+   ],
+   "tips": [
+    "Is 17 >= 14?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (e)"
+    }
+   ],
+   "solution": [
+    "17 >= 14 is True, so the if block runs.",
+    "Output: You are eligible to get a Learner's License in Alberta"
+   ],
+   "answer": "(e) You are eligible to get a Learner's License in Alberta",
+   "trap": "Misreading >= as >. Here both give True, but check boundary values carefully."
+  },
+  {
+   "id": "q15",
+   "n": "15",
+   "marks": 3,
+   "topic": "Selection: if, elif, else",
+   "q": "What is the output of the following script, if the user enters 40 for chanceOfRain and 30 for temperature?",
+   "code": "chanceOfRain = int(input('What is the chance of rain today?:'))\ntemperature = int(input('What is the temperature today?:'))\n\nif chanceOfRain <= 40 and (temperature > 0 and temperature <= 30):\n    print('Enjoy the outdoors!')\nelse:\n    print('Stay inside!')",
+   "choices": [
+    "Enjoy the outdoors!",
+    "What is the temperature today?",
+    "What is the chance of rain today?",
+    "Stay inside!",
+    "40 30"
+   ],
+   "review": [
+    "and is True only if both sides are True. <= includes the boundary."
+   ],
+   "tips": [
+    "Check each part with the boundary values 40 and 30."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "40 <= 40 is True; 30 > 0 is True; 30 <= 30 is True.",
+    "All True, so it prints Enjoy the outdoors!"
+   ],
+   "answer": "(a) Enjoy the outdoors!",
+   "trap": "Treating <= as < at the boundary."
+  },
+  {
+   "id": "q16",
+   "n": "16",
+   "marks": 3,
+   "topic": "Basics: booleans and comparisons",
+   "q": "Suppose the value of the variable b is False and the value of the variable x is 0. What is the value of the following expression?",
+   "code": "not b or x != 0",
+   "choices": [
+    "0",
+    "True",
+    "1",
+    "I~",
+    "not"
+   ],
+   "review": [
+    "Precedence: comparisons first, then not, then and, then or."
+   ],
+   "tips": [
+    "Evaluate not b and x != 0 separately, then or them."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "not b is not False, which is True.",
+    "x != 0 is False. True or False is True."
+   ],
+   "answer": "(b) True",
+   "trap": "Applying not to the whole expression. not binds tighter than or."
+  },
+  {
+   "id": "q17",
+   "n": "17",
+   "marks": 3,
+   "topic": "Basics: booleans and comparisons",
+   "q": "In a conditional statement, which of the following expressions can be used without causing an error?",
+   "choices": [
+    "4 => 5",
+    "4 = 2*2",
+    "int('10') > 3",
+    "3 = 6/2",
+    "3 =< 4"
+   ],
+   "review": [
+    "The comparison operators are >, >=, <, <=, ==, !=. = is assignment."
+   ],
+   "tips": [
+    "Spot the invalid operators: =>, =<, and = inside a condition."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "int('10') > 3 is 10 > 3, which is True.",
+    "=> and =< are not operators, and = cannot compare: the rest are SyntaxErrors."
+   ],
+   "answer": "(c) int('10') > 3",
+   "trap": "Writing => or =<. The = always comes second: >= and <=."
+  },
+  {
+   "id": "q18",
+   "n": "18",
+   "marks": 3,
+   "topic": "Selection: if, elif, else",
+   "q": "Running the script below gives the error TypeError: '>' not supported between instances of 'str' and 'int'. How can we fix it?",
+   "code": "num = input('Enter a number:')\nif num > 50:\n    print('Pass!')",
+   "choices": [
+    "Replace : with ;",
+    "Replace : with >>",
+    "Change the condition to int(num) > 50",
+    "Change the condition to num < 50",
+    "Change the condition to num = 50"
+   ],
+   "review": [
+    "input returns str. Comparing str with int raises TypeError."
+   ],
+   "tips": [
+    "Which option changes the type of num?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "num is a string such as '60'.",
+    "int(num) > 50 compares two integers, so the error goes away."
+   ],
+   "answer": "(c) Change the condition to int(num) > 50",
+   "trap": "Changing the operator. The problem is the type, not the comparison."
+  },
+  {
+   "id": "q19",
+   "n": "19",
+   "marks": 3,
+   "topic": "Loops: while, for, range",
+   "q": "What is the output of the following script after execution?",
+   "code": "for i in 'Hello':\n    print('Hello',i)",
+   "choices": [
+    "Hello H Hello e Hello l Hello l Hello o",
+    "Hello 0\nHello 1\nHello 2\nHello 3\nHello 4",
+    "Hello 0 Hello 1 Hello 2 Hello 3 Hello 4",
+    "'H' 'e' 'l' 'l' 'o''",
+    "Hello H\nHello e\nHello l\nHello l\nHello o"
+   ],
+   "review": [
+    "Looping over a string gives its characters, not their indexes.",
+    "Each print ends with a newline."
+   ],
+   "tips": [
+    "i takes the values H, e, l, l, o."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (e)"
+    }
+   ],
+   "solution": [
+    "Five passes: i = 'H', 'e', 'l', 'l', 'o'.",
+    "print('Hello', i) prints Hello and the letter with a space, one line each."
+   ],
+   "answer": "(e) Hello H…",
+   "trap": "Thinking i is an index (0 to 4). That would need range(len(...))."
+  },
+  {
+   "id": "q20",
+   "n": "20",
+   "marks": 3,
+   "topic": "Loops: while, for, range",
+   "q": "In the code below, what <expression> will result in an output of 10 8 6?",
+   "code": "for <expression>:\n    print(i, end = \" \")",
+   "choices": [
+    "i in range(10, 5 , 2)",
+    "i in range(10, 5 , -2)",
+    "i in range(10, 6 , 2)",
+    "i in range(6, 10)",
+    "i in range(10, 6 , -2)"
+   ],
+   "review": [
+    "range(start, stop, step) stops before stop. A negative step counts down."
+   ],
+   "tips": [
+    "To include 6 when counting down, stop must be below 6."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "range(10, 5, -2) gives 10, 8, 6 (next would be 4, past 5).",
+    "range(10, 6, -2) gives only 10, 8: 6 is the stop, so it is excluded."
+   ],
+   "answer": "(b) i in range(10, 5 , -2)",
+   "trap": "Picking range(10, 6, -2). The stop value is never included."
+  },
+  {
+   "id": "q21",
+   "n": "21",
+   "marks": 3,
+   "topic": "Loops: while, for, range",
+   "q": "In the following script, which <statement> should we use to end the while loop when the user enters their name?",
+   "code": "while True:\n    name = input('Enter your name:')\n    if name != '':\n        <statement>\nprint('Hello '+name+'!')",
+   "choices": [
+    "break()",
+    "pause()",
+    "whileLoopEnd",
+    "break",
+    "pause"
+   ],
+   "review": [
+    "break is a keyword: it leaves the innermost loop at once."
+   ],
+   "tips": [
+    "Keywords take no parentheses."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "When the name is not empty, break exits the while True loop.",
+    "Then the print greets the user."
+   ],
+   "answer": "(d) break",
+   "trap": "Writing break(). break is a statement, not a function."
+  },
+  {
+   "id": "q22",
+   "n": "22",
+   "marks": 3,
+   "topic": "Basics: math and NumPy",
+   "q": "What is the value of the variable data after execution of the following script?",
+   "code": "import numpy as np\ndata = np.full(4, 1)\n\nfor i in range(len(data)):\n    data[i] = i * i",
+   "choices": [
+    "np.zeros(4)",
+    "np.arange(4)**2",
+    "np.full(4, 1)**2",
+    "np.arange(4) * 2",
+    "np.full(4, 1) * 2"
+   ],
+   "review": [
+    "np.full(n, v) is n copies of v. np.arange(4) is [0, 1, 2, 3]."
+   ],
+   "tips": [
+    "Write out data after the loop, then match it to an option."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "The loop overwrites every entry: data = [0, 1, 4, 9].",
+    "np.arange(4)**2 is [0, 1, 4, 9] too."
+   ],
+   "answer": "(b) np.arange(4)**2",
+   "trap": "Picking np.arange(4) * 2 = [0, 2, 4, 6]. i*i is squaring, not doubling."
+  },
+  {
+   "id": "q23",
+   "n": "23",
+   "marks": 3,
+   "topic": "Graphics and images",
+   "q": "In the following script, which <statement> should we use to produce one figure with two separate plots?",
+   "code": "import matplotlib.pyplot as plt\nimport numpy as np\nphi = np.arange(0, 2 * np.pi, 0.1)\nncols = 2\n\nfor j in range(ncols):\n    <statement>\n    plt.plot(phi, np.sin(j * phi), 'b.-')\n\nplt.show()",
+   "choices": [
+    "plt.subplot(1, ncols, j // 2)",
+    "plt.subplot(1ncols(j % 2))",
+    "plt.subplot(1, ncols, j + 1)",
+    "plt.subplot(1, ncols, j % 2)",
+    "plt.subplot(1ncols(j // 2))"
+   ],
+   "review": [
+    "plt.subplot(rows, cols, index): index starts at 1, not 0."
+   ],
+   "tips": [
+    "j runs 0, 1. Which expression turns that into 1, 2?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "subplot positions are numbered 1 to rows × cols.",
+    "j + 1 gives positions 1 and 2: two plots side by side."
+   ],
+   "answer": "(c) plt.subplot(1, ncols, j + 1)",
+   "trap": "Using j % 2 or j // 2: both give 0 for j = 0, and 0 is not a valid subplot index."
+  },
+  {
+   "id": "q24",
+   "n": "24",
+   "marks": 3,
+   "topic": "Basics: math and NumPy",
+   "q": "What is the output of the following script?",
+   "code": "import numpy as np\nfor i in range(10):\n    value = np.random.random()\n    print(value)",
+   "choices": [
+    "10",
+    "It prints 10 random integers",
+    "It prints 10 random numbers between 0 and 1",
+    "It prints 1 random integer",
+    "It prints 1 random number between 0 and 1"
+   ],
+   "review": [
+    "np.random.random() returns one float in [0, 1)."
+   ],
+   "tips": [
+    "How many times does the print run?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "range(10) runs the body 10 times.",
+    "Each time it prints a new float between 0 and 1."
+   ],
+   "answer": "(c) It prints 10 random numbers between 0 and 1",
+   "trap": "Mixing up random() (floats in [0,1)) with randint (integers)."
+  },
+  {
+   "id": "q25",
+   "n": "25",
+   "marks": 3,
+   "topic": "Basics: booleans and comparisons",
+   "q": "In the following script, what <expression> is needed so that the body of the if statement runs and the output is printed?",
+   "code": "import math\n\nx = math.sqrt(2)\ny = 2.0\nEPSILON = 1E-14\nif <expression> :\n    print(\"sqrt(2) times sqrt(2) is approximately 2\")",
+   "choices": [
+    "x == y",
+    "x * x == y",
+    "sqrt(2) == EPSILON",
+    "abs(x - y) < EPSILON",
+    "abs(x * x - y) < EPSILON"
+   ],
+   "review": [
+    "Floats carry round-off error. Compare them with a tolerance: abs(a - b) < EPSILON."
+   ],
+   "tips": [
+    "We want to compare sqrt(2) squared with 2."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (e)"
+    }
+   ],
+   "solution": [
+    "x * x is 2.0000000000000004, so x * x == y is False.",
+    "abs(x * x - y) is about 4.4e-16, which is < 1e-14: True."
+   ],
+   "answer": "(e) abs(x * x - y) < EPSILON",
+   "trap": "Choosing x * x == y. Exact == on floats fails because of round-off."
+  },
+  {
+   "id": "q26",
+   "n": "26",
+   "marks": 3,
+   "topic": "Strings and text",
+   "q": "What is the output of the following code after execution?",
+   "code": "s = \"Great Country!\"\nfor i in range(len(s) - 1, -1, -1):\n    print(s[i], end=\"\")",
+   "choices": [
+    "\"Country!\"",
+    "Great Country!",
+    "!yrtnuoC taerG",
+    "yrtnuoC taerG",
+    "Great Country"
+   ],
+   "review": [
+    "range(len(s) - 1, -1, -1) counts the indexes from last to first."
+   ],
+   "tips": [
+    "The first character printed is s[13]."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "i goes 13, 12, ..., 0, so the characters print in reverse.",
+    "end='' keeps them on one line: !yrtnuoC taerG"
+   ],
+   "answer": "(c) !yrtnuoC taerG",
+   "trap": "Dropping the !. The stop value -1 means index 0 is included, and the last index is included too."
+  },
+  {
+   "id": "q27",
+   "n": "27",
+   "marks": 3,
+   "topic": "Loops: while, for, range",
+   "q": "What is the value of negatives after the script runs, if the user enters 1 -5 8 0 -9 -4, one value at a time, then a blank line?",
+   "code": "negatives = 0\ninputStr = input(\"Enter value: \")\nwhile inputStr != \"\":\n    value = int(inputStr)\n    if value < 0:\n        negatives = negatives + 1\n    inputStr = input(\"Enter value: \")",
+   "choices": [
+    "4",
+    "-9",
+    "0",
+    "3",
+    "-4"
+   ],
+   "review": [
+    "A sentinel loop: read, test, process, read again until the blank line."
+   ],
+   "tips": [
+    "Count the values that are below zero. Is 0 negative?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Negative values: -5, -9, -4.",
+    "0 is not < 0, so negatives = 3."
+   ],
+   "answer": "(d) 3",
+   "trap": "Counting 0 as negative."
+  },
+  {
+   "id": "q28",
+   "n": "28",
+   "marks": 3,
+   "topic": "Strings and text",
+   "q": "What is the output after execution of the following script?",
+   "code": "phone_number = '(123)456-789'\n\nfor i in phone_number:\n    if not (i=='(' or i==')' or i=='-'):\n        print(i)",
+   "choices": [
+    "1\n2\n3\n4\n5\n6\n7\n8\n9",
+    "123456789",
+    "047",
+    "147",
+    "'(123)456-789'"
+   ],
+   "review": [
+    "print without end= puts each value on its own line."
+   ],
+   "tips": [
+    "Which characters pass the test? How are they printed?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "Brackets and the dash are skipped; every digit is printed.",
+    "Each print is on its own line: 1 to 9, one per line."
+   ],
+   "answer": "(a) 1…",
+   "trap": "Choosing 123456789. That needs end=\"\"."
+  },
+  {
+   "id": "q29",
+   "n": "29",
+   "marks": 3,
+   "topic": "Loops: while, for, range",
+   "q": "Which code segment prints the numbers from 1 to 20 (inclusive) except for the number 13?",
+   "choices": [
+    "print(1:21 - 13)",
+    "for i in range(1, 21):\n    if i != 13:\n        print(i)",
+    "print(1:20 except 13)",
+    "print(1:20 - 13)",
+    "for i in range(1, 20):\n    if i != 13:\n        print(i)"
+   ],
+   "review": [
+    "range(1, 21) is 1 to 20. The stop is excluded."
+   ],
+   "tips": [
+    "Two options are real loops. Which one reaches 20?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "range(1, 21) covers 1 to 20, and the if skips 13.",
+    "range(1, 20) stops at 19. The colon forms are not Python."
+   ],
+   "answer": "(b) for i in range(1, 21):…",
+   "trap": "Picking range(1, 20): it misses 20."
+  },
+  {
+   "id": "q30",
+   "n": "30",
+   "marks": 3,
+   "topic": "Strings and text",
+   "q": "In the script below, what <expression> checks if the user's input is valid?",
+   "code": "letter = input(\"Please enter a letter: \")\n\nwhile <expression>:\n    print(\"Error! What you entered is not a letter!\")\n    letter = input(\"Please enter a letter: \")\n\nprint(\"Thank you! That is letter\", letter)",
+   "choices": [
+    "not (letter >= \"a\" and letter <= \"z\" or letter >= \"A\" and letter <= \"Z\")",
+    "letter >= \"a\" and letter <= \"z\" or letter >= \"A\" and letter <= \"Z\"",
+    "not letter",
+    "letter != 'A' to 'Z'",
+    "letter"
+   ],
+   "review": [
+    "The while condition must be True when the input is bad, so the loop asks again."
+   ],
+   "tips": [
+    "Write the test for a good letter, then negate it."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "A letter is between \"a\" and \"z\" or between \"A\" and \"Z\".",
+    "The loop must keep going while that is NOT true, so wrap it in not (...)."
+   ],
+   "answer": "(a) not (letter >= \"a\" and letter <= \"z\" or letter >= \"A\" and letter <= \"Z\")",
+   "trap": "Picking the un-negated test. That would loop on good input and accept bad input."
+  },
+  {
+   "id": "q31",
+   "n": "31",
+   "marks": 3,
+   "topic": "Functions",
+   "q": "Which of the following is a valid function header?",
+   "choices": [
+    "rollDice(canvas, size)",
+    "rollDice(canvas, size):",
+    "def rollDice(canvas, size)",
+    "def rollDice(canvas, size):",
+    "function main()"
+   ],
+   "review": [
+    "A header is def, the name, the parameters in brackets, then a colon."
+   ],
+   "tips": [
+    "It needs both def and the colon."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "def rollDice(canvas, size): has all the parts.",
+    "The others miss def, miss the colon, or use another language."
+   ],
+   "answer": "(d) def rollDice(canvas, size):",
+   "trap": "Forgetting the colon at the end of the header."
+  },
+  {
+   "id": "q32",
+   "n": "32",
+   "marks": 3,
+   "topic": "Lists",
+   "q": "In the code segment below, which <statement> will cause IndexError: list index out of range?",
+   "code": "data = ['Alex', 50, True, 167.5]\n<statement>",
+   "choices": [
+    "print(data[1] != data[3])",
+    "data[0] = 0",
+    "print(data[1] == data[3])",
+    "data[0] = 'Alexa'",
+    "print(data[4])"
+   ],
+   "review": [
+    "A list of length n has indexes 0 to n - 1."
+   ],
+   "tips": [
+    "How many items does data have?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (e)"
+    }
+   ],
+   "solution": [
+    "data has 4 items, indexes 0 to 3.",
+    "data[4] is past the end: IndexError."
+   ],
+   "answer": "(e) print(data[4])",
+   "trap": "Thinking a list cannot hold mixed types. It can, and assigning to data[0] is fine."
+  },
+  {
+   "id": "q33",
+   "n": "33",
+   "marks": 3,
+   "topic": "Lists",
+   "q": "What is the value of Meal after the execution of the code below?",
+   "code": "Meal=['pizza', 'fries', 'egg salad', 'hot dog']\nMeal.append('soup')",
+   "choices": [
+    "['soup']",
+    "('soup')",
+    "['pizza', 'fries', 'egg salad', 'hot dog', 'soup']",
+    "['pizza', 'fries', 'egg salad', 'hot dog soup']",
+    "['pizza', 'fries', 'egg salad', 'hot dog']"
+   ],
+   "review": [
+    "append adds one new element at the end and changes the list in place."
+   ],
+   "tips": [
+    "The list grows by one item."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "'soup' becomes a fifth element.",
+    "Meal is ['pizza', 'fries', 'egg salad', 'hot dog', 'soup']."
+   ],
+   "answer": "(c) ['pizza', 'fries', 'egg salad', 'hot dog', 'soup']",
+   "trap": "Thinking append joins strings. It adds a separate element."
+  },
+  {
+   "id": "q34",
+   "n": "34",
+   "marks": 3,
+   "topic": "Lists",
+   "q": "What is the value of length after the execution of the code below?",
+   "code": "initialData = [0] * 10\nlength = len(initialData)",
+   "choices": [
+    "[0, 10]",
+    "10",
+    "[10, 0]",
+    "[0,0,0,0,0,0,0,0,0,0]",
+    "0"
+   ],
+   "review": [
+    "list * n repeats the list n times. len counts elements."
+   ],
+   "tips": [
+    "What does [0] * 10 build?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "[0] * 10 is a list of ten zeros.",
+    "len of it is 10."
+   ],
+   "answer": "(b) 10",
+   "trap": "Answering the list itself instead of its length."
+  },
+  {
+   "id": "q35",
+   "n": "35",
+   "marks": 3,
+   "topic": "Lists",
+   "q": "What is the output of the following script after execution?",
+   "code": "elements=['K', 'Na', 'Ca', 'Fe']\nif 'Hg' in elements:\n    print(elements.index('Hg'))\nelse:\n    print('Element Hg not found')",
+   "choices": [
+    "5",
+    "4",
+    "True",
+    "Element Hg not found",
+    "False"
+   ],
+   "review": [
+    "x in list tests membership. index(x) gives the position of x."
+   ],
+   "tips": [
+    "Is 'Hg' in the list?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "'Hg' is not in the list, so the else block runs.",
+    "Output: Element Hg not found"
+   ],
+   "answer": "(d) Element Hg not found",
+   "trap": "Guessing an index. The in test fails first, so index is never called."
+  },
+  {
+   "id": "q36",
+   "n": "36",
+   "marks": 3,
+   "topic": "Lists",
+   "q": "What is the value of desert after the execution of the script below?",
+   "code": "desert=['cake', 'ice cream', 'pie']\ndesert.insert(1, 'pudding')",
+   "choices": [
+    "'cake', 'pudding', 'ice cream', 'pie'",
+    "['cake', 'pudding', 'ice cream', 'pie']",
+    "'pudding', 'cake', 'ice cream', 'pie'",
+    "['pudding', 'cake', 'ice cream', 'pie']",
+    "1pudding"
+   ],
+   "review": [
+    "insert(i, x) puts x at index i and shifts the rest right."
+   ],
+   "tips": [
+    "Index 1 is the second position."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "'pudding' goes in at index 1, after 'cake'.",
+    "desert is ['cake', 'pudding', 'ice cream', 'pie'], still a list."
+   ],
+   "answer": "(b) ['cake', 'pudding', 'ice cream', 'pie']",
+   "trap": "Putting it at the front (index 0) or dropping the brackets: the value is still a list."
+  },
+  {
+   "id": "q37",
+   "n": "37",
+   "marks": 3,
+   "topic": "Lists",
+   "q": "What is the value of GuestList after the execution of the script below?",
+   "code": "GuestList = ['Alex', 'Liz', 'Matt', 'Kate']\nif 'Jay' in GuestList:\n    n = GuestList.index('Jay')\n    GuestList.pop(n)\nelse:\n    GuestList.pop()",
+   "choices": [
+    "['Alex', 'Liz', 'Matt', 'Kate', 'pop']",
+    "['Liz', 'Matt', 'Kate']",
+    "['pop', 'Alex', 'Liz', 'Matt', 'Kate']",
+    "pop",
+    "['Alex', 'Liz', 'Matt']"
+   ],
+   "review": [
+    "pop() with no argument removes the last element. pop(i) removes index i."
+   ],
+   "tips": [
+    "Which branch runs? Is 'Jay' in the list?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (e)"
+    }
+   ],
+   "solution": [
+    "'Jay' is not there, so else runs: GuestList.pop().",
+    "The last item 'Kate' is removed: ['Alex', 'Liz', 'Matt']."
+   ],
+   "answer": "(e) ['Alex', 'Liz', 'Matt']",
+   "trap": "Thinking pop() removes the first item. With no argument it removes the last."
+  },
+  {
+   "id": "q38",
+   "n": "38",
+   "marks": 3,
+   "topic": "Strings and text",
+   "q": "Executing the following program gives a runtime error. What causes the error?",
+   "code": "def main():\n    string = \"Howdy\"\n    chars = list(string)\n    chars[2] = \"o\"\n    string[2] = \"o\"\n    print(string)\n\nmain()",
+   "choices": [
+    "A list variable is immutable -- contents cannot be changed.",
+    "Contents of a str cannot be changed without a slice operator.",
+    "Contents of a list cannot be changed without a slice operator.",
+    "The list function fails when used with a sequence, string.",
+    "A str variable is immutable -- contents cannot be changed."
+   ],
+   "review": [
+    "Lists are mutable. Strings are immutable: you build a new string instead."
+   ],
+   "tips": [
+    "Which line fails: chars[2] = ... or string[2] = ...?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (e)"
+    }
+   ],
+   "solution": [
+    "chars[2] = \"o\" is fine: lists can change.",
+    "string[2] = \"o\" raises TypeError: 'str' object does not support item assignment."
+   ],
+   "answer": "(e) A str variable is immutable -- contents cannot be changed.",
+   "trap": "Picking the slice option. Slicing reads a string; it cannot change one either."
+  },
+  {
+   "id": "q39",
+   "n": "39",
+   "marks": 3,
+   "topic": "Lists",
+   "q": "What <expression> should be used in the function below so it computes the sum of all elements in a table?",
+   "code": "def sum(values):\n    total = 0\n    for i in range(len(values)):\n        for j in <expression>:\n            total = total + values[i][j]\n    return total",
+   "choices": [
+    "range(len(values[0]))",
+    "range(len(values[values]))",
+    "range(values[values])",
+    "range(values[0])",
+    "table"
+   ],
+   "review": [
+    "A table is a list of rows. len(values) is the row count; len(values[0]) is the column count."
+   ],
+   "tips": [
+    "j indexes the columns of a row."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "The inner loop must run over every column: range(len(values[0])).",
+    "values[i][j] then visits every element."
+   ],
+   "answer": "(a) range(len(values[0]))",
+   "trap": "Using range(values[0]): values[0] is a row (a list), not a number."
+  },
+  {
+   "id": "q40",
+   "n": "40",
+   "marks": 3,
+   "topic": "Loops: while, for, range",
+   "q": "In the code below, what <expression> prints this triangle of stars when triangleStars is called?\n*\n**\n***\n****",
+   "code": "def main():\n    triangleStars()\n\ndef triangleStars():\n    for i in range(4):\n        for j in <expression>:\n            print(\"*\", end=\"\")\n        print()\n\nmain()",
+   "choices": [
+    "range(i + 1)",
+    "range(i - 1)",
+    "stars",
+    "range(4)",
+    "range(3)"
+   ],
+   "review": [
+    "Nested loops: the outer loop picks the row, the inner loop prints that row."
+   ],
+   "tips": [
+    "Row i (0 to 3) needs i + 1 stars."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "i = 0, 1, 2, 3 must give 1, 2, 3, 4 stars.",
+    "range(i + 1) runs i + 1 times."
+   ],
+   "answer": "(a) range(i + 1)",
+   "trap": "Picking range(4): every row would have 4 stars (a square)."
+  },
+  {
+   "id": "q41",
+   "n": "41",
+   "marks": 3,
+   "topic": "Strings and text",
+   "q": "Which of the following expressions has the value True?",
+   "choices": [
+    "\"he\" not in \"Hello\"",
+    "\"-\".isalpha()",
+    "\"john\" == \"John\"",
+    "\"Hello\".isspace()",
+    "\"john\" < \"John\""
+   ],
+   "review": [
+    "String comparisons are case sensitive. Uppercase letters come before lowercase."
+   ],
+   "tips": [
+    "Look for the lowercase \"he\" inside \"Hello\"."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "\"Hello\" contains \"He\", not \"he\", so \"he\" not in \"Hello\" is True.",
+    "\"-\" is not a letter, \"john\" != \"John\", \"Hello\" has no spaces, and \"j\" > \"J\", so the rest are False."
+   ],
+   "answer": "(a) \"he\" not in \"Hello\"",
+   "trap": "Thinking \"john\" < \"John\". Lowercase letters have larger codes than uppercase."
+  },
+  {
+   "id": "q42",
+   "n": "42",
+   "marks": 3,
+   "topic": "Strings and text",
+   "q": "Which <statement> reverses the letters of the name the user enters (for example \"Alex\" becomes \"xelA\")?",
+   "code": "name = input(\"Enter your name or Q to exit:\")\nwhile name.upper() != \"Q\":\n    backward_name = <statement>\n    name = input(\"Enter your name or Q to exit:\")",
+   "choices": [
+    "name.backward",
+    "name[-1 : :]",
+    "-name[]",
+    "name[: : -1]",
+    "name[-1]"
+   ],
+   "review": [
+    "Slice s[start:stop:step]. A step of -1 walks backwards."
+   ],
+   "tips": [
+    "Leave start and stop empty to take the whole string."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "name[::-1] takes every character from the end to the start.",
+    "'Alex'[::-1] is 'xelA'."
+   ],
+   "answer": "(d) name[: : -1]",
+   "trap": "Picking name[-1]: that is only the last letter."
+  },
+  {
+   "id": "q43",
+   "n": "43",
+   "marks": 3,
+   "topic": "Files",
+   "q": "Which code segment writes Hello world! in a file named hello.txt?",
+   "choices": [
+    "outfile = open(\"hello.txt\",a)\noutfile.write(\"Hello world!\")\noutfile.close()",
+    "outfile.write(\"Hello world!\")",
+    "outfile.write(hello,\"Hello world!\")",
+    "outfile = open(\"hello.txt\",w)\noutfile.write(\"Hello world!\")\noutfile.close()",
+    "outfile = open(\"hello.txt\",\"w\")\noutfile.write(\"Hello world!\")\noutfile.close()"
+   ],
+   "review": [
+    "open(name, \"w\") opens for writing. The mode is a string."
+   ],
+   "tips": [
+    "Look at the quotes around the mode."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (e)"
+    }
+   ],
+   "solution": [
+    "open, write, close: all three steps are needed.",
+    "The mode must be the string \"w\". A bare w is an undefined variable (NameError)."
+   ],
+   "answer": "(e) outfile = open(\"hello.txt\",\"w\")…",
+   "trap": "Missing the quotes around the mode."
+  },
+  {
+   "id": "q44",
+   "n": "44",
+   "marks": 3,
+   "topic": "Sets and dictionaries",
+   "q": "What is the value of Guests after the execution of the following?",
+   "code": "myFriends = {'Alex', 'Liz', 'Matt', 'Kate'}\nyourFriends = {'Kate','Victor','Alex','Lee'}\nGuests = myFriends.intersection(yourFriends)",
+   "choices": [
+    "AlexLizMattKateVictorLee",
+    "['Alex', 'Kate']",
+    "{'Alex', 'Liz', 'Matt', 'Kate', 'Victor', 'Lee'}",
+    "['Alex', 'Liz', 'Matt', 'Kate', 'Victor', 'Lee']",
+    "{'Alex', 'Kate'}"
+   ],
+   "review": [
+    "intersection keeps the items in both sets. union keeps items in either. The result is a set."
+   ],
+   "tips": [
+    "Which names are in both sets?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (e)"
+    }
+   ],
+   "solution": [
+    "Alex and Kate are in both.",
+    "The result is the set {'Alex', 'Kate'} (curly braces, not a list)."
+   ],
+   "answer": "(e) {'Alex', 'Kate'}",
+   "trap": "Picking the list version. Set methods return sets."
+  },
+  {
+   "id": "q45",
+   "n": "45",
+   "marks": 3,
+   "topic": "Sets and dictionaries",
+   "q": "What is the output of the following script?",
+   "code": "Capitals = {'Canada':'Ottawa',\n            'France':'Paris',\n            'India':'New Dehli',\n            'Italy':'Rome'}\nfor key in Capitals:\n    print(\"%-10s %-10s\" %(key,Capitals[key]))",
+   "choices": [
+    "Capitals",
+    "Canada\nFrance\nIndia\nItaly",
+    "Canada Ottawa\nFrance Paris\nIndia New Dehli\nItaly Rome",
+    "Ottawa\nParis\nDehli\nRome",
+    "Canada, Ottawa\nFrance, Paris\nIndia, New Dehli\nItaly, Rome"
+   ],
+   "review": [
+    "Looping over a dict gives its keys. dict[key] gives the value.",
+    "%-10s left-justifies a string in 10 columns."
+   ],
+   "tips": [
+    "Each line prints a key and its value, no comma."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "Each pass prints the country and its capital, padded into columns.",
+    "Output: Canada Ottawa / France Paris / India New Dehli / Italy Rome (with column padding)."
+   ],
+   "answer": "(c) Canada Ottawa…",
+   "trap": "Picking the comma version. The format string has only a space between the fields."
+  },
+  {
+   "id": "q46",
+   "n": "46",
+   "marks": 3,
+   "topic": "Sets and dictionaries",
+   "q": "What <statement> adds the key-value pair 'Germany' and 'German' to the language1 dictionary?",
+   "code": "language1 = {'Canada':'English',\n             'China':'Mandarin',\n             'France':'French',\n             'Japan':'Japanese'}\n<statement>",
+   "choices": [
+    "language1.join('Germany':'German')",
+    "language1.add('Germany':'German')",
+    "language1.add(Germany:German)",
+    "language1.join(Germany:German)",
+    "language1['Germany'] = 'German'"
+   ],
+   "review": [
+    "d[key] = value adds a new pair or replaces an existing value. add() is for sets."
+   ],
+   "tips": [
+    "Dictionaries use square-bracket assignment."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (e)"
+    }
+   ],
+   "solution": [
+    "language1['Germany'] = 'German' adds the pair.",
+    "Dicts have no add or join method; key:value is only valid inside { }."
+   ],
+   "answer": "(e) language1['Germany'] = 'German'",
+   "trap": "Using add(): that is a set method."
+  },
+  {
+   "id": "q47",
+   "n": "47",
+   "marks": 3,
+   "topic": "Sets and dictionaries",
+   "q": "What is the value of result after execution of the following statements?",
+   "code": "items1 = {'fork', 'spoon', 'knife'}\nitems2 = {'bowl', 'plate', 'cup'}\n\nif items1 != items2:\n    result = items1.difference(items2)\nelse:\n    result = set()",
+   "choices": [
+    "{'fork', 'spoon', 'knife'}",
+    "('bowl', 'plate', 'cup')",
+    "('fork', 'spoon', 'knife')",
+    "['fork', 'spoon', 'knife']",
+    "['bowl', 'plate', 'cup']"
+   ],
+   "review": [
+    "a.difference(b) keeps the items of a that are not in b. It returns a set."
+   ],
+   "tips": [
+    "The sets share nothing."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "items1 != items2, so difference runs.",
+    "Nothing of items1 is in items2, so result is all of items1: {'fork', 'spoon', 'knife'}."
+   ],
+   "answer": "(a) {'fork', 'spoon', 'knife'}",
+   "trap": "Picking a tuple or list form. Set operations give a set."
+  },
+  {
+   "id": "q48",
+   "n": "48",
+   "marks": 3,
+   "topic": "Strings and text",
+   "q": "Which of the following statements does not evaluate to True?",
+   "choices": [
+    "len('Hello') == 5",
+    "' \\n\\n '.isspace()",
+    "'Hello'.isalpha()",
+    "'\\n'.isspace()",
+    "'Hello'.islower()"
+   ],
+   "review": [
+    "isspace is True if every character is whitespace (space, tab, newline). islower needs every letter lowercase."
+   ],
+   "tips": [
+    "Check the capital H."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (e)"
+    }
+   ],
+   "solution": [
+    "len is 5, whitespace-only strings give isspace True, 'Hello' is all letters.",
+    "'Hello'.islower() is False because of the H."
+   ],
+   "answer": "(e) 'Hello'.islower()",
+   "trap": "Thinking newlines are not whitespace. They are."
+  },
+  {
+   "id": "q49",
+   "n": "49",
+   "marks": 3,
+   "topic": "Strings and text",
+   "q": "What is the value of name after execution of the code segment below?",
+   "code": "name = 'Lisa\\n'.rstrip()",
+   "choices": [
+    "'L','i','s','a''",
+    "'Lisa'",
+    "Lisa\\n",
+    "Lisa",
+    "'Lisa\\n'"
+   ],
+   "review": [
+    "rstrip() removes whitespace, including newlines, from the right end."
+   ],
+   "tips": [
+    "The value is a string: write it the way Python shows a string."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "rstrip drops the trailing newline.",
+    "The value is the string 'Lisa'."
+   ],
+   "answer": "(b) 'Lisa'",
+   "trap": "Keeping the \\n. Also note: 'Lisa' (with quotes) is the value; Lisa without quotes is what print would show. The quiz asks for the value."
+  },
+  {
+   "id": "q50",
+   "n": "50",
+   "marks": 3,
+   "topic": "Sets and dictionaries",
+   "q": "In the script below, what <statement> empties the set flowers?",
+   "code": "flowers = {\"Rose\",\"Sunflower\",\"Dahlia\"}\nif \"Lily\" not in flowers:\n    <statement>",
+   "choices": [
+    "flowers.remove()",
+    "flowers.empty()",
+    "flowers.clear()",
+    "empty.flowers",
+    "flowers.delete()"
+   ],
+   "review": [
+    "Set methods from the syllabus: add, discard, clear, union, intersection, difference, issubset."
+   ],
+   "tips": [
+    "Which method removes every element?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "\"Lily\" is not in flowers, so the body runs.",
+    "flowers.clear() empties the set."
+   ],
+   "answer": "(c) flowers.clear()",
+   "trap": "Using remove(): it removes one given item and needs an argument."
+  },
+  {
+   "id": "q51",
+   "n": "51",
+   "marks": 3,
+   "topic": "Graphics and images",
+   "q": "Which of the following Python libraries can be used for graphical applications?",
+   "choices": [
+    "math",
+    "Python does not support graphical applications",
+    "numpy",
+    "matplotlib",
+    "SciPy"
+   ],
+   "review": [
+    "matplotlib draws plots, shapes and images. NumPy is for arrays, math for functions."
+   ],
+   "tips": [
+    "Which library gives plot, imshow, add_patch?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "matplotlib is the graphics library used in the course."
+   ],
+   "answer": "(d) matplotlib",
+   "trap": "Picking numpy: it stores image data, but matplotlib draws it."
+  },
+  {
+   "id": "q52",
+   "n": "52",
+   "marks": 3,
+   "topic": "Graphics and images",
+   "q": "Which <statement> in the script below creates the picture shown? Here, fontsize=50 increases the font size.",
+   "code": "import matplotlib.pyplot as plt\n\nplt.axis([1, 2, 3, 4])\nax = plt.gca()\nax.plot([1, 2], [3, 4])\n<statement>\nplt.axis('off')\nplt.show()",
+   "choices": [
+    "ax.text(1.5, 3, \"Hello!\", fontsize=50, color='magenta',\n        horizontalalignment='right', verticalalignment='bottom')",
+    "ax.plot(1.5, 3, \"Hello!\", fontsize=50, color='magenta',\n        horizontalalignment='right', verticalalignment='bottom')",
+    "ax.add_patch(Text(1.5, 3, \"Hello!\", fontsize=50, color='magenta'))",
+    "ax.text(1.5, 3, \"Hello!\", fontsize=50, color='magenta',\n        horizontalalignment='center', verticalalignment='bottom')",
+    "ax.plot(1.5, 3, \"Hello!\", fontsize=50, color='magenta',\n        horizontalalignment='center', verticalalignment='bottom')"
+   ],
+   "fig": "fig/encmp100-p1/q52.png",
+   "figAlt": "A blue diagonal line with Hello! in large magenta text centred along the bottom",
+   "review": [
+    "ax.text(x, y, s) writes text. The alignment says which point of the text sits at (x, y)."
+   ],
+   "tips": [
+    "In the picture, is Hello! centred on x = 1.5 or does it end there?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Text needs ax.text, not ax.plot.",
+    "Hello! is centred horizontally on x = 1.5 and sits on y = 3 (bottom edge): horizontalalignment='center', verticalalignment='bottom'."
+   ],
+   "answer": "(d) ax.text(1.5, 3, \"Hello!\", fontsize=50, color='magenta',…",
+   "trap": "Picking 'right': that would end the text at x = 1.5, pushing it left of centre."
+  },
+  {
+   "id": "q53",
+   "n": "53",
+   "marks": 3,
+   "topic": "Graphics and images",
+   "q": "If an image pixel with RGB values 255, 255, 255 is white, which of the following statements is true?",
+   "choices": [
+    "A pixel with RGB values of 1, 1, 1 has the same brightness",
+    "A pixel with RGB values of 217, 217, 217 is 15% brighter",
+    "Switching the RGB values of a pixel does not change it's brightness",
+    "A pixel with RGB values of 0, 0, 0 has the same brightness",
+    "A pixel with RGB values of 217, 217, 217 is 15% darker"
+   ],
+   "review": [
+    "8-bit channels go from 0 (dark) to 255 (full). Equal R, G, B is a grey."
+   ],
+   "tips": [
+    "217 / 255 is about 0.85."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (e)"
+    }
+   ],
+   "solution": [
+    "217 / 255 = 0.85, so 217, 217, 217 is 85% as bright: 15% darker than white.",
+    "0, 0, 0 is black, and nothing can be brighter than 255."
+   ],
+   "answer": "(e) A pixel with RGB values of 217, 217, 217 is 15% darker",
+   "trap": "Calling it 15% brighter. Lower values are darker."
+  },
+  {
+   "id": "q54",
+   "n": "54",
+   "marks": 3,
+   "topic": "Classes and objects",
+   "q": "Which of the following statements about object oriented programming is not true?",
+   "choices": [
+    "It involves the concepts of classes, objects, and encapsulation",
+    "Object oriented programming is not compatible with teamwork",
+    "The programmer needs to know how to design, implement, and test classes",
+    "The programmer needs to understand the behavior of object references",
+    "One often implements instance variables, methods, and constructors"
+   ],
+   "review": [
+    "OOP groups data and methods in classes; encapsulation hides the details behind a public interface."
+   ],
+   "tips": [
+    "Look for the claim that goes against the point of encapsulation."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Encapsulation lets people work on separate classes through clear interfaces, so OOP suits teamwork.",
+    "The false claim is that OOP is not compatible with teamwork."
+   ],
+   "answer": "(b) Object oriented programming is not compatible with teamwork",
+   "trap": "Over-thinking the true technical statements. Find the one that is plainly wrong."
+  },
+  {
+   "id": "q55",
+   "n": "55",
+   "marks": 3,
+   "topic": "Graphics and images",
+   "q": "What are the RGB values of pixel_0_0 if the following code segment prints [49 34 37]?",
+   "code": "import matplotlib.pyplot as plt\nim = plt.imread('nature.jpg')\npixel_0_0 = im[0,0,:]\nprint(pixel_0_0)",
+   "choices": [
+    "37",
+    "49, 34, 37",
+    "49",
+    "0, 0, 0",
+    "37, 34, 49"
+   ],
+   "review": [
+    "imread gives a rows × cols × 3 array. im[r, c, :] is the [R, G, B] of one pixel."
+   ],
+   "tips": [
+    "The channel order is R, G, B."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "im[0,0,:] is the top-left pixel, all three channels.",
+    "Printed [49 34 37] means R = 49, G = 34, B = 37."
+   ],
+   "answer": "(b) 49, 34, 37",
+   "trap": "Reversing the order (BGR is OpenCV, not matplotlib)."
+  },
+  {
+   "id": "q56",
+   "n": "56",
+   "marks": 3,
+   "topic": "Classes and objects",
+   "q": "What <statement> should be used as the constructor method for the class below?",
+   "code": "class Student:\n    <statement> # constructor method\n        print('Constructor invoked')",
+   "choices": [
+    "construct Student()",
+    "def __init__(self):",
+    "__init__(self)",
+    "def constructor():",
+    "constructor()"
+   ],
+   "review": [
+    "The constructor is always named __init__ (two underscores each side) and takes self first."
+   ],
+   "tips": [
+    "It is a method, so it needs def and a colon."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "def __init__(self): is the constructor header.",
+    "It runs automatically when Student() creates an object."
+   ],
+   "answer": "(b) def __init__(self):",
+   "trap": "Leaving out def or self."
+  },
+  {
+   "id": "q57",
+   "n": "57",
+   "marks": 3,
+   "topic": "Classes and objects",
+   "q": "Which of the following is a legitimate class header?",
+   "choices": [
+    "class test:",
+    "def class test:",
+    "def constructor test:",
+    "constructor test:",
+    "class = test"
+   ],
+   "review": [
+    "A class header is the keyword class, the name, then a colon."
+   ],
+   "tips": [
+    "def is for functions and methods only."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "class test: is valid.",
+    "def class, constructor and class = are all SyntaxErrors."
+   ],
+   "answer": "(a) class test:",
+   "trap": "Adding def in front of class."
+  },
+  {
+   "id": "q58",
+   "n": "58",
+   "marks": 3,
+   "topic": "Exceptions",
+   "q": "Which of the following statements is not true for exception handling in Python?",
+   "choices": [
+    "The try: block contains one or more statements that may cause an exception",
+    "The statements after finally: are not always executed",
+    "The except ValueError: clause is followed by the handler for an exception when a function receives an argument of incorrect value",
+    "The except IOError: clause is followed by the handler for an exception when an input output operation or method is failed due to IO reasons like \"Disk full\" or \"File not found\"",
+    "Exceptions are events detected during execution that interrupt the flow of a program"
+   ],
+   "review": [
+    "finally runs whether or not an exception happened. That is its whole purpose (e.g. closing a file)."
+   ],
+   "tips": [
+    "Find the statement that contradicts what finally is for."
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "The finally block always runs, on success or after an exception.",
+    "So \"finally is not always executed\" is the false one."
+   ],
+   "answer": "(b) The statements after finally: are not always executed",
+   "trap": "Confusing finally with else, which only runs when no exception happened."
+  },
+  {
+   "id": "q59",
+   "n": "59",
+   "marks": 3,
+   "topic": "Classes and objects",
+   "q": "In object oriented programming an object stores its data in instance variables. By convention, to encourage encapsulation, instance variables in Python should start with which character?",
+   "choices": [
+    "#",
+    "_",
+    "/",
+    "%",
+    "!"
+   ],
+   "review": [
+    "A leading underscore marks a variable as private by convention, e.g. self._value."
+   ],
+   "tips": [
+    "Which character is allowed at the start of a name?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Python has no private keyword; the underscore is the convention.",
+    "Instance variables look like self._value."
+   ],
+   "answer": "(b) _",
+   "trap": "Picking #: that starts a comment."
+  },
+  {
+   "id": "q60",
+   "n": "60",
+   "marks": 3,
+   "topic": "Classes and objects",
+   "q": "In object oriented programming, which of the following statements is false?",
+   "choices": [
+    "The self reference is used to access instance variables of the object on which the method is invoked.",
+    "You can have two (or more) variables that store references to the same object.",
+    "In a constructor, self is a reference to the object that is being constructed.",
+    "An object reference can not have the value of None.",
+    "Every method has a reference to the object on which the method was invoked, stored in the self parameter variable."
+   ],
+   "review": [
+    "A variable that refers to no object holds None."
+   ],
+   "tips": [
+    "Can you write x = None where x would normally hold an object?"
+   ],
+   "scheme": [
+    {
+     "m": 3,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Any reference can be set to None, meaning it refers to no object.",
+    "So \"an object reference cannot be None\" is false."
+   ],
+   "answer": "(d) An object reference can not have the value of None.",
+   "trap": "Doubting the aliasing statement. Two variables can refer to one object; changing it through one shows through the other."
+  }
+ ]
+}
