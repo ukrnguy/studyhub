@@ -170,3 +170,19 @@ test('mission report: exam over and totals from saved answers', () => {
   assert.ok(C2.fieldNotes(R).length >= 3);
   assert.deepEqual(C2.missionReport({ items: [{ pack, recs: {} }], f }).days, []);
 });
+
+test('study time stops counting once Finals Mode sits untouched', () => {
+  const M = 60e3, t0 = Date.parse('2026-12-08T22:36:00-06:00');
+  // A forgotten background tab: the timer still fires about once a minute for five hours, no touches after t0.
+  let acc = 0;
+  for (let t = t0; t < t0 + 300 * M; t += M) acc += C2.activeMs(t, t + M, t0, 5 * M);
+  assert.equal(acc, 5 * M);
+  // Solving on paper: up to 90 minutes after the last touch count, then nothing.
+  acc = 0;
+  for (let t = t0; t < t0 + 300 * M; t += M) acc += C2.activeMs(t, t + M, t0, 90 * M);
+  assert.equal(acc, 90 * M);
+  // Phone asleep for two hours mid-question, then a touch on return: only 90 minutes count.
+  assert.equal(C2.activeMs(t0, t0 + 120 * M, t0, 90 * M), 90 * M);
+  // Active use: every second counts.
+  assert.equal(C2.activeMs(t0, t0 + 1000, t0 + 500, 5 * M), 1000);
+});

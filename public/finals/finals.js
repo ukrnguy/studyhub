@@ -63,14 +63,19 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
   const packFor = (course) => packs().filter((p) => p.course === course);
   const packById = (id) => packs().find((p) => p.id === id);
 
-  // Study time: every minute spent in Finals Mode (screen visible) is logged like a focus block, so it counts in the study stats.
-  let acc = 0, lastBeat = Date.now(), began = Date.now(), finished = 0;
-  // Paper work leaves the screen off for long stretches, so that time counts too: while a question is being solved or a timed
-  // run is live, a gap is trusted up to 90 minutes. Anywhere else a gap of more than a few minutes is treated as time away.
+  // Study time: minutes spent working in Finals Mode are logged like a focus block, so they count in the study stats.
+  // Only time close to a real touch counts: an idle screen or a forgotten background tab keeps ticking, so time more than
+  // 5 minutes after the last tap, key or scroll is treated as time away. Paper work leaves the screen untouched for long
+  // stretches, so while a question is being solved or a timed run is live, time up to 90 minutes after the last touch counts.
+  let acc = 0, lastBeat = Date.now(), began = Date.now(), finished = 0, lastTouch = Date.now();
   const onPaper = () => (view.name === 'q' && work && (work.phase === 'solve' || work.phase === 'check')) || (view.name === 'run' && fm().run && !fm().run.stop);
+  const touched = () => { lastTouch = Date.now(); };
+  const touchEvents = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'input'];
+  for (const t of touchEvents) document.addEventListener(t, touched, { capture: true, passive: true });
+  root.addEventListener('scroll', touched, { passive: true });
   function beat() {
-    const now = Date.now(), gap = now - lastBeat; lastBeat = now;
-    if (!dead) acc += Math.min(gap, onPaper() ? 90 * 60e3 : document.hidden ? 4 * 60e3 : 4000);
+    const now = Date.now(), from = lastBeat; lastBeat = now;
+    if (!dead) acc += C.activeMs(from, now, lastTouch, onPaper() ? 90 * 60e3 : 5 * 60e3);
     if (acc >= 5 * 60e3) flushTime();
   }
   function flushTime() {
@@ -120,6 +125,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
     if (dead) return;
     beat(); flushTime(); dead = true; clearInterval(timer);
     document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', onHide);
+    for (const t of touchEvents) document.removeEventListener(t, touched, { capture: true });
     window.removeEventListener('popstate', onPop); window.removeEventListener('keydown', onKey);
     if (rewind) history.go(-n);                              // drop the entries this mode added
     root.classList.remove('on');
