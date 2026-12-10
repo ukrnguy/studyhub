@@ -24,9 +24,43 @@ const prov = (q) => (q.from || (q.seen && q.seen.length)
 // Figures (statics, diagrams): q.fig is one path or a list, relative to /finals/. Tap to open full size.
 const figUrl = (f) => new URL(f, import.meta.url).href;
 const figs = (q) => (q.fig ? [].concat(q.fig).map((f) => el('a', { class: 'fm-figlink', href: figUrl(f), target: '_blank', rel: 'noopener' }, el('img', { class: 'fm-fig', src: figUrl(f), alt: q.figAlt || `Figure for question ${q.n}`, loading: 'lazy' }))) : null);
-// Question body. Programming courses (ENCMP 100) add q.code, a script shown as written, and q.choices, the options (a) to (e).
-const stem = (q) => [el('p', { class: q.choices ? 'fm-tex fm-pw' : 'fm-tex', tex: q.q }), q.code ? el('pre', { class: 'fm-code' }, q.code) : null,
-  q.choices ? el('ol', { class: 'fm-choices', type: 'a' }, q.choices.map((c) => el('li', {}, el('pre', {}, c)))) : null];
+// Question body: text, then q.code (a script shown as written, ENCMP 100), the figures, then q.choices for multiple choice.
+// A choice question with a key (C.isMC) gets option buttons instead of a printed list. o.mode: 'show' (read only),
+// 'pick' (tap to choose, o.onPick(i, box)) or 'reveal' (correct option and o.pick marked). Packs whose options are code
+// (p.codeChoices) keep them in the code font, as written.
+const body = (q, p, o) => [el('p', { class: q.choices ? 'fm-tex fm-pw' : 'fm-tex', tex: q.q }), q.code ? el('pre', { class: 'fm-code' }, q.code) : null, ...(figs(q) || []),
+  q.choices ? (C.isMC(q) ? opts(q, p, o || {}) : el('ol', { class: 'fm-choices', type: 'a' }, q.choices.map((c) => el('li', {}, el('pre', {}, c))))) : null];
+function opts(q, p, o) {
+  const mode = o.mode || 'show', key = C.mcKey(q), code = !!(p && p.codeChoices), pick = Number.isInteger(o.pick) ? o.pick : null;
+  const box = el('div', { class: `fm-opts m-${mode}`, role: mode === 'pick' ? 'radiogroup' : 'list', 'aria-label': `Options for question ${q.n}` });
+  q.choices.forEach((c, i) => {
+    const st = mode === 'reveal' ? (i === key ? 'hit' : i === pick ? 'miss' : 'dim') : i === pick ? 'sel' : '';
+    const a = { class: `fm-opt ${st}`, 'data-i': i };
+    if (mode === 'pick') Object.assign(a, { type: 'button', role: 'radio', 'aria-checked': i === pick ? 'true' : 'false', on: () => o.onPick(i, box) });
+    else a.role = 'listitem';
+    box.append(el(mode === 'pick' ? 'button' : 'div', a,
+      el('b', { class: 'fm-ol' }, C.mcLabel(q, i)),
+      el('span', { class: 'fm-oc' }, code ? el('pre', {}, c) : el('span', { class: 'fm-tex', tex: c })),
+      mode === 'reveal' && (i === key || i === pick) ? el('small', { class: 'fm-otag' }, i === key ? (i === pick ? 'Your pick · correct' : 'Correct') : 'Your pick') : null));
+  });
+  return box;
+}
+// In-place updates, so a tap does not repaint the page (which would restart every panel's entrance).
+function markPick(box, i) {
+  for (const b of box.children) {
+    const on = Number(b.dataset.i) === i;
+    b.classList.toggle('sel', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+    if (on) { b.classList.remove('just'); void b.offsetWidth; b.classList.add('just'); }
+  }
+}
+function revealIn(box, q, pick) {
+  const key = C.mcKey(q);
+  box.classList.replace('m-pick', 'm-reveal'); box.classList.add('go', pick === key ? 'won' : 'lost');
+  for (const b of box.children) {
+    const i = Number(b.dataset.i);
+    b.disabled = true; b.classList.remove('sel', 'just'); b.classList.add(i === key ? 'hit' : i === pick ? 'miss' : 'dim');
+  }
+}
 const sheetOf = (p) => (p.sheet ? el('details', { class: 'fm-formulas' }, el('summary', {}, p.sheetTitle || 'Formula sheet given on the exam'), el('a', { class: 'fm-figlink', href: figUrl(p.sheet), target: '_blank', rel: 'noopener' }, el('img', { class: 'fm-fig', src: figUrl(p.sheet), alt: 'Formula sheet', loading: 'lazy' }))) : null);
 const panel = (title, code, ...body) => el('section', { class: 'fm-panel' }, el('header', {}, el('h3', {}, title), code ? el('span', {}, code) : null), el('div', { class: 'fm-in' }, ...body));
 const st0 = (score, q) => score >= q.marks;
@@ -322,7 +356,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
   }
 
   // ---------- one question ----------
-  function openQ(p, q) { work = { id: p.id + q.id, phase: 'review', hints: 0, ticks: q.scheme.map(() => false), why: null, advice: '', photos: [], since: Date.now(), via: 'self', busy: false, note: '' }; go({ name: 'q', pack: p.id, q: q.id }); }
+  function openQ(p, q) { work = { id: p.id + q.id, phase: 'review', hints: 0, ticks: q.scheme.map(() => false), why: null, advice: '', photos: [], since: Date.now(), via: 'self', busy: false, note: '', pick: null, locked: false }; go({ name: 'q', pack: p.id, q: q.id }); }
   function plot(kind) {
     if (kind === 'q3d21') return plot2021();
     if (kind === 'q9e15') return plot2015();
@@ -403,24 +437,61 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
   function question() {
     const p = packById(view.pack), q = p && p.questions.find((x) => x.id === view.q);
     if (!q) return [top('Question', true), el('p', { class: 'fm-empty' }, 'Loading…')];
-    if (!work || work.id !== p.id + q.id) work = { id: p.id + q.id, phase: 'review', hints: 0, ticks: q.scheme.map(() => false), why: null, advice: '', photos: [], since: Date.now(), via: 'self', busy: false, note: '' };
+    if (!work || work.id !== p.id + q.id) work = { id: p.id + q.id, phase: 'review', hints: 0, ticks: q.scheme.map(() => false), why: null, advice: '', photos: [], since: Date.now(), via: 'self', busy: false, note: '', pick: null, locked: false };
     const w = work, i = p.questions.indexOf(q), next = C.nextQuestion(p, recs(p.id), q.id) || p.questions[i + 1] || null;
     const phase = (n) => { w.phase = n; enter = true; paint(); root.scrollTop = 0; };
-    const STEPS = [['review', 'Review'], ['solve', 'Solve'], ['check', 'Check'], ['full', 'Full marks']];
+    const mc = C.isMC(q);
+    const STEPS = mc ? [['review', 'Review'], ['solve', 'Answer'], ['full', 'Full marks']] : [['review', 'Review'], ['solve', 'Solve'], ['check', 'Check'], ['full', 'Full marks']];
+    // Multiple choice: tap an option (change it freely), then lock it in. The lock grades it against q.key, plays the reveal
+    // and files the verdict like a marked scheme (one line: ticked if right), so XP, chain, medals and the mistake log all count it.
+    let lockB = null;
+    const lockLabel = () => (w.pick == null ? 'Pick an option' : `Lock answer · (${C.mcLabel(q, w.pick)})`);
+    const so = !mc ? null : w.phase === 'solve' ? { mode: 'pick', pick: w.pick, onPick: (k, box) => {
+      if (w.locked) return;
+      w.pick = k; markPick(box, k);
+      try { navigator.vibrate && navigator.vibrate(8); } catch { /* no haptics */ }
+      if (lockB) { lockB.disabled = false; lockB.textContent = lockLabel(); lockB.classList.remove('wait'); }
+    } } : w.phase === 'full' ? { mode: 'reveal', pick: w.pick } : { mode: 'pick', pick: null, onPick: (k) => { w.pick = k; phase('solve'); } };   // a tap while reviewing arms that option
+    // Files the verdict for the current ticks: the record, the debrief numbers and the haptic. Saving is up to the caller.
+    const verdict = (extra) => {
+      const score = C.scoreOf(q, w.ticks);
+      const prev = recs(p.id)[q.id] || {}, now = Date.now();
+      const sec = Math.min(5400, Math.max(1, Math.round((now - w.since) / 1000)));
+      const lost = q.scheme.map((_, k) => k).filter((k) => !w.ticks[k]);
+      const lc = { ...(prev.lc || {}) }; for (const k of lost) lc[k] = (lc[k] || 0) + 1;
+      const rec = { s: score, h: w.hints, at: now, via: w.via, sec, tot: (prev.tot || 0) + sec, tries: (prev.tries || 0) + 1, lost, lc, ...extra };
+      const before = { xp: xpNow(), rank: C.rankOf(xpNow()).name, chain: chainNow() };
+      w.final = rec; finished++;
+      (over[p.id] ||= {})[q.id] = rec;               // visible at once, so the debrief already counts it
+      const after = xpNow();
+      w.deb = { gain: after - before.xp, xp: after, rank: C.rankOf(after), up: C.rankOf(after).name !== before.rank, chain: chainNow(), medals: C.medalsOf(q, rec, C.parSec(p, q)), sec, par: C.parSec(p, q), tries: rec.tries };
+      try { navigator.vibrate && navigator.vibrate(st0(score, q) ? [30, 40, 30] : [60, 50, 60]); } catch { /* no haptics */ }
+      return rec;
+    };
+    const lockIt = () => {
+      if (w.pick == null || w.locked) return;
+      w.locked = true; w.via = 'tap'; w.ticks = C.mcTicks(q, w.pick);
+      const rec = verdict({ pk: C.mcLabel(q, w.pick) }), right = st0(rec.s, q);
+      const box = page.querySelector('.fm-problem .fm-opts');
+      if (box) revealIn(box, q, w.pick);
+      if (lockB) { lockB.disabled = true; lockB.textContent = right ? `Correct · +${rec.s}` : `Wrong · answer (${q.key})`; lockB.classList.add(right ? 'won' : 'lost'); }
+      put({ q: { [p.id]: { [q.id]: rec } } });
+      setTimeout(() => { if (!dead && work === w && view.name === 'q') phase('full'); }, reduced ? 0 : 1500);
+    };
     const at = STEPS.findIndex((s) => s[0] === w.phase);
     const out = [top(`Q${q.n} · ${i + 1} of ${p.questions.length}`, true),
       el('ol', { class: 'fm-steps' }, STEPS.map(([, label], k) => el('li', { class: k < at ? 'past' : k === at ? 'now' : '' }, label))),
-      el('section', { class: 'fm-problem' }, el('header', {}, el('span', {}, q.topic), el('b', {}, `${q.marks} marks`)), stem(q), figs(q), prov(q))];
+      el('section', { class: 'fm-problem' }, el('header', {}, el('span', {}, q.topic), el('b', {}, `${q.marks} marks`)), body(q, p, so), prov(q))];
     if (w.phase === 'review') {
       out.push(panel('Review', 'Know this first', el('ul', { class: 'fm-list' }, q.review.map((t) => el('li', { class: 'fm-tex', tex: t })))),
-        btn('I am ready. Start solving', () => { w.since = Date.now(); phase('solve'); }),
-        btn('I already solved it. Mark it', () => phase('check'), 'fm-btn ghost'));
+        btn(mc ? 'I am ready. Show the options' : 'I am ready. Start solving', () => { w.since = Date.now(); phase('solve'); }),
+        btn(mc ? 'I already have my answer. Pick it' : 'I already solved it. Mark it', () => phase(mc ? 'solve' : 'check'), 'fm-btn ghost'));
     }
     if (w.phase === 'solve') {
-      out.push(el('div', { class: 'fm-watch' }, el('span', {}, 'On paper · untimed'), el('b', { 'data-since': w.since }, '0:00:00')),
+      out.push(el('div', { class: 'fm-watch' }, el('span', {}, mc ? 'Clock running · untimed' : 'On paper · untimed'), el('b', { 'data-since': w.since }, '0:00:00')),
         panel('Solving tips', `${w.hints}/${q.tips.length} opened`, el('ol', { class: 'fm-hints' }, q.tips.map((t, k) => k < w.hints ? el('li', { class: 'fm-tex', tex: t }) : null)),
           w.hints < q.tips.length ? btn(`Open hint ${w.hints + 1}`, () => { w.hints++; paint(); }, 'fm-btn ghost') : null),
-        btn('Done. Check my solution', () => phase('check')));
+        mc ? (lockB = btn(lockLabel(), lockIt, `fm-btn fm-lockin${w.pick == null ? ' wait' : ''}`, { disabled: w.pick == null })) : btn('Done. Check my solution', () => phase('check')));
     }
     if (w.phase === 'check') {
       const score = C.scoreOf(q, w.ticks);
@@ -467,25 +538,16 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
           el('i', {}), el('span', {}, el('span', { class: 'fm-tex', tex: l.t }), w.why && w.why[k] ? el('small', {}, w.why[k]) : null), el('b', {}, `+${l.m}`))))),
         el('p', { class: 'fm-sub' }, 'Scheme written for StudyHub, not by your instructor.')),
       btn(`Lock verdict · ${score}/${q.marks}`, async () => {
-        const prev = recs(p.id)[q.id] || {}, now = Date.now();
-        const sec = Math.min(5400, Math.max(1, Math.round((now - w.since) / 1000)));
-        const lost = q.scheme.map((_, k) => k).filter((k) => !w.ticks[k]);
-        const lc = { ...(prev.lc || {}) }; for (const k of lost) lc[k] = (lc[k] || 0) + 1;
-        const rec = { s: score, h: w.hints, at: now, via: w.via, sec, tot: (prev.tot || 0) + sec, tries: (prev.tries || 0) + 1, lost, lc };
-        const before = { xp: xpNow(), rank: C.rankOf(xpNow()).name, chain: chainNow() };
-        w.final = rec; finished++;
-        (over[p.id] ||= {})[q.id] = rec;               // visible at once, so the debrief below already counts it
-        const after = xpNow();
-        w.deb = { gain: after - before.xp, xp: after, rank: C.rankOf(after), up: C.rankOf(after).name !== before.rank, chain: chainNow(), medals: C.medalsOf(q, rec, C.parSec(p, q)), sec, par: C.parSec(p, q), tries: rec.tries };
-        try { navigator.vibrate && navigator.vibrate(st0(score, q) ? [30, 40, 30] : 20); } catch { /* no haptics */ }
+        const rec = verdict();
         phase('full');
         await put({ q: { [p.id]: { [q.id]: rec } } });
       }));
     }
     if (w.phase === 'full') {
       const rec = w.final, st = C.qState(q, rec), lost = q.scheme.filter((_, k) => !w.ticks[k]);
-      out.splice(2, 0, el('section', { class: `fm-verdict s-${st}` }, el('b', {}, `${rec.s}/${q.marks}`), el('span', {}, STATE[st])), w.deb ? debrief(w.deb) : null);
-      if (lost.length) out.push(panel('Marks you left', `-${q.marks - rec.s}`, el('ul', { class: 'fm-list bad' }, lost.map((l) => el('li', { class: 'fm-tex', tex: l.t })))));
+      out.splice(2, 0, el('section', { class: `fm-verdict s-${st}` }, el('b', {}, `${rec.s}/${q.marks}`), el('span', {}, STATE[st]),
+        mc && w.pick != null ? el('small', {}, rec.s ? `(${C.mcLabel(q, w.pick)}) locked in` : `You picked (${C.mcLabel(q, w.pick)}) · answer is (${q.key})`) : null), w.deb ? debrief(w.deb) : null);
+      if (lost.length && !mc) out.push(panel('Marks you left', `-${q.marks - rec.s}`, el('ul', { class: 'fm-list bad' }, lost.map((l) => el('li', { class: 'fm-tex', tex: l.t })))));
       if (q.keyfix) out.push(panel('Answer key warning', 'Verified', el('p', { class: 'fm-tex', tex: q.keyfix })));
       out.push(panel('Full-mark solution', `${q.marks}/${q.marks}`, el('ol', { class: 'fm-sol' }, q.solution.map((s) => el('li', { class: 'fm-tex', tex: s }))), q.plot ? plot(q.plot) : null,
         el('p', { class: 'fm-answer' }, el('span', {}, 'Answer'), el('b', { class: 'fm-tex', tex: q.answer }))),
@@ -506,8 +568,14 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
     go({ name: 'run', pack: p.id });
     await put({ run: { p: p.id, start, stop: 0, min: min || p.minutes } });
   }
-  let marking = null;
+  let marking = null, runPicks = null;
   const runLen = {};
+  // Multiple-choice answers picked during a timed run: saved to the run as { questionId: option index } and shown only as
+  // picked (no right or wrong) until pens down. Taps show at once; the database copy catches up behind them.
+  const picksOf = (run) => {
+    if (!runPicks || runPicks.start !== run.start) runPicks = { start: run.start, m: {} };
+    return { ...(run.picks || {}), ...runPicks.m };
+  };
   function runView() {
     const p = packById(view.pack), run = fm().run;
     if (!p) return [top('Timed run', true), el('p', { class: 'fm-empty' }, 'Loading…')];
@@ -524,10 +592,21 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
       const laps = Object.entries(run.laps || {}).sort((a, b) => Number(a[0]) - Number(b[0])).map(([, v]) => v).filter(Boolean);
       const curId = laps.length ? laps[laps.length - 1].q : null, curI = curId ? p.questions.findIndex((x) => x.id === curId) : -1;
       const lim = run.min || p.minutes;
-      const lap = (id) => {
+      const lap = (id, scroll = true) => {
         if (id === curId) return;
         put({ run: { laps: { [laps.length]: { q: id, at: Date.now() } } } });
-        setTimeout(() => { const t = page.querySelector(`[data-q="${id}"]`); if (t) t.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }); }, 60);
+        if (scroll) setTimeout(() => { const t = page.querySelector(`[data-q="${id}"]`); if (t) t.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }); }, 60);
+      };
+      const picks = picksOf(run), mcQs = p.questions.filter(C.isMC);
+      const answered = () => mcQs.filter((q) => Number.isInteger(picks[q.id])).length;
+      // Picking an option also starts the clock on that question (after the tap animation, since a lap repaints the sheet).
+      const pickRun = (q) => (k, box) => {
+        picks[q.id] = runPicks.m[q.id] = k; markPick(box, k);
+        try { navigator.vibrate && navigator.vibrate(8); } catch { /* no haptics */ }
+        put({ run: { picks: { [q.id]: k } } });
+        const a = page.querySelector('.fm-ans'); if (a) a.textContent = `${answered()}/${mcQs.length} answered`;
+        const j = page.querySelector(`[data-pq="${q.id}"]`); if (j) j.classList.add('ans');
+        if (q.id !== curId) setTimeout(() => { if (!dead && view.name === 'run') lap(q.id, false); }, reduced ? 0 : 450);
       };
       // Any order: tap a question to start (or resume) it. Time on a question adds up across visits.
       const spent = C.lapSecs(run.laps, Date.now()), touched = p.questions.filter((q) => spent[q.id]).length;
@@ -536,43 +615,55 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
       const lapBar = el('div', { class: 'fm-lapbar' },
         el('div', { class: 'fm-lapnow' },
           el('div', {}, el('span', {}, cur ? el('small', {}, 'On') : el('small', {}, 'Pick any question'), cur ? `Q${cur.n}` : '—', laps.length ? el('em', { 'data-since': laps[laps.length - 1].at }, '0:00:00') : null),
-            el('small', { class: 'fm-par' }, cur ? `${cur.marks} marks · par ${Math.max(1, Math.round(C.parSec(p, cur) / 60))} min · ${touched}/${p.questions.length} touched` : `${touched}/${p.questions.length} touched`)),
+            el('small', { class: 'fm-par' }, cur ? `${cur.marks} marks · par ${Math.max(1, Math.round(C.parSec(p, cur) / 60))} min · ${touched}/${p.questions.length} touched` : `${touched}/${p.questions.length} touched`),
+            mcQs.length ? el('small', { class: 'fm-par fm-ans' }, `${answered()}/${mcQs.length} answered`) : null),
           nxtQ ? btn(`Next fresh · Q${nxtQ.n}`, () => lap(nxtQ.id), 'fm-btn ghost') : null),
         el('div', { class: 'fm-pick', role: 'group', 'aria-label': 'Jump to any question' }, p.questions.map((q) => {
           const s0 = spent[q.id] || 0, on = q.id === curId;
-          return el('button', { type: 'button', class: `${on ? 'on' : ''}${s0 && !on ? ' seen' : ''}`, 'aria-current': on ? 'true' : null, title: `${q.topic} · ${q.marks} marks`, on: () => lap(q.id) }, el('b', {}, q.n), el('small', {}, s0 ? `${Math.max(1, Math.round(s0 / 60))}m` : `${q.marks}`));
+          return el('button', { type: 'button', class: `${on ? 'on' : ''}${s0 && !on ? ' seen' : ''}${Number.isInteger(picks[q.id]) ? ' ans' : ''}`, 'data-pq': q.id, 'aria-current': on ? 'true' : null, title: `${q.topic} · ${q.marks} marks`, on: () => lap(q.id) }, el('b', {}, q.n), el('small', {}, s0 ? `${Math.max(1, Math.round(s0 / 60))}m` : `${q.marks}`));
         })));
       return [top(p.code, true),
-        el('section', { class: 'fm-clock' }, el('span', {}, `Time remaining · ${lim} min run`), el('b', { 'data-deadline': run.start + lim * 60e3 }, '0:00:00'), el('small', {}, 'Paper and pen only. No hints, no calculator. Work in any order.')),
+        el('section', { class: 'fm-clock' }, el('span', {}, `Time remaining · ${lim} min run`), el('b', { 'data-deadline': run.start + lim * 60e3 }, '0:00:00'), el('small', {}, mcQs.length === p.questions.length ? 'No hints, no calculator. Tap your answers in any order. Results show after pens down.' : mcQs.length ? 'No hints, no calculator. Work in any order. Tap the choice answers; results show after pens down.' : 'Paper and pen only. No hints, no calculator. Work in any order.')),
         lapBar, sheetOf(p),
-        el('div', { class: 'fm-sheet' }, p.questions.map((q) => el('section', { class: `fm-problem${q.id === curId ? ' now' : ''}`, 'data-q': q.id }, el('header', { on: () => lap(q.id) }, el('span', {}, `Question ${q.n}`, spent[q.id] && q.id !== curId ? el('i', {}, ` · ${Math.max(1, Math.round(spent[q.id] / 60))} min so far`) : null), el('b', {}, `${q.marks} marks`)), stem(q), figs(q)))),
+        el('div', { class: 'fm-sheet' }, p.questions.map((q) => el('section', { class: `fm-problem${q.id === curId ? ' now' : ''}`, 'data-q': q.id }, el('header', { on: () => lap(q.id) }, el('span', {}, `Question ${q.n}`, spent[q.id] && q.id !== curId ? el('i', {}, ` · ${Math.max(1, Math.round(spent[q.id] / 60))} min so far`) : null), el('b', {}, `${q.marks} marks`)), body(q, p, { mode: 'pick', pick: picks[q.id], onPick: pickRun(q) })))),
         down, abort];
     }
     if (!marking || marking.start !== run.start) marking = { start: run.start, ticks: {} };
-    const total = p.questions.reduce((n, q) => n + C.scoreOf(q, marking.ticks[q.id] || []), 0);
+    // Choice questions grade themselves from the picks; the rest are ticked by hand as before.
+    const picks = picksOf(run), mcQs = p.questions.filter(C.isMC);
+    const ticksOf = (q) => (C.isMC(q) ? C.mcTicks(q, picks[q.id]) : (marking.ticks[q.id] ||= q.scheme.map(() => false)));
+    const total = p.questions.reduce((n, q) => n + C.scoreOf(q, ticksOf(q)), 0);
+    const mcRight = mcQs.filter((q) => C.mcTicks(q, picks[q.id])[0]).length;
     const used = Math.round((run.stop - run.start) / 60e3);
     const file = btn(`File report · ${total}/${p.total}`, () => {
       file.disabled = true;
       const at = Date.now(), q = {};
       const secs = C.lapSecs(run.laps, run.stop), base = recs(p.id);
       for (const x of p.questions) {
-        const t = marking.ticks[x.id] || [], prev = base[x.id] || {}, sec = secs[x.id] || 0;
+        const t = ticksOf(x), prev = base[x.id] || {}, sec = secs[x.id] || 0, pk = C.isMC(x) && Number.isInteger(picks[x.id]) ? { pk: C.mcLabel(x, picks[x.id]) } : {};
         const lost = x.scheme.map((_, k) => k).filter((k) => !t[k]), lc = { ...(prev.lc || {}) };
         for (const k of lost) lc[k] = (lc[k] || 0) + 1;
-        q[x.id] = { s: C.scoreOf(x, t), h: 0, at, via: 'timed', tries: (prev.tries || 0) + 1, lost, lc, ...(sec ? { sec, tot: (prev.tot || 0) + sec } : {}) };
+        q[x.id] = { s: C.scoreOf(x, t), h: 0, at, via: 'timed', tries: (prev.tries || 0) + 1, lost, lc, ...pk, ...(sec ? { sec, tot: (prev.tot || 0) + sec } : {}) };
         (over[p.id] ||= {})[x.id] = q[x.id];
       }
       finished++;
       put({ q: { [p.id]: q }, run: null }, { run: { p: p.id, at, score: total, used }, course: p.course });   // saves offline too
-      toast(`Report filed: ${total}/${p.total} in ${used} min.`); marking = null;
+      toast(`Report filed: ${total}/${p.total} in ${used} min.`); marking = null; runPicks = null;
       swap({ name: 'war', course: p.course });
     });
     return [top('Mark the run', true),
-      el('section', { class: 'fm-clock' }, el('span', {}, `${used} of ${run.min || p.minutes} minutes used`), el('b', {}, `${total}/${p.total}`), el('small', {}, used > (run.min || p.minutes) ? `${used - (run.min || p.minutes)} minutes over time.` : 'Tick only what is on your page.')),
+      el('section', { class: 'fm-clock' }, el('span', {}, `${used} of ${run.min || p.minutes} minutes used`), el('b', {}, `${total}/${p.total}`), el('small', {}, [used > (run.min || p.minutes) ? `${used - (run.min || p.minutes)} minutes over time.` : '', mcQs.length ? `${mcRight}/${mcQs.length} choices correct, marked from your taps.` : '', mcQs.length < p.questions.length ? 'Tick only what is on your page.' : ''].filter(Boolean).join(' '))),
+      mcQs.length ? el('div', { class: 'fm-tally', role: 'img', 'aria-label': `${mcRight} of ${mcQs.length} multiple-choice answers correct` }, mcQs.map((q, k) => {
+        const pk = picks[q.id], ok = C.mcTicks(q, pk)[0];
+        return el('i', { class: ok ? 'r-ok' : Number.isInteger(pk) ? 'r-bad' : 'r-skip', title: `Q${q.n}: ${ok ? 'correct' : Number.isInteger(pk) ? 'wrong' : 'no answer'}`, style: `--k:${Math.min(k, 60)}` });
+      })) : null,
       ...p.questions.map((q) => {
-        const t = (marking.ticks[q.id] ||= q.scheme.map(() => false));
-        return el('details', { class: 'fm-mark', open: marking.openId === q.id }, el('summary', { on: (e) => { e.preventDefault(); marking.openId = marking.openId === q.id ? null : q.id; const y = root.scrollTop; paint(); root.scrollTop = y; } }, el('span', {}, `Q${q.n} · ${q.topic}`), el('b', {}, `${C.scoreOf(q, t)}/${q.marks}`)),
-          el('div', {}, stem(q), figs(q), el('ul', { class: 'fm-scheme' }, q.scheme.map((l, k) => el('li', {}, el('button', { type: 'button', 'aria-pressed': t[k] ? 'true' : 'false', on: () => { t[k] = !t[k]; const y = root.scrollTop; paint(); root.scrollTop = y; } }, el('i', {}), el('span', { class: 'fm-tex', tex: l.t }), el('b', {}, `+${l.m}`))))),
+        const t = ticksOf(q), mcq = C.isMC(q), pk = picks[q.id];
+        const res = mcq ? (t[0] ? ' r-ok' : Number.isInteger(pk) ? ' r-bad' : ' r-skip') : '';
+        return el('details', { class: `fm-mark${res}`, open: marking.openId === q.id }, el('summary', { on: (e) => { e.preventDefault(); marking.openId = marking.openId === q.id ? null : q.id; const y = root.scrollTop; paint(); root.scrollTop = y; } }, el('span', {}, `Q${q.n} · ${q.topic}`), el('b', {}, mcq ? `${Number.isInteger(pk) ? '(' + C.mcLabel(q, pk) + ')' : 'blank'} · ${C.scoreOf(q, t)}/${q.marks}` : `${C.scoreOf(q, t)}/${q.marks}`)),
+          mcq ? el('div', {}, body(q, p, { mode: 'reveal', pick: pk }), Number.isInteger(pk) ? null : el('p', { class: 'fm-note' }, 'No answer tapped. On the real exam, never leave a bubble blank.'),
+            el('p', { class: 'fm-answer' }, el('span', {}, 'Answer'), el('b', { class: 'fm-tex', tex: q.answer })))
+          : el('div', {}, body(q, p), el('ul', { class: 'fm-scheme' }, q.scheme.map((l, k) => el('li', {}, el('button', { type: 'button', 'aria-pressed': t[k] ? 'true' : 'false', on: () => { t[k] = !t[k]; const y = root.scrollTop; paint(); root.scrollTop = y; } }, el('i', {}), el('span', { class: 'fm-tex', tex: l.t }), el('b', {}, `+${l.m}`))))),
             el('p', { class: 'fm-answer' }, el('span', {}, 'Answer'), el('b', { class: 'fm-tex', tex: q.answer }))));
       }), file];
   }
@@ -591,7 +682,8 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
   // Called whenever app data changes. A question in progress is left alone so ticks and photos never jump.
   function update() {
     catchUp();
-    const sig = JSON.stringify([S().data.finals && S().data.finals.updatedAt, finals().map((f) => f.code + f.date), fm(), !!S().data.week]);
+    const f0 = fm(), quiet = f0.run && !f0.run.stop ? { ...f0, run: { ...f0.run, picks: null } } : f0;    // picks are drawn in place when tapped
+    const sig = JSON.stringify([S().data.finals && S().data.finals.updatedAt, finals().map((f) => f.code + f.date), quiet, !!S().data.week]);
     if (sig === seen) return;
     seen = sig;
     if (view.name === 'q' && page.querySelector('.fm-problem')) return;

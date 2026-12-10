@@ -548,7 +548,16 @@
     "2015 Q7a",
     "2020 MC iii"
    ],
-   "q": "What is the value of the limit $\\displaystyle\\lim_{x\\to0}\\dfrac2{x^2}\\int_x^{2x}\\ln(1+\\tan t)\\,dt$?  (A) 0  (B) 1  (C) 2  (D) 3  (E) $\\infty$  (F) None of the above",
+   "q": "What is the value of the limit $\\displaystyle\\lim_{x\\to0}\\dfrac2{x^2}\\int_x^{2x}\\ln(1+\\tan t)\\,dt$?",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "$\\infty$",
+    "None of the above"
+   ],
+   "key": "D",
    "review": [
     "$\\dfrac00$ form with an integral: l'Hôpital plus FTC (chain rule for the upper limit $2x$)."
    ],
@@ -578,7 +587,16 @@
     "2020 Q4a",
     "2021 MC iv"
    ],
-   "q": "Which of the following integrals does the limit $\\displaystyle\\lim_{n\\to\\infty}\\dfrac4n\\sum_{i=1}^n\\sqrt{1+\\left(1+\\dfrac{4i}n\\right)^3}$ represent?  (A) $\\int_0^4\\sqrt{1+x^3}\\,dx$  (B) $\\int_1^5\\sqrt{1+x^3}\\,dx$  (C) $\\int_{1+1/n}^5\\sqrt{1+x^3}\\,dx$  (D) $\\int_1^5\\sqrt{1+(1+x)^3}\\,dx$  (E) $\\int_0^4\\sqrt{1+(1+x)^3}\\,dx$  (F) None of the above",
+   "q": "Which of the following integrals does the limit $\\displaystyle\\lim_{n\\to\\infty}\\dfrac4n\\sum_{i=1}^n\\sqrt{1+\\left(1+\\dfrac{4i}n\\right)^3}$ represent?",
+   "choices": [
+    "$\\int_0^4\\sqrt{1+x^3}\\,dx$",
+    "$\\int_1^5\\sqrt{1+x^3}\\,dx$",
+    "$\\int_{1+1/n}^5\\sqrt{1+x^3}\\,dx$",
+    "$\\int_1^5\\sqrt{1+(1+x)^3}\\,dx$",
+    "$\\int_0^4\\sqrt{1+(1+x)^3}\\,dx$",
+    "None of the above"
+   ],
+   "key": "B",
    "review": [
     "Read off $\\Delta x=\\dfrac{b-a}n$, then $x_i=a+i\\Delta x$ and match the inside."
    ],
@@ -602,7 +620,16 @@
    "n": "iii",
    "marks": 4,
    "topic": "Mean value theorem",
-   "q": "What is the value (or values) of $c$ that satisfy the conclusion of the Mean Value Theorem for $f(x)=x^3+2x+1$ on $[1,4]$?  (A) 3  (B) $\\pm\\sqrt3$  (C) $\\sqrt3$  (D) $\\pm\\sqrt7$  (E) $\\sqrt7$  (F) None of the above",
+   "q": "What is the value (or values) of $c$ that satisfy the conclusion of the Mean Value Theorem for $f(x)=x^3+2x+1$ on $[1,4]$?",
+   "choices": [
+    "3",
+    "$\\pm\\sqrt3$",
+    "$\\sqrt3$",
+    "$\\pm\\sqrt7$",
+    "$\\sqrt7$",
+    "None of the above"
+   ],
+   "key": "E",
    "review": [
     "Set $f'(c)$ equal to the average slope, then keep only values inside $(1,4)$."
    ],
@@ -629,7 +656,16 @@
    "seen": [
     "2015 Q8"
    ],
-   "q": "What is the equation of the slant asymptote for the graph of $f(x)=\\sqrt{x^2+16x}$ as $x\\to\\infty$?  (A) $y=x+4$  (B) $y=x-4$  (C) $y=x+8$  (D) $y=x-8$  (E) $y=-x+8$  (F) None of the above",
+   "q": "What is the equation of the slant asymptote for the graph of $f(x)=\\sqrt{x^2+16x}$ as $x\\to\\infty$?",
+   "choices": [
+    "$y=x+4$",
+    "$y=x-4$",
+    "$y=x+8$",
+    "$y=x-8$",
+    "$y=-x+8$",
+    "None of the above"
+   ],
+   "key": "C",
    "review": [
     "Slope $m=\\lim f(x)/x$, intercept $b=\\lim(f(x)-mx)$. The conjugate turns the difference of roots into a fraction."
    ],
@@ -656,7 +692,16 @@
    "seen": [
     "2011 Q6b"
    ],
-   "q": "What is the value of the limit $\\displaystyle\\lim_{x\\to0^+}\\left(\\dfrac1x-\\dfrac1{\\arctan x}\\right)$?  (A) 0  (B) 1  (C) $\\pi/2$  (D) $\\infty$  (E) $-\\infty$  (F) None of the above",
+   "q": "What is the value of the limit $\\displaystyle\\lim_{x\\to0^+}\\left(\\dfrac1x-\\dfrac1{\\arctan x}\\right)$?",
+   "choices": [
+    "0",
+    "1",
+    "$\\pi/2$",
+    "$\\infty$",
+    "$-\\infty$",
+    "None of the above"
+   ],
+   "key": "A",
    "review": [
     "$\\infty-\\infty$: combine the fractions into a single quotient, then l'Hôpital."
    ],
@@ -684,7 +729,16 @@
     "2013 MC v",
     "2020 MC iv"
    ],
-   "q": "What is the value of the integral $\\displaystyle\\int_{-6}^6\\sqrt{36-x^2}\\,dx$?  (A) 0  (B) $6\\pi$  (C) $9\\pi$  (D) $18\\pi$  (E) $36\\pi$  (F) None of the above",
+   "q": "What is the value of the integral $\\displaystyle\\int_{-6}^6\\sqrt{36-x^2}\\,dx$?",
+   "choices": [
+    "0",
+    "$6\\pi$",
+    "$9\\pi$",
+    "$18\\pi$",
+    "$36\\pi$",
+    "None of the above"
+   ],
+   "key": "D",
    "review": [
     "Do not integrate. Recognise the shape: $y=\\sqrt{r^2-x^2}$ is a semicircle."
    ],
@@ -712,7 +766,16 @@
     "2011 Q6a",
     "2015 Q7b"
    ],
-   "q": "What is the value of the limit $\\displaystyle\\lim_{x\\to\\infty}\\left(1+\\sin\\dfrac{\\ln2}x\\right)^x$?  (A) $\\infty$  (B) 0  (C) 1  (D) 2  (E) $e$  (F) None of the above",
+   "q": "What is the value of the limit $\\displaystyle\\lim_{x\\to\\infty}\\left(1+\\sin\\dfrac{\\ln2}x\\right)^x$?",
+   "choices": [
+    "$\\infty$",
+    "0",
+    "1",
+    "2",
+    "$e$",
+    "None of the above"
+   ],
+   "key": "D",
    "review": [
     "$1^\\infty$: take $\\ln$, rewrite as $\\dfrac00$ with $t=\\dfrac1x$, then exponentiate back."
    ],

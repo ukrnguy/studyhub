@@ -742,7 +742,15 @@
    "n": "i",
    "marks": 4,
    "topic": "Limits",
-   "q": "What is $\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin(x^3)\\tan^2(2x)\\,e^{x^7}}{x^4\\sin x+x^5\\cos x}$?  (A) 0  (B) 1  (C) 2  (D) $\\infty$  (E) none",
+   "q": "What is $\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin(x^3)\\tan^2(2x)\\,e^{x^7}}{x^4\\sin x+x^5\\cos x}$?",
+   "choices": [
+    "0",
+    "1",
+    "2",
+    "$\\infty$",
+    "none"
+   ],
+   "key": "C",
    "review": [
     "Replace each factor by its leading behaviour near $0$: $\\sin u\\approx u$, $\\tan u\\approx u$."
    ],
@@ -767,7 +775,15 @@
    "n": "ii",
    "marks": 4,
    "topic": "Integrals",
-   "q": "What is $\\displaystyle\\int_2^4(\\cos(x-3)-5)\\arctan\\!\\big((x-3)^3\\big)\\,dx$?  (A) $\\pi/4$  (B) $-3$  (C) 1  (D) 0  (E) none",
+   "q": "What is $\\displaystyle\\int_2^4(\\cos(x-3)-5)\\arctan\\!\\big((x-3)^3\\big)\\,dx$?",
+   "choices": [
+    "$\\pi/4$",
+    "$-3$",
+    "1",
+    "0",
+    "none"
+   ],
+   "key": "D",
    "review": [
     "Shift $u=x-3$ and check the symmetry of the interval."
    ],
@@ -797,7 +813,15 @@
    "n": "iii",
    "marks": 4,
    "topic": "Integrals",
-   "q": "An object has $a(t)=4\\cos(2t)+6t$, $v(0)=\\pi^2$, $s(0)=0$. What is $s(\\pi)$?  (A) 0  (B) 1  (C) $\\pi^3$  (D) $2\\pi^3$  (E) none",
+   "q": "An object has $a(t)=4\\cos(2t)+6t$, $v(0)=\\pi^2$, $s(0)=0$. What is $s(\\pi)$?",
+   "choices": [
+    "0",
+    "1",
+    "$\\pi^3$",
+    "$2\\pi^3$",
+    "none"
+   ],
+   "key": "D",
    "review": [
     "Integrate twice, fixing each constant with its initial condition."
    ],
@@ -824,7 +848,15 @@
    "n": "iv",
    "marks": 4,
    "topic": "Definition of the integral",
-   "q": "What integral equals $\\displaystyle\\lim_{n\\to\\infty}\\dfrac1n\\sum_{i=1}^n\\dfrac{(i/n)^3}{1+(i/n)^4}$?  (A) $\\frac14\\ln2$  (B) $\\ln2$  (C) $\\frac13\\arctan2$  (D) $\\arctan2$  (E) none",
+   "q": "What integral equals $\\displaystyle\\lim_{n\\to\\infty}\\dfrac1n\\sum_{i=1}^n\\dfrac{(i/n)^3}{1+(i/n)^4}$?",
+   "choices": [
+    "$\\frac14\\ln2$",
+    "$\\ln2$",
+    "$\\frac13\\arctan2$",
+    "$\\arctan2$",
+    "none"
+   ],
+   "key": "A",
    "review": [
     "Match to $\\sum f(x_i)\\Delta x$ with $\\Delta x=\\frac1n$, $x_i=\\frac in$."
    ],

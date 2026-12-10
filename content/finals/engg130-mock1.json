@@ -23,7 +23,14 @@
    "n": "1",
    "marks": 4,
    "topic": "Truss: method of sections",
-   "q": "For the truss supported by a pin at $A$ and a roller at $E$, determine the force in member $BC$. $(C)$ is compression, $(T)$ is tension.  (a) $20$ kN (C)  (b) $40$ kN (T)  (c) $40$ kN (C)  (d) $20$ kN (T)",
+   "q": "For the truss supported by a pin at $A$ and a roller at $E$, determine the force in member $BC$. $(C)$ is compression, $(T)$ is tension.",
+   "choices": [
+    "$20$ kN (C)",
+    "$40$ kN (T)",
+    "$40$ kN (C)",
+    "$20$ kN (T)"
+   ],
+   "key": "b",
    "fig": "fig/engg130-mock1/q01.png",
    "figAlt": "Truss with joints A to E on the bottom chord and G, F, H above; 20 kN loads at B and D",
    "review": [
@@ -55,7 +62,14 @@
    "n": "2",
    "marks": 4,
    "topic": "Beam: internal forces",
-   "q": "The beam is pinned at $A$ and supported by a vertical roller at $B$. What are the internal shear force and bending moment at point $C$? Use the beam sign convention.  (a) $V_C=0$ kN, $M_C=1$ kN$\\cdot$m  (b) $V_C=1$ kN, $M_C=0$ kN$\\cdot$m  (c) $V_C=0$ kN, $M_C=-1$ kN$\\cdot$m  (d) $V_C=-1$ kN, $M_C=0$",
+   "q": "The beam is pinned at $A$ and supported by a vertical roller at $B$. What are the internal shear force and bending moment at point $C$? Use the beam sign convention.",
+   "choices": [
+    "$V_C=0$ kN, $M_C=1$ kN$\\cdot$m",
+    "$V_C=1$ kN, $M_C=0$ kN$\\cdot$m",
+    "$V_C=0$ kN, $M_C=-1$ kN$\\cdot$m",
+    "$V_C=-1$ kN, $M_C=0$"
+   ],
+   "key": "a",
    "fig": "fig/engg130-mock1/q02.png",
    "figAlt": "Simply supported beam, 4 m long, 1 kN loads at 1 m and 3 m, point C at 2 m",
    "review": [
@@ -86,7 +100,14 @@
    "n": "3",
    "marks": 4,
    "topic": "Truss: zero-force members",
-   "q": "What are the forces in members $AB$, $AC$ and $CB$? $(C)$ is compression, $(T)$ is tension.  (a) $F_{AB}=0$, $F_{AC}=20$ kN (C), $F_{CB}=0$  (b) $F_{AB}=0$, $F_{AC}=10$ kN (C), $F_{CB}=14.1$ kN (C)  (c) $F_{AB}=0$, $F_{AC}=10$ kN (C), $F_{CB}=20$ kN (T)  (d) $F_{AB}=0$, $F_{AC}=0$, $F_{CB}=0$",
+   "q": "What are the forces in members $AB$, $AC$ and $CB$? $(C)$ is compression, $(T)$ is tension.",
+   "choices": [
+    "$F_{AB}=0$, $F_{AC}=20$ kN (C), $F_{CB}=0$",
+    "$F_{AB}=0$, $F_{AC}=10$ kN (C), $F_{CB}=14.1$ kN (C)",
+    "$F_{AB}=0$, $F_{AC}=10$ kN (C), $F_{CB}=20$ kN (T)",
+    "$F_{AB}=0$, $F_{AC}=0$, $F_{CB}=0$"
+   ],
+   "key": "d",
    "fig": "fig/engg130-mock1/q03.png",
    "figAlt": "Square truss: A top left, B top right with 20 kN down, C pin bottom left, D roller bottom right, diagonal CB",
    "review": [
@@ -118,7 +139,14 @@
    "n": "4",
    "marks": 4,
    "topic": "Centroid: composite area",
-   "q": "If the radius of the circle is $r=15$ mm, determine $\\bar y$, the centroid of the area shown measured from the $x$-axis.  (a) $\\bar y=82.7$ mm  (b) $\\bar y=78.8$ mm  (c) $\\bar y=74$ mm  (d) $\\bar y=65$ mm",
+   "q": "If the radius of the circle is $r=15$ mm, determine $\\bar y$, the centroid of the area shown measured from the $x$-axis.",
+   "choices": [
+    "$\\bar y=82.7$ mm",
+    "$\\bar y=78.8$ mm",
+    "$\\bar y=74$ mm",
+    "$\\bar y=65$ mm"
+   ],
+   "key": "c",
    "fig": "fig/engg130-mock1/q04.png",
    "figAlt": "T shape: flange 70 by 40 mm on top of a 40 by 100 mm stem, circular hole of radius r with its centre 120 mm above the x-axis",
    "review": [
@@ -148,7 +176,14 @@
    "n": "5",
    "marks": 4,
    "topic": "Truss: zero-force members",
-   "q": "What is the force in member $OE$? $(C)$ is compression, $(T)$ is tension.  (a) $20$ kN (C)  (b) $20$ kN (T)  (c) $0$ kN  (d) $60$ kN (C)",
+   "q": "What is the force in member $OE$? $(C)$ is compression, $(T)$ is tension.",
+   "choices": [
+    "$20$ kN (C)",
+    "$20$ kN (T)",
+    "$0$ kN",
+    "$60$ kN (C)"
+   ],
+   "key": "c",
    "fig": "fig/engg130-mock1/q05.png",
    "figAlt": "Long truss, pin at A and roller at I, 20 kN loads at B, C and E, top joints N, O, P and a vertical member OE",
    "review": [
@@ -178,7 +213,14 @@
    "n": "6",
    "marks": 4,
    "topic": "Beam: hinges",
-   "q": "The beam has segments $AB$ and $BC$ connected by a hinge at $B$. It is fixed at $A$ and supported by a vertical roller at $C$. What are the internal shear force and bending moment at $B$? Use the beam sign convention.  (a) $V_B=-0.75$ kN, $M_B=0$  (b) $V_B=0.75$ kN, $M_B=0$  (c) $V_B=0.25$ kN, $M_B=1.5$ kN$\\cdot$m  (d) $V_B=-0.67$ kN, $M_B=0$",
+   "q": "The beam has segments $AB$ and $BC$ connected by a hinge at $B$. It is fixed at $A$ and supported by a vertical roller at $C$. What are the internal shear force and bending moment at $B$? Use the beam sign convention.",
+   "choices": [
+    "$V_B=-0.75$ kN, $M_B=0$",
+    "$V_B=0.75$ kN, $M_B=0$",
+    "$V_B=0.25$ kN, $M_B=1.5$ kN$\\cdot$m",
+    "$V_B=-0.67$ kN, $M_B=0$"
+   ],
+   "key": "b",
    "fig": "fig/engg130-mock1/q06.png",
    "figAlt": "Beam fixed at A, hinge B at 2 m, roller C at 5 m, 0.5 kN/m over the first 3 m, 1 kN down 1 m from C",
    "review": [
@@ -210,7 +252,14 @@
    "n": "7",
    "marks": 4,
    "topic": "Centroid: composite area",
-   "q": "What is the distance $\\bar x$ to the centroid of the area shown?  (a) $\\bar x=68$ mm  (b) $\\bar x=-68$ mm  (c) $\\bar x=34$ mm  (d) $\\bar x=88$ mm",
+   "q": "What is the distance $\\bar x$ to the centroid of the area shown?",
+   "choices": [
+    "$\\bar x=68$ mm",
+    "$\\bar x=-68$ mm",
+    "$\\bar x=34$ mm",
+    "$\\bar x=88$ mm"
+   ],
+   "key": "a",
    "fig": "fig/engg130-mock1/q07.png",
    "figAlt": "C-shaped area: 40 mm wide web 160 mm tall, two 120 by 40 mm flanges, measured from the y-axis on the left edge",
    "review": [
@@ -239,7 +288,14 @@
    "n": "8",
    "marks": 4,
    "topic": "Moment of inertia",
-   "q": "For the area shown, what is the moment of inertia about the $y$-axis, if the moment of inertia about the centroidal $y'$ axis is $\\bar I_{y'}=37\\times10^6\\ \\text{mm}^4$?  (a) $I_y=38\\times10^6\\ \\text{mm}^4$  (b) $I_y=-110\\times10^6\\ \\text{mm}^4$  (c) $I_y=37\\times10^6\\ \\text{mm}^4$  (d) $I_y=110.98\\times10^6\\ \\text{mm}^4$",
+   "q": "For the area shown, what is the moment of inertia about the $y$-axis, if the moment of inertia about the centroidal $y'$ axis is $\\bar I_{y'}=37\\times10^6\\ \\text{mm}^4$?",
+   "choices": [
+    "$I_y=38\\times10^6\\ \\text{mm}^4$",
+    "$I_y=-110\\times10^6\\ \\text{mm}^4$",
+    "$I_y=37\\times10^6\\ \\text{mm}^4$",
+    "$I_y=110.98\\times10^6\\ \\text{mm}^4$"
+   ],
+   "key": "d",
    "fig": "fig/engg130-mock1/q08.png",
    "figAlt": "Same C-shaped area with the centroidal axis y-prime drawn through C",
    "review": [
@@ -270,6 +326,13 @@
    "marks": 4,
    "topic": "Shear diagrams",
    "q": "The beam is pinned at $A$ and supported by a roller at $B$. Which shear force diagram, (a) to (d) below, represents the loaded beam?",
+   "choices": [
+    "Diagram (a) in the figure",
+    "Diagram (b) in the figure",
+    "Diagram (c) in the figure",
+    "Diagram (d) in the figure"
+   ],
+   "key": "a",
    "fig": [
     "fig/engg130-mock1/q09a.png",
     "fig/engg130-mock1/q09b.png"
@@ -302,7 +365,14 @@
    "n": "10",
    "marks": 4,
    "topic": "Truss: joints and zero-force",
-   "q": "What are the internal forces in members $FB$ and $BC$? $(C)$ is compression, $(T)$ is tension.  (a) $F_{FB}=0$, $F_{BC}=7.5$ kN (T)  (b) $F_{FB}=5$ kN (C), $F_{BC}=15$ kN (T)  (c) $F_{FB}=5$ kN (T), $F_{BC}=15$ kN (C)  (d) $F_{FB}=0$, $F_{BC}=7.5$ kN (C)",
+   "q": "What are the internal forces in members $FB$ and $BC$? $(C)$ is compression, $(T)$ is tension.",
+   "choices": [
+    "$F_{FB}=0$, $F_{BC}=7.5$ kN (T)",
+    "$F_{FB}=5$ kN (C), $F_{BC}=15$ kN (T)",
+    "$F_{FB}=5$ kN (T), $F_{BC}=15$ kN (C)",
+    "$F_{FB}=0$, $F_{BC}=7.5$ kN (C)"
+   ],
+   "key": "a",
    "fig": "fig/engg130-mock1/q10.png",
    "figAlt": "Truss with pin A and roller E, 3 m panels, 4 m high, 20 kN down at C",
    "review": [
@@ -333,7 +403,14 @@
    "n": "11",
    "marks": 4,
    "topic": "Shear and moment relations",
-   "q": "Which of the following is correct about the relationship between the internal shear force $V$ and bending moment $M$ of a loaded beam?  (a) $\\dfrac{dV}{dx}=M$  (b) $\\dfrac{dV}{dx}=-M$  (c) $\\dfrac{dM}{dx}=V$  (d) $\\dfrac{dM}{dx}=\\dfrac{dV}{dx}$",
+   "q": "Which of the following is correct about the relationship between the internal shear force $V$ and bending moment $M$ of a loaded beam?",
+   "choices": [
+    "$\\dfrac{dV}{dx}=M$",
+    "$\\dfrac{dV}{dx}=-M$",
+    "$\\dfrac{dM}{dx}=V$",
+    "$\\dfrac{dM}{dx}=\\dfrac{dV}{dx}$"
+   ],
+   "key": "c",
    "review": [
     "The relations are on your formula sheet: $\\dfrac{dV}{dx}=-w$ and $\\dfrac{dM}{dx}=V$."
    ],
@@ -360,6 +437,13 @@
    "marks": 4,
    "topic": "Shear diagrams",
    "q": "Which of the beams (a) to (d) shown below has the shear force diagram shown?",
+   "choices": [
+    "Beam (a) in the figure",
+    "Beam (b) in the figure",
+    "Beam (c) in the figure",
+    "Beam (d) in the figure"
+   ],
+   "key": "b",
    "fig": "fig/engg130-mock1/q12.png",
    "figAlt": "Smooth S-shaped shear curve from 6 kN to -6 kN over 6 m, and four beams with triangular loads",
    "review": [
@@ -389,7 +473,14 @@
    "n": "13",
    "marks": 4,
    "topic": "Moment diagrams: maximum moment",
-   "q": "The loaded beam is pinned at $A$ and supported by a roller at $B$. What is the maximum bending moment in the beam?  (a) $M_{\\max}=3.77$ kN$\\cdot$m  (b) $M_{\\max}=1.89$ kN$\\cdot$m  (c) $M_{\\max}=1.03$ kN$\\cdot$m  (d) $M_{\\max}=2.05$ kN$\\cdot$m",
+   "q": "The loaded beam is pinned at $A$ and supported by a roller at $B$. What is the maximum bending moment in the beam?",
+   "choices": [
+    "$M_{\\max}=3.77$ kN$\\cdot$m",
+    "$M_{\\max}=1.89$ kN$\\cdot$m",
+    "$M_{\\max}=1.03$ kN$\\cdot$m",
+    "$M_{\\max}=2.05$ kN$\\cdot$m"
+   ],
+   "key": "c",
    "fig": "fig/engg130-mock1/q13.png",
    "figAlt": "4 m beam with a triangular load rising from 0 at A to 1 kN/m at B",
    "review": [
@@ -419,7 +510,14 @@
    "n": "14",
    "marks": 4,
    "topic": "Truss: zero-force members",
-   "q": "What are the zero-force members in the loaded truss shown?  (a) $AB$ and $AD$  (b) $BD$ and $BF$  (c) $AB$ and $BC$  (d) $AB$, $AD$, $BD$ and $DF$",
+   "q": "What are the zero-force members in the loaded truss shown?",
+   "choices": [
+    "$AB$ and $AD$",
+    "$BD$ and $BF$",
+    "$AB$ and $BC$",
+    "$AB$, $AD$, $BD$ and $DF$"
+   ],
+   "key": "d",
    "fig": "fig/engg130-mock1/q14.png",
    "figAlt": "Truss with equilateral triangles, wall pin at C, roller at F, 20 kN down at B",
    "review": [
@@ -450,6 +548,13 @@
    "marks": 4,
    "topic": "Moment diagrams",
    "q": "The loaded beam is pinned at $A$ (with a $4$ kN$\\cdot$m couple) and supported by a roller at $B$. Which diagram (a) to (d) is the bending moment diagram?",
+   "choices": [
+    "Diagram (a) in the figure",
+    "Diagram (b) in the figure",
+    "Diagram (c) in the figure",
+    "Diagram (d) in the figure"
+   ],
+   "key": "d",
    "fig": "fig/engg130-mock1/q15.png",
    "figAlt": "Beam with a counterclockwise 4 kN m couple at A, 1 kN/m over the first 8 m, roller at B at 8 m and a 2 kN load at the tip, 2 m beyond B; four moment diagrams",
    "review": [
@@ -482,7 +587,14 @@
    "n": "16",
    "marks": 4,
    "topic": "Friction: sliding vs tipping",
-   "q": "A $750$ N box ($0.6$ m wide) is pushed by a horizontal force $P$ on a surface with $\\mu_s=0.2$. What is the maximum height $h$ at which $P$ can be applied so that the box slides rather than tips?  (a) $h=2$ m  (b) $h=1.5$ m  (c) $h=1.0$ m  (d) $h=3$ m",
+   "q": "A $750$ N box ($0.6$ m wide) is pushed by a horizontal force $P$ on a surface with $\\mu_s=0.2$. What is the maximum height $h$ at which $P$ can be applied so that the box slides rather than tips?",
+   "choices": [
+    "$h=2$ m",
+    "$h=1.5$ m",
+    "$h=1.0$ m",
+    "$h=3$ m"
+   ],
+   "key": "b",
    "fig": "fig/engg130-mock1/q16.png",
    "figAlt": "Box 0.6 m wide with force P pushing left at height h above the floor",
    "review": [
@@ -513,6 +625,13 @@
    "marks": 4,
    "topic": "Moment diagrams",
    "q": "Which of the beams (a) to (d) shown below has the bending moment diagram shown?",
+   "choices": [
+    "Beam (a) in the figure",
+    "Beam (b) in the figure",
+    "Beam (c) in the figure",
+    "Beam (d) in the figure"
+   ],
+   "key": "c",
    "fig": "fig/engg130-mock1/q17.png",
    "figAlt": "Moment diagram that is zero for 3 m, jumps to 6 kN m, then falls linearly to zero at 6 m; four beams with a point load, a 6 kN m couple, or a distributed load",
    "review": [
@@ -544,7 +663,14 @@
    "n": "18",
    "marks": 4,
    "topic": "Friction: inclined plane",
-   "q": "The $500$ N box is on a $30^\\circ$ incline. What force $P$ (parallel to the incline) acts on the box if $\\mu_s=0.3$ and the box is on the verge of slipping up the slope?  (a) $380$ N  (b) $120$ N  (c) $508$ N  (d) $130$ N",
+   "q": "The $500$ N box is on a $30^\\circ$ incline. What force $P$ (parallel to the incline) acts on the box if $\\mu_s=0.3$ and the box is on the verge of slipping up the slope?",
+   "choices": [
+    "$380$ N",
+    "$120$ N",
+    "$508$ N",
+    "$130$ N"
+   ],
+   "key": "a",
    "fig": "fig/engg130-mock1/q18.png",
    "figAlt": "Box on a 30 degree incline with P pushing up the slope, mu s = 0.3",
    "review": [
@@ -573,7 +699,14 @@
    "n": "19",
    "marks": 4,
    "topic": "Equilibrium: centre of mass",
-   "q": "A $500$ N metal plate hangs from a pin at $A$ and rests against a simple support at $B$. The normal reaction at $B$ is $300$ N. Find the distance $\\bar x$ from the vertical $y$-axis (through $A$ and $B$) to the centre of mass.  (a) $0.3$ m  (b) $0.9$ m  (c) $0.2$ m  (d) $0.6$ m",
+   "q": "A $500$ N metal plate hangs from a pin at $A$ and rests against a simple support at $B$. The normal reaction at $B$ is $300$ N. Find the distance $\\bar x$ from the vertical $y$-axis (through $A$ and $B$) to the centre of mass.",
+   "choices": [
+    "$0.3$ m",
+    "$0.9$ m",
+    "$0.2$ m",
+    "$0.6$ m"
+   ],
+   "key": "d",
    "fig": "fig/engg130-mock1/q19.png",
    "figAlt": "Plate pinned at A at the top, resting on a roller at B directly below, 1 m apart, centre of mass to the right of the y-axis",
    "review": [
@@ -602,7 +735,14 @@
    "n": "20",
    "marks": 4,
    "topic": "Equilibrium: pulley and couple",
-   "q": "The beam is pinned at $A$ and simply supported at $D$. A rope attached at $C$ goes over a frictionless pulley. A $800$ N$\\cdot$m couple acts at $B$. What is the tension $T$ if the internal shear in the whole segment $CD$ is zero? (Options are printed in kN.)  (a) $T=533$ kN  (b) $T=200$ kN  (c) $T=100$ kN  (d) $T=250$ kN",
+   "q": "The beam is pinned at $A$ and simply supported at $D$. A rope attached at $C$ goes over a frictionless pulley. A $800$ N$\\cdot$m couple acts at $B$. What is the tension $T$ if the internal shear in the whole segment $CD$ is zero? (Options are printed in kN.)",
+   "choices": [
+    "$T=533$ kN",
+    "$T=200$ kN",
+    "$T=100$ kN",
+    "$T=250$ kN"
+   ],
+   "key": "b",
    "fig": "fig/engg130-mock1/q20.png",
    "figAlt": "Beam A to D with a clockwise 800 N m couple at B at 2 m, rope pulling up at C at 4 m over a pulley, roller at D at 5.5 m",
    "review": [
@@ -633,7 +773,14 @@
    "n": "21",
    "marks": 4,
    "topic": "Friction: brake and spool",
-   "q": "The bar is pinned at $A$ and rests on the spool at $B$. A $1$ kN force acts at $C$, so the bar acts as a brake. With $\\mu_s=0.3$, what is the maximum weight $W$ the spool can hold without rolling?  (a) $1.35$ kN  (b) $2.00$ kN  (c) $1.50$ kN  (d) $3.55$ kN",
+   "q": "The bar is pinned at $A$ and rests on the spool at $B$. A $1$ kN force acts at $C$, so the bar acts as a brake. With $\\mu_s=0.3$, what is the maximum weight $W$ the spool can hold without rolling?",
+   "choices": [
+    "$1.35$ kN",
+    "$2.00$ kN",
+    "$1.50$ kN",
+    "$3.55$ kN"
+   ],
+   "key": "a",
    "fig": "fig/engg130-mock1/q21.png",
    "figAlt": "Bar pinned at A, resting on top of a spool at 2 m, 1 kN down at 3 m, spool with inner radius 0.3 m carrying W and outer radius 0.9 m",
    "review": [
@@ -663,7 +810,14 @@
    "n": "22",
    "marks": 4,
    "topic": "Friction: ladder",
-   "q": "A uniform $100$ N bar of length $4$ m rests against a smooth wall at $A$ and on a rough floor at $B$ ($\\mu_s=0.3$), inclined at $\\theta=20^\\circ$. Which statement is correct?  (a) The bar is in equilibrium but on the verge of slipping  (b) The bar is in static equilibrium and does not slip  (c) The bar is not in static equilibrium and slips down  (d) None of the above",
+   "q": "A uniform $100$ N bar of length $4$ m rests against a smooth wall at $A$ and on a rough floor at $B$ ($\\mu_s=0.3$), inclined at $\\theta=20^\\circ$. Which statement is correct?",
+   "choices": [
+    "The bar is in equilibrium but on the verge of slipping",
+    "The bar is in static equilibrium and does not slip",
+    "The bar is not in static equilibrium and slips down",
+    "None of the above"
+   ],
+   "key": "c",
    "fig": "fig/engg130-mock1/q22.png",
    "figAlt": "Bar leaning on a smooth wall at 20 degrees to the floor, rough floor with mu s 0.3",
    "review": [
@@ -693,7 +847,14 @@
    "n": "23",
    "marks": 4,
    "topic": "Centroid: integration",
-   "q": "What is the $x$ coordinate of the centroid of the shaded area shown?  (a) $\\bar x=0.66$ m  (b) $\\bar x=0.75$ m  (c) $\\bar x=0.85$ m  (d) $\\bar x=0.22$ m",
+   "q": "What is the $x$ coordinate of the centroid of the shaded area shown?",
+   "choices": [
+    "$\\bar x=0.66$ m",
+    "$\\bar x=0.75$ m",
+    "$\\bar x=0.85$ m",
+    "$\\bar x=0.22$ m"
+   ],
+   "key": "b",
    "fig": "fig/engg130-mock1/q23.png",
    "figAlt": "Area under y = x squared from 0 to 1 m with a circular hole of diameter 0.25 m centred at x = 0.75 m",
    "review": [
@@ -723,7 +884,14 @@
    "n": "24",
    "marks": 4,
    "topic": "Moment diagrams: area",
-   "q": "What is the total area under the bending moment diagram for the loaded beam shown?  (a) Area $=-25.5\\ \\text{kN}\\cdot\\text{m}^2$  (b) Area $=25.5\\ \\text{kN}\\cdot\\text{m}^2$  (c) Area $=0$  (d) Area $=-12.5\\ \\text{kN}\\cdot\\text{m}^2$",
+   "q": "What is the total area under the bending moment diagram for the loaded beam shown?",
+   "choices": [
+    "Area $=-25.5\\ \\text{kN}\\cdot\\text{m}^2$",
+    "Area $=25.5\\ \\text{kN}\\cdot\\text{m}^2$",
+    "Area $=0$",
+    "Area $=-12.5\\ \\text{kN}\\cdot\\text{m}^2$"
+   ],
+   "key": "a",
    "fig": "fig/engg130-mock1/q24.png",
    "figAlt": "6 m beam with 2 kN m couples at both ends (counterclockwise at A, clockwise at B), loads 6 down, 12 up, 6 down at 1.5, 3 and 4.5 m",
    "review": [

@@ -186,3 +186,31 @@ test('study time stops counting once Finals Mode sits untouched', () => {
   // Active use: every second counts.
   assert.equal(C2.activeMs(t0, t0 + 1000, t0 + 500, 5 * M), 1000);
 });
+
+test('every multiple-choice question has tappable options keyed to its scheme and answer', () => {
+  let n = 0;
+  for (const p of packs) for (const q of p.questions) {
+    const line = q.scheme.length === 1 && q.scheme[0].t.match(/^(?:Correct choice|Choice) \(([a-fA-F])\)/);
+    if (!line) { assert.ok(!q.choices, `${p.id} ${q.id} has options but no choice scheme`); continue; }
+    n++;
+    assert.ok(C2.isMC(q), `${p.id} ${q.id} needs choices and a key`);
+    assert.equal(q.key, line[1], `${p.id} ${q.id} key vs scheme`);
+    assert.ok(q.choices.length >= 4 && q.choices.length <= 6, q.id);
+    assert.ok(q.answer.includes(`(${q.key})`) || q.answer.includes(`choice (${q.key})`), `${p.id} ${q.id} answer names ${q.key}`);
+    assert.ok(!/\s\([a-fA-F]\)\s+\S/.test(q.q.replace(/\(a\) to \(d\)/g, '')), `${p.id} ${q.id} still prints its options in the text`);
+    for (const c of q.choices) assert.equal((c.split('$').length - 1) % 2, 0, `${p.id} ${q.id} ${c}`);
+  }
+  assert.equal(n, 60 + 30 + 24 + 4 + 3 + 7);
+});
+
+test('multiple choice grading: a tap ticks the single scheme line only when it hits the key', () => {
+  const q = { choices: ['0', '1', '2', '3', '4', 'none'], key: 'D', scheme: [{ m: 4, t: 'Choice (D)' }], marks: 4 };
+  assert.equal(C2.mcKey(q), 3);
+  assert.equal(C2.mcLabel(q, 5), 'F');
+  assert.equal(scoreOf(q, C2.mcTicks(q, 3)), 4);
+  assert.equal(scoreOf(q, C2.mcTicks(q, 2)), 0);
+  assert.equal(scoreOf(q, C2.mcTicks(q, undefined)), 0);
+  assert.equal(C2.mcLabel({ ...q, key: 'b' }, 1), 'b');
+  assert.equal(C2.isMC({ ...q, key: 'G' }), false);
+  assert.equal(C2.isMC({ q: 'x', scheme: [] }), false);
+});
