@@ -6,6 +6,7 @@
  "code": "OP. SYNTAX ERROR",
  "minutes": 108,
  "total": 180,
+ "codeChoices": true,
  "source": "ENCMP 100 Fall 2026 \"P1 Sample Final Exam (3 pt MCQs)\" practice quiz on Canvas (60 questions). Canvas shows no answer key until you submit, so every answer was worked out and checked by running the code.",
  "specifics": [
   "Part 1 of the two-part sample final: 60 multiple-choice questions, 3 points each (180)",
@@ -30,6 +31,7 @@
     "np.sqrt(a,b)",
     "np.sqrt(a**2 + b**2)"
    ],
+   "key": "e",
    "fig": "fig/encmp100-p1/q01.png",
    "figAlt": "Right triangle with legs a and b and hypotenuse c",
    "review": [
@@ -65,6 +67,7 @@
     "Straight line with no title",
     "Circle around the word Example"
    ],
+   "key": "a",
    "review": [
     "print writes text to the console. Only plt.title puts a title on a figure."
    ],
@@ -97,6 +100,7 @@
     "float('3.14')",
     "float(3.14)"
    ],
+   "key": "b",
    "review": [
     "int() of a float truncates. int() of a string needs a string that looks like a whole number."
    ],
@@ -129,6 +133,7 @@
     "import",
     "int"
    ],
+   "key": "d",
    "review": [
     "A name may use letters, digits and _, cannot start with a digit, and cannot be a reserved keyword."
    ],
@@ -162,6 +167,7 @@
     "np.array([[25, 1, 1], [25, 5, 1]])",
     "np.array([[25, 1], [25, 5], [25, 1]])"
    ],
+   "key": "c",
    "review": [
     "np.ones((rows, cols)) makes a rows by cols array. Indexes start at 0; mat[r, :] is a whole row."
    ],
@@ -196,6 +202,7 @@
     "7 = my_var +1",
     "my_var +1 = 7"
    ],
+   "key": "c",
    "review": [
     "= stores the value on the right into the variable named on the left. The left side must be a name."
    ],
@@ -229,6 +236,7 @@
     "\"19\"*2 19*2",
     "38 38"
    ],
+   "key": "b",
    "review": [
     "str * int repeats the string. int * int multiplies.",
     "print shows strings without quotes."
@@ -263,6 +271,7 @@
     "year = 1",
     "print('year')"
    ],
+   "key": "c",
    "review": [
     "+ with a str and an int raises TypeError. Convert first: int(year) + 1."
    ],
@@ -295,6 +304,7 @@
     "age = 'How old are you?:'",
     "age = input('age')"
    ],
+   "key": "a",
    "review": [
     "input() always returns a str. Wrap it in int() or float() to do arithmetic."
    ],
@@ -328,6 +338,7 @@
     "max=str(maximum)and min=str(minimum)",
     "[maximum, minimum]"
    ],
+   "key": "a",
    "review": [
     "+ joins strings exactly, with no spaces added. str() turns a number into text."
    ],
@@ -361,6 +372,7 @@
     "num = negative(num)",
     "num = not(transpose(num,not))"
    ],
+   "key": "b",
    "review": [
     "abs() is a built-in: absolute value."
    ],
@@ -394,6 +406,7 @@
     "Y\nE\nS",
     "YYEESS"
    ],
+   "key": "d",
    "review": [
     "for ch in string loops over the characters one at a time. print ends with a newline."
    ],
@@ -427,6 +440,7 @@
     "Hello! will be printed 11 time after running the script.",
     "Hello! will be printed 1 time after running the script."
    ],
+   "key": "c",
    "review": [
     "A while loop runs until its condition becomes False."
    ],
@@ -460,6 +474,7 @@
     "int(output)",
     "You are eligible to get a Learner's License in Alberta"
    ],
+   "key": "e",
    "review": [
     "if runs its block when the condition is True, else otherwise."
    ],
@@ -493,6 +508,7 @@
     "Stay inside!",
     "40 30"
    ],
+   "key": "a",
    "review": [
     "and is True only if both sides are True. <= includes the boundary."
    ],
@@ -526,6 +542,7 @@
     "I~",
     "not"
    ],
+   "key": "b",
    "review": [
     "Precedence: comparisons first, then not, then and, then or."
    ],
@@ -558,6 +575,7 @@
     "3 = 6/2",
     "3 =< 4"
    ],
+   "key": "c",
    "review": [
     "The comparison operators are >, >=, <, <=, ==, !=. = is assignment."
    ],
@@ -591,6 +609,7 @@
     "Change the condition to num < 50",
     "Change the condition to num = 50"
    ],
+   "key": "c",
    "review": [
     "input returns str. Comparing str with int raises TypeError."
    ],
@@ -624,6 +643,7 @@
     "'H' 'e' 'l' 'l' 'o''",
     "Hello H\nHello e\nHello l\nHello l\nHello o"
    ],
+   "key": "e",
    "review": [
     "Looping over a string gives its characters, not their indexes.",
     "Each print ends with a newline."
@@ -658,6 +678,7 @@
     "i in range(6, 10)",
     "i in range(10, 6 , -2)"
    ],
+   "key": "b",
    "review": [
     "range(start, stop, step) stops before stop. A negative step counts down."
    ],
@@ -691,6 +712,7 @@
     "break",
     "pause"
    ],
+   "key": "d",
    "review": [
     "break is a keyword: it leaves the innermost loop at once."
    ],
@@ -724,6 +746,7 @@
     "np.arange(4) * 2",
     "np.full(4, 1) * 2"
    ],
+   "key": "b",
    "review": [
     "np.full(n, v) is n copies of v. np.arange(4) is [0, 1, 2, 3]."
    ],
@@ -757,6 +780,7 @@
     "plt.subplot(1, ncols, j % 2)",
     "plt.subplot(1ncols(j // 2))"
    ],
+   "key": "c",
    "review": [
     "plt.subplot(rows, cols, index): index starts at 1, not 0."
    ],
@@ -790,6 +814,7 @@
     "It prints 1 random integer",
     "It prints 1 random number between 0 and 1"
    ],
+   "key": "c",
    "review": [
     "np.random.random() returns one float in [0, 1)."
    ],
@@ -823,6 +848,7 @@
     "abs(x - y) < EPSILON",
     "abs(x * x - y) < EPSILON"
    ],
+   "key": "e",
    "review": [
     "Floats carry round-off error. Compare them with a tolerance: abs(a - b) < EPSILON."
    ],
@@ -856,6 +882,7 @@
     "yrtnuoC taerG",
     "Great Country"
    ],
+   "key": "c",
    "review": [
     "range(len(s) - 1, -1, -1) counts the indexes from last to first."
    ],
@@ -889,6 +916,7 @@
     "3",
     "-4"
    ],
+   "key": "d",
    "review": [
     "A sentinel loop: read, test, process, read again until the blank line."
    ],
@@ -922,6 +950,7 @@
     "147",
     "'(123)456-789'"
    ],
+   "key": "a",
    "review": [
     "print without end= puts each value on its own line."
    ],
@@ -954,6 +983,7 @@
     "print(1:20 - 13)",
     "for i in range(1, 20):\n    if i != 13:\n        print(i)"
    ],
+   "key": "b",
    "review": [
     "range(1, 21) is 1 to 20. The stop is excluded."
    ],
@@ -987,6 +1017,7 @@
     "letter != 'A' to 'Z'",
     "letter"
    ],
+   "key": "a",
    "review": [
     "The while condition must be True when the input is bad, so the loop asks again."
    ],
@@ -1019,6 +1050,7 @@
     "def rollDice(canvas, size):",
     "function main()"
    ],
+   "key": "d",
    "review": [
     "A header is def, the name, the parameters in brackets, then a colon."
    ],
@@ -1052,6 +1084,7 @@
     "data[0] = 'Alexa'",
     "print(data[4])"
    ],
+   "key": "e",
    "review": [
     "A list of length n has indexes 0 to n - 1."
    ],
@@ -1085,6 +1118,7 @@
     "['pizza', 'fries', 'egg salad', 'hot dog soup']",
     "['pizza', 'fries', 'egg salad', 'hot dog']"
    ],
+   "key": "c",
    "review": [
     "append adds one new element at the end and changes the list in place."
    ],
@@ -1118,6 +1152,7 @@
     "[0,0,0,0,0,0,0,0,0,0]",
     "0"
    ],
+   "key": "b",
    "review": [
     "list * n repeats the list n times. len counts elements."
    ],
@@ -1151,6 +1186,7 @@
     "Element Hg not found",
     "False"
    ],
+   "key": "d",
    "review": [
     "x in list tests membership. index(x) gives the position of x."
    ],
@@ -1184,6 +1220,7 @@
     "['pudding', 'cake', 'ice cream', 'pie']",
     "1pudding"
    ],
+   "key": "b",
    "review": [
     "insert(i, x) puts x at index i and shifts the rest right."
    ],
@@ -1217,6 +1254,7 @@
     "pop",
     "['Alex', 'Liz', 'Matt']"
    ],
+   "key": "e",
    "review": [
     "pop() with no argument removes the last element. pop(i) removes index i."
    ],
@@ -1250,6 +1288,7 @@
     "The list function fails when used with a sequence, string.",
     "A str variable is immutable -- contents cannot be changed."
    ],
+   "key": "e",
    "review": [
     "Lists are mutable. Strings are immutable: you build a new string instead."
    ],
@@ -1283,6 +1322,7 @@
     "range(values[0])",
     "table"
    ],
+   "key": "a",
    "review": [
     "A table is a list of rows. len(values) is the row count; len(values[0]) is the column count."
    ],
@@ -1316,6 +1356,7 @@
     "range(4)",
     "range(3)"
    ],
+   "key": "a",
    "review": [
     "Nested loops: the outer loop picks the row, the inner loop prints that row."
    ],
@@ -1348,6 +1389,7 @@
     "\"Hello\".isspace()",
     "\"john\" < \"John\""
    ],
+   "key": "a",
    "review": [
     "String comparisons are case sensitive. Uppercase letters come before lowercase."
    ],
@@ -1381,6 +1423,7 @@
     "name[: : -1]",
     "name[-1]"
    ],
+   "key": "d",
    "review": [
     "Slice s[start:stop:step]. A step of -1 walks backwards."
    ],
@@ -1413,6 +1456,7 @@
     "outfile = open(\"hello.txt\",w)\noutfile.write(\"Hello world!\")\noutfile.close()",
     "outfile = open(\"hello.txt\",\"w\")\noutfile.write(\"Hello world!\")\noutfile.close()"
    ],
+   "key": "e",
    "review": [
     "open(name, \"w\") opens for writing. The mode is a string."
    ],
@@ -1446,6 +1490,7 @@
     "['Alex', 'Liz', 'Matt', 'Kate', 'Victor', 'Lee']",
     "{'Alex', 'Kate'}"
    ],
+   "key": "e",
    "review": [
     "intersection keeps the items in both sets. union keeps items in either. The result is a set."
    ],
@@ -1479,6 +1524,7 @@
     "Ottawa\nParis\nDehli\nRome",
     "Canada, Ottawa\nFrance, Paris\nIndia, New Dehli\nItaly, Rome"
    ],
+   "key": "c",
    "review": [
     "Looping over a dict gives its keys. dict[key] gives the value.",
     "%-10s left-justifies a string in 10 columns."
@@ -1513,6 +1559,7 @@
     "language1.join(Germany:German)",
     "language1['Germany'] = 'German'"
    ],
+   "key": "e",
    "review": [
     "d[key] = value adds a new pair or replaces an existing value. add() is for sets."
    ],
@@ -1546,6 +1593,7 @@
     "['fork', 'spoon', 'knife']",
     "['bowl', 'plate', 'cup']"
    ],
+   "key": "a",
    "review": [
     "a.difference(b) keeps the items of a that are not in b. It returns a set."
    ],
@@ -1578,6 +1626,7 @@
     "'\\n'.isspace()",
     "'Hello'.islower()"
    ],
+   "key": "e",
    "review": [
     "isspace is True if every character is whitespace (space, tab, newline). islower needs every letter lowercase."
    ],
@@ -1611,6 +1660,7 @@
     "Lisa",
     "'Lisa\\n'"
    ],
+   "key": "b",
    "review": [
     "rstrip() removes whitespace, including newlines, from the right end."
    ],
@@ -1644,6 +1694,7 @@
     "empty.flowers",
     "flowers.delete()"
    ],
+   "key": "c",
    "review": [
     "Set methods from the syllabus: add, discard, clear, union, intersection, difference, issubset."
    ],
@@ -1676,6 +1727,7 @@
     "matplotlib",
     "SciPy"
    ],
+   "key": "d",
    "review": [
     "matplotlib draws plots, shapes and images. NumPy is for arrays, math for functions."
    ],
@@ -1708,6 +1760,7 @@
     "ax.text(1.5, 3, \"Hello!\", fontsize=50, color='magenta',\n        horizontalalignment='center', verticalalignment='bottom')",
     "ax.plot(1.5, 3, \"Hello!\", fontsize=50, color='magenta',\n        horizontalalignment='center', verticalalignment='bottom')"
    ],
+   "key": "d",
    "fig": "fig/encmp100-p1/q52.png",
    "figAlt": "A blue diagonal line with Hello! in large magenta text centred along the bottom",
    "review": [
@@ -1742,6 +1795,7 @@
     "A pixel with RGB values of 0, 0, 0 has the same brightness",
     "A pixel with RGB values of 217, 217, 217 is 15% darker"
    ],
+   "key": "e",
    "review": [
     "8-bit channels go from 0 (dark) to 255 (full). Equal R, G, B is a grey."
    ],
@@ -1774,6 +1828,7 @@
     "The programmer needs to understand the behavior of object references",
     "One often implements instance variables, methods, and constructors"
    ],
+   "key": "b",
    "review": [
     "OOP groups data and methods in classes; encapsulation hides the details behind a public interface."
    ],
@@ -1807,6 +1862,7 @@
     "0, 0, 0",
     "37, 34, 49"
    ],
+   "key": "b",
    "review": [
     "imread gives a rows × cols × 3 array. im[r, c, :] is the [R, G, B] of one pixel."
    ],
@@ -1840,6 +1896,7 @@
     "def constructor():",
     "constructor()"
    ],
+   "key": "b",
    "review": [
     "The constructor is always named __init__ (two underscores each side) and takes self first."
    ],
@@ -1872,6 +1929,7 @@
     "constructor test:",
     "class = test"
    ],
+   "key": "a",
    "review": [
     "A class header is the keyword class, the name, then a colon."
    ],
@@ -1904,6 +1962,7 @@
     "The except IOError: clause is followed by the handler for an exception when an input output operation or method is failed due to IO reasons like \"Disk full\" or \"File not found\"",
     "Exceptions are events detected during execution that interrupt the flow of a program"
    ],
+   "key": "b",
    "review": [
     "finally runs whether or not an exception happened. That is its whole purpose (e.g. closing a file)."
    ],
@@ -1936,6 +1995,7 @@
     "%",
     "!"
    ],
+   "key": "b",
    "review": [
     "A leading underscore marks a variable as private by convention, e.g. self._value."
    ],
@@ -1968,6 +2028,7 @@
     "An object reference can not have the value of None.",
     "Every method has a reference to the object on which the method was invoked, stored in the self parameter variable."
    ],
+   "key": "d",
    "review": [
     "A variable that refers to no object holds None."
    ],

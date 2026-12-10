@@ -68,11 +68,18 @@ export function campaign(date, now, max = 6) {
 }
 export const scoreOf = (q, ticks) => q.scheme.reduce((n, line, i) => n + (ticks[i] ? line.m : 0), 0);
 
+// Multiple choice: q.choices are the options and q.key the correct letter, in the case the paper prints it ((a) or (A)).
+// A choice question has one scheme line, so grading a tap is ticking that line or not.
+export const mcKey = (q) => (q && Array.isArray(q.choices) && typeof q.key === 'string' ? 'abcdefgh'.indexOf(q.key.toLowerCase()) : -1);
+export const isMC = (q) => { const k = mcKey(q); return k >= 0 && k < q.choices.length && q.scheme.length === 1; };
+export const mcLabel = (q, i) => { const c = 'abcdefgh'[i] || '?'; return q.key && q.key === q.key.toUpperCase() ? c.toUpperCase() : c; };
+export const mcTicks = (q, pick) => [Number.isInteger(pick) && pick === mcKey(q)];
+
 export function markPrompt(q) {
   return [
     'You are a strict but fair calculus examiner. I attached a photo of MY handwritten solution to a PAST practice exam question.',
     `Question (${q.marks} marks, LaTeX): ${q.q}`,
-    ...(q.code ? ['Code:', q.code] : []), ...(q.choices ? q.choices.map((c, i) => `(${'abcde'[i]}) ${c}`) : []),
+    ...(q.code ? ['Code:', q.code] : []), ...(q.choices ? q.choices.map((c, i) => `(${mcLabel(q, i)}) ${c}`) : []),
     'Marking scheme (award a line only if it is clearly shown in my work):',
     ...q.scheme.map((l, i) => `${i + 1}. [${l.m}] ${l.t}`),
     `Verified final answer: ${q.answer}`,
