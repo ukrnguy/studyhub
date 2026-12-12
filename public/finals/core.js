@@ -272,3 +272,42 @@ export function intelPlan(intel) {
   const rest = intel.weeks.filter((w) => !order.includes(w.w) && pct(w) != null).map(row).sort((a, b) => a.you - b.you || a.gap - b.gap);
   return { review, rest };
 }
+
+// Diagnosis packs (pack.diag): every question is scored on its FIRST attempt only, so redoing a miss cannot hide it.
+// rec.f holds that first attempt ({ s, h, sec }); older records without it count only if they were never retried.
+// Per question: solid = right first try, no hints, inside slowX x par (1 point); shaky = right but hinted or slow (0.5);
+// miss = wrong (0). Areas group questions by q.area. The verdict needs every question answered.
+export function firstTry(rec) {
+  if (!rec || typeof rec.s !== 'number') return null;
+  if (rec.f && typeof rec.f.s === 'number') return rec.f;
+  return (rec.tries || 1) === 1 ? { s: rec.s, h: rec.h || 0, sec: rec.sec || 0 } : { s: 0, h: rec.h || 0, sec: rec.sec || 0 };
+}
+export function diagnose(pack, recs = {}) {
+  const d = pack.diag || {}, ready = d.ready ?? 80, floor = d.floor ?? 60, study = d.study ?? 65, slowX = d.slowX ?? 2;
+  const areas = new Map();
+  let pts = 0, done = 0;
+  for (const q of pack.questions) {
+    const key = q.area || q.topic;
+    const a = areas.get(key) || { area: key, n: 0, done: 0, solid: 0, shaky: 0, miss: 0, pts: 0, qs: [] };
+    a.n++; a.qs.push(q.id);
+    const f = firstTry(recs[q.id]);
+    if (f) {
+      a.done++; done++;
+      const right = f.s >= q.marks, slow = f.sec > slowX * parSec(pack, q);
+      const k = !right ? 'miss' : f.h > 0 || slow ? 'shaky' : 'solid';
+      a[k]++; const p = k === 'solid' ? 1 : k === 'shaky' ? 0.5 : 0; a.pts += p; pts += p;
+    }
+    areas.set(key, a);
+  }
+  const list = [...areas.values()].map((a) => ({ ...a, pct: a.done ? Math.round((a.pts / a.done) * 100) : null }));
+  for (const a of list) a.state = a.pct == null ? 'open' : a.pct < floor ? 'weak' : a.pct < ready ? 'patch' : 'ok';
+  const n = pack.questions.length, pct = done ? Math.round((pts / done) * 100) : null, complete = done === n;
+  const weak = list.filter((a) => a.state === 'weak'), patch = list.filter((a) => a.state === 'patch');
+  let verdict = null;
+  if (complete) {
+    if (pct >= ready && !weak.length) verdict = { level: 'shift', title: d.shiftTitle || 'Confidence is real. Shift time.', text: d.shiftText || '' };
+    else if (pct >= study) verdict = { level: 'patch', title: d.patchTitle || 'Patch the weak areas, then shift.', text: d.patchText || '' };
+    else verdict = { level: 'study', title: d.studyTitle || 'Keep studying this course.', text: d.studyText || '' };
+  }
+  return { areas: list, pct, done, n, complete, verdict, weak, patch, ready, floor, study, slowX };
+}

@@ -1,0 +1,641 @@
+{
+ "id": "engg130-diag",
+ "course": "ENGG 130",
+ "n": 0,
+ "kind": "drill",
+ "label": "Diagnosis",
+ "title": "Diagnosis: is your ENGG 130 confidence real?",
+ "code": "OP. STRESS TEST",
+ "minutes": 60,
+ "total": 64,
+ "source": "Written for StudyHub from the patterns of the course Practice Final (revised Fall 2025) and the exam formula sheet: same topics in about the same proportions, the same question types (find a value, pick a diagram description, spot zero-force members, judge a statement) and options built from the same traps. New numbers; every answer was checked by computation. Not course questions.",
+ "specifics": [
+  "16 questions, about 60 minutes. Answer each one cold, on paper, then tap. Only your first try counts, so a redo cannot raise the verdict",
+  "Areas follow the practice final's weighting: shear and moment diagrams 4, trusses 3, friction 3, then 2 each for internal forces, centroids and moments of inertia",
+  "Solid = right first try with no hints inside 2x par (7.5 min). Shaky = right but hinted or slow (half credit). Missed = wrong",
+  "Verdict: 80% or more overall with no area under 60% means shift time to CHEM 103 and PHYS 130. 65 to 79%, or any area under 60%, means patch those areas first. Under 65% means keep studying ENGG 130",
+  "Your final: ENGG 130, Mon Dec 14, 13:00, Van Vliet Complex Pavilion"
+ ],
+ "sheet": "fig/engg130-formulas.png",
+ "sheetTitle": "Formula sheet given on the exam (ENGG 130, Fall 2025)",
+ "diag": {
+  "ready": 80,
+  "floor": 60,
+  "study": 65,
+  "slowX": 2,
+  "shiftTitle": "Your confidence is real. Shift time to CHEM 103 and PHYS 130.",
+  "shiftText": "Keep ENGG 130 warm: one timed run of the Practice Final before Monday, and redo anything this diagnosis marked shaky.",
+  "patchTitle": "Mostly real, with gaps. Patch them, then shift.",
+  "patchText": "Spend the next ENGG 130 block only on the areas below, using the Theory set and the Bank, then retest with the Practice Final timed.",
+  "studyTitle": "Not yet. Keep ENGG 130 as the priority until Monday.",
+  "studyText": "Work the Practice Final in learn mode and the Theory set first, then the Bank for the weak areas. CHEM 103 (Dec 19) and PHYS 130 (Dec 22) have more runway.",
+  "where": "Tap an area below to start on it.",
+  "rule": "Why 80%: your midterm was 85% (class 73.4%). On a four-option exam, cold first tries at 80% or more put you near that level with a margin for exam pressure. 60% per area is the line because with 2 to 4 questions per area, one slip still passes but two misses do not. Under 65% overall is more than one miss in three."
+ },
+ "questions": [
+  {
+   "id": "d1",
+   "n": "1",
+   "marks": 4,
+   "topic": "Truss: method of sections",
+   "area": "Trusses",
+   "week": 7,
+   "q": "The truss is pinned at $A$ and on a roller at $D$. Determine the force in member $FG$. $(C)$ is compression, $(T)$ is tension.",
+   "choices": [
+    "$16$ kN (T)",
+    "$40$ kN (C)",
+    "$16$ kN (C)",
+    "$32$ kN (C)"
+   ],
+   "key": "c",
+   "fig": "fig/engg130-diag/d1.svg",
+   "figAlt": "Truss A-B-C-D on the bottom chord with F above B and G above C, 2 m panels and 2 m high; 24 kN down at B, 12 kN down at C; pin at A, roller at D",
+   "from": "StudyHub diagnosis, modelled on Practice Final Q1 (new numbers, checked by computation)",
+   "review": [
+    "Diagnosis question: answer it cold. Skip the hints if you can, because a hint makes it count as shaky."
+   ],
+   "tips": [
+    "Reactions first: moments about $A$.",
+    "Which two cut members meet at a joint? Take moments there so they drop out."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "Reactions: $\\sum M_A=0$: $D_y(6)=24(2)+12(4)\\Rightarrow D_y=16$ kN, so $A_y=36-16=20$ kN.",
+    "Cut through $FG$, $FC$ and $BC$ and keep the left part. $FC$ and $BC$ meet at $C$, so take moments about $C$.",
+    "$\\sum M_C=0$ (counterclockwise positive), $F_{FG}$ assumed in tension (pulling right on the left part, $2$ m above $C$): $-20(4)+24(2)-2F_{FG}=0$.",
+    "$F_{FG}=-16$ kN: negative, so $16$ kN compression."
+   ],
+   "answer": "$F_{FG}=16$ kN (C), choice (c)",
+   "trap": "Dropping the $24$ kN load at $B$ from the moment sum gives $40$ kN, and using a $1$ m arm gives $32$ kN. Top chords of a simply supported truss are in compression."
+  },
+  {
+   "id": "d2",
+   "n": "2",
+   "marks": 4,
+   "topic": "Truss: zero-force members",
+   "area": "Trusses",
+   "week": 7,
+   "q": "Which members of the loaded truss are zero-force members? The truss is pinned at $A$, on a roller at $D$, and the only load is $20$ kN at $C$.",
+   "choices": [
+    "$BE$ only",
+    "$FH$ and $HD$ only",
+    "$BE$, $FH$ and $HD$",
+    "$BE$, $CF$, $FH$ and $HD$"
+   ],
+   "key": "c",
+   "fig": "fig/engg130-diag/d2.svg",
+   "figAlt": "Truss with bottom chord A-B-C-D (3 m panels), top joints E above B, F above C, H above D, 3 m high; members AE, EF, FH, HD, BE, CF, EC, FD; 20 kN down at C; pin at A, roller at D",
+   "from": "StudyHub diagnosis, modelled on Practice Final Q3, Q5 and Q14 (new numbers, checked by computation)",
+   "review": [
+    "Diagnosis question: answer it cold. Skip the hints if you can, because a hint makes it count as shaky."
+   ],
+   "tips": [
+    "Look for unloaded joints with only two members, then unloaded joints with two collinear members and a third."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "Joint $H$: two members ($FH$, $HD$) that are not collinear, no load and no support, so both are zero.",
+    "Joint $B$: $AB$ and $BC$ are collinear, $BE$ is the third member and $B$ has no load, so $BE=0$.",
+    "$CF$ is not zero: at joint $F$, with $FH=0$, $EF$ is horizontal and both $CF$ and $FD$ have vertical parts, and the load at $C$ has to travel up through $CF$ (it carries $13.3$ kN).",
+    "Zero-force members: $BE$, $FH$, $HD$."
+   ],
+   "answer": "$BE$, $FH$ and $HD$, choice (c)",
+   "trap": "Calling $CF$ zero because it looks like $BE$. The load sits at $C$, so joint $C$ is not an unloaded three-member joint."
+  },
+  {
+   "id": "d3",
+   "n": "3",
+   "marks": 4,
+   "topic": "Truss: method of joints",
+   "area": "Trusses",
+   "week": 7,
+   "q": "For the same truss as in question 1 (figure repeated), what is the force in the vertical member $BF$?",
+   "choices": [
+    "$0$ kN",
+    "$24$ kN (T)",
+    "$24$ kN (C)",
+    "$12$ kN (T)"
+   ],
+   "key": "b",
+   "fig": "fig/engg130-diag/d1.svg",
+   "figAlt": "Same truss as question 1",
+   "from": "StudyHub diagnosis, modelled on Practice Final Q10 (new numbers, checked by computation)",
+   "review": [
+    "Diagnosis question: answer it cold. Skip the hints if you can, because a hint makes it count as shaky."
+   ],
+   "tips": [
+    "Isolate joint $B$ and sum forces in $y$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Joint $B$: members $AB$ and $BC$ are horizontal (collinear), $BF$ is vertical, and the $24$ kN load acts down at $B$.",
+    "$\\sum F_y=0$: $F_{BF}-24=0\\Rightarrow F_{BF}=24$ kN, positive with tension assumed.",
+    "So $BF$ is in tension: it holds joint $B$ up."
+   ],
+   "answer": "$F_{BF}=24$ kN (T), choice (b)",
+   "trap": "Calling $BF$ a zero-force member. The three-member rule only works when the joint has no load, and $B$ carries $24$ kN."
+  },
+  {
+   "id": "d4",
+   "n": "4",
+   "marks": 4,
+   "topic": "Internal forces at a point",
+   "area": "Internal forces and hinges",
+   "week": 8,
+   "q": "The beam is pinned at $A$ and on a roller at $B$. A $4$ kN/m load acts from $A$ to $x=3$ m and a $6$ kN load acts at $x=4.5$ m. Find the internal shear and bending moment at $C$ ($x=2$ m). Use the beam sign convention.",
+   "choices": [
+    "$V_C=2.5$ kN, $M_C=13$ kN$\\cdot$m",
+    "$V_C=-2.5$ kN, $M_C=13$ kN$\\cdot$m",
+    "$V_C=-1.5$ kN, $M_C=15$ kN$\\cdot$m",
+    "$V_C=2.5$ kN, $M_C=21$ kN$\\cdot$m"
+   ],
+   "key": "a",
+   "fig": "fig/engg130-diag/d4.svg",
+   "figAlt": "Beam A to B, 6 m, pin at A, roller at B; 4 kN/m from A to 3 m; 6 kN at 4.5 m; point C at 2 m",
+   "from": "StudyHub diagnosis, modelled on Practice Final Q2 (new numbers, checked by computation)",
+   "review": [
+    "Diagnosis question: answer it cold. Skip the hints if you can, because a hint makes it count as shaky."
+   ],
+   "tips": [
+    "Reactions first.",
+    "Re-make the resultant for only the part of the distributed load you kept."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "Reactions: $\\sum M_A=0$: $B_y(6)=12(1.5)+6(4.5)=45\\Rightarrow B_y=7.5$ kN, $A_y=18-7.5=10.5$ kN.",
+    "Cut at $C$ and keep the left $2$ m. Only $4(2)=8$ kN of the distributed load is on this part, acting $1$ m from $C$.",
+    "$\\sum F_y$: $10.5-8-V_C=0\\Rightarrow V_C=2.5$ kN.",
+    "$\\sum M_C$: $M_C=10.5(2)-8(1)=13$ kN$\\cdot$m."
+   ],
+   "answer": "$V_C=2.5$ kN, $M_C=13$ kN$\\cdot$m, choice (a)",
+   "trap": "Using the whole $12$ kN resultant at $1.5$ m on the cut part. Only the load to the left of the cut belongs to the left part."
+  },
+  {
+   "id": "d5",
+   "n": "5",
+   "marks": 4,
+   "topic": "Beam with a hinge",
+   "area": "Internal forces and hinges",
+   "week": 8,
+   "q": "The beam is fixed at $A$, has an internal hinge at $B$, and sits on a roller at $C$. A $10$ kN load acts $1.5$ m from $A$ and $6$ kN/m acts on $BC$. What are the vertical reaction and the moment reaction at $A$?",
+   "choices": [
+    "$A_y=10$ kN, $M_A=15$ kN$\\cdot$m",
+    "$A_y=22$ kN, $M_A=51$ kN$\\cdot$m",
+    "$A_y=16$ kN, $M_A=24$ kN$\\cdot$m",
+    "$A_y=16$ kN, $M_A=33$ kN$\\cdot$m"
+   ],
+   "key": "d",
+   "fig": "fig/engg130-diag/d5.svg",
+   "figAlt": "Beam fixed at A, hinge at B (3 m), roller at C (5 m); 10 kN at 1.5 m; 6 kN/m on BC",
+   "from": "StudyHub diagnosis, modelled on Practice Final Q6 (new numbers, checked by computation)",
+   "review": [
+    "Diagnosis question: answer it cold. Skip the hints if you can, because a hint makes it count as shaky."
+   ],
+   "tips": [
+    "Start with the segment that has only three unknowns.",
+    "A hinge carries force but no moment."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Segment $BC$ alone: the hinge has $M_B=0$. $12$ kN acts at its middle, so $C_y=6$ kN and the hinge force $B_y=6$ kN.",
+    "Segment $AB$: the hinge pushes down on $AB$ with $6$ kN at $x=3$ m.",
+    "$\\sum F_y$: $A_y=10+6=16$ kN.",
+    "$\\sum M_A$: $M_A=10(1.5)+6(3)=33$ kN$\\cdot$m (counterclockwise on the beam)."
+   ],
+   "answer": "$A_y=16$ kN, $M_A=33$ kN$\\cdot$m, choice (d)",
+   "trap": "Ignoring the hinge: either nothing from $BC$ reaches $A$ (choice a) or all $12$ kN does (choice b). The hinge splits $BC$'s load between $B$ and $C$."
+  },
+  {
+   "id": "d6",
+   "n": "6",
+   "marks": 4,
+   "topic": "Maximum bending moment",
+   "area": "Shear and moment diagrams",
+   "week": 9,
+   "q": "The $8$ m beam is pinned at $A$ and on a roller at $B$. A $5$ kN/m load acts on the left $4$ m only. What is the maximum bending moment?",
+   "choices": [
+    "$20.0$ kN$\\cdot$m",
+    "$22.5$ kN$\\cdot$m",
+    "$40.0$ kN$\\cdot$m",
+    "$45.0$ kN$\\cdot$m"
+   ],
+   "key": "b",
+   "fig": "fig/engg130-diag/d6.svg",
+   "figAlt": "8 m beam, pin at A, roller at B, 5 kN/m on the left 4 m",
+   "from": "StudyHub diagnosis, modelled on Practice Final Q13 (new numbers, checked by computation)",
+   "review": [
+    "Diagnosis question: answer it cold. Skip the hints if you can, because a hint makes it count as shaky."
+   ],
+   "tips": [
+    "Find where $V=0$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Reactions: $B_y(8)=20(2)\\Rightarrow B_y=5$ kN, $A_y=15$ kN.",
+    "On the loaded part $V(x)=15-5x$, which is zero at $x=3$ m. The maximum moment is there.",
+    "$M(3)=15(3)-5(3)^2/2=45-22.5=22.5$ kN$\\cdot$m."
+   ],
+   "answer": "$M_{\\max}=22.5$ kN$\\cdot$m at $x=3$ m, choice (b)",
+   "trap": "Taking the moment at midspan ($20$) or using $wL^2/8$ for a fully loaded span ($40$). The maximum is where $V=0$."
+  },
+  {
+   "id": "d7",
+   "n": "7",
+   "marks": 4,
+   "topic": "Moment diagram with a couple",
+   "area": "Shear and moment diagrams",
+   "week": 9,
+   "q": "The $6$ m beam is pinned at $A$ and on a roller at $B$. The only load is a clockwise $12$ kN$\\cdot$m couple at $x=2$ m. Which describes the bending moment diagram (beam sign convention, $x$ from $A$)?",
+   "choices": [
+    "$M$ rises linearly to $+4$ kN$\\cdot$m at $x=2$, jumps down to $-8$, then rises linearly to $0$ at $B$",
+    "$M$ falls linearly to $-4$ kN$\\cdot$m at $x=2$, jumps up to $+8$, then falls linearly to $0$ at $B$",
+    "$M$ is $0$ everywhere except a spike of $12$ kN$\\cdot$m at $x=2$",
+    "$M$ rises linearly to $+8$ kN$\\cdot$m at $x=2$, then falls linearly to $0$ at $B$ with no jump"
+   ],
+   "key": "b",
+   "fig": "fig/engg130-diag/d7.svg",
+   "figAlt": "6 m beam, pin at A, roller at B, clockwise 12 kN m couple at 2 m",
+   "from": "StudyHub diagnosis, modelled on Practice Final Q15 and Q17 (new numbers, checked by computation)",
+   "review": [
+    "Diagnosis question: answer it cold. Skip the hints if you can, because a hint makes it count as shaky."
+   ],
+   "tips": [
+    "Reactions from moments about $A$.",
+    "Which way does a clockwise couple make $M$ jump?"
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Reactions: $\\sum M_A=0$: $B_y(6)-12=0\\Rightarrow B_y=2$ kN up, so $A_y=2$ kN down.",
+    "$V=-2$ kN everywhere, so $M$ has slope $-2$: $M(2^-)=-4$ kN$\\cdot$m.",
+    "A clockwise couple makes $M$ jump up by its size: $M(2^+)=-4+12=+8$ kN$\\cdot$m.",
+    "Slope $-2$ over the last $4$ m brings it to $8-8=0$ at $B$, as a roller needs."
+   ],
+   "answer": "Down to $-4$, jump up to $+8$, back to $0$: choice (b)",
+   "trap": "Reading the couple as counterclockwise gives the mirror image (choice a). Clockwise couple: jump up."
+  },
+  {
+   "id": "d8",
+   "n": "8",
+   "marks": 4,
+   "topic": "Moment from the area under the shear diagram",
+   "area": "Shear and moment diagrams",
+   "week": 9,
+   "q": "The $6$ m beam is pinned at $A$ and on a roller at $B$. A $6$ kN load acts at $x=2$ m and $3$ kN/m acts from $x=2$ m to $B$. Using areas under the shear diagram, find the maximum bending moment.",
+   "choices": [
+    "$16.0$ kN$\\cdot$m",
+    "$18.0$ kN$\\cdot$m",
+    "$16.7$ kN$\\cdot$m",
+    "$22.0$ kN$\\cdot$m"
+   ],
+   "key": "c",
+   "fig": "fig/engg130-diag/d8.svg",
+   "figAlt": "6 m beam, pin at A, roller at B; 6 kN at 2 m; 3 kN/m from 2 m to B",
+   "from": "StudyHub diagnosis, modelled on Practice Final Q13 and Q24 (new numbers, checked by computation)",
+   "review": [
+    "Diagnosis question: answer it cold. Skip the hints if you can, because a hint makes it count as shaky."
+   ],
+   "tips": [
+    "$M_2-M_1$ is the area under $V$ between them.",
+    "Where does $V$ cross zero?"
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "Reactions: $B_y(6)=6(2)+12(4)=60\\Rightarrow B_y=10$ kN, $A_y=8$ kN.",
+    "Shear: $V=8$ from $0$ to $2$, drops to $2$ at the point load, then falls at $3$ kN/m and reaches $0$ at $x=2+2/3=2.67$ m.",
+    "$M(2)=8(2)=16$; then add the triangle $\\tfrac12(0.667)(2)=0.667$.",
+    "$M_{\\max}=16.7$ kN$\\cdot$m at $x=2.67$ m."
+   ],
+   "answer": "$M_{\\max}\\approx16.7$ kN$\\cdot$m, choice (c)",
+   "trap": "Stopping at the point load ($16$). The shear is still positive just after it, so $M$ keeps rising until $V=0$."
+  },
+  {
+   "id": "d9",
+   "n": "9",
+   "marks": 4,
+   "topic": "Cantilever diagram shapes",
+   "area": "Shear and moment diagrams",
+   "week": 9,
+   "q": "A cantilever is fixed at its left end $A$ and free at its right end $B$, with a uniform downward load $w$ over its whole length $L$. Which statement is correct (beam sign convention)?",
+   "choices": [
+    "$V$ is constant at $wL$ and $M$ varies linearly to $0$ at $B$",
+    "$V$ is negative and $M$ is positive, largest at $B$",
+    "$V$ is linear and $M$ is linear, both largest at $A$",
+    "$V$ is positive and falls linearly to $0$ at $B$; $M$ is negative and parabolic, largest in size ($wL^2/2$) at $A$"
+   ],
+   "key": "d",
+   "from": "StudyHub diagnosis, modelled on Practice Final Q11 and Q12 (new numbers, checked by computation)",
+   "review": [
+    "Diagnosis question: answer it cold. Skip the hints if you can, because a hint makes it count as shaky."
+   ],
+   "tips": [
+    "Cut and keep the free end, so you need no reactions."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Cut at $x$ and keep the right part: it carries $w(L-x)$ down.",
+    "$\\sum F_y$ on the right part: $V=w(L-x)$, positive, linear, $0$ at the free end.",
+    "$\\sum M$: $M=-w(L-x)^2/2$, negative (hogging), parabolic, $-wL^2/2$ at the wall.",
+    "Check with the sheet: $dV/dx=-w$ (straight line down) and $dM/dx=V$ (parabola)."
+   ],
+   "answer": "Choice (d)",
+   "trap": "Saying $M$ is linear: a uniform load makes $V$ linear and $M$ quadratic. A cantilever under downward load has negative moment."
+  },
+  {
+   "id": "d10",
+   "n": "10",
+   "marks": 4,
+   "topic": "Composite area with a hole",
+   "area": "Centroids",
+   "week": 10,
+   "q": "A $120$ mm wide, $90$ mm tall rectangle sits with its bottom edge on the $x$ axis. A circular hole of radius $20$ mm is cut with its centre $60$ mm above the $x$ axis. Find $\\bar y$.",
+   "choices": [
+    "$\\bar y=46.6$ mm",
+    "$\\bar y=43.0$ mm",
+    "$\\bar y=34.1$ mm",
+    "$\\bar y=45.0$ mm"
+   ],
+   "key": "b",
+   "from": "StudyHub diagnosis, modelled on Practice Final Q4 (new numbers, checked by computation)",
+   "review": [
+    "Diagnosis question: answer it cold. Skip the hints if you can, because a hint makes it count as shaky."
+   ],
+   "tips": [
+    "Treat the hole as a negative area."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Rectangle: $A_1=10\\,800$ mm$^2$, $\\tilde y_1=45$ mm. Hole: $A_2=\\pi(20)^2=1257$ mm$^2$, $\\tilde y_2=60$ mm, counted as negative.",
+    "$\\bar y=\\dfrac{10\\,800(45)-1257(60)}{10\\,800-1257}=\\dfrac{410\\,600}{9543}=43.0$ mm.",
+    "The hole is above the middle, so removing it pulls the centroid down, below $45$ mm."
+   ],
+   "answer": "$\\bar y=43.0$ mm, choice (b)",
+   "trap": "Adding the hole ($46.6$) or subtracting it only on top of the fraction ($34.1$). Subtract it in both sums."
+  },
+  {
+   "id": "d11",
+   "n": "11",
+   "marks": 4,
+   "topic": "Centroid by integration",
+   "area": "Centroids",
+   "week": 10,
+   "q": "The region is bounded by $y=kx^3$, the $x$ axis and the line $x=2$ m. What is the $x$ coordinate of its centroid?",
+   "choices": [
+    "$\\bar x=1.5$ m",
+    "$\\bar x=1.0$ m",
+    "$\\bar x=0.8$ m",
+    "$\\bar x=1.6$ m"
+   ],
+   "key": "d",
+   "from": "StudyHub diagnosis, modelled on Practice Final Q23 (new numbers, checked by computation)",
+   "review": [
+    "Diagnosis question: answer it cold. Skip the hints if you can, because a hint makes it count as shaky."
+   ],
+   "tips": [
+    "Pick a vertical strip and write $\\tilde x$ and $dA$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Vertical strip: $dA=y\\,dx=kx^3dx$, $\\tilde x=x$.",
+    "$\\int_0^2 x\\cdot kx^3dx=k\\dfrac{2^5}{5}$, $\\int_0^2 kx^3dx=k\\dfrac{2^4}{4}$.",
+    "$\\bar x=\\dfrac{2^5/5}{2^4/4}=\\dfrac45(2)=1.6$ m. $k$ cancels."
+   ],
+   "answer": "$\\bar x=1.6$ m, choice (d)",
+   "trap": "Copying $3a/4$ from the sheet ($1.5$ m). That is for $y=kx^2$; a cubic pushes the centroid further right."
+  },
+  {
+   "id": "d12",
+   "n": "12",
+   "marks": 4,
+   "topic": "Parallel-axis theorem",
+   "area": "Moments of inertia",
+   "week": 11,
+   "q": "A rectangle is $80$ mm wide and $120$ mm tall. What is its moment of inertia about the $x$ axis along its bottom edge?",
+   "choices": [
+    "$I_x=11.52\\times10^6$ mm$^4$",
+    "$I_x=46.08\\times10^6$ mm$^4$",
+    "$I_x=20.48\\times10^6$ mm$^4$",
+    "$I_x=149.76\\times10^6$ mm$^4$"
+   ],
+   "key": "b",
+   "from": "StudyHub diagnosis, modelled on Practice Final Q8 (new numbers, checked by computation)",
+   "review": [
+    "Diagnosis question: answer it cold. Skip the hints if you can, because a hint makes it count as shaky."
+   ],
+   "tips": [
+    "$I_x=\\bar I_{x'}+Ad^2$: what is $d$?"
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Centroidal: $\\bar I_{x'}=\\dfrac{bh^3}{12}=\\dfrac{80(120)^3}{12}=11.52\\times10^6$ mm$^4$.",
+    "Parallel axis: $d=60$ mm, $A=9600$ mm$^2$: $Ad^2=34.56\\times10^6$.",
+    "$I_x=11.52+34.56=46.08\\times10^6$ mm$^4$ (same as $bh^3/3$)."
+   ],
+   "answer": "$46.08\\times10^6$ mm$^4$, choice (b)",
+   "trap": "Using $d=h$ instead of $h/2$ ($149.76$), or swapping $b$ and $h$ ($20.48$). $d$ is from the centroid to the axis."
+  },
+  {
+   "id": "d13",
+   "n": "13",
+   "marks": 4,
+   "topic": "Composite moment of inertia",
+   "area": "Moments of inertia",
+   "week": 11,
+   "q": "A hollow rectangular tube section is $100$ mm wide and $200$ mm tall outside, and $60$ mm wide and $160$ mm tall inside, with both centred on the same point. Find its moment of inertia about the horizontal centroidal axis.",
+   "choices": [
+    "$87.1\\times10^6$ mm$^4$",
+    "$0.213\\times10^6$ mm$^4$",
+    "$46.2\\times10^6$ mm$^4$",
+    "$184.7\\times10^6$ mm$^4$"
+   ],
+   "key": "c",
+   "from": "StudyHub diagnosis, modelled on Practice Final Q8 (new numbers, checked by computation)",
+   "review": [
+    "Diagnosis question: answer it cold. Skip the hints if you can, because a hint makes it count as shaky."
+   ],
+   "tips": [
+    "Outer minus inner."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "Both rectangles share the centroid, so no $Ad^2$ terms.",
+    "$\\bar I=\\dfrac{100(200)^3}{12}-\\dfrac{60(160)^3}{12}=66.67\\times10^6-20.48\\times10^6=46.2\\times10^6$ mm$^4$."
+   ],
+   "answer": "$46.2\\times10^6$ mm$^4$, choice (c)",
+   "trap": "Subtracting the sizes first, $(100-60)(200-160)^3/12$, which gives $0.213\\times10^6$. Subtract the inertias, not the dimensions."
+  },
+  {
+   "id": "d14",
+   "n": "14",
+   "marks": 4,
+   "topic": "Block on an incline",
+   "area": "Friction",
+   "week": 12,
+   "q": "A $400$ N block rests on a $25^\\circ$ incline with $\\mu_s=0.25$. A force $P$ parallel to the incline pushes up the slope. What is the smallest $P$ that keeps the block from slipping down?",
+   "choices": [
+    "$259.7$ N",
+    "$169.0$ N",
+    "$100.0$ N",
+    "$78.4$ N"
+   ],
+   "key": "d",
+   "from": "StudyHub diagnosis, modelled on Practice Final Q18 (new numbers, checked by computation)",
+   "review": [
+    "Diagnosis question: answer it cold. Skip the hints if you can, because a hint makes it count as shaky."
+   ],
+   "tips": [
+    "Which way is the block about to move? Friction points the other way."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "About to slip down, so friction acts up the slope at its maximum: $F=\\mu_sN$.",
+    "$N=400\\cos25^\\circ=362.5$ N, $F=0.25(362.5)=90.6$ N.",
+    "Along the slope: $P+F-400\\sin25^\\circ=0\\Rightarrow P=169.0-90.6=78.4$ N."
+   ],
+   "answer": "$P=78.4$ N, choice (d)",
+   "trap": "Pointing friction down the slope gives $259.7$ N, which is the force to start it moving up. Friction opposes the motion that is about to happen."
+  },
+  {
+   "id": "d15",
+   "n": "15",
+   "marks": 4,
+   "topic": "Sliding or tipping",
+   "area": "Friction",
+   "week": 12,
+   "q": "A $600$ N crate, $0.8$ m wide, sits on a floor with $\\mu_s=0.25$. A horizontal force $P$ is applied at height $h$. What is the largest $h$ for which the crate slides before it tips?",
+   "choices": [
+    "$h=1.6$ m",
+    "$h=3.2$ m",
+    "$h=0.4$ m",
+    "$h=0.8$ m"
+   ],
+   "key": "a",
+   "from": "StudyHub diagnosis, modelled on Practice Final Q16 (new numbers, checked by computation)",
+   "review": [
+    "Diagnosis question: answer it cold. Skip the hints if you can, because a hint makes it count as shaky."
+   ],
+   "tips": [
+    "Find $P$ for sliding, then put it in the tipping moment equation."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "Sliding starts when $P=\\mu_sW=0.25(600)=150$ N.",
+    "Tipping about the front corner starts when $Ph=W(0.4)$; the weight acts at the centre, $0.4$ m from the corner.",
+    "With $P=150$ N: $h=\\dfrac{600(0.4)}{150}=1.6$ m. Push any higher and it tips first."
+   ],
+   "answer": "$h=1.6$ m, choice (a)",
+   "trap": "Using the full width $0.8$ m as the weight's arm ($3.2$ m)."
+  },
+  {
+   "id": "d16",
+   "n": "16",
+   "marks": 4,
+   "topic": "Ladder: does it slip?",
+   "area": "Friction",
+   "week": 12,
+   "q": "A uniform $5$ m bar weighing $200$ N leans against a smooth wall, making $60^\\circ$ with a rough floor ($\\mu_s=0.25$). Which statement is correct?",
+   "choices": [
+    "The bar is in equilibrium but on the verge of slipping",
+    "The bar is in static equilibrium and does not slip",
+    "The bar is not in static equilibrium and slips",
+    "There is not enough information because the bar length is needed"
+   ],
+   "key": "c",
+   "from": "StudyHub diagnosis, modelled on Practice Final Q22 (new numbers, checked by computation)",
+   "review": [
+    "Diagnosis question: answer it cold. Skip the hints if you can, because a hint makes it count as shaky."
+   ],
+   "tips": [
+    "Find the friction needed, then compare with $\\mu_s N$."
+   ],
+   "scheme": [
+    {
+     "m": 4,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "Floor: $N_B=200$ N (the smooth wall pushes only horizontally).",
+    "Moments about the floor contact: $N_A(5\\sin60^\\circ)=200(2.5\\cos60^\\circ)\\Rightarrow N_A=57.7$ N.",
+    "Friction needed $=N_A=57.7$ N, but the most the floor can give is $0.25(200)=50$ N.",
+    "$57.7>50$, so the bar slips."
+   ],
+   "answer": "It slips, choice (c)",
+   "trap": "Assuming it holds because the angle looks steep. Always compare the friction needed with $\\mu_sN$. The length cancels."
+  }
+ ]
+}

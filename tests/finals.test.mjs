@@ -200,7 +200,7 @@ test('every multiple-choice question has tappable options keyed to its scheme an
     assert.ok(!/\s\([a-fA-F]\)\s+\S/.test(q.q.replace(/\(a\) to \(d\)/g, '')), `${p.id} ${q.id} still prints its options in the text`);
     for (const c of q.choices) assert.equal((c.split('$').length - 1) % 2, 0, `${p.id} ${q.id} ${c}`);
   }
-  assert.equal(n, 60 + 30 + 24 + 4 + 3 + 7 + 8 + 26);
+  assert.equal(n, 60 + 30 + 24 + 4 + 3 + 7 + 8 + 26 + 16 + 33);   // + ENGG 130 diagnosis and theory set
 });
 
 test('multiple choice grading: a tap ticks the single scheme line only when it hits the key', () => {
@@ -236,5 +236,48 @@ test('ENGG 130 MarkAssist packs: picked (8) and bank (26), each question tied to
     assert.ok(p.weeks.includes(q.week), q.id);
     assert.ok(existsSync(new URL(`../public/finals/${q.fig}`, import.meta.url)), q.fig);
     assert.ok(q.from.includes(`Week ${q.week} Example`), q.id);
+  }
+});
+
+test('ENGG 130 diagnosis: 16 keyed questions over six areas, first-try scoring and the verdict thresholds', async () => {
+  const { existsSync } = await import('node:fs');
+  const p = packs.find((x) => x.id === 'engg130-diag');
+  assert.equal(p.questions.length, 16); assert.equal(p.total, 64); assert.ok(p.diag);
+  for (const q of p.questions) {
+    assert.ok(C2.isMC(q) && q.area && q.from && q.solution.length && q.trap, q.id);
+    assert.ok(!/\((a|b|c|d)\)\s/.test(q.q), q.id);
+    for (const t of [q.q, q.answer, q.trap, ...q.solution, ...q.choices]) assert.equal((t.split('$').length - 1) % 2, 0, q.id + ' ' + t);
+    for (const f of [].concat(q.fig || [])) assert.ok(existsSync(new URL('../public/finals/' + f, import.meta.url)), f);
+  }
+  const areas = C2.diagnose(p, {}).areas;
+  assert.deepEqual(areas.map((a) => a.n), [3, 2, 4, 2, 2, 3]);
+  const right = (q) => ({ s: q.marks, h: 0, sec: 60, tries: 1, f: { s: q.marks, h: 0, sec: 60 } });
+  const all = Object.fromEntries(p.questions.map((q) => [q.id, right(q)]));
+  let D = C2.diagnose(p, all);
+  assert.equal(D.pct, 100); assert.equal(D.verdict.level, 'shift');
+  // A redo cannot hide a miss: the first try was wrong, the record now shows full marks.
+  const redo = { ...all, d1: { s: 4, h: 0, sec: 60, tries: 2, f: { s: 0, h: 0, sec: 60 } }, d2: { s: 0, h: 0, sec: 60, tries: 1, f: { s: 0, h: 0, sec: 60 } } };
+  D = C2.diagnose(p, redo);
+  assert.equal(D.areas[0].pct, 33); assert.equal(D.areas[0].state, 'weak'); assert.equal(D.verdict.level, 'patch');
+  // Old records without f count only if never retried.
+  assert.equal(C2.firstTry({ s: 4, h: 0, tries: 2 }).s, 0);
+  assert.equal(C2.firstTry({ s: 4, h: 0, tries: 1 }).s, 4);
+  // Hinted or slow (over 2x par of 225 s) is half credit.
+  D = C2.diagnose(p, { ...all, d6: { s: 4, h: 1, sec: 60, f: { s: 4, h: 1, sec: 60 } }, d7: { s: 4, h: 0, sec: 500, f: { s: 4, h: 0, sec: 500 } } });
+  assert.equal(D.areas[2].shaky, 2); assert.equal(D.areas[2].pct, 75); assert.equal(D.verdict.level, 'shift');
+  // Half wrong everywhere: keep studying.
+  const half = Object.fromEntries(p.questions.map((q, i) => [q.id, i % 2 ? right(q) : { s: 0, h: 0, tries: 1, f: { s: 0, h: 0, sec: 60 } }]));
+  assert.equal(C2.diagnose(p, half).verdict.level, 'study');
+  assert.equal(C2.diagnose(p, { d1: all.d1 }).verdict, null);
+});
+
+test('ENGG 130 theory set: post-midterm weeks 7 to 12, every question a keyed four-way choice', () => {
+  const p = packs.find((x) => x.id === 'engg130-theory');
+  assert.equal(p.total, p.questions.length * 2);
+  assert.deepEqual([...new Set(p.questions.map((q) => q.week))].sort((a, b) => a - b), [7, 8, 9, 10, 11, 12]);
+  for (const q of p.questions) {
+    assert.ok(C2.isMC(q) && q.choices.length === 4 && q.from && p.weeks.includes(q.week), q.id);
+    assert.ok(q.answer.startsWith(`(${q.key})`), q.id);
+    for (const t of [q.q, q.answer, q.trap, ...q.solution, ...q.choices, ...q.review, ...q.tips]) assert.equal((t.split('$').length - 1) % 2, 0, q.id + ' ' + t);
   }
 });

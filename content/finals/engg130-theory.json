@@ -1,0 +1,1124 @@
+{
+ "id": "engg130-theory",
+ "course": "ENGG 130",
+ "n": 4,
+ "kind": "drill",
+ "label": "Theory",
+ "weeks": [
+  7,
+  8,
+  9,
+  10,
+  11,
+  12
+ ],
+ "title": "Theory after the midterm: trusses to friction",
+ "code": "OP. FIRST PRINCIPLES",
+ "minutes": 45,
+ "total": 66,
+ "source": "Written for StudyHub. Each question is grounded in the ENGG 130 exam formula sheet and the course Practice Final (revised Fall 2025): the relations, conventions and traps they use. Standard statics theory, not course questions. Which weeks were after the midterm is inferred (see the first line below).",
+ "specifics": [
+  "33 quick theory questions, 2 marks each, about 1.5 min each. No calculator needed",
+  "Inferred: the midterm covered Weeks 1 to 6, so post-midterm is Weeks 7 to 12 (Trusses, Internal Forces, Shear and Moment Diagrams, Centroids, Moment of Inertia, Friction). The Practice Final tests only these topics, which is the basis for the guess",
+  "Sign conventions follow the formula sheet: $dV/dx=-w$, $dM/dx=V$, beam sign convention",
+  "Your final: ENGG 130, Mon Dec 14, 13:00, Van Vliet Complex Pavilion"
+ ],
+ "sheet": "fig/engg130-formulas.png",
+ "sheetTitle": "Formula sheet given on the exam (ENGG 130, Fall 2025)",
+ "questions": [
+  {
+   "id": "t1",
+   "n": "1",
+   "marks": 2,
+   "topic": "Truss assumptions",
+   "week": 7,
+   "q": "Which is NOT one of the assumptions used to analyse a simple truss?",
+   "choices": [
+    "Members are joined by smooth (frictionless) pins",
+    "Each member carries bending moment as well as axial force",
+    "Loads are applied only at the joints",
+    "The weight of each member is neglected or split between its two joints"
+   ],
+   "key": "b",
+   "from": "StudyHub theory set, based on the course formula sheet and Practice Final",
+   "review": [
+    "Pins and joint loads make every member a two-force member."
+   ],
+   "tips": [
+    "What can a member with a pin at each end and no load in between carry?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "With pinned ends and loads only at joints, every member is a two-force member: it carries axial force only (tension or compression), no bending."
+   ],
+   "answer": "(b) Each member carries bending moment as well as axial force",
+   "trap": "Picking the weight assumption. Neglecting member weight (or sending half to each joint) is part of the model; bending is what the model excludes."
+  },
+  {
+   "id": "t2",
+   "n": "2",
+   "marks": 2,
+   "topic": "Two-force members",
+   "week": 7,
+   "q": "A member with a pin at each end and no load between the pins is a two-force member. Its force must act",
+   "choices": [
+    "in whatever direction the support reaction acts",
+    "along the line joining the two pins",
+    "perpendicular to the member",
+    "vertically, because the loads are vertical"
+   ],
+   "key": "b",
+   "from": "StudyHub theory set, based on the course formula sheet and Practice Final",
+   "review": [
+    "Two-force body: equal, opposite, collinear."
+   ],
+   "tips": [
+    "Equal and opposite is not enough: what else must two balancing forces share?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Two forces in equilibrium must be equal, opposite and collinear, so each end force lies along the line through both pins."
+   ],
+   "answer": "(b) along the line joining the two pins",
+   "trap": "Answering vertically because the load is vertical. A diagonal member still pushes or pulls along its own length."
+  },
+  {
+   "id": "t3",
+   "n": "3",
+   "marks": 2,
+   "topic": "Zero-force members: three members",
+   "week": 7,
+   "q": "At an unloaded, unsupported truss joint, three members meet and two of them are collinear. What can you say?",
+   "choices": [
+    "The third member is a zero-force member",
+    "Nothing, without solving the joint",
+    "The two collinear members are zero-force members",
+    "All three members are zero-force members"
+   ],
+   "key": "a",
+   "from": "StudyHub theory set, based on the course formula sheet and Practice Final",
+   "review": [
+    "Write $\\sum F$ perpendicular to the collinear pair."
+   ],
+   "tips": [
+    "Sum forces at right angles to the straight line."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "Sum forces perpendicular to the two collinear members: only the third member has a component that way, so it must be zero.",
+    "The two collinear members carry equal forces (not necessarily zero)."
+   ],
+   "answer": "(a) The third member is a zero-force member",
+   "trap": "Calling the collinear pair zero. They balance each other and can carry large forces."
+  },
+  {
+   "id": "t4",
+   "n": "4",
+   "marks": 2,
+   "topic": "Zero-force members: two members",
+   "week": 7,
+   "q": "At an unloaded truss joint with no support, only two members meet and they are not collinear. Then",
+   "choices": [
+    "the two forces are equal but not zero",
+    "both members are zero-force members",
+    "the members must be in compression",
+    "only the shorter member is zero"
+   ],
+   "key": "b",
+   "from": "StudyHub theory set, based on the course Practice Final (Q14) and formula sheet",
+   "review": [
+    "Take $\\sum F$ perpendicular to each member in turn."
+   ],
+   "tips": [
+    "Which member has a component perpendicular to the other?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Sum forces perpendicular to one member: only the other has a component, so it is zero; repeat for the first."
+   ],
+   "answer": "(b) both members are zero-force members",
+   "trap": "Stopping after one rule. Once you remove a zero member, check the next joint: it may now meet a rule too (Practice Final Q14)."
+  },
+  {
+   "id": "t5",
+   "n": "5",
+   "marks": 2,
+   "topic": "Method of sections",
+   "week": 7,
+   "q": "In the method of sections for a plane truss, why should the cut pass through no more than three members of unknown force?",
+   "choices": [
+    "Because the fourth member would be a zero-force member",
+    "Because a truss member can only be cut once",
+    "Because the method of joints handles the rest automatically",
+    "Because a free body in 2D gives only three independent equilibrium equations"
+   ],
+   "key": "d",
+   "from": "StudyHub theory set, based on the course formula sheet and Practice Final",
+   "review": [
+    "Count the equations a 2D free body gives you."
+   ],
+   "tips": [
+    "How many independent equilibrium equations does a 2D rigid body give?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "A rigid body in the plane has $\\sum F_x=0$, $\\sum F_y=0$, $\\sum M=0$: three equations, three unknowns.",
+    "Taking moments about the point where two cut members meet gives the third directly."
+   ],
+   "answer": "(d) Because a free body in 2D gives only three independent equilibrium equations",
+   "trap": "Thinking of the method of joints, which gives only two equations per joint (no moment equation for a point)."
+  },
+  {
+   "id": "t6",
+   "n": "6",
+   "marks": 2,
+   "topic": "Method of sections: moment point",
+   "week": 7,
+   "q": "You cut members $GF$, $GC$ and $BC$ to find $F_{BC}$. The best point for a moment equation is",
+   "choices": [
+    "the middle of $BC$",
+    "the left support",
+    "the point where $GF$ and $GC$ meet ($G$)",
+    "the point where the loads act"
+   ],
+   "key": "c",
+   "from": "StudyHub theory set, based on the course Practice Final (Q1)",
+   "review": [
+    "Kill two unknowns at once."
+   ],
+   "tips": [
+    "Which point do two of the three unknown forces pass through?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "Lines of action of $GF$ and $GC$ pass through $G$, so they have zero moment about $G$ and $F_{BC}$ is the only unknown left."
+   ],
+   "answer": "(c) the point where $GF$ and $GC$ meet ($G$)",
+   "trap": "Choosing a support out of habit. That leaves more than one unknown in the equation."
+  },
+  {
+   "id": "t7",
+   "n": "7",
+   "marks": 2,
+   "topic": "Tension or compression",
+   "week": 7,
+   "q": "You assume every member force is tension (arrows pulling away from the joint) and solve. A member comes out as $-12$ kN. The member is in",
+   "choices": [
+    "tension, but the joint was drawn wrong",
+    "zero force; negative values mean ignore it",
+    "tension, $12$ kN",
+    "compression, $12$ kN"
+   ],
+   "key": "d",
+   "from": "StudyHub theory set, based on the course formula sheet and Practice Final",
+   "review": [
+    "Positive matches the assumed sense."
+   ],
+   "tips": [
+    "What does a negative answer say about the direction you assumed?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Assume tension; a negative answer means the real force is the opposite: $12$ kN compression. Keep the sign when you use it at the next joint."
+   ],
+   "answer": "(d) compression, $12$ kN",
+   "trap": "Dropping the sign at the next joint. Carry $-12$ into later equations, or redraw the arrow as compression."
+  },
+  {
+   "id": "t8",
+   "n": "8",
+   "marks": 2,
+   "topic": "Beam sign convention",
+   "week": 8,
+   "q": "Under the beam sign convention used in the course, a positive internal bending moment",
+   "choices": [
+    "bends the beam concave up (sagging), compressing the top",
+    "always acts clockwise on both cut faces",
+    "bends the beam concave down (hogging), compressing the bottom",
+    "is any moment that makes the beam rotate"
+   ],
+   "key": "a",
+   "from": "StudyHub theory set, based on the course Practice Final (Q2, Q6 use the beam sign convention)",
+   "review": [
+    "Positive moment: smile."
+   ],
+   "tips": [
+    "Think of a simply supported beam under a downward load: which way does it bend?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "Positive $M$ makes the beam sag (concave up, a smile): top fibres in compression, bottom in tension.",
+    "On the left part's cut face it acts counterclockwise; on the right part's face, clockwise. Equal and opposite."
+   ],
+   "answer": "(a) bends the beam concave up (sagging), compressing the top",
+   "trap": "Thinking positive $M$ is clockwise on every face. The two faces of a cut always carry opposite senses."
+  },
+  {
+   "id": "t9",
+   "n": "9",
+   "marks": 2,
+   "topic": "Internal forces: either side",
+   "week": 8,
+   "q": "You cut a beam at $C$. Working with the left part gives $V_C=3$ kN and $M_C=5$ kN$\\cdot$m. What does the right part give?",
+   "choices": [
+    "Different values, since the loads differ",
+    "The same $V_C$ and $M_C$",
+    "$V_C=-3$ kN and $M_C=-5$ kN$\\cdot$m",
+    "$V_C=0$ because the right end is supported"
+   ],
+   "key": "b",
+   "from": "StudyHub theory set, based on the course formula sheet and Practice Final",
+   "review": [
+    "Newton's third law plus a two-sided convention."
+   ],
+   "tips": [
+    "Is the beam sign convention defined for one face or for both?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "The two cut faces carry equal and opposite actions; the sign convention is defined on both faces so that either part gives the same $V$ and $M$.",
+    "Pick the side with fewer loads."
+   ],
+   "answer": "(b) The same $V_C$ and $M_C$",
+   "trap": "Flipping the signs because the arrows on the right face point the other way. The convention already accounts for that."
+  },
+  {
+   "id": "t10",
+   "n": "10",
+   "marks": 2,
+   "topic": "Internal hinge",
+   "week": 8,
+   "q": "At an internal hinge (pin) connecting two beam segments,",
+   "choices": [
+    "both shear and moment are zero",
+    "the deflection must be zero",
+    "the shear is zero, but the moment can be nonzero",
+    "the bending moment is zero, but the shear force can be nonzero"
+   ],
+   "key": "d",
+   "from": "StudyHub theory set, based on the course Practice Final (Q6)",
+   "review": [
+    "What can a pin resist?"
+   ],
+   "tips": [
+    "A pin lets the parts rotate. What does that say about moment?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "A pin cannot resist rotation, so $M=0$ there. It still transfers force, so $V$ is generally not zero (Practice Final Q6: $V_B=0.75$ kN, $M_B=0$)."
+   ],
+   "answer": "(d) the bending moment is zero, but the shear force can be nonzero",
+   "trap": "Setting $V=0$ too. The hinge passes force from one segment to the other."
+  },
+  {
+   "id": "t11",
+   "n": "11",
+   "marks": 2,
+   "topic": "Ends of beams",
+   "week": 8,
+   "q": "For a beam with a pin at the left end, a roller at the right end and no couples applied at either end, the bending moment at both ends is",
+   "choices": [
+    "zero",
+    "equal to the shear force",
+    "largest there",
+    "equal to the support reaction times the span"
+   ],
+   "key": "a",
+   "from": "StudyHub theory set, based on the course Practice Final (Q15, Q24)",
+   "review": [
+    "Which supports resist rotation?"
+   ],
+   "tips": [
+    "Can a pin or roller push back against rotation?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "Pins and rollers cannot resist rotation, so with no applied couple there, $M=0$ at both ends. A fixed end can carry a moment; a free end has $M=0$ too (with no couple)."
+   ],
+   "answer": "(a) zero",
+   "trap": "Forgetting an applied end couple: if a couple acts at the support, $M$ starts at that value (Practice Final Q15 starts at the couple)."
+  },
+  {
+   "id": "t12",
+   "n": "12",
+   "marks": 2,
+   "topic": "Load and shear relation",
+   "week": 9,
+   "q": "With the sign convention on the formula sheet, a uniform downward load $w$ makes the shear diagram",
+   "choices": [
+    "a straight line with slope $+w$",
+    "a parabola",
+    "constant",
+    "a straight line with slope $-w$"
+   ],
+   "key": "d",
+   "from": "StudyHub theory set, based on the course formula sheet",
+   "review": [
+    "Read $dV/dx$ off the sheet."
+   ],
+   "tips": [
+    "Formula sheet: $dV/dx=?$"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Sheet: $\\dfrac{dV}{dx}=-w(x)$. Constant $w$ gives a constant negative slope: $V$ falls linearly."
+   ],
+   "answer": "(d) a straight line with slope $-w$",
+   "trap": "Dropping the minus sign. Downward load always makes $V$ go down as you move right."
+  },
+  {
+   "id": "t13",
+   "n": "13",
+   "marks": 2,
+   "topic": "Shear and moment relation",
+   "week": 9,
+   "q": "Which relation between bending moment and shear is correct?",
+   "choices": [
+    "$\\dfrac{dM}{dx}=-V$",
+    "$\\dfrac{dV}{dx}=M$",
+    "$\\dfrac{dM}{dx}=V$",
+    "$\\dfrac{dM}{dx}=-w$"
+   ],
+   "key": "c",
+   "from": "StudyHub theory set, based on the course formula sheet and Practice Final (Q11)",
+   "review": [
+    "Load → shear → moment."
+   ],
+   "tips": [
+    "Which diagram is the slope of which?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "Sheet: $\\dfrac{dM}{dx}=V$ and $M_B-M_A=\\int_A^B V\\,dx$: the slope of the moment diagram is the shear, and the change in moment is the area under the shear diagram."
+   ],
+   "answer": "(c) $\\dfrac{dM}{dx}=V$",
+   "trap": "Mixing the chain: load gives $V$ (with a minus), $V$ gives $M$ (no minus)."
+  },
+  {
+   "id": "t14",
+   "n": "14",
+   "marks": 2,
+   "topic": "Point load on the diagrams",
+   "week": 9,
+   "q": "Where a downward concentrated force $P$ acts on a beam, moving left to right,",
+   "choices": [
+    "both $V$ and $M$ are zero there",
+    "$V$ is continuous and $M$ jumps down by $P$",
+    "$V$ jumps up by $P$ and $M$ jumps by $P$",
+    "$V$ jumps down by $P$ and $M$ has a corner (change of slope) but no jump"
+   ],
+   "key": "d",
+   "from": "StudyHub theory set, based on the course formula sheet and Practice Final",
+   "review": [
+    "What changes suddenly: $V$ or $M$?"
+   ],
+   "tips": [
+    "A point force changes which diagram suddenly?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "A point force changes $V$ suddenly by its size (down for a downward force). Since $dM/dx=V$, the slope of $M$ changes there, giving a corner, but $M$ itself is continuous."
+   ],
+   "answer": "(d) $V$ jumps down by $P$ and $M$ has a corner (change of slope) but no jump",
+   "trap": "Putting the jump in $M$. Only couples make $M$ jump."
+  },
+  {
+   "id": "t15",
+   "n": "15",
+   "marks": 2,
+   "topic": "Couple on the diagrams",
+   "week": 9,
+   "q": "Where a clockwise concentrated couple $M_0$ acts on a beam, moving left to right,",
+   "choices": [
+    "$V$ jumps by $M_0$ and $M$ is unchanged",
+    "$V$ is unchanged and $M$ jumps down by $M_0$",
+    "$V$ is unchanged and $M$ jumps up by $M_0$",
+    "both $V$ and $M$ jump by $M_0$"
+   ],
+   "key": "c",
+   "from": "StudyHub theory set, based on the course Practice Final (Q15, Q17, Q24)",
+   "review": [
+    "Clockwise: up."
+   ],
+   "tips": [
+    "Does a couple have a net force?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "A couple has no net force, so $V$ does not change. A clockwise couple makes $M$ jump up by $M_0$; a counterclockwise one makes it jump down."
+   ],
+   "answer": "(c) $V$ is unchanged and $M$ jumps up by $M_0$",
+   "trap": "Mixing up the direction. In Practice Final Q15 and Q17 the trap was reading the couple's direction backwards."
+  },
+  {
+   "id": "t16",
+   "n": "16",
+   "marks": 2,
+   "topic": "Where the maximum moment is",
+   "week": 9,
+   "q": "On a beam with distributed and point loads, the largest bending moment between the supports occurs",
+   "choices": [
+    "where the load is largest",
+    "always at a support",
+    "where $V=0$ or $V$ changes sign (or at a point where a couple makes $M$ jump)",
+    "always at midspan"
+   ],
+   "key": "c",
+   "from": "StudyHub theory set, based on the course Practice Final (Q13)",
+   "review": [
+    "Where is the slope of $M$ zero?"
+   ],
+   "tips": [
+    "Slope of $M$ is $V$."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "$dM/dx=V$: $M$ has a maximum or minimum where $V$ passes through zero. Also check jumps from couples and the ends."
+   ],
+   "answer": "(c) where $V=0$ or $V$ changes sign (or at a point where a couple makes $M$ jump)",
+   "trap": "Using midspan. In Practice Final Q13 the maximum is at $2.31$ m, not $L/2$."
+  },
+  {
+   "id": "t17",
+   "n": "17",
+   "marks": 2,
+   "topic": "Diagram degrees",
+   "week": 9,
+   "q": "A beam carries a linearly varying (triangular) distributed load. Over that part, the shear and moment diagrams are",
+   "choices": [
+    "$V$ cubic, $M$ quadratic",
+    "$V$ constant, $M$ linear",
+    "$V$ linear, $M$ quadratic",
+    "$V$ quadratic, $M$ cubic"
+   ],
+   "key": "d",
+   "from": "StudyHub theory set, based on the course formula sheet and Practice Final",
+   "review": [
+    "Integrate twice."
+   ],
+   "tips": [
+    "What degree is $w$?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Each integration raises the degree by one: $w$ linear → $V$ quadratic → $M$ cubic.",
+    "Uniform load: $V$ linear, $M$ quadratic. No load: $V$ constant, $M$ linear."
+   ],
+   "answer": "(d) $V$ quadratic, $M$ cubic",
+   "trap": "Giving the uniform-load answer. Count degrees from the load up."
+  },
+  {
+   "id": "t18",
+   "n": "18",
+   "marks": 2,
+   "topic": "Area under the shear diagram",
+   "week": 9,
+   "q": "The shear diagram between $x=1$ m and $x=3$ m is a rectangle at $V=+4$ kN. If $M(1)=2$ kN$\\cdot$m, then $M(3)$ is",
+   "choices": [
+    "$-6$ kN$\\cdot$m",
+    "$8$ kN$\\cdot$m",
+    "$10$ kN$\\cdot$m",
+    "$6$ kN$\\cdot$m"
+   ],
+   "key": "c",
+   "from": "StudyHub theory set, based on the course formula sheet and Practice Final (Q24)",
+   "review": [
+    "$M_B-M_A=\\int V\\,dx$."
+   ],
+   "tips": [
+    "Change in $M$ is the area under $V$."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "$M(3)-M(1)=\\int_1^3V\\,dx=4(2)=8$, so $M(3)=2+8=10$ kN$\\cdot$m."
+   ],
+   "answer": "(c) $10$ kN$\\cdot$m",
+   "trap": "Forgetting the starting value and answering $8$."
+  },
+  {
+   "id": "t19",
+   "n": "19",
+   "marks": 2,
+   "topic": "Centroid and symmetry",
+   "week": 10,
+   "q": "If an area has an axis of symmetry, its centroid",
+   "choices": [
+    "cannot be found without integration",
+    "lies on that axis",
+    "lies at the midpoint of the longest side",
+    "lies on the axis only if the area is a rectangle"
+   ],
+   "key": "b",
+   "from": "StudyHub theory set, based on the course formula sheet and Practice Final",
+   "review": [
+    "Mirror pairs cancel."
+   ],
+   "tips": [
+    "What happens to $\\int x\\,dA$ for a mirror pair?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Each piece on one side of the axis has a mirror piece on the other, so their first moments cancel: the centroid is on the axis. With two axes, it is where they cross."
+   ],
+   "answer": "(b) lies on that axis",
+   "trap": "Integrating when symmetry gives one coordinate for free."
+  },
+  {
+   "id": "t20",
+   "n": "20",
+   "marks": 2,
+   "topic": "Centroid vs centre of gravity",
+   "week": 10,
+   "q": "For a flat plate, the centroid of its area and its centre of gravity coincide when",
+   "choices": [
+    "always, for any plate",
+    "the plate is supported at its centroid",
+    "the plate is homogeneous with uniform thickness",
+    "the plate is symmetric"
+   ],
+   "key": "c",
+   "from": "StudyHub theory set, based on the course formula sheet (centre of gravity and centroid formulas)",
+   "review": [
+    "Compare $\\sum\\tilde xW$ with $\\sum\\tilde xA$."
+   ],
+   "tips": [
+    "When is $W$ proportional to $A$?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "Centre of gravity weights each piece by its weight; the centroid by its area. If weight per unit area is the same everywhere (same material, same thickness), the two are the same point."
+   ],
+   "answer": "(c) the plate is homogeneous with uniform thickness",
+   "trap": "Saying always. A plate that is thicker or denser on one side has its centre of gravity shifted that way."
+  },
+  {
+   "id": "t21",
+   "n": "21",
+   "marks": 2,
+   "topic": "Holes in composite areas",
+   "week": 10,
+   "q": "In the composite-area method, a hole or cut-out is handled by",
+   "choices": [
+    "giving it a negative area in both $\\sum\\tilde yA$ and $\\sum A$",
+    "giving it a negative area in $\\sum\\tilde yA$ only",
+    "ignoring it if it is small",
+    "adding it, then subtracting its centroid at the end"
+   ],
+   "key": "a",
+   "from": "StudyHub theory set, based on the course Practice Final (Q4)",
+   "review": [
+    "Negative area, both sums."
+   ],
+   "tips": [
+    "Where does $A_i$ appear in the formula?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "$\\bar y=\\dfrac{\\sum\\tilde y_iA_i}{\\sum A_i}$ with $A_i<0$ for the hole, in the top and the bottom of the fraction."
+   ],
+   "answer": "(a) giving it a negative area in both $\\sum\\tilde yA$ and $\\sum A$",
+   "trap": "Subtracting it only on top, or adding it (Practice Final Q4's trap)."
+  },
+  {
+   "id": "t22",
+   "n": "22",
+   "marks": 2,
+   "topic": "Centroid outside the material",
+   "week": 10,
+   "q": "Which area can have its centroid at a point with no material?",
+   "choices": [
+    "A solid semicircle",
+    "An L-shaped (angle) section or a ring",
+    "A solid triangle",
+    "A solid rectangle"
+   ],
+   "key": "b",
+   "from": "StudyHub theory set, based on the course formula sheet and Practice Final",
+   "review": [
+    "Think of a ring."
+   ],
+   "tips": [
+    "Where is the centroid of a ring?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "The centroid is an average position, not a point that must be on the material. For an L shape it sits in the corner gap; for a ring, at the empty centre."
+   ],
+   "answer": "(b) An L-shaped (angle) section or a ring",
+   "trap": "Thinking the centroid must be on the area. Any convex solid shape keeps it inside, but L shapes and rings do not."
+  },
+  {
+   "id": "t23",
+   "n": "23",
+   "marks": 2,
+   "topic": "Integration strips",
+   "week": 10,
+   "q": "For a centroid by integration with a vertical strip of height $y$ and width $dx$ under the curve $y=f(x)$, the strip's own centroid is at",
+   "choices": [
+    "$\\tilde x=x/2$, $\\tilde y=y/2$",
+    "$\\tilde x=x/2$, $\\tilde y=y$",
+    "$\\tilde x=x$, $\\tilde y=y/2$",
+    "$\\tilde x=x$, $\\tilde y=y$"
+   ],
+   "key": "c",
+   "from": "StudyHub theory set, based on the course formula sheet and Practice Final (Q23)",
+   "review": [
+    "Where is the middle of a thin vertical rectangle?"
+   ],
+   "tips": [
+    "A strip from $0$ to $y$: where is its middle?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "The strip is a thin rectangle from $0$ up to $y$ at position $x$: its centroid is at $x$ across and halfway up."
+   ],
+   "answer": "(c) $\\tilde x=x$, $\\tilde y=y/2$",
+   "trap": "Using $\\tilde y=y$, the top of the strip. That over-states $\\bar y$."
+  },
+  {
+   "id": "t24",
+   "n": "24",
+   "marks": 2,
+   "topic": "Parallel-axis theorem",
+   "week": 11,
+   "q": "The parallel-axis theorem $I=\\bar I+Ad^2$ can be used",
+   "choices": [
+    "only for rectangles",
+    "between any two parallel axes",
+    "only when $d$ is smaller than the area's size",
+    "only when $\\bar I$ is about an axis through the area's centroid, parallel to the new axis"
+   ],
+   "key": "d",
+   "from": "StudyHub theory set, based on the course formula sheet",
+   "review": [
+    "The bar means centroidal."
+   ],
+   "tips": [
+    "What does the bar on $\\bar I$ mean?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "$\\bar I$ must be about the centroidal axis. To go between two non-centroidal axes, go through the centroid first: down with $-Ad_1^2$, then up with $+Ad_2^2$."
+   ],
+   "answer": "(d) only when $\\bar I$ is about an axis through the area's centroid, parallel to the new axis",
+   "trap": "Jumping straight between two non-centroidal axes with the distance between them."
+  },
+  {
+   "id": "t25",
+   "n": "25",
+   "marks": 2,
+   "topic": "Smallest moment of inertia",
+   "week": 11,
+   "q": "Among all parallel axes in a given direction, the moment of inertia of an area is smallest about",
+   "choices": [
+    "the axis through its centroid",
+    "the axis farthest from the area",
+    "an axis along its edge",
+    "any axis; they are all equal"
+   ],
+   "key": "a",
+   "from": "StudyHub theory set, based on the course Practice Final (Q8)",
+   "review": [
+    "$Ad^2$ is never negative."
+   ],
+   "tips": [
+    "Can $Ad^2$ be negative?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (a)"
+    }
+   ],
+   "solution": [
+    "$I=\\bar I+Ad^2$ with $Ad^2\\ge0$, so $I$ is smallest when $d=0$. Moving away from the centroid always increases $I$ (Practice Final Q8's trap)."
+   ],
+   "answer": "(a) the axis through its centroid",
+   "trap": "Subtracting $Ad^2$ when moving away from the centroid."
+  },
+  {
+   "id": "t26",
+   "n": "26",
+   "marks": 2,
+   "topic": "Polar moment of inertia",
+   "week": 11,
+   "q": "The polar moment of inertia of an area about point $O$ is",
+   "choices": [
+    "$J_O=I_x-I_y$",
+    "$J_O=\\sqrt{I_x^2+I_y^2}$",
+    "$J_O=I_xI_y$",
+    "$J_O=I_x+I_y$"
+   ],
+   "key": "d",
+   "from": "StudyHub theory set, based on the course formula sheet",
+   "review": [
+    "$r^2=x^2+y^2$."
+   ],
+   "tips": [
+    "Expand $r^2$."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (d)"
+    }
+   ],
+   "solution": [
+    "Sheet: $J_O=\\int r^2dA$ and $r^2=x^2+y^2$, so $J_O=I_y+I_x$ (with $x$, $y$ through $O$)."
+   ],
+   "answer": "(d) $J_O=I_x+I_y$",
+   "trap": "Treating $J$ like a vector magnitude."
+  },
+  {
+   "id": "t27",
+   "n": "27",
+   "marks": 2,
+   "topic": "Units and sign of $I$",
+   "week": 11,
+   "q": "The area moment of inertia $I_x=\\int y^2dA$",
+   "choices": [
+    "has units of force times length",
+    "has units of length$^3$ and can be negative",
+    "has units of length$^4$ and is always positive",
+    "has units of length$^2$"
+   ],
+   "key": "c",
+   "from": "StudyHub theory set, based on the course formula sheet",
+   "review": [
+    "Count the lengths."
+   ],
+   "tips": [
+    "$y^2$ times $dA$."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "$y^2$ (length$^2$) times $dA$ (length$^2$) gives length$^4$, e.g. mm$^4$. $y^2\\ge0$, so $I_x>0$ for any real area."
+   ],
+   "answer": "(c) has units of length$^4$ and is always positive",
+   "trap": "Mixing it up with the first moment $\\int y\\,dA$ (length$^3$), which can be negative."
+  },
+  {
+   "id": "t28",
+   "n": "28",
+   "marks": 2,
+   "topic": "Shape and stiffness",
+   "week": 11,
+   "q": "Two beams have the same cross-sectional area. One is an I shape with most of its area in flanges far from the centroid; the other is a solid square. About the horizontal centroidal axis, the I shape has",
+   "choices": [
+    "the same $I$, because the areas are equal",
+    "a larger $I$, because area far from the axis counts with $d^2$",
+    "a smaller $I$, because it has less material near the centre",
+    "an $I$ that depends only on the web thickness"
+   ],
+   "key": "b",
+   "from": "StudyHub theory set, based on the course formula sheet and Practice Final",
+   "review": [
+    "Distance is squared."
+   ],
+   "tips": [
+    "How does $I$ weight distant area?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "$I=\\int y^2dA$ weights each bit of area by the square of its distance from the axis. Moving area out to the flanges raises $I$ a lot."
+   ],
+   "answer": "(b) a larger $I$, because area far from the axis counts with $d^2$",
+   "trap": "Thinking equal area means equal $I$."
+  },
+  {
+   "id": "t29",
+   "n": "29",
+   "marks": 2,
+   "topic": "Static friction is not always $\\mu_sN$",
+   "week": 12,
+   "q": "A block rests on a rough floor with no horizontal force on it. The friction force on it is",
+   "choices": [
+    "$\\mu_sN$ in the direction it would slide",
+    "zero",
+    "$\\mu_sN$",
+    "$\\mu_kN$"
+   ],
+   "key": "b",
+   "from": "StudyHub theory set, based on the course formula sheet",
+   "review": [
+    "$F\\le\\mu_sN$."
+   ],
+   "tips": [
+    "Is $\\mu_sN$ the value or the limit?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Static friction is whatever equilibrium needs, up to the maximum $F_s=\\mu_sN$. With no horizontal force, it is zero."
+   ],
+   "answer": "(b) zero",
+   "trap": "Writing $F=\\mu_sN$ in every problem. That holds only at impending motion."
+  },
+  {
+   "id": "t30",
+   "n": "30",
+   "marks": 2,
+   "topic": "Direction of friction",
+   "week": 12,
+   "q": "Friction on a body at rest acts",
+   "choices": [
+    "always down the slope on an incline",
+    "opposite to the motion that would happen without it (the impending motion)",
+    "always toward the centre of the body",
+    "always opposite to the applied force"
+   ],
+   "key": "b",
+   "from": "StudyHub theory set, based on the course Practice Final (Q18)",
+   "review": [
+    "Which way would it slide if the surface were smooth?"
+   ],
+   "tips": [
+    "Imagine the surface smooth."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "Friction opposes impending relative sliding. On an incline the block may be about to slip up or down, so friction points down or up accordingly (Practice Final Q18: about to slip up, friction down the slope)."
+   ],
+   "answer": "(b) opposite to the motion that would happen without it (the impending motion)",
+   "trap": "Always pointing it down the slope."
+  },
+  {
+   "id": "t31",
+   "n": "31",
+   "marks": 2,
+   "topic": "Angle of friction",
+   "week": 12,
+   "q": "A block sits on a plane whose tilt is slowly increased, with no other force on it. It starts to slip when the tilt angle reaches",
+   "choices": [
+    "$45^\\circ$ for every surface",
+    "$\\phi_s=\\tan^{-1}\\mu_s$",
+    "$\\cos^{-1}\\mu_s$",
+    "$\\sin^{-1}\\mu_s$"
+   ],
+   "key": "b",
+   "from": "StudyHub theory set, based on the course formula sheet",
+   "review": [
+    "Set the slope component equal to $\\mu_sN$."
+   ],
+   "tips": [
+    "Divide the two components."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (b)"
+    }
+   ],
+   "solution": [
+    "At impending slip: $W\\sin\\theta=\\mu_sW\\cos\\theta$, so $\\tan\\theta=\\mu_s$. That angle is the angle of friction $\\phi_s$ on the sheet. It does not depend on $W$."
+   ],
+   "answer": "(b) $\\phi_s=\\tan^{-1}\\mu_s$",
+   "trap": "Using $\\sin$: the normal force is $W\\cos\\theta$, not $W$."
+  },
+  {
+   "id": "t32",
+   "n": "32",
+   "marks": 2,
+   "topic": "Tipping or slipping",
+   "week": 12,
+   "q": "A horizontal force pushes a crate on a rough floor. As the crate gets close to tipping, the floor's normal force",
+   "choices": [
+    "becomes zero",
+    "stays at the centre of the base",
+    "moves toward the corner it would tip about, and acts at that corner when tipping starts",
+    "splits equally between the two corners"
+   ],
+   "key": "c",
+   "from": "StudyHub theory set, based on the course Practice Final (Q16)",
+   "review": [
+    "Moment balance needs $N$ to move."
+   ],
+   "tips": [
+    "What moves to balance the push's moment?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "The normal force moves to keep moment balance. At the tipping limit it acts at the edge. Check both cases: slip ($P=\\mu_sW$) and tip (moments about the corner) and the smaller $P$ wins (Practice Final Q16)."
+   ],
+   "answer": "(c) moves toward the corner it would tip about, and acts at that corner when tipping starts",
+   "trap": "Keeping $N$ at the centre and finding no tipping case."
+  },
+  {
+   "id": "t33",
+   "n": "33",
+   "marks": 2,
+   "topic": "Dry friction law",
+   "week": 12,
+   "q": "According to the dry (Coulomb) friction model used in statics, the maximum static friction force depends on",
+   "choices": [
+    "the speed of the body",
+    "the weight only, whatever the normal force",
+    "the normal force and $\\mu_s$, not on the contact area",
+    "the contact area"
+   ],
+   "key": "c",
+   "from": "StudyHub theory set, based on the course formula sheet",
+   "review": [
+    "Read the sheet's friction line."
+   ],
+   "tips": [
+    "What is in $\\mu_sN$?"
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "Correct choice (c)"
+    }
+   ],
+   "solution": [
+    "$F_s=\\mu_sN$: only the normal force and the surfaces (through $\\mu_s$). Contact area does not appear."
+   ],
+   "answer": "(c) the normal force and $\\mu_s$, not on the contact area",
+   "trap": "Using weight instead of the normal force. On an incline or with a pushed-down block, $N\\ne W$."
+  }
+ ]
+}
