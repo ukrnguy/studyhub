@@ -251,6 +251,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
       colA.push(nx
         ? btn([el('span', {}, el('small', {}, st.attempted ? 'Next move' : 'First move'), el('strong', {}, `Q${nx.n} · ${nx.topic}`), el('small', {}, `${nx.marks} marks · ${STATE[C.qState(nx, r[nx.id])]}`)), el('em', {}, '›››')], () => openQ(pack, nx), 'fm-order')
         : btn([el('span', {}, el('small', {}, 'Every mark secured'), el('strong', {}, 'Run it against the clock')), el('em', {}, '›››')], () => go({ name: 'brief', pack: pack.id }), 'fm-order'));
+      if (pack.diag) colA.push(diagPanel(pack, r));
       colA.push(panel(`The ${pack.total}`, `${st.banked} banked · ${st.secured} secured`, markMap(pack, r),
         el('div', { class: 'fm-legend' }, Object.entries(STATE).map(([k, v]) => el('span', { class: `s-${k}` }, el('i', {}), v)))));
       colA.push(panel('Operations', `${mine.length} loaded`, mine.map((p) => {
@@ -283,6 +284,22 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
       return el('button', { type: 'button', class: pack && p.id === pack.id ? 'on' : '', 'aria-selected': pack && p.id === pack.id ? 'true' : 'false', on: () => swap({ name: 'war', course: f.code, pack: p.id }) }, el('b', {}, p.label || (p.kind === 'drill' ? 'Drill' : `Mock ${p.n}`)), el('span', {}, `${s.banked}/${s.total} · ${s.secured} secured`));
     })) : null;
     return [top('War room'), rail, hero, rankStrip(), packRail, el('div', { class: 'fm-cols' }, el('div', {}, colA), el('div', {}, colB))];
+  }
+
+  // Diagnosis packs: per-area first-try score bars and the verdict, with the threshold rule written out under it.
+  function diagPanel(pack, r) {
+    const D = C.diagnose(pack, r), dg = pack.diag;
+    const STATE_D = { ok: 'Solid', patch: 'Patch', weak: 'Weak', open: 'Not yet' };
+    const head = D.verdict
+      ? el('div', { class: `fm-diag-v v-${D.verdict.level}` }, el('small', {}, `First-try score ${D.pct}%`), el('strong', {}, D.verdict.title), D.verdict.text ? el('p', {}, D.verdict.text) : null,
+        D.verdict.level !== 'shift' && (D.weak.length || D.patch.length) ? el('p', {}, el('b', {}, 'Study: '), [...D.weak, ...D.patch].map((a) => a.area).join(', '), dg.where ? `. ${dg.where}` : '') : null)
+      : el('div', { class: 'fm-diag-v v-open' }, el('small', {}, `${D.done} of ${D.n} answered${D.pct != null ? ` · ${D.pct}% so far` : ''}`), el('strong', {}, 'Verdict after the last question'), el('p', {}, 'Answer each one cold, with no hints. Only your first try counts.'));
+    return panel('Diagnosis', `${D.done}/${D.n}`, head,
+      el('ul', { class: 'fm-diag' }, D.areas.map((a) => el('li', { class: `d-${a.state}` }, el('button', { type: 'button', on: () => openQ(pack, pack.questions.find((q) => q.id === a.qs[0])) },
+        el('span', {}, el('strong', {}, a.area), el('small', {}, a.done ? `${a.solid} solid · ${a.shaky} shaky · ${a.miss} missed${a.done < a.n ? ` · ${a.n - a.done} left` : ''}` : `${a.n} questions`)),
+        el('i', {}, el('u', { style: `width:${a.pct || 0}%` }), el('s', { style: `left:${D.floor}%` }), el('s', { style: `left:${D.ready}%` })),
+        el('b', {}, a.pct == null ? '–' : `${a.pct}%`), el('em', {}, STATE_D[a.state]))))),
+      el('p', { class: 'fm-fine' }, dg.rule || `Solid = right on the first try with no hints, inside ${D.slowX}× par (1 point). Shaky = right but hinted or slow (½). Shift needs ${D.ready}% overall and no area under ${D.floor}%. Under ${D.study}% overall means keep studying.`));
   }
 
   // Course intel: marks against the class average and the instructor's review order (from the course's own coach site),
@@ -485,7 +502,8 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
       const sec = Math.min(5400, Math.max(1, Math.round((now - w.since) / 1000)));
       const lost = q.scheme.map((_, k) => k).filter((k) => !w.ticks[k]);
       const lc = { ...(prev.lc || {}) }; for (const k of lost) lc[k] = (lc[k] || 0) + 1;
-      const rec = { s: score, h: w.hints, at: now, via: w.via, sec, tot: (prev.tot || 0) + sec, tries: (prev.tries || 0) + 1, lost, lc, ...extra };
+      const first = prev.f ? { f: prev.f } : typeof prev.s !== 'number' ? { f: { s: score, h: w.hints, sec } } : {};   // first attempt, kept for diagnosis packs
+      const rec = { s: score, h: w.hints, at: now, via: w.via, sec, tot: (prev.tot || 0) + sec, tries: (prev.tries || 0) + 1, lost, lc, ...first, ...extra };
       const before = { xp: xpNow(), rank: C.rankOf(xpNow()).name, chain: chainNow() };
       w.final = rec; finished++;
       (over[p.id] ||= {})[q.id] = rec;               // visible at once, so the debrief already counts it
@@ -669,7 +687,8 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
         const t = ticksOf(x), prev = base[x.id] || {}, sec = secs[x.id] || 0, pk = C.isMC(x) && Number.isInteger(picks[x.id]) ? { pk: C.mcLabel(x, picks[x.id]) } : {};
         const lost = x.scheme.map((_, k) => k).filter((k) => !t[k]), lc = { ...(prev.lc || {}) };
         for (const k of lost) lc[k] = (lc[k] || 0) + 1;
-        q[x.id] = { s: C.scoreOf(x, t), h: 0, at, via: 'timed', tries: (prev.tries || 0) + 1, lost, lc, ...pk, ...(sec ? { sec, tot: (prev.tot || 0) + sec } : {}) };
+        const first = prev.f ? { f: prev.f } : typeof prev.s !== 'number' ? { f: { s: C.scoreOf(x, t), h: 0, sec } } : {};
+        q[x.id] = { s: C.scoreOf(x, t), h: 0, at, via: 'timed', tries: (prev.tries || 0) + 1, lost, lc, ...first, ...pk, ...(sec ? { sec, tot: (prev.tot || 0) + sec } : {}) };
         (over[p.id] ||= {})[x.id] = q[x.id];
       }
       finished++;
