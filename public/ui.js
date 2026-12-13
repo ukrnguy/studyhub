@@ -921,7 +921,7 @@ export function mount(state, hooks) {
     if (t.closest('#peek-close')) return peek(false);
     if (t.closest('#peek-next')) return pickClip(true);
     if (t.closest('#signout') || t.closest('[data-switch]')) return hooks.signOut();
-    const hol = t.closest('[data-holiday]');
+    const hol = t.closest('button[data-holiday]');
     if (hol) { setHolidayPref(hol.dataset.holiday); lastNotes = ''; return render(); }
     const idea = t.closest('[data-idea]');
     if (idea) {
