@@ -4,6 +4,7 @@ import { playDrop } from './drop.js';
 import { playChest, preloadChest } from './chest.js';
 import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts, torqueState, torqueAction, torqueTalk, torqueSuggest, torqueFlags, perfectToday, personalBests } from './render.js';
 import { scene, phaseOf } from './scene.js';
+import { holidayOn, holidayPref, setHolidayPref, countdownText, stringLights, holidaySnow, WINTER_CLIPS } from './holiday.js';
 import { fmtKm } from './ascent/core.js';
 import './v2.js';
 
@@ -106,6 +107,7 @@ export function mount(state, hooks) {
     document.documentElement.dataset.phase = ph;
     document.documentElement.dataset.theme = ph === 'night' || ph === 'dusk' ? 'night' : 'day';
     $('dateline').textContent = new Date(now).toLocaleDateString('en-CA', { timeZone: 'Etc/GMT+6', weekday: 'long', month: 'long', day: 'numeric' });
+    paintHoliday(now, sky);
     $('weather').textContent = weather && Date.now() - weather.at < 3 * 3600e3 ? `${weather.temp}°, ${wxWord(weather.code).toLowerCase()}${ph === 'day' ? `, sunset ${weather.setText}` : ''}` : '';
     if (auroraOn()) { $('weather').textContent = `Aurora likely tonight, Kp ${Number((state.data.aurora || {}).kp || 5).toFixed(0)}` + ($('weather').textContent ? ` · ${$('weather').textContent.split(',')[0]}` : ''); }
     if (auroraOn() !== auroraWas) { auroraWas = auroraOn(); film.dataset.id = ''; pickClip(false); }
@@ -128,6 +130,26 @@ export function mount(state, hooks) {
     }
   }
 
+  // ---------- holiday mood (holiday.js): lights, light snow on Today, the countdown, a class for the CSS ----------
+  let holidayWas = null;
+  function paintHoliday(now, sky) {
+    state.holidayPref = holidayPref();
+    const on = holidayOn(now, state.holidayPref);
+    state.holiday = on;
+    const root = document.documentElement;
+    if (on) root.dataset.holiday = '1'; else delete root.dataset.holiday;
+    if (on) {
+      const cd = countdownText(now);
+      if (cd) { const c = document.createElement('span'); c.className = 'xmas-cd'; c.textContent = cd; $('dateline').append(c); }
+      stringLights($('app'));
+      // light snow over the footage on Today, unless something real is already falling or motion is turned down
+      if (!calm) holidaySnow($('stage')).hidden = !!(sky && sky.k);
+    }
+    if (holidayWas !== null && holidayWas !== on) { film.dataset.id = ''; pickClip(false); }
+    if (holidayWas !== on && tq && tq.holiday) tq.holiday(on);
+    holidayWas = on;
+  }
+
   // ---------- footage ----------
   // Some clips are locked until the longest streak reaches their number of days.
   const level = () => recordStreak(state, Date.now());
@@ -135,7 +157,14 @@ export function mount(state, hooks) {
   const auroraOn = () => { const a = state.data.aurora, ph = document.documentElement.dataset.phase; return !!(state.debug && state.debug.aurora) || !!(a && a.kp >= 5 && Date.now() < a.until && Date.now() > a.until - 14 * 3600e3 && (ph === 'night' || ph === 'dusk')); };
   // Footage on screen: clips he owns. Locked ones come from supply drops; mission stages from the month's mission.
   const owned = () => collection(state, clips, level()).owned;
-  const pool = () => { const au = clips.filter((c) => c.aurora); if (auroraOn() && au.length) return au; const o = owned(); return clips.filter((c) => !c.aurora && o.has(c.id)); };
+  const pool = () => {
+    const au = clips.filter((c) => c.aurora); if (auroraOn() && au.length) return au;
+    const o = owned(), list = clips.filter((c) => !c.aurora && o.has(c.id));
+    // Holiday mood: the snowy clips he owns come up about three times as often
+    if (!state.holiday) return list;
+    const snowy = list.filter((c) => WINTER_CLIPS.includes(c.id));
+    return snowy.length ? list.flatMap((c) => (WINTER_CLIPS.includes(c.id) ? [c, c, c] : [c])) : list;
+  };
   function checkUnlocks() {
     if (!clips.length || !state.gotControls) return;
     const o = owned(), all = clips.filter((c) => !c.aurora);
@@ -278,6 +307,7 @@ export function mount(state, hooks) {
     tqLoading = true;
     Promise.all([import('./torque.js'), import('./roam.js')]).then(([m, r]) => {
       tq = m.torque(); if (!tq) return;
+      tq.holiday(!!state.holiday);
       roam = r.roamer(tq, { onTap: () => tqTap(), onArrive: tqArrive });
       go();
     }).catch((e) => console.error(e));
@@ -286,7 +316,7 @@ export function mount(state, hooks) {
     if (!tq) { tqCheer = true; return; }
     tq.emote('celebrate');
     const p = roam && roam.mode === 'roam' ? roam.host.getBoundingClientRect() : null;
-    if (p && !calm) sparks(p.left + p.width / 2, p.top + p.height * 0.3, 22, 90);
+    if (p && !calm) sparks(p.left + p.width / 2, p.top + p.height * 0.3, 22, 90, state.holiday ? ['#ffffff', '#e0614f', '#86c493', '#ffcf7a'] : null);
   }
 
   // Talking: he speaks first only when the page has something new. Each line has a key and is said once in 3 hours.
@@ -555,11 +585,11 @@ export function mount(state, hooks) {
     return [...own, ...same].slice(0, 3);
   }
   // A burst of sparks from a point: the reward for a right answer. Skipped under reduced motion.
-  function sparks(x, y, n = 14, spread = 90) {
+  function sparks(x, y, n = 14, spread = 90, pal = null) {
     const box = $('quiz-sparks'); if (!box || calm) return;
     for (let i = 0; i < n; i++) {
       const s = document.createElement('i'), a = (Math.PI * 2 * i) / n + Math.random() * 0.5, d = spread * (0.55 + Math.random() * 0.75);
-      s.style.cssText = `left:${x}px;top:${y}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 20}px;--s:${0.6 + Math.random() * 0.9};--h:${Math.random() < 0.3 ? '#cfe3b8' : Math.random() < 0.5 ? '#ffd58a' : '#f0b45a'};animation-delay:${Math.random() * 60}ms`;
+      s.style.cssText = `left:${x}px;top:${y}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 20}px;--s:${0.6 + Math.random() * 0.9};--h:${pal ? pal[i % pal.length] : Math.random() < 0.3 ? '#cfe3b8' : Math.random() < 0.5 ? '#ffd58a' : '#f0b45a'};animation-delay:${Math.random() * 60}ms`;
       box.appendChild(s); setTimeout(() => s.remove(), 1100);
     }
   }
@@ -891,6 +921,8 @@ export function mount(state, hooks) {
     if (t.closest('#peek-close')) return peek(false);
     if (t.closest('#peek-next')) return pickClip(true);
     if (t.closest('#signout') || t.closest('[data-switch]')) return hooks.signOut();
+    const hol = t.closest('button[data-holiday]');
+    if (hol) { setHolidayPref(hol.dataset.holiday); lastNotes = ''; return render(); }
     const idea = t.closest('[data-idea]');
     if (idea) {
       const day = Math.floor(((state.now || Date.now()) - 6 * 3600e3) / 86400e3);
