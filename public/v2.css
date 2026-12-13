@@ -17,11 +17,13 @@ html, body { background: #0b0a09; }
 /* ---------- Stage: footage fills the screen on every tab, a veil keeps text readable ---------- */
 #stage > #film, #stage > #scene { height: 100%; -webkit-mask-image: none; mask-image: none; }
 #stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
-  background: linear-gradient(180deg, rgba(10, 9, 8, .18), rgba(10, 9, 8, .58) 62%, rgba(10, 9, 8, .86)); }
-body:not([data-tab="home"]) #stage::after { background: linear-gradient(180deg, rgba(10, 9, 8, .3), rgba(10, 9, 8, .7) 45%, rgba(10, 9, 8, .9)); }
+  background: linear-gradient(180deg, rgba(10, 9, 8, .04), rgba(10, 9, 8, .26) 55%, rgba(10, 9, 8, .68)); }
+body:not([data-tab="home"]) #stage::after { background: linear-gradient(180deg, rgba(10, 9, 8, .2), rgba(10, 9, 8, .5) 45%, rgba(10, 9, 8, .76)); }
+/* Lighter veil so the footage reads; a second layer darkens only as the page scrolls into text. */
+#stage::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: rgba(10, 9, 8, .42); opacity: 0; }
 @supports (animation-timeline: scroll()) { @media (prefers-reduced-motion: no-preference) {
-  #stage::after { animation: veil linear both; animation-timeline: scroll(root); animation-range: 0 90svh; }
-  @keyframes veil { to { filter: brightness(.55); } }
+  #stage::before { animation: veil linear both; animation-timeline: scroll(root); animation-range: 0 90svh; }
+  @keyframes veil { from { opacity: 0; } to { opacity: 1; } }
   #app { animation: light linear both; animation-timeline: scroll(root); animation-range: 0 140svh; }
   @keyframes light { from { --ang: 120deg; } to { --ang: 215deg; } }
 } }
@@ -163,6 +165,8 @@ html[data-nav="swipe-prev"]::view-transition-new(root), html[data-nav="swipe-pre
 /* Clip circulation: the held last frame of the old clip dissolves into the new one with a slow push-in. */
 #stage > .film-hold { object-fit: cover; pointer-events: none; opacity: 1; transform: scale(1); transition: opacity 1.5s cubic-bezier(.4, 0, .2, 1), transform 1.6s ease-out; }
 #stage > .film-hold.out { opacity: 0; transform: scale(1.04); }
+/* Studying: the timer sits straight on the footage, with one soft shade at the bottom for the numbers. */
+body.focus #stage::before, body.focus #stage::after { animation: none; opacity: 0; transition: opacity .5s ease; }
 
 /* ---------- Holiday mood (holiday.js): only while :root has data-holiday, only inside #app, never Finals Mode ---------- */
 /* String lights along the top of the screen; they scroll away with the hero */

@@ -444,7 +444,7 @@ html[data-nav="to-home"]::view-transition-new(sheet) { animation: .6s .18s cubic
 
 /* Focus timer */
 #focus { position: fixed; inset: 0; z-index: 6; display: flex; flex-direction: column; justify-content: flex-end; padding: 2rem 1.5rem calc(env(safe-area-inset-bottom) + 2rem); color: #fff7ea; text-shadow: 0 2px 24px rgba(0, 0, 0, .55);
-  background: linear-gradient(rgba(10, 8, 6, .25), rgba(10, 8, 6, .2) 40%, rgba(10, 8, 6, .86)); opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+  background: linear-gradient(rgba(10, 8, 6, .14), rgba(10, 8, 6, 0) 40%, rgba(10, 8, 6, .74)); opacity: 0; pointer-events: none; transition: opacity .5s ease; }
 #focus-title { font-size: 1.05rem; font-weight: 600; max-width: 30ch; }
 #focus-time { font: 700 clamp(5.5rem, 27vw, 11rem)/.92 var(--display); letter-spacing: -.05em; font-variant-numeric: tabular-nums; margin: .3rem 0 .5rem -.04em; }
 #focus-sub { opacity: .85; }
