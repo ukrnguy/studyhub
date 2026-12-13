@@ -18,3 +18,10 @@ Frames: 1-13 fall, 21 idle, 22-45 strain (played at 0.5x while held), 46 break, 
 render2.py -- 30 640 1-76 A /tmp/fr ; render2.py -- 30 640 22-76 B /tmp/fr  (about 35 s/frame on 2 cores, 85 min total)
 pack.py /tmp/fr /tmp/pk 76 -> 640x1920 frames (colour premultiplied / alpha / inside light); ffmpeg libx264 crf 21 -> public/media/drop/chest.mp4 (250 KB).
 Player: public/chest.js (WebGL, tint + bloom live). Fallback: public/drop.js (CSS toolbox).
+
+## Holiday present (2026-12-13)
+build_gift.py re-dresses the v2 chest as a wrapped present (red paper, gold ribbon cross as a material mask so it follows
+the lid bulge, a bow that rides the bulge, gold latches; corners, ribs, handles and plate removed). Same frames and packing.
+`/tmp/bl/bin/python build_gift.py` writes gift.blend; render with render2.py pointed at gift.blend (A 1-76, B 22-76, 30 samples,
+640 px, about 20 s/frame on 4 cores), then pack.py and the same ffmpeg line -> public/media/drop/gift.mp4.
+chest.js plays gift.mp4 instead of chest.mp4 while the holiday mood is on (public/holiday.js).

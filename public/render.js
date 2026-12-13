@@ -14,6 +14,7 @@ export const TABS = { home: 'Today', week: 'Plan', grades: 'Grades', progress: '
 // The month's build film: four stages, each a quarter of the month's blocks.
 import { missionOf, collection, premiere, mastery, DROP_CAP, CLIP_TIERS, tierOf } from './rewards.js';
 import { fmtKm } from './ascent/core.js';
+import { holidayLine } from './holiday.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = (v) => (v == null ? '–' : esc(v) + '%');
@@ -208,7 +209,9 @@ export function settingsHtml(state) {
   const list = (d && d.agents) || [];
   const bad = list.filter((a) => !(want[a.id] ? want[a.id].paused : a.paused) && a.status !== 'ok');
   const line1 = !list.length ? 'No agent runs recorded yet.' : bad.length ? `${bad.map((a) => `${a.name}: ${a.status}, last run ${when(a.lastRun)}`).join('. ')}.` : 'All agents ran normally.';
-  return `<section class="settings"><h3>Agents</h3><p class="${bad.length ? 'warn' : 'muted'}">${esc(line1)}</p>
+  const hp = state.holidayPref || 'auto';
+  const holiday = `<div class="hol-row"><span>Holiday mood<span class="sub">${hp === 'auto' ? 'Auto: on from Dec 1 to Jan 6' : hp === 'on' ? 'On all year' : 'Off'}</span></span><span class="seg" role="group" aria-label="Holiday mood">${['auto', 'on', 'off'].map((v) => `<button data-holiday="${v}" aria-pressed="${hp === v}" class="${hp === v ? 'on' : ''}">${v === 'auto' ? 'Auto' : v === 'on' ? 'On' : 'Off'}</button>`).join('')}</span></div>`;
+  return `<section class="settings">${holiday}<h3>Agents</h3><p class="${bad.length ? 'warn' : 'muted'}">${esc(line1)}</p>
     <details class="mini"><summary>Agents and settings</summary>
     <ul class="comp2">${list.map((a) => { const paused = want[a.id] ? !!want[a.id].paused : a.paused; const pending = want[a.id] && !!want[a.id].paused !== a.paused;
       return `<li><span>${esc(a.name)}<span class="sub">${paused ? 'Paused' : a.status === 'ok' ? 'Running' : esc(a.status)} · last run ${esc(when(a.lastRun))}${pending ? ' · change applies at the next sync' : ''}</span></span>${a.controllable ? btn('pause', a.id, paused ? 'Resume' : 'Pause', `data-paused="${paused ? '1' : ''}"`) : ''}</li>`; }).join('')}</ul>
@@ -1065,6 +1068,7 @@ export function torqueTalk(state, now, tab, mem = {}) {
     if (T.next && T.next.at - now < 3 * 3600e3) return { key: `next:${T.next.id}`, text: `Next up: ${tqShort(T.next.title)} at ${tqClock(T.next.at)}.`, act: startBtn(T.next, undefined, 'Start early'), emote: 'wave' };
     const pd = perfectToday(state, now);
     if (pd.ok) return { key: `perfect:${pd.key}`, text: `All ${pd.total} planned today are done. The rest of the day is yours.`, act: '', emote: 'excited' };
+    if (state.holiday) return { key: `xmas:${new Date(now - 6 * 3600e3).toISOString().slice(0, 10)}`, text: holidayLine(now), act: '', emote: 'wave' };
     return null;
   }
   if (tab === 'week') {
