@@ -241,6 +241,52 @@ export const ITEMS = {
     return g;
   } },
 };
+// Holiday mood: a Santa hat (only when no earned item is being worn), a knit scarf, and in his room a small lit tree and a wreath.
+function santaHat() {
+  const g = new THREE.Group(), red = std(0xb3202a, 0.85), fur = std(0xf4f1ea, 0.95);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.31, 0.62, 28, 4, true), red); cone.position.y = 0.3; cone.rotation.z = -0.32; cone.position.x = 0.08; g.add(cone);
+  const brim = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.065, 12, 36), fur); brim.rotation.x = Math.PI / 2; brim.position.y = 0.02; g.add(brim);
+  g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 10), fur), 0.27, 0.53, 0));
+  g.traverse((o) => { o.castShadow = true; });
+  return g;
+}
+function scarf() {
+  const g = new THREE.Group(), knit = std(0xb3202a, 0.95), stripe = std(0xf4f1ea, 0.95);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.028, 10, 32), knit); ring.rotation.x = Math.PI / 2; ring.scale.set(1.35, 1, 1); g.add(ring);
+  for (const y of [-0.01, 0.012]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.087, 0.0285, 6, 32, Math.PI * 0.18), stripe); r.rotation.x = Math.PI / 2; r.scale.set(1.35, 1, 0.25); r.position.y = y; r.rotation.z = 1.2; g.add(r); }
+  // one end hangs down the front, a little to the side, with two white stripes
+  const tail = new THREE.Group(); at(tail, 0.06, -0.01, 0.09); tail.rotation.set(0.25, 0, 0.12); g.add(tail);
+  tail.add(at(box(0.055, 0.15, 0.018, knit, 0.008), 0, -0.07, 0));
+  for (const y of [-0.105, -0.125]) tail.add(at(box(0.057, 0.008, 0.02, stripe, 0.002), 0, y, 0));
+  g.traverse((o) => { o.castShadow = true; });
+  return g;
+}
+function xmasRoom(scene) {
+  const g = new THREE.Group(); g.visible = false;
+  // a small tree in the back corner, with bulbs that twinkle
+  const tree = new THREE.Group(); at(tree, 0.95, 0, -0.75); g.add(tree);
+  const pine = std(0x1f4d33, 0.9), bulbs = [];
+  tree.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.12, 10), std(0x5a3a22, 0.9)), 0, 0.06, 0));
+  [[0.3, 0.36, 0.3], [0.24, 0.3, 0.52], [0.16, 0.24, 0.72]].forEach(([r, h, y]) => tree.add(at(new THREE.Mesh(new THREE.ConeGeometry(r, h, 16), pine), 0, y, 0)));
+  tree.add(at(new THREE.Mesh(new THREE.OctahedronGeometry(0.045), std(0xffd27a, 0.3, 0.6, { emissive: 0xffc04a, emissiveIntensity: 1.2 })), 0, 0.88, 0));
+  const cols = [0xffcf7a, 0xe0614f, 0x86c493, 0x9ccbe8];
+  for (let i = 0; i < 16; i++) {
+    const a = i * 2.4, y = 0.2 + (i / 16) * 0.58, r = 0.3 * (1 - (y - 0.12) / 0.85) + 0.02;
+    const m = std(cols[i % 4], 0.3, 0, { emissive: cols[i % 4], emissiveIntensity: 1.4 });
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), m); at(b, Math.cos(a) * r, y, Math.sin(a) * r); tree.add(b); bulbs.push(m);
+  }
+  const glow = new THREE.PointLight(0xffb45a, 0.5, 1.6, 2); at(glow, 0, 0.5, 0.25); tree.add(glow);
+  // a wreath on the wall beside the window
+  const wreath = new THREE.Group(); at(wreath, 0.9, 1.5, -0.99); g.add(wreath);
+  wreath.add(new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.05, 10, 28), pine));
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; wreath.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), std(0xc8202c, 0.4)), Math.cos(a) * 0.16, Math.sin(a) * 0.16, 0.045)); }
+  const bow = std(0xc8202c, 0.6);
+  for (const s of [-1, 1]) { const l = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.012, 6, 14), bow); l.scale.set(1, 0.6, 1); at(l, s * 0.035, -0.16, 0.05); wreath.add(l); }
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  scene.add(g);
+  return { group: g, bulbs };
+}
+
 export const itemOf = (month) => ITEMS[month] || ITEMS[Object.keys(ITEMS).sort().filter((k) => k <= month).pop()] || ITEMS['2026-11'];
 
 // ---------------------------------------------------------------- the live companion
@@ -260,6 +306,8 @@ function make() {
   const css = () => (getComputedStyle(document.documentElement).getPropertyValue('--bg') || '#1f1a16').trim();
   let bgNow = css();
   const room = buildRoom(scene, new THREE.Color(bgNow)), bot = buildBot(); scene.add(bot.root);
+  const xmas = xmasRoom(scene), wrap = scarf(); at(wrap, 0, 0.505, -0.005); wrap.visible = false; bot.upper.add(wrap);
+  let holiday = false, santa = null;
   bot.root.position.copy(room.home);
   let sky = { k: '', n: 0, cloud: 0, night: false }, wxT = 0;
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
@@ -473,6 +521,8 @@ function make() {
     const roam = view === 'roam';
     S.tilt.lerp(S.tiltAt, Math.min(1, dt * 3));
     room.win.visible = view === 'room';
+    xmas.group.visible = holiday && view === 'room';
+    if (xmas.group.visible) for (let i = 0; i < xmas.bulbs.length; i++) xmas.bulbs[i].emissiveIntensity = 0.5 + 1.1 * (0.5 + 0.5 * Math.sin(ms / 1000 * (0.9 + (i % 5) * 0.23) + i * 1.7)) ** 2;
     if (S.winIn) { const k = clamp((now() - S.winIn) / 0.7); room.win.scale.setScalar(0.001 + ease(k) * 0.999); if (k >= 1) S.winIn = 0; }
     const dist = camFor(view, host.clientWidth, host.clientHeight, bot.root.position, camera);
     S.pxPerUnit = host.clientHeight / (2 * dist * Math.tan((camera.fov * Math.PI) / 360));
@@ -590,8 +640,16 @@ function make() {
     if (io) { io.disconnect(); io.observe(el); }
     if (!raf) raf = requestAnimationFrame(frame);
   }
+  // the earned monthly item always wins the hat slot; the Santa hat only fills an empty one
+  function dress() {
+    if (santa) { bot.hat.remove(santa); santa = null; }
+    if (holiday && !item) { santa = santaHat(); bot.hat.add(santa); }
+    wrap.visible = holiday;
+    xmas.group.visible = holiday && view === 'room';
+  }
   return {
     attach,
+    holiday(on) { holiday = !!on; dress(); },
     set({ charge, night, exam, month, unlocked, phase, sky: wx, work }) {
       S.charge = clamp(charge ?? S.charge); S.mood = S.charge >= 0.7 ? 'full' : S.charge >= 0.35 ? 'steady' : 'low';
       if (night !== S.night) { S.night = night; S.act = null; }
@@ -602,7 +660,7 @@ function make() {
       S.work = w;
       const nb = css(); if (nb !== bgNow) { bgNow = nb; room.roomMat.color.set(nb); room.frameMat.color.set(nb).multiplyScalar(0.86); }
       const key = unlocked ? month : '';
-      if (key !== itemKey) { itemKey = key; if (item) bot.hat.remove(item); item = key ? itemOf(month).make(bot.M) : null; if (item) bot.hat.add(item); }
+      if (key !== itemKey) { itemKey = key; if (item) bot.hat.remove(item); item = key ? itemOf(month).make(bot.M) : null; if (item) bot.hat.add(item); dress(); }
     },
     react(ev) {
       if (ev === 'open') start('wake', 1.6);

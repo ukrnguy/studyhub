@@ -6,6 +6,8 @@
 // Returns false when it cannot run (no WebGL, video failed), so the caller falls back to the CSS toolbox.
 
 const SRC = '/media/drop/chest.mp4';
+const GIFT = '/media/drop/gift.mp4';   // holiday mood: the same animation, the chest wrapped as a present (tools/toolbox/build_gift.py)
+const srcOf = () => (document.documentElement.dataset.holiday ? GIFT : SRC);
 const FPS = 24, F_LAND = 13, F_IDLE = 21, F_T0 = 22, F_T1 = 45, F_BREAK = 46, F_OPEN = 56, F_END = 76;
 const MOUTH = [0.48, 0.5];  // where the light comes from, in frame coordinates (x right, y down)
 const SEAM_Y = 0.405, FLOOR_Y = 0.79;
@@ -40,7 +42,7 @@ const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 25
 const smooth = (t) => (Math.sin(t * 1.7) + Math.sin(t * 3.1 + 1.3) * 0.6 + Math.sin(t * 5.3 + 2.1) * 0.35) / 1.95;
 
 let live = null;
-export function preloadChest() { if (!document.querySelector(`link[href="${SRC}"]`)) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'video'; l.href = SRC; document.head.appendChild(l); } }
+export function preloadChest() { const SRC = srcOf(); if (!document.querySelector(`link[href="${SRC}"]`)) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'video'; l.href = SRC; document.head.appendChild(l); } }
 
 export function playChest({ tier, color, card, onAction = () => {}, onClose = () => {}, onFail = () => {} }) {
   if (live) live.remove();
@@ -63,7 +65,7 @@ export function playChest({ tier, color, card, onAction = () => {}, onClose = ()
   document.body.appendChild(el); live = el;
 
   const v = document.createElement('video');
-  v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = SRC;
+  v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = srcOf();
   v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
   const tint = rgb(color), stage = el.querySelector('.ch-stage'), flash = el.querySelector('.ch-flash'), spill = el.querySelector('.ch-spill');
   const fx = el.querySelector('.ch-fx'), cx = fx.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
