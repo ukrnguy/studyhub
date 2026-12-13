@@ -8,7 +8,8 @@
    "credit": "U.S. Navy",
    "lic": "Public domain",
    "page": "https://commons.wikimedia.org/wiki/File:Blue_Angels_Perform_During_San_Francisco_Fleet_Week_(24097344528).webm",
-   "wide": true
+   "wide": true,
+   "tier": "legend"
   },
   {
    "id": "artemis",
@@ -18,7 +19,8 @@
    "credit": "NASA",
    "lic": "Public domain",
    "page": "https://images.nasa.gov/details/KSC-20260401-MH-JMB01-0001-Artemis_II_Launch_UAS_4K-M19183",
-   "wide": true
+   "wide": true,
+   "tier": "feature"
   },
   {
    "id": "cockpit",
@@ -28,7 +30,8 @@
    "credit": "U.S. Navy",
    "lic": "Public domain",
    "page": "https://commons.wikimedia.org/wiki/File:Blue_Angels_Salute_to_USS_Harry_S._Truman_Strike_Group_-_Ready_Carrier.webm",
-   "wide": true
+   "wide": true,
+   "tier": "feature"
   },
   {
    "id": "pad39b",
@@ -39,7 +42,8 @@
    "night": true,
    "lic": "Public domain",
    "page": "https://images.nasa.gov/details/SLS_KSC_01282026_ART II at Pad sunset timelapse",
-   "wide": true
+   "wide": true,
+   "tier": "legend"
   },
   {
    "id": "bombers",
@@ -50,7 +54,8 @@
    "night": true,
    "lic": "Public domain",
    "page": "https://commons.wikimedia.org/wiki/File:Super_Bowl_LV_Flyover_(782884).webm",
-   "wide": true
+   "wide": true,
+   "tier": "reel"
   },
   {
    "id": "bridge",
@@ -61,7 +66,8 @@
    "night": true,
    "lic": "CC BY 3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Aerial_views_of_Williamsburg_Bridge_and_Downtown_New_York_City_USA_at_twilight.webm",
-   "wide": true
+   "wide": true,
+   "tier": "scene"
   },
   {
    "id": "crane",
@@ -71,7 +77,8 @@
    "credit": "-stk",
    "lic": "CC BY-SA 4.0",
    "page": "https://commons.wikimedia.org/wiki/File:2026-02-27_demolition_Wallstra%C3%9Fenbr%C3%BCcke_aerial_video_02.webm",
-   "wide": true
+   "wide": true,
+   "tier": "scene"
   },
   {
    "id": "earthworks",
@@ -81,7 +88,8 @@
    "credit": "bellergy",
    "lic": "CC0",
    "page": "https://commons.wikimedia.org/wiki/File:Miejscu-pracy-koparka-budowlanych-3741.webm",
-   "wide": true
+   "wide": true,
+   "tier": "reel"
   },
   {
    "id": "falconheavy",
@@ -91,7 +99,8 @@
    "credit": "NASA, Charles A. Babir",
    "lic": "Public domain",
    "page": "https://commons.wikimedia.org/wiki/File:Falcon_Heavy_test_flight.webm",
-   "wide": true
+   "wide": true,
+   "tier": "feature"
   },
   {
    "id": "mars",
@@ -102,7 +111,8 @@
    "night": true,
    "lic": "Public domain",
    "page": "https://images.nasa.gov/details/JPL-20210222-M2020f-0001-Perseverance Rover’s Descent and Touchdown on Mars",
-   "wide": false
+   "wide": false,
+   "tier": "feature"
   },
   {
    "id": "rs25",
@@ -112,7 +122,8 @@
    "credit": "NASA",
    "lic": "Public domain",
    "page": "https://images.nasa.gov/details/SSC_2025-11-12_RS-25_Engine_Test",
-   "wide": true
+   "wide": true,
+   "tier": "scene"
   },
   {
    "id": "shinkansen",
@@ -122,7 +133,8 @@
    "credit": "鉄撮ゲリラ映団",
    "lic": "CC BY 3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Nishi-Kyushu_Shinkansen_N700S-8000_set_Y3_Kamome_at_Isahaya_Station_2022-10-23.webm",
-   "wide": true
+   "wide": true,
+   "tier": "reel"
   },
   {
    "id": "turbines",
@@ -132,7 +144,8 @@
    "credit": "SE FPV",
    "lic": "CC BY 3.0",
    "page": "https://commons.wikimedia.org/wiki/File:Wind_turbines_in_the_snow_as_viewed_from_FPV_drone.webm",
-   "wide": true
+   "wide": true,
+   "tier": "feature"
   },
   {
    "id": "x59",
@@ -142,7 +155,8 @@
    "credit": "NASA",
    "lic": "Public domain",
    "page": "https://images.nasa.gov/details/AFRC-2025-14544-X-59_First_Flight_4K_MEDIA_BROLL_v4_10-28-25YT",
-   "wide": true
+   "wide": true,
+   "tier": "reel"
   },
   {
    "id": "crew12",
@@ -153,7 +167,8 @@
    "lic": "Public domain",
    "page": "https://commons.wikimedia.org/wiki/File:Crew_12_Launches_from_Cape_Canaveral_Space_Force_Station_(998193).webm",
    "unlock": 3,
-   "wide": true
+   "wide": true,
+   "tier": "legend"
   },
   {
    "id": "roman",
@@ -164,7 +179,8 @@
    "lic": "Public domain",
    "page": "https://commons.wikimedia.org/wiki/File:Nancy_Grace_Roman_Space_Telescope_High_Speed_Footage_(KSC-20260830-MH-CSH01-0001-Roman_Space_Telescope_Launch_High_Speed_Footage).webm",
    "unlock": 7,
-   "wide": true
+   "wide": true,
+   "tier": "feature"
   },
   {
    "id": "x47",
@@ -175,7 +191,8 @@
    "lic": "Public domain",
    "page": "https://commons.wikimedia.org/wiki/File:First_Catapult_Launch_Of_The_X-47B_Unmanned_Combat_Air_System_(UCAS)_Demonstrator.ogv",
    "unlock": 14,
-   "wide": true
+   "wide": true,
+   "tier": "reel"
   },
   {
    "id": "aurora",
@@ -197,7 +214,8 @@
    "lic": "Public domain",
    "unlock": 1,
    "wide": true,
-   "page": "https://commons.wikimedia.org/wiki/File:F-A-18F_Super_Hornets_launch_from_USS_Abraham_Lincoln_(999721).webm"
+   "page": "https://commons.wikimedia.org/wiki/File:F-A-18F_Super_Hornets_launch_from_USS_Abraham_Lincoln_(999721).webm",
+   "tier": "scene"
   },
   {
    "id": "ikequal",
@@ -208,7 +226,8 @@
    "lic": "CC BY 3.0",
    "unlock": 1,
    "wide": true,
-   "page": "https://commons.wikimedia.org/wiki/File:USS_Dwight_D._Eisenhower_(CVN_69)_Begins_Flight_Deck_Qualifications.webm"
+   "page": "https://commons.wikimedia.org/wiki/File:USS_Dwight_D._Eisenhower_(CVN_69)_Begins_Flight_Deck_Qualifications.webm",
+   "tier": "scene"
   },
   {
    "id": "trident",
@@ -219,7 +238,8 @@
    "lic": "Public domain",
    "unlock": 1,
    "wide": true,
-   "page": "https://commons.wikimedia.org/wiki/File:Trident_II_UGM-133A_D5LE_Missile_from_USS_Wyoming,_2021.webm"
+   "page": "https://commons.wikimedia.org/wiki/File:Trident_II_UGM-133A_D5LE_Missile_from_USS_Wyoming,_2021.webm",
+   "tier": "feature"
   },
   {
    "id": "subguam",
@@ -230,7 +250,8 @@
    "lic": "CC BY 3.0",
    "unlock": 1,
    "wide": true,
-   "page": "https://commons.wikimedia.org/wiki/File:USS_Alexandria_%22Silently%22_Departs_Naval_Base_Guam.webm"
+   "page": "https://commons.wikimedia.org/wiki/File:USS_Alexandria_%22Silently%22_Departs_Naval_Base_Guam.webm",
+   "tier": "reel"
   },
   {
    "id": "kc135",
@@ -241,7 +262,8 @@
    "lic": "Public domain",
    "unlock": 1,
    "wide": true,
-   "page": "https://commons.wikimedia.org/wiki/File:Intergalactic-_KC-135_Stratotanker_refuels_Navy_P-8A_Poseidon_over_Red_Sea_(955041).webm"
+   "page": "https://commons.wikimedia.org/wiki/File:Intergalactic-_KC-135_Stratotanker_refuels_Navy_P-8A_Poseidon_over_Red_Sea_(955041).webm",
+   "tier": "legend"
   },
   {
    "id": "icebreak",
@@ -252,7 +274,8 @@
    "lic": "CC BY 3.0",
    "unlock": 1,
    "wide": true,
-   "page": "https://commons.wikimedia.org/wiki/File:Icebreaker_in_action_in_Antarctica.webm"
+   "page": "https://commons.wikimedia.org/wiki/File:Icebreaker_in_action_in_Antarctica.webm",
+   "tier": "scene"
   },
   {
    "id": "nimitz",
@@ -263,7 +286,8 @@
    "lic": "CC BY 2.0",
    "unlock": 1,
    "wide": true,
-   "page": "https://commons.wikimedia.org/wiki/File:F-18_taking_off_from_Nimitz_(Video).ogv"
+   "page": "https://commons.wikimedia.org/wiki/File:F-18_taking_off_from_Nimitz_(Video).ogv",
+   "tier": "scene"
   },
   {
    "id": "mriya-go",
@@ -274,7 +298,8 @@
    "lic": "CC BY 3.0",
    "unlock": 1,
    "wide": true,
-   "page": "https://commons.wikimedia.org/wiki/File:Mriya_departing_Gostomel_for_trip_to_Perth.ogv"
+   "page": "https://commons.wikimedia.org/wiki/File:Mriya_departing_Gostomel_for_trip_to_Perth.ogv",
+   "tier": "scene"
   },
   {
    "id": "mriya-pass",
@@ -285,7 +310,8 @@
    "lic": "CC BY 3.0",
    "unlock": 1,
    "wide": true,
-   "page": "https://commons.wikimedia.org/wiki/File:%D0%90%D0%BD-225_%D0%B2%D0%B8%D0%BA%D0%BE%D0%BD%D1%83%D1%94_%D0%BF%D1%80%D0%BE%D1%85%D1%96%D0%B4_%D0%BD%D0%B0%D0%B4_%D0%B7%D0%BB%D1%96%D1%82%D0%BD%D0%BE-%D0%BF%D0%BE%D1%81%D0%B0%D0%B4%D0%BA%D0%BE%D0%B2%D0%BE%D1%8E_%D1%81%D0%BC%D1%83%D0%B3%D0%BE%D1%8E.ogv"
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%90%D0%BD-225_%D0%B2%D0%B8%D0%BA%D0%BE%D0%BD%D1%83%D1%94_%D0%BF%D1%80%D0%BE%D1%85%D1%96%D0%B4_%D0%BD%D0%B0%D0%B4_%D0%B7%D0%BB%D1%96%D1%82%D0%BD%D0%BE-%D0%BF%D0%BE%D1%81%D0%B0%D0%B4%D0%BA%D0%BE%D0%B2%D0%BE%D1%8E_%D1%81%D0%BC%D1%83%D0%B3%D0%BE%D1%8E.ogv",
+   "tier": "feature"
   },
   {
    "id": "an124",
@@ -296,7 +322,152 @@
    "lic": "CC BY-SA 4.0",
    "unlock": 1,
    "wide": true,
-   "page": "https://commons.wikimedia.org/wiki/File:Antonov_An-124_Ruslan_landing_at_Lviv_Airport.ogv"
+   "page": "https://commons.wikimedia.org/wiki/File:Antonov_An-124_Ruslan_landing_at_Lviv_Airport.ogv",
+   "tier": "scene"
+  },
+  {
+   "id": "tomahawk",
+   "title": "Tomahawk launch from a destroyer",
+   "where": "USS Spruance (DDG 111), at sea, 2 March 2026",
+   "fact": "The missile leaves its deck cell on a solid booster; seconds later its wings unfold and a small turbofan carries it for well over 1,000 km.",
+   "credit": "U.S. Navy",
+   "lic": "Public domain",
+   "unlock": 1,
+   "wide": true,
+   "tier": "legend",
+   "page": "https://commons.wikimedia.org/wiki/File:USS_Spruance_(DDG_111)_Fires_a_Tomahawk_Land_Attack_Missile_(997804).webm"
+  },
+  {
+   "id": "spiderweb",
+   "title": "Operation Spiderweb, from the drone",
+   "where": "Russian strategic bomber bases, 1 June 2025",
+   "fact": "Small FPV drones were driven deep into Russia hidden in truck cabins and launched near four air bases at once. The SBU says 41 aircraft were hit.",
+   "credit": "Security Service of Ukraine",
+   "lic": "CC BY 4.0",
+   "unlock": 1,
+   "wide": true,
+   "tier": "legend",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%91%D0%A3_%D0%BF%D0%BE%D0%BA%D0%B0%D0%B7%D0%B0%D0%BB%D0%B0_%D1%83%D0%BD%D1%96%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D1%96_%D0%BA%D0%B0%D0%B4%D1%80%D0%B8_%D1%81%D0%BF%D0%B5%D1%86%D0%BE%D0%BF%D0%B5%D1%80%D0%B0%D1%86%D1%96%D1%97_%C2%AB%D0%9F%D0%B0%D0%B2%D1%83%D1%82%D0%B8%D0%BD%D0%B0%C2%BB-_%D1%83%D1%80%D0%B0%D0%B6%D0%B5%D0%BD%D0%BE_41_%D0%BB%D1%96%D1%82%D0%B0%D0%BA_%D1%81%D1%82%D1%80%D0%B0%D1%82%D0%B5%D0%B3%D1%96%D1%87%D0%BD%D0%BE%D1%97_%D0%B0%D0%B2%D1%96%D0%B0%D1%86%D1%96%D1%97_%D1%80%D1%84.webm"
+  },
+  {
+   "id": "spiderweb-fpv",
+   "title": "Spiderweb: smoke over Belaya air base",
+   "where": "Irkutsk Oblast, Russia, 1 June 2025",
+   "fact": "Belaya is more than 4,000 km from Ukraine. The drones were launched from trucks parked a few kilometres away.",
+   "credit": "Security Service of Ukraine",
+   "lic": "CC BY 4.0",
+   "unlock": 1,
+   "wide": true,
+   "tier": "feature",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%91%D0%A3_%D0%BF%D0%BE%D0%BA%D0%B0%D0%B7%D0%B0%D0%BB%D0%B0_%D0%BD%D0%BE%D0%B2%D0%B5_%D0%B2%D1%96%D0%B4%D0%B5%D0%BE_%D0%BE%D0%BF%D0%B5%D1%80%D0%B0%D1%86%D1%96%D1%97_%C2%AB%D0%9F%D0%B0%D0%B2%D1%83%D1%82%D0%B8%D0%BD%D0%B0%C2%BB-_%D1%88%D0%BB%D1%8F%D1%85_%D0%BE%D0%B4%D0%BD%D0%BE%D0%B3%D0%BE_%D0%B7_FPV-%D0%B4%D1%80%D0%BE%D0%BD%D1%96%D0%B2_%D0%B2%D1%96%D0%B4_%D0%B2%D0%B8%D0%BB%D1%8C%D0%BE%D1%82%D1%83_%D0%B4%D0%BE_%D1%83%D1%80%D0%B0%D0%B6%D0%B5%D0%BD%D0%BD%D1%8F_%D0%BB%D1%96%D1%82%D0%B0%D0%BA%D0%B0.webm"
+  },
+  {
+   "id": "patriot",
+   "title": "Patriot live fire",
+   "where": "German Air Force, NATO Missile Firing Installation, Crete",
+   "fact": "Nobody stands at the launcher: the missile is fired by radio from the engagement control station. Germany has sent Patriot systems to Ukraine.",
+   "credit": "U.S. Army, Anthony Sweeney",
+   "lic": "Public domain",
+   "unlock": 1,
+   "wide": true,
+   "tier": "feature",
+   "page": "https://commons.wikimedia.org/wiki/File:Patriot_Live_Fire_(563866).webm"
+  },
+  {
+   "id": "trident17",
+   "title": "F-22, F-35, Typhoon and Rafale together",
+   "where": "Atlantic Trident 2017, Langley, Virginia",
+   "fact": "The first exercise to fly the F-22, F-35, Eurofighter Typhoon and Rafale side by side, with the U.S., British and French air forces.",
+   "credit": "U.S. Air Force, Joint Base Langley-Eustis",
+   "lic": "Public domain",
+   "unlock": 1,
+   "wide": true,
+   "tier": "feature",
+   "page": "https://commons.wikimedia.org/wiki/File:Atlantic_Trident_2017_-_Ready_to_fight.webm"
+  },
+  {
+   "id": "grad",
+   "title": "Grad battery fires",
+   "where": "156th Mechanized Brigade, Ukraine, April 2025",
+   "fact": "A BM-21 Grad carries 40 rockets of 122 mm and can fire the whole load in about 20 seconds.",
+   "credit": "Operational Command West, Armed Forces of Ukraine",
+   "lic": "CC BY 4.0",
+   "unlock": 1,
+   "wide": true,
+   "tier": "feature",
+   "page": "https://commons.wikimedia.org/wiki/File:Ukr_bm-21_hrad_combat_ops.webm"
+  },
+  {
+   "id": "mig29west",
+   "title": "MiG-29 downs an attack drone",
+   "where": "Air Command West, Ukrainian Air Force, 2026",
+   "fact": "Ukraine's MiG-29s, designed in the 1970s, now fly air-defence patrols against Shahed-type drones.",
+   "credit": "Air Command West, Ukrainian Air Force",
+   "lic": "CC BY 4.0",
+   "unlock": 1,
+   "wide": true,
+   "tier": "feature",
+   "page": "https://commons.wikimedia.org/wiki/File:Mig29_west_downing_drone.webm"
+  },
+  {
+   "id": "a10flare",
+   "title": "A-10 breaks away, dropping flares",
+   "where": "Over the Middle East, 31 May 2025",
+   "fact": "Flares burn hotter than the engines, to pull heat-seeking missiles away. The A-10 is built around its 30 mm cannon.",
+   "credit": "U.S. Air Force, John Ennis",
+   "lic": "Public domain",
+   "unlock": 1,
+   "wide": true,
+   "tier": "scene",
+   "page": "https://commons.wikimedia.org/wiki/File:A-10_Flare_Pull_Out_(965435).webm"
+  },
+  {
+   "id": "abrams",
+   "title": "Abrams live fire in Bulgaria",
+   "where": "1st Infantry Division, Bulgaria",
+   "fact": "The M1A2 runs on a 1,500 hp gas turbine: a jet engine in a tank of more than 60 tonnes.",
+   "credit": "U.S. Army, Richard Perez",
+   "lic": "Public domain",
+   "unlock": 1,
+   "wide": true,
+   "tier": "scene",
+   "page": "https://commons.wikimedia.org/wiki/File:1st_Infantry_Division_Performs_M1A2_Abrams_Live_Fire_in_Bulgaria_(984396).webm"
+  },
+  {
+   "id": "mig29lviv",
+   "title": "MiG-29UB takes off from Lviv",
+   "where": "Lviv airport, Ukraine",
+   "fact": "The two-seat trainer version of the MiG-29. Lviv's aircraft plant has kept Ukraine's MiG-29s flying for decades.",
+   "credit": "pilotlviv",
+   "lic": "CC BY-SA 4.0",
+   "unlock": 1,
+   "wide": true,
+   "tier": "scene",
+   "page": "https://commons.wikimedia.org/wiki/File:MiG-29_UB_(Take_Off,_Lviv).ogv"
+  },
+  {
+   "id": "himars",
+   "title": "HIMARS rolls out",
+   "where": "77th Field Artillery Regiment, Germany, 2020",
+   "fact": "One launcher on a five-tonne truck: six guided rockets, or one ATACMS missile.",
+   "credit": "U.S. Army",
+   "lic": "Public domain",
+   "unlock": 1,
+   "wide": true,
+   "tier": "reel",
+   "page": "https://commons.wikimedia.org/wiki/File:Field_Artillery_Regiment_Launches_High_Mobility_Artillery_Rocket_System_gvtd-1-btyk.webm"
+  },
+  {
+   "id": "grad26",
+   "title": "Gun crews of the 26th Artillery Brigade",
+   "where": "Ukraine, 2026",
+   "fact": "Crews fire from under camouflage nets and move soon after, because drones hunt for the muzzle flash.",
+   "credit": "26th Artillery Brigade, Armed Forces of Ukraine",
+   "lic": "CC BY 4.0",
+   "unlock": 1,
+   "wide": true,
+   "tier": "reel",
+   "page": "https://commons.wikimedia.org/wiki/File:Artillery_operations_26th_oabr.webm"
   }
  ]
 }

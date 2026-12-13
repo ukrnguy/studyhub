@@ -162,6 +162,9 @@ html[data-nav="swipe-prev"]::view-transition-new(root), html[data-nav="swipe-pre
 @keyframes slide-out-l { to { transform: translateX(-22%); opacity: 0; } } @keyframes slide-in-r { from { transform: translateX(22%); opacity: 0; } }
 @keyframes slide-out-r { to { transform: translateX(22%); opacity: 0; } } @keyframes slide-in-l { from { transform: translateX(-22%); opacity: 0; } }
 
+/* Clip circulation: the held last frame of the old clip dissolves into the new one with a slow push-in. */
+#stage > .film-hold { object-fit: cover; pointer-events: none; opacity: 1; transform: scale(1); transition: opacity 1.5s cubic-bezier(.4, 0, .2, 1), transform 1.6s ease-out; }
+#stage > .film-hold.out { opacity: 0; transform: scale(1.04); }
 /* Studying: the timer sits straight on the footage, with one soft shade at the bottom for the numbers. */
 body.focus #stage::before, body.focus #stage::after { animation: none; opacity: 0; transition: opacity .5s ease; }
 

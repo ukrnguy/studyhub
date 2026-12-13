@@ -12,7 +12,7 @@ function finalsDoor(state) {
 export const TABS = { home: 'Today', week: 'Plan', grades: 'Grades', progress: 'Progress' };
 
 // The month's build film: four stages, each a quarter of the month's blocks.
-import { missionOf, collection, premiere, mastery, DROP_CAP } from './rewards.js';
+import { missionOf, collection, premiere, mastery, DROP_CAP, CLIP_TIERS, tierOf } from './rewards.js';
 import { fmtKm } from './ascent/core.js';
 import { holidayLine } from './holiday.js';
 
@@ -810,10 +810,10 @@ const views = {
       <p class="tq-item">${tq.unlocked ? `<b>${esc(item)}</b> earned. He wears it until the month ends.` : `This month: <b>${esc(item)}</b> at ${esc(tq.total)} h of study. ${esc(tq.done)} h so far.`}</p></section>`;
     if (state.clips) {
       const col = collection(state, state.clips, recordStreak(state, now));
-      const mine = state.clips.filter((x) => col.owned.has(x.id));
+      const mine = state.clips.filter((x) => col.owned.has(x.id)).sort((a, b) => CLIP_TIERS[tierOf(b)].rank - CLIP_TIERS[tierOf(a)].rank);
       html += `<section class="sec"><div class="head"><h3>Collection</h3><span>${mine.length} clips · ${col.shards} of 3 shards</span></div>
         ${col.pending ? `<button class="act" data-drop="open">Open ${col.pending === 1 ? 'your supply drop' : `${col.pending} supply drops`}</button>` : ''}
-        <div class="coll${state.collAll ? ' all' : ''}">${col.shards && col.target ? (() => { const t = state.clips.find((x) => x.id === col.target) || {}; return `<span class="cc shard" style="--still:url(/media/${esc(t.id)}.jpg)"><span class="sh-g">${[1, 2, 3].map((k) => `<i class="${k <= col.shards ? 'on' : ''}"></i>`).join('')}</span><span>${esc(t.title)} · ${col.shards} of 3 shards</span></span>`; })() : ''}${mine.map((x) => `<button class="cc" data-play="${esc(x.id)}" style="--still:url(/media/${esc(x.id)}.jpg)"><span>${esc(x.title)}</span></button>`).join('')}${col.locked.filter((x) => !(col.shards && x.id === col.target)).map(() => '<span class="cc locked"><span>Locked</span></span>').join('')}</div>
+        <div class="coll${state.collAll ? ' all' : ''}">${col.shards && col.target ? (() => { const t = state.clips.find((x) => x.id === col.target) || {}; return `<span class="cc shard" style="--still:url(/media/${esc(t.id)}.jpg)"><span class="sh-g">${[1, 2, 3].map((k) => `<i class="${k <= col.shards ? 'on' : ''}"></i>`).join('')}</span><span>${esc(t.title)} · ${col.shards} of 3 shards</span></span>`; })() : ''}${mine.map((x) => `<button class="cc t-${tierOf(x)}" data-play="${esc(x.id)}" style="--still:url(/media/${esc(x.id)}.jpg)"><em>${esc(CLIP_TIERS[tierOf(x)].n)}</em><span>${esc(x.title)}</span></button>`).join('')}${col.locked.filter((x) => !(col.shards && x.id === col.target)).sort((a, b) => CLIP_TIERS[tierOf(b)].rank - CLIP_TIERS[tierOf(a)].rank).map((x) => `<span class="cc locked t-${tierOf(x)}"><span>${esc(CLIP_TIERS[tierOf(x)].n)}</span></span>`).join('')}</div>
         ${mine.length + col.locked.length > 6 && !state.collAll ? `<button class="link" data-coll="all">Show all ${mine.length + col.locked.length}</button>` : ''}</section>`;
     }
     const week7 = Date.now() - 7 * 86400e3;
@@ -842,7 +842,8 @@ const views = {
       </div></details>` : '');
     html += `<details class="fold"><summary>How it works</summary><div class="card"><ul class="rules">
       <li><b>Streak</b><span class="sub">A day counts with one finished block or a logged Claude session. Rest days keep it. A missed day is repaired by two finished blocks the next day, once a week.</span></li>
-      <li><b>Supply drops</b><span class="sub">A timed block finished at 25+ min and half its plan, any timed session of 45+ min, a warm-up with every answer right, or an unaided Claude session of 30 min. Up to ${DROP_CAP} a day. Inside: a look ahead, a footage fact, a shard (three complete a clip), a field report on your own study, or, rarely, new footage. Watch the light before you open it.</span></li>
+      <li><b>Supply drops</b><span class="sub">A timed block finished at 25+ min and half its plan, any timed session of 45+ min, a warm-up with every answer right, or an unaided Claude session of 30 min. Up to ${DROP_CAP} a day. In Finals Mode: every full hour of work in a day. Outside the daily limit: a timed run filed, every mark of a mock secured and each exam written (those two always hold top-tier footage). Inside: a look ahead, a footage fact, a shard (three complete a clip), a field report on your own study, or, rarely, new footage. Watch the light before you open it.</span></li>
+      <li><b>Footage tiers</b><span class="sub">By how cinematic a clip is: Reel, Scene, Feature, and the rare Legendary Cut. A new clip is a Reel 60% of the time, a Scene 28%, a Feature 10%, a Legendary Cut 2%. Ten clips in a row without a Feature or better and the next one is at least a Feature. Legendary Cuts come round now and then on Today, not every time.</span></li>
       <li><b>Mission</b><span class="sub">The month's target is the hours your plan schedules. Timed study and Claude sessions count; a run at most 1.5× its plan, a day at most 5 h.</span></li>
       <li><b>Week</b><span class="sub">Saturday to Friday. Friday 20:00 locks the coming week. Every item done earns a new clip. The week film plays Friday at 20:00 when 5 of 7 days counted.</span></li>
       <li><b>Mastery</b><span class="sub">Bronze: reviewed. Silver: one clean check. Gold: two, on different days. Red: an open error.</span></li>

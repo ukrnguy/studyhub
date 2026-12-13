@@ -2,6 +2,7 @@
 // Screens: war room, briefing, question (review, solve, check, full marks), timed run, debrief.
 import { setTex, texReady } from '../ascent/tex.js';
 import * as C from './core.js';
+import { earnings } from '../rewards.js';
 
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -725,8 +726,16 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
     tick();
   }
   // Called whenever app data changes. A question in progress is left alone so ticks and photos never jump.
+  // Supply drops earned here (an hour of work today, a mock secured, a timed run, an exam) are opened on Today.
+  let dropsSeen = -1;
+  function dropCheck() {
+    if (!S().gotControls) return;
+    let n = 0; try { n = earnings(S()).length; } catch { return; }
+    if (dropsSeen >= 0 && n > dropsSeen) toast(n - dropsSeen > 1 ? `${n - dropsSeen} supply drops earned. Open them on Today.` : 'Supply drop earned. Open it on Today.');
+    dropsSeen = n;
+  }
   function update() {
-    catchUp();
+    catchUp(); dropCheck();
     const f0 = fm(), quiet = f0.run && !f0.run.stop ? { ...f0, run: { ...f0.run, picks: null } } : f0;    // picks are drawn in place when tapped
     const sig = JSON.stringify([S().data.finals && S().data.finals.updatedAt, finals().map((f) => f.code + f.date), quiet, !!S().data.week]);
     if (sig === seen) return;
