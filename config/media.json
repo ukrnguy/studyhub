@@ -1,12 +1,101 @@
 {
  "clips": [
   {
+   "id": "tomahawk",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/USS_Spruance_%28DDG_111%29_Fires_a_Tomahawk_Land_Attack_Missile_%28997804%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+   "sheet": false,
+   "start": 13,
+   "len": 8,
+   "x": 0.5
+  },
+  {
+   "id": "spiderweb",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/%D0%A1%D0%91%D0%A3_%D0%BF%D0%BE%D0%BA%D0%B0%D0%B7%D0%B0%D0%BB%D0%B0_%D1%83%D0%BD%D1%96%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D1%96_%D0%BA%D0%B0%D0%B4%D1%80%D0%B8_%D1%81%D0%BF%D0%B5%D1%86%D0%BE%D0%BF%D0%B5%D1%80%D0%B0%D1%86%D1%96%D1%97_%C2%AB%D0%9F%D0%B0%D0%B2%D1%83%D1%82%D0%B8%D0%BD%D0%B0%C2%BB-_%D1%83%D1%80%D0%B0%D0%B6%D0%B5%D0%BD%D0%BE_41_%D0%BB%D1%96%D1%82%D0%B0%D0%BA_%D1%81%D1%82%D1%80%D0%B0%D1%82%D0%B5%D0%B3%D1%96%D1%87%D0%BD%D0%BE%D1%97_%D0%B0%D0%B2%D1%96%D0%B0%D1%86%D1%96%D1%97_%D1%80%D1%84.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+   "sheet": false,
+   "start": 19,
+   "len": 9,
+   "x": 0.45
+  },
+  {
+   "id": "patriot",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Patriot_Live_Fire_%28563866%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+   "sheet": false,
+   "start": 0,
+   "len": 8,
+   "x": 0.33
+  },
+  {
    "id": "trident17",
    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Atlantic_Trident_2017_-_Ready_to_fight.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
    "sheet": false,
    "start": 82.5,
    "len": 6,
+   "x": 0.6,
+   "note": "trimmed to 4.1 s after the build: the source cuts to a strike camera"
+  },
+  {
+   "id": "grad",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Ukr_bm-21_hrad_combat_ops.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+   "sheet": false,
+   "start": 51,
+   "len": 9,
+   "x": 0.5
+  },
+  {
+   "id": "spiderweb-fpv",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/%D0%A1%D0%91%D0%A3_%D0%BF%D0%BE%D0%BA%D0%B0%D0%B7%D0%B0%D0%BB%D0%B0_%D0%BD%D0%BE%D0%B2%D0%B5_%D0%B2%D1%96%D0%B4%D0%B5%D0%BE_%D0%BE%D0%BF%D0%B5%D1%80%D0%B0%D1%86%D1%96%D1%97_%C2%AB%D0%9F%D0%B0%D0%B2%D1%83%D1%82%D0%B8%D0%BD%D0%B0%C2%BB-_%D1%88%D0%BB%D1%8F%D1%85_%D0%BE%D0%B4%D0%BD%D0%BE%D0%B3%D0%BE_%D0%B7_FPV-%D0%B4%D1%80%D0%BE%D0%BD%D1%96%D0%B2_%D0%B2%D1%96%D0%B4_%D0%B2%D0%B8%D0%BB%D1%8C%D0%BE%D1%82%D1%83_%D0%B4%D0%BE_%D1%83%D1%80%D0%B0%D0%B6%D0%B5%D0%BD%D0%BD%D1%8F_%D0%BB%D1%96%D1%82%D0%B0%D0%BA%D0%B0.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+   "sheet": false,
+   "start": 44,
+   "len": 10,
+   "x": 0.4
+  },
+  {
+   "id": "mig29west",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Mig29_west_downing_drone.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+   "sheet": false,
+   "start": 0,
+   "len": 8,
+   "x": 0.5
+  },
+  {
+   "id": "a10flare",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/17/A-10_Flare_Pull_Out_%28965435%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+   "sheet": false,
+   "start": 13,
+   "len": 7,
+   "x": 0.5
+  },
+  {
+   "id": "abrams",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/1st_Infantry_Division_Performs_M1A2_Abrams_Live_Fire_in_Bulgaria_%28984396%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+   "sheet": false,
+   "start": 52,
+   "len": 8,
+   "x": 0.62
+  },
+  {
+   "id": "mig29lviv",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/MiG-29_UB_%28Take_Off%2C_Lviv%29.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+   "sheet": false,
+   "start": 18,
+   "len": 10,
    "x": 0.6
+  },
+  {
+   "id": "himars",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Field_Artillery_Regiment_Launches_High_Mobility_Artillery_Rocket_System_gvtd-1-btyk.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+   "sheet": false,
+   "start": 66,
+   "len": 8,
+   "x": 0.5
+  },
+  {
+   "id": "grad26",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Artillery_operations_26th_oabr.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+   "sheet": false,
+   "start": 57,
+   "len": 8,
+   "x": 0.62
   }
  ],
  "sources": [
@@ -421,68 +510,7 @@
    "unlock": 14
   }
  ],
- "probe": [
-  {
-   "id": "abrams",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/1st_Infantry_Division_Performs_M1A2_Abrams_Live_Fire_in_Bulgaria_%28984396%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
-  },
-  {
-   "id": "a10flare",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/1/17/A-10_Flare_Pull_Out_%28965435%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
-  },
-  {
-   "id": "grad26",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Artillery_operations_26th_oabr.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
-  },
-  {
-   "id": "trident17",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Atlantic_Trident_2017_-_Ready_to_fight.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
-  },
-  {
-   "id": "dawnhogs",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/1/1f/DAWN_HOGS_%28973595%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
-  },
-  {
-   "id": "himars",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Field_Artillery_Regiment_Launches_High_Mobility_Artillery_Rocket_System_gvtd-1-btyk.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
-  },
-  {
-   "id": "gripen",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/7/79/JAS-39C_Gripen_231_Turku_Airshow_2015_08.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
-  },
-  {
-   "id": "abrams-night",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/M1A2_Abrams_tank_B12_%28%22Leeroy_Jenkins%22%29_shooting_live_fire_at_NTC_at_night_%28January_2023%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
-  },
-  {
-   "id": "mig29lviv",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/MiG-29_UB_%28Take_Off%2C_Lviv%29.ogv?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
-  },
-  {
-   "id": "mig29west",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Mig29_west_downing_drone.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
-  },
-  {
-   "id": "patriot",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Patriot_Live_Fire_%28563866%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
-  },
-  {
-   "id": "tomahawk",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/USS_Spruance_%28DDG_111%29_Fires_a_Tomahawk_Land_Attack_Missile_%28997804%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
-  },
-  {
-   "id": "grad",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Ukr_bm-21_hrad_combat_ops.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
-  },
-  {
-   "id": "spiderweb-fpv",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/%D0%A1%D0%91%D0%A3_%D0%BF%D0%BE%D0%BA%D0%B0%D0%B7%D0%B0%D0%BB%D0%B0_%D0%BD%D0%BE%D0%B2%D0%B5_%D0%B2%D1%96%D0%B4%D0%B5%D0%BE_%D0%BE%D0%BF%D0%B5%D1%80%D0%B0%D1%86%D1%96%D1%97_%C2%AB%D0%9F%D0%B0%D0%B2%D1%83%D1%82%D0%B8%D0%BD%D0%B0%C2%BB-_%D1%88%D0%BB%D1%8F%D1%85_%D0%BE%D0%B4%D0%BD%D0%BE%D0%B3%D0%BE_%D0%B7_FPV-%D0%B4%D1%80%D0%BE%D0%BD%D1%96%D0%B2_%D0%B2%D1%96%D0%B4_%D0%B2%D0%B8%D0%BB%D1%8C%D0%BE%D1%82%D1%83_%D0%B4%D0%BE_%D1%83%D1%80%D0%B0%D0%B6%D0%B5%D0%BD%D0%BD%D1%8F_%D0%BB%D1%96%D1%82%D0%B0%D0%BA%D0%B0.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
-  },
-  {
-   "id": "spiderweb",
-   "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/%D0%A1%D0%91%D0%A3_%D0%BF%D0%BE%D0%BA%D0%B0%D0%B7%D0%B0%D0%BB%D0%B0_%D1%83%D0%BD%D1%96%D0%BA%D0%B0%D0%BB%D1%8C%D0%BD%D1%96_%D0%BA%D0%B0%D0%B4%D1%80%D0%B8_%D1%81%D0%BF%D0%B5%D1%86%D0%BE%D0%BF%D0%B5%D1%80%D0%B0%D1%86%D1%96%D1%97_%C2%AB%D0%9F%D0%B0%D0%B2%D1%83%D1%82%D0%B8%D0%BD%D0%B0%C2%BB-_%D1%83%D1%80%D0%B0%D0%B6%D0%B5%D0%BD%D0%BE_41_%D0%BB%D1%96%D1%82%D0%B0%D0%BA_%D1%81%D1%82%D1%80%D0%B0%D1%82%D0%B5%D0%B3%D1%96%D1%87%D0%BD%D0%BE%D1%97_%D0%B0%D0%B2%D1%96%D0%B0%D1%86%D1%96%D1%97_%D1%80%D1%84.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original"
-  }
- ],
+ "probe": [],
  "clipsAll": [
   {
    "id": "artemis",
@@ -620,9 +648,7 @@
    "start": 30,
    "len": 8,
    "x": 0.5
-  }
- ],
- "clipsRound2": [
+  },
   {
    "id": "tomahawk",
    "url": "https://upload.wikimedia.org/wikipedia/commons/8/8e/USS_Spruance_%28DDG_111%29_Fires_a_Tomahawk_Land_Attack_Missile_%28997804%29.webm?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
@@ -653,7 +679,8 @@
    "sheet": false,
    "start": 82.5,
    "len": 6,
-   "x": 0.6
+   "x": 0.6,
+   "note": "trimmed to 4.1 s after the build: the source cuts to a strike camera"
   },
   {
    "id": "grad",
