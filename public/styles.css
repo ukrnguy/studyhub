@@ -1099,8 +1099,10 @@ body:is(.intro, .quiz, .inbox, .attend, .film, .ascent, .fm) .tq-badge { display
 
 /* Footage tiers in the collection */
 .cc { position: relative; }
-.cc > em { position: absolute; top: .3rem; left: .3rem; font-style: normal; font-size: .56rem; letter-spacing: .06em; text-transform: uppercase; padding: .1rem .3rem; border-radius: 4px; background: rgba(0, 0, 0, .55); color: #ffe7c2; }
+/* Quiet, like the rest of the app: a small lamp-lit word over a soft shade, a hairline for the top two tiers, no glow */
+.cc > em { position: absolute; top: .4rem; left: .45rem; font-style: normal; font-weight: 600; font-size: .54rem; letter-spacing: .09em; text-transform: uppercase; color: rgba(255, 244, 225, .62); text-shadow: 0 1px 6px rgba(0, 0, 0, .75); }
+:is(.cc.t-scene, .cc.t-feature, .cc.t-legend):not(.locked)::before { content: ''; position: absolute; inset: 0 0 auto; height: 2.2rem; background: linear-gradient(rgba(0, 0, 0, .38), transparent); pointer-events: none; }
 .cc.t-reel > em { display: none; }
-.cc.t-feature { box-shadow: inset 0 0 0 1.5px #b98cff; } .cc.t-feature > em { color: #e2d2ff; }
-.cc.t-legend { box-shadow: inset 0 0 0 2px #ff5470, 0 0 14px rgba(255, 84, 112, .45); } .cc.t-legend > em { color: #fff; background: #c22d4a; }
-.cc.locked.t-feature, .cc.locked.t-legend { color: var(--text); }
+.cc.t-feature { box-shadow: inset 0 0 0 1px rgba(255, 238, 210, .24); } .cc.t-feature > em { color: rgba(255, 244, 225, .8); }
+.cc.t-legend { box-shadow: inset 0 0 0 1px rgba(240, 180, 90, .5); } .cc.t-legend > em { color: var(--lamp); }
+.cc.locked.t-feature, .cc.locked.t-legend { color: var(--muted); box-shadow: none; }
