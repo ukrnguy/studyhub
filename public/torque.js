@@ -680,6 +680,7 @@ function make() {
     flags(f) { S.flags = f || {}; },
     hit, tap: tapped,
     get view() { return view; },
+    get host() { return host; },
     get busy() { return S.act === 'boot' || S.act === 'celebrate'; },
     // where his body is on screen (viewport px), for handing him from one host to another
     // where his feet are on screen (viewport px) and how many px a metre is there, for handing him between hosts

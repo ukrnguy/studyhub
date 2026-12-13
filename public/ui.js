@@ -70,7 +70,7 @@ export function mount(state, hooks) {
   let shownTab = null;
   let bannerNote = '';
   let lastPhase = '';
-  let lastNotes = '';
+  let lastNotes = '', lastHero = '', lastView = '', enterT = 0;
   let auroraWas = false;
   let panel = 'notes';
   const film = $('film');
@@ -567,8 +567,7 @@ export function mount(state, hooks) {
     clearTimeout(introTimer);
     if (!document.body.classList.contains('intro')) return;
     document.body.classList.remove('intro');
-    const app = $('app'); app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
-    countUp(app);
+    replayEnter();
     setTimeout(() => { $('intro').hidden = true; }, 700);
   }
   // Week close (Friday from 20:00, or Saturday if missed): the week film plays once. This used to be checked only
@@ -1069,11 +1068,15 @@ export function mount(state, hooks) {
     document.body.dataset.tab = state.tab;
     document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === state.tab));
     paintSky();
-    $('hero-body').innerHTML = heroOf(state.tab, state);
-    $('view').innerHTML = state.denied
+    // Only touch the DOM when the markup actually changed. render() runs on every Firestore snapshot (a dozen at
+    // start-up, then each time anything syncs), and rebuilding identical markup replayed the entrance animation on the
+    // headline (the jitter on Today) and threw away Torque's room on Progress.
+    const heroHtml = state.denied ? '<h1 class="lede">Wrong account.</h1>' : heroOf(state.tab, state);
+    const viewHtml = state.denied
       ? `<p class="empty">Signed in as ${String(state.email || 'another account').replace(/[<>&]/g, '')}.<br>StudyHub only opens for the owner account.</p><button class="primary wide" data-switch>Switch account</button>`
       : `<h2 class="tabname">${TABS[state.tab]}</h2>` + renderTab(state.tab, state);
-    if (state.denied) $('hero-body').innerHTML = '<h1 class="lede">Wrong account.</h1>';
+    if (heroHtml !== lastHero || !$('hero-body').firstChild) { lastHero = heroHtml; $('hero-body').innerHTML = heroHtml; }
+    if (viewHtml !== lastView || !$('view').firstChild) { lastView = viewHtml; $('view').innerHTML = viewHtml; }
     checkUnlocks();
     checkWins();
     animateReadiness();
@@ -1101,10 +1104,15 @@ export function mount(state, hooks) {
     $('banner').hidden = !text;
     if (fresh) {
       shownTab = state.tab;
-      const app = $('app');
-      app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
-      countUp(app);
+      replayEnter();
     }
+  }
+  // The entrance (words settle up into place) plays once per tab change or arrival. The class comes off afterwards,
+  // so a later re-render that does change the words swaps them in place instead of dropping them in again.
+  function replayEnter() {
+    const app = $('app'); app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
+    countUp(app);
+    clearTimeout(enterT); enterT = setTimeout(() => app.classList.remove('enter'), 1400);
   }
   // Wins against yourself: a perfect day is stamped the moment it happens; a personal best is celebrated once.
   function checkWins() {
@@ -1128,7 +1136,7 @@ export function mount(state, hooks) {
     if (beat) { if (tq) tq.emote('trophy'); else tqTrophy = true; setTimeout(() => { sparks(innerWidth / 2, innerHeight * 0.3, 36, 150); banner(`New personal best. ${beat[1]}: ${beat[2](pb[beat[0]])}.`); }, 300); }
   }
   function animateReadiness() {
-    const els = document.querySelectorAll('[data-ready]'); if (!els.length) return;
+    const els = document.querySelectorAll('.rcard [data-ready][data-pct]'); if (!els.length) return;   // v2.js also marks hydrated dials data-ready
     let seen = {}; try { seen = JSON.parse(localStorage.getItem('ready') || '{}'); } catch {}
     const now = {};
     els.forEach((em) => {

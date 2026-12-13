@@ -246,6 +246,8 @@ export function roamer(tq, { onTap, onArrive } = {}) {
     if (busy() || grab) return;
     if (tab === 'progress' && room()) {
       if (mode === 'roam' && !moving && roomShown() > 0.7) return goHome();
+      if (mode === 'home' && roomShown() > 0.5) { enterHomeQuiet(); if (onArrive) onArrive(tab); return; }
+      if (mode === 'room' && tq.host !== room()) tq.attach(room(), 'room');
       if (mode === 'room' && roomShown() < 0.3 && !stay) { const p = tq.screenPos(); leaveHome(p && { x: clamp(p.x, 0, innerWidth), y: clamp(p.y, -60, innerHeight + 60), ppu: p.ppu }); return settle(null); }
     }
     if (mode !== 'roam' || moving) return;
@@ -278,7 +280,8 @@ export function roamer(tq, { onTap, onArrive } = {}) {
       else if (changed && mode === 'roam' && from) { const [ax, ay] = toApp(from.x, from.y); put(ax, ay, clamp(from.ppu / A.ppu, 0.5, 4)); }
       from = null;
       if (r) {   // Progress: he's at home whenever his room is in view
-        if (mode === 'room') { if (tq.view !== 'room') tq.attach(r, 'room'); return; }
+        // a re-render can rebuild the Progress page and with it his room: move his canvas into the new one
+        if (mode === 'room') { if (tq.view !== 'room' || tq.host !== r) tq.attach(r, 'room'); return; }
         if (roomShown() > 0.5) { if (mode === 'roam') { await settled(); await goHome(); } else enterHomeQuiet(); if (onArrive) onArrive(tab); return; }
       }
       if (stay) { if (mode === 'roam') await leaveToEdge(); else if (mode !== 'room') { mode = 'home'; host.hidden = true; } return; }
