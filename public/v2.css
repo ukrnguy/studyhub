@@ -159,3 +159,38 @@ html[data-nav="swipe-prev"]::view-transition-old(root), html[data-nav="swipe-pre
 html[data-nav="swipe-prev"]::view-transition-new(root), html[data-nav="swipe-prev"]::view-transition-new(sheet), html[data-nav="swipe-prev"]::view-transition-new(hero) { animation: .32s cubic-bezier(.2, .8, .2, 1) both slide-in-l; }
 @keyframes slide-out-l { to { transform: translateX(-22%); opacity: 0; } } @keyframes slide-in-r { from { transform: translateX(22%); opacity: 0; } }
 @keyframes slide-out-r { to { transform: translateX(22%); opacity: 0; } } @keyframes slide-in-l { from { transform: translateX(-22%); opacity: 0; } }
+
+/* ---------- Holiday mood (holiday.js): only while :root has data-holiday, only inside #app, never Finals Mode ---------- */
+/* String lights along the top of the screen; they scroll away with the hero */
+#lights { display: none; }
+:root[data-holiday] #app #lights { display: block; position: absolute; top: env(safe-area-inset-top); left: 0; right: 0; height: 40px; z-index: 1; pointer-events: none; overflow: hidden; }
+#lights svg { position: absolute; left: 0; top: 0; overflow: visible; }
+#lights path { fill: none; stroke: rgba(30, 26, 22, .85); stroke-width: 1.4; }
+#lights i { position: absolute; width: 6px; height: 9px; margin: 1px 0 0 -3px; border-radius: 50% 50% 46% 46% / 42% 42% 58% 58%; transform: rotate(var(--r)); transform-origin: 50% -2px;
+  background: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, .85) 0 18%, var(--c) 48%, color-mix(in srgb, var(--c) 55%, #000) 100%);
+  box-shadow: 0 0 5px 1px var(--c), 0 0 16px 4px color-mix(in srgb, var(--c) 38%, transparent); animation: twinkle 4s ease-in-out infinite; }
+#lights i::before { content: ""; position: absolute; left: 1px; right: 1px; top: -3px; height: 4px; border-radius: 1px; background: #2a2622; }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 45% { opacity: 1; } 60% { opacity: .38; } 75% { opacity: .9; } }
+:root[data-holiday] #app .topline { top: calc(env(safe-area-inset-top) + 1.85rem); }
+#app .xmas-cd { display: block; margin-top: .1rem; font-size: .78rem; color: color-mix(in srgb, var(--lamp) 85%, #fff); letter-spacing: .01em; }
+body.peek #lights, body.film #lights, body.ascent #lights { opacity: 0; }
+
+/* Light snow over the footage on Today, behind the cards */
+#xsnow { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; display: none; }
+:root[data-holiday] body[data-tab="home"] #xsnow:not([hidden]) { display: block; }
+#xsnow i { position: absolute; top: -10px; width: calc(4px * var(--s)); height: calc(4px * var(--s)); border-radius: 50%; background: #fff; opacity: var(--o); filter: blur(.4px); animation: snow linear infinite; }
+
+/* A faint festive edge on the glass cards: warm red above, pine green below */
+:root[data-holiday] #app .card, :root[data-holiday] #app .sec, :root[data-holiday] #app .course2, :root[data-holiday] #app .drop, :root[data-holiday] #app .next, :root[data-holiday] #app .ascent-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 -1px 0 rgba(0, 0, 0, .25), 0 14px 36px -14px rgba(0, 0, 0, .55),
+    0 0 0 1px rgba(226, 170, 96, .10), 0 -8px 22px -14px rgba(224, 97, 79, .55), 0 10px 24px -16px rgba(120, 190, 140, .45); }
+
+/* Settings: the Auto / On / Off switch */
+#app .hol-row, #inbox .hol-row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin: 0 0 1rem; }
+.hol-row > span:first-child { display: flex; flex-direction: column; font-weight: 500; }
+.hol-row .sub { font-size: .8rem; font-weight: 400; color: var(--muted); }
+.hol-row .seg { display: inline-flex; padding: 2px; border-radius: 10px; background: rgba(255, 238, 210, .07); border: 1px solid rgba(255, 238, 210, .1); }
+.hol-row .seg button { border: 0; background: none; color: var(--muted); font: inherit; font-size: .82rem; padding: .35rem .7rem; border-radius: 8px; cursor: pointer; }
+.hol-row .seg button.on { background: rgba(255, 238, 210, .14); color: var(--text); }
+
+@media (prefers-reduced-motion: reduce) { #lights i { animation: none; } #xsnow { display: none !important; } }
