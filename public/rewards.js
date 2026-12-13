@@ -2,6 +2,8 @@
 // Everything is earned from finished work, never from time alone. All state lives in controls/state
 // (dropLog), so it is the same on every device.
 
+import { packStats, examEnd } from './finals/core.js';
+
 const key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
 export const REWARDS_START = Date.UTC(2026, 10, 13, 21, 0); // Nov 13, 15:00 Edmonton
 export const DROP_CAP = 3; // drops a day
@@ -34,19 +36,56 @@ export function earnings(state) {
   for (const e of (c.focusLog || [])) {
     if (!e || e.s < REWARDS_START) continue;
     const ok = e.s >= RULE2 ? (e.f && e.m >= 25 && e.m >= 0.5 * (e.p || 25)) || e.m >= 45 : e.f && e.m >= 30 && e.m >= 0.75 * (e.p || 25);
-    if (ok) ev.push({ at: e.s + Math.min(e.m, 240) * 60e3, why: `${e.m} min on ${e.t || 'a block'}` });
+    if (ok) ev.push({ key: `f${e.s}`, at: e.s + Math.min(e.m, 240) * 60e3, why: `${e.m} min on ${e.t || 'a block'}` });
   }
   const qs = Object.values(c.quiz || {}).filter((q) => q && q.at >= REWARDS_START).sort((a, b) => a.at - b.at);
   for (let i = 0; i < qs.length;) {
     let j = i; while (j + 1 < qs.length && qs[j + 1].at - qs[j].at < 4 * 60e3) j += 1;
     const run = qs.slice(i, j + 1);
-    if (run.length >= 2 && run.every((q) => q.ok)) ev.push({ at: run[run.length - 1].at, why: `a clean warm-up (${run.length} of ${run.length})` });
+    if (run.length >= 2 && run.every((q) => q.ok)) ev.push({ key: `q${run[run.length - 1].at}`, at: run[run.length - 1].at, why: `a clean warm-up (${run.length} of ${run.length})` });
     i = j + 1;
   }
-  for (const s of ((state.data.sessions || {}).items || [])) if (!s.mistake && s.unaided && s.min >= 30 && s.at >= REWARDS_START) ev.push({ at: s.at, why: `an unaided Claude session on ${s.topic}` });
+  for (const s of ((state.data.sessions || {}).items || [])) if (!s.mistake && s.unaided && s.min >= 30 && s.at >= REWARDS_START) ev.push({ key: `s${s.at}`, at: s.at, why: `an unaided Claude session on ${s.topic}` });
+  ev.push(...finalsEarnings(state));
   ev.sort((a, b) => a.at - b.at);
+  // Finishing drops (a whole mock secured, a timed run, an exam) come on top of the daily cap.
   const per = {}, out = [];
-  for (const e of ev) { const k = key(e.at); per[k] = (per[k] || 0) + 1; if (per[k] <= DROP_CAP) out.push(e); }
+  for (const e of ev) { if (e.bonus) { out.push(e); continue; } const k = key(e.at); per[k] = (per[k] || 0) + 1; if (per[k] <= DROP_CAP) out.push(e); }
+  return out;
+}
+
+// Finals Mode: its time is saved in short pieces (idle time left out), so it is added up per day: every full hour is a drop.
+// A mock with every mark secured, a timed run filed and an exam sat each bring a drop outside the cap; the mock and the exam
+// hold a guaranteed clip from the top tier. Only work from FINALS_START on counts.
+export const FINALS_START = Date.UTC(2026, 11, 13, 6, 0); // Dec 13, 00:00 Edmonton
+export function finalsEarnings(state, start = FINALS_START) {
+  const c = state.controls || {}, out = [], byDay = {};
+  for (const e of (c.focusLog || [])) {
+    if (!e || e.t !== 'Finals Mode' || e.bf || !(e.s >= start) || !(e.m > 0)) continue;
+    (byDay[key(e.s)] = byDay[key(e.s)] || []).push(e);
+  }
+  for (const [day, list] of Object.entries(byDay)) {
+    list.sort((a, b) => a.s - b.s);
+    let total = 0, n = 0;
+    for (const e of list) {
+      total += e.m;
+      while (total >= (n + 1) * 60) { n += 1; out.push({ key: `fh${day}-${n}`, at: e.s + e.m * 60e3, why: `${n} h of Finals work today` }); }
+    }
+  }
+  const fm = c.fm || {}, packs = ((state.data || {}).finals || {}).packs || [];
+  for (const p of packs) {
+    const recs = (fm.q || {})[p.id] || {};
+    if (!p.questions || !p.questions.length || !packStats(p, recs).allSecured) continue;
+    const at = Math.max(...p.questions.map((q) => (recs[q.id] || {}).at || 0));
+    if (at >= start) out.push({ key: `fm${p.id}`, at, bonus: 1, prize: 'legend', why: `every mark on ${p.label || p.title || p.id} secured` });
+  }
+  for (const r of (fm.runs || [])) if (r && r.at >= start) out.push({ key: `fr${r.at}`, at: r.at, bonus: 1, why: 'a timed run filed' });
+  const seen = new Set(), now = state.now || Date.now();
+  for (const f of [...(((state.data || {}).finals || {}).exams || []), ...((((state.data || {}).week || {}).finals) || [])]) {
+    if (!f || !f.code || !f.date || seen.has(f.code)) continue; seen.add(f.code);
+    const end = examEnd(f);
+    if (end >= start && end <= now && packs.some((p) => p.course === f.code)) out.push({ key: `fx${f.code}`, at: end, bonus: 1, prize: 'legend', why: `${f.code} written` });
+  }
   return out;
 }
 
@@ -65,27 +104,59 @@ export function collection(state, clips, record = 0) {
   const firstAt = (log.find((d) => d.k === 'shard') || {}).at || 0;
   const target = locked.length ? (lastShard ? lastShard.id : locked[Math.floor(firstAt / 1000) % locked.length].id) : null;
   const earned = earnings(state);
-  const opened = log.filter((d) => ['clip', 'shard', 'still', 'fact', 'intel'].includes(d.k) && !d.crafted).length;
-  return { owned, shards, target, locked, earned, opened, pending: Math.max(0, earned.length - opened), today: earned.filter((e) => key(e.at) === key(state.now || Date.now())).length };
+  const openedList = log.filter((d) => ['clip', 'shard', 'still', 'fact', 'intel'].includes(d.k) && !d.crafted), opened = openedList.length;
+  // Drops opened since keys were saved name their event; older ones used up the earliest events in order.
+  const used = new Set(openedList.map((d) => d.ev).filter(Boolean)), legacy = openedList.filter((d) => !d.ev).length;
+  const queue = earned.filter((e) => !used.has(e.key)).slice(legacy);
+  return { owned, shards, target, locked, earned, opened, queue, next: queue[0] || null, pending: queue.length, today: earned.filter((e) => key(e.at) === key(state.now || Date.now())).length };
+}
+
+// Clip tiers, by how cinematic the footage is. A clip drop rolls the tier first, then a clip of that tier that is still locked.
+export const CLIP_TIERS = {
+  legend: { n: 'Legendary Cut', w: 0.02, rank: 3, c: '#ff5470' },
+  feature: { n: 'Feature', w: 0.10, rank: 2, c: '#b98cff' },
+  scene: { n: 'Scene', w: 0.28, rank: 1, c: '#ffae1f' },
+  reel: { n: 'Reel', w: 0.60, rank: 0, c: '#ffae1f' },
+};
+export const tierOf = (x) => (x && CLIP_TIERS[x.tier] ? x.tier : 'reel');
+export const PITY = 10; // clip drops in a row with nothing above Scene: the next is Feature or better
+export function pickLocked(locked, log = [], rand = Math.random, prize = null) {
+  if (!locked.length) return null;
+  const clipsGot = log.filter((d) => d.k === 'clip' && d.t);
+  let dry = 0; for (let i = clipsGot.length - 1; i >= 0 && CLIP_TIERS[clipsGot[i].t].rank < 2; i--) dry += 1;
+  const floor = prize === 'legend' ? 3 : dry >= PITY - 1 ? 2 : 0;
+  // Tiers that still have locked clips, at or above the floor. If the floor is out of clips, the best tier left.
+  let tiers = Object.keys(CLIP_TIERS).filter((t) => CLIP_TIERS[t].rank >= floor && locked.some((x) => tierOf(x) === t));
+  if (!tiers.length) { const best = Math.max(...locked.map((x) => CLIP_TIERS[tierOf(x)].rank)); tiers = Object.keys(CLIP_TIERS).filter((t) => CLIP_TIERS[t].rank === best); }
+  let t = tiers[0];
+  if (prize === 'legend' || tiers.length === 1) t = tiers.sort((a, b) => CLIP_TIERS[b].rank - CLIP_TIERS[a].rank)[0];
+  else { const sum = tiers.reduce((n, k) => n + CLIP_TIERS[k].w, 0); let r = rand() * sum; for (const k of tiers) { r -= CLIP_TIERS[k].w; if (r <= 0) { t = k; break; } } }
+  const list = locked.filter((x) => tierOf(x) === t);
+  return list[Math.floor(rand() * list.length)] || list[0];
 }
 
 // What a drop holds, rarest first: a new clip about 5%, a field report (a real number about his own study) about 13%,
 // a shard about 22% (three complete a clip), the rest a still from the coming stage or a fact from footage he owns.
-// The tier sets the colour of the light inside the box; the app never says which colour is which.
-// Two glows only: one for a new clip, one for everything else. The app never says which is which.
+// A finishing drop with a prize (a whole mock secured, an exam) always holds a clip from the top tier left.
+// The light inside the box: blue for everything else, amber for a clip, violet for a Feature, red for a Legendary Cut.
 export const TIERS = { common: '#7fd0ff', shard: '#7fd0ff', intel: '#7fd0ff', clip: '#ffae1f' };
 export function rollDrop(state, clips, record, rand = Math.random, intel = () => null) {
-  const col = collection(state, clips, record), r = rand();
-  if (r < 0.05 && col.locked.length) { const x = col.locked[Math.floor(rand() * col.locked.length)]; return { tier: 'clip', got: [{ k: 'clip', id: x.id }] }; }
-  if (r < 0.18) { const f = intel(); if (f) return { tier: 'intel', got: [{ k: 'intel', big: f.big, t: f.t, s: f.s }] }; }
+  const col = collection(state, clips, record), log = (state.controls || {}).dropLog || [], ev = col.next ? col.next.key : undefined;
+  const tag = (r) => { if (ev && r.got[0]) r.got[0].ev = ev; return r; };
+  const clipOf = (x) => tag({ tier: 'clip', color: CLIP_TIERS[tierOf(x)].c, clipTier: tierOf(x), got: [{ k: 'clip', id: x.id, t: tierOf(x) }] });
+  if (col.next && col.next.prize && col.locked.length) return clipOf(pickLocked(col.locked, log, rand, col.next.prize));
+  const r = rand();
+  if (r < 0.05 && col.locked.length) return clipOf(pickLocked(col.locked, log, rand));
+  if (r < 0.18) { const f = intel(); if (f) return tag({ tier: 'intel', got: [{ k: 'intel', big: f.big, t: f.t, s: f.s }] }); }
   if (r < 0.40 && col.target) {
+    const x = clips.find((y) => y.id === col.target), t = tierOf(x);
     const got = [{ k: 'shard', id: col.target, n: col.shards + 1 }];
-    if (col.shards + 1 >= 3) got.push({ k: 'craft', id: col.target }, { k: 'clip', id: col.target, crafted: 1 });
-    return { tier: col.shards + 1 >= 3 ? 'clip' : 'shard', got };
+    if (col.shards + 1 >= 3) got.push({ k: 'craft', id: col.target }, { k: 'clip', id: col.target, crafted: 1, t });
+    return tag({ tier: col.shards + 1 >= 3 ? 'clip' : 'shard', color: col.shards + 1 >= 3 ? CLIP_TIERS[t].c : undefined, clipTier: col.shards + 1 >= 3 ? t : undefined, got });
   }
   const own = clips.filter((x) => col.owned.has(x.id) && x.fact);
-  if (!own.length) { const f = intel(); if (f) return { tier: 'common', got: [{ k: 'intel', big: f.big, t: f.t, s: f.s }] }; return { tier: 'common', got: [{ k: 'still' }] }; }
-  return { tier: 'common', got: [{ k: 'fact', id: own[Math.floor(rand() * own.length)].id }] };
+  if (!own.length) { const f = intel(); if (f) return tag({ tier: 'common', got: [{ k: 'intel', big: f.big, t: f.t, s: f.s }] }); return tag({ tier: 'common', got: [{ k: 'still' }] }); }
+  return tag({ tier: 'common', got: [{ k: 'fact', id: own[Math.floor(rand() * own.length)].id }] });
 }
 
 // Week premiere: 5 of the last 7 days counted (a finished block, a logged session or a rest day).

@@ -1,5 +1,5 @@
 // Everything the screen does that is not sign-in or the database: footage, sky and weather, tabs, motion.
-import { collection, rollDrop, missionOf, premiere, TIERS, DROP_CAP as DROP_LIMIT } from './rewards.js';
+import { collection, rollDrop, missionOf, premiere, TIERS, CLIP_TIERS, tierOf, pickLocked, DROP_CAP as DROP_LIMIT } from './rewards.js';
 import { playDrop } from './drop.js';
 import { playChest, preloadChest } from './chest.js';
 import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts, torqueState, torqueAction, torqueTalk, torqueSuggest, torqueFlags, perfectToday, personalBests } from './render.js';
@@ -65,6 +65,7 @@ export function mount(state, hooks) {
   let weather = store.get('wx');
   let clips = [];
   let clipAt = Number(store.get('clip') || 0);
+  let lastSwap = Date.now();
   let shownTab = null;
   let bannerNote = '';
   let lastPhase = '';
@@ -135,7 +136,9 @@ export function mount(state, hooks) {
   const auroraOn = () => { const a = state.data.aurora, ph = document.documentElement.dataset.phase; return !!(state.debug && state.debug.aurora) || !!(a && a.kp >= 5 && Date.now() < a.until && Date.now() > a.until - 14 * 3600e3 && (ph === 'night' || ph === 'dusk')); };
   // Footage on screen: clips he owns. Locked ones come from supply drops; mission stages from the month's mission.
   const owned = () => collection(state, clips, level()).owned;
-  const pool = () => { const au = clips.filter((c) => c.aurora); if (auroraOn() && au.length) return au; const o = owned(); return clips.filter((c) => !c.aurora && o.has(c.id)); };
+  // Legendary Cuts stay out of the everyday rotation so they keep their weight: one comes round every eighth change.
+  const pool = () => { const au = clips.filter((c) => c.aurora); if (auroraOn() && au.length) return au; const o = owned(); const all = clips.filter((c) => !c.aurora && o.has(c.id)), day = all.filter((c) => tierOf(c) !== 'legend'); return day.length ? day : all; };
+  const legends = () => { if (auroraOn()) return []; const o = owned(); return clips.filter((c) => !c.aurora && o.has(c.id) && tierOf(c) === 'legend'); };
   function checkUnlocks() {
     if (!clips.length || !state.gotControls) return;
     const o = owned(), all = clips.filter((c) => !c.aurora);
@@ -145,11 +148,14 @@ export function mount(state, hooks) {
     const list = pool();
     if (!list.length) return;
     if (advance) { clipAt += 1; store.set('clip', clipAt); }
-    const c = list[clipAt % list.length];
+    const lg = legends(), c = advance && lg.length && clipAt % 8 === 7 ? lg[Math.floor(clipAt / 8) % lg.length] : list[clipAt % list.length];
     if (film.dataset.id === c.id) return;
     film.dataset.id = c.id;
+    lastSwap = Date.now();
     const stage = $('stage');
-    stage.classList.add('swap');
+    // A dissolve: the last frame of the old clip is held on top and fades out while the new one starts underneath.
+    const fade = advance && !calm && !saver && film.getAttribute('src') && film.readyState >= 2 && dissolve(stage);
+    if (!fade) stage.classList.add('swap');
     setTimeout(() => {
       const wide = !!c.wide && innerWidth >= 900 && innerWidth > innerHeight;
       film.poster = `/media/${c.id}${wide ? '-wide' : ''}.jpg`;
@@ -157,7 +163,7 @@ export function mount(state, hooks) {
       if (calm || saver) film.removeAttribute('src'); else { film.src = `/media/${c.id}${wide ? '-wide' : ''}.mp4`; film.play().catch(() => {}); }
       stage.classList.add('has-film');
       stage.classList.remove('swap');
-    }, advance ? 380 : 0);
+    }, advance && !fade ? 380 : 0);
     $('clip').hidden = false;
     $('clip-name').textContent = c.title;
     $('peek-where').textContent = c.where;
@@ -168,6 +174,30 @@ export function mount(state, hooks) {
     $('credit').textContent = `Footage: ${c.title}. ${c.credit}, ${c.lic}.`;
     $('intro-clip').textContent = `${c.title}. ${c.where}.`;
   }
+  function dissolve(stage) {
+    try {
+      const cv = document.createElement('canvas'), w = film.videoWidth, h = film.videoHeight;
+      if (!w || !h) return false;
+      cv.width = Math.min(w, 1280); cv.height = Math.round(cv.width * h / w);
+      cv.getContext('2d').drawImage(film, 0, 0, cv.width, cv.height);
+      cv.className = 'film-hold'; cv.style.objectPosition = film.style.objectPosition || '50% 50%';
+      stage.querySelectorAll('.film-hold').forEach((x) => x.remove());
+      film.insertAdjacentElement('afterend', cv);
+      let gone = false;
+      const go = () => { if (gone) return; gone = true; cv.classList.add('out'); setTimeout(() => cv.remove(), 1700); };
+      film.addEventListener('playing', go, { once: true }); setTimeout(go, 2500);
+      return true;
+    } catch { return false; }
+  }
+  // Circulation: the owned clips take turns, every 50 seconds on the home screen and every 2.5 minutes behind the study
+  // timer. Only while the footage is on screen and playing; never in Finals Mode, a quiz, the clip details or a full-screen film.
+  setInterval(() => {
+    if (calm || saver || document.hidden || !clips.length || !film.getAttribute('src') || film.paused || inMode()) return;
+    const b = document.body.classList, studying = b.contains('focus');
+    if (['quiz', 'peek', 'intro', 'film', 'inbox', 'attend'].some((k) => b.contains(k)) || (cineEl && !cineEl.hidden)) return;
+    if (!studying && (document.body.dataset.tab !== 'home' || scrollY > innerHeight * 0.5)) return;
+    if (Date.now() - lastSwap >= (studying ? 150e3 : 50e3)) pickClip(true);
+  }, 5000);
   // A clip that fails to load is skipped instead of leaving the screen empty.
   let failed = 0;
   film.addEventListener('error', () => { if (film.getAttribute('src') && failed++ < 3) { film.dataset.id = ''; pickClip(true); } });
@@ -412,9 +442,9 @@ export function mount(state, hooks) {
     if (log.some((d) => d.k === 'week' && d.id === cm.week) || store.get('weekBonus') === cm.week) return;
     store.set('weekBonus', cm.week);
     const col = collection(state, clips, recordStreak(state, Date.now()));
-    const pick = col.locked[Math.floor(Math.random() * col.locked.length)];
+    const pick = pickLocked(col.locked, log);
     const add = [{ k: 'week', id: cm.week, at: Date.now() }];
-    if (pick) add.push({ k: 'clip', id: pick.id, crafted: 1, at: Date.now() });
+    if (pick) add.push({ k: 'clip', id: pick.id, crafted: 1, t: tierOf(pick), at: Date.now() });
     if (hooks.saveDrop) hooks.saveDrop(add);
     setTimeout(() => pick ? cinema({ clip: pick.id, kicker: 'Every item this week, done', title: pick.title, sub: pick.fact || pick.where, stay: true }) : banner('Week complete. Every committed item is done.'), 900);
   }
@@ -443,15 +473,15 @@ export function mount(state, hooks) {
     if (shard) {
       const c = byId(shard.id), n = Math.min(3, shard.n || col.shards + 1);
       const strips = [1, 2, 3].map((k) => `<i class="${k < n ? 'on' : k === n ? 'on new' : ''}"></i>`).join('');
-      if (main.k === 'clip') { play = main.id; card = img(shard.id, strips) + text('Third shard: the clip is complete', c.title, c.fact || c.where) + '<i data-tb-play hidden></i>'; }
+      if (main.k === 'clip') { play = main.id; card = img(shard.id, strips) + text(`Third shard: the clip is complete · ${CLIP_TIERS[tierOf(c)].n}`, c.title, c.fact || c.where) + '<i data-tb-play hidden></i>'; }
       else card = img(shard.id, strips) + text(`Shard ${n} of 3`, c.title, `${3 - n === 1 ? 'One more shard completes' : 'Two more shards complete'} this clip. It fills in on your Progress page.`);
-    } else if (main.k === 'clip') { const c = byId(main.id); play = main.id; card = img(main.id) + text('New footage', c.title, c.fact || c.where) + '<i data-tb-play hidden></i>'; }
+    } else if (main.k === 'clip') { const c = byId(main.id); play = main.id; card = img(main.id) + text(`New footage · ${CLIP_TIERS[tierOf(c)].n}`, c.title, c.fact || c.where) + '<i data-tb-play hidden></i>'; }
     else if (main.k === 'intel') card = `<div class="tbc-intel"><p class="k">Field report</p><b>${e(main.big)}</b><span>${e(main.t)}</span></div><div class="tbc-t"><p class="s">${e(main.s)}</p></div>`;
     else if (main.k === 'fact') { const c = byId(main.id); card = img(main.id) + text(c.title, c.where || c.title, c.fact); }
     else { const c = clips[Math.floor(Math.random() * clips.length)] || {}; card = img(c.id) + text('From the archive', c.title || 'Footage', c.where || ''); }
     const opts = {
-      tier: roll.tier, color: TIERS[roll.tier], card, calm: calm || saver,
-      onAction: (a) => { if (a === 'play' && play) { const c = byId(play); setTimeout(() => cinema({ clip: play, kicker: 'New footage', title: c.title, sub: c.fact || c.where, stay: true }), 300); } },
+      tier: roll.tier, color: roll.color || TIERS[roll.tier], card, calm: calm || saver,
+      onAction: (a) => { if (a === 'play' && play) { const c = byId(play); setTimeout(() => cinema({ clip: play, kicker: CLIP_TIERS[tierOf(c)].n, title: c.title, sub: c.fact || c.where, stay: true }), 300); } },
       onClose: () => { opening = false; render(); },
     };
     // The rendered chest; the CSS toolbox if it cannot play (no WebGL, video failed) or motion is turned down.
