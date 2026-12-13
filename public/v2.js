@@ -52,7 +52,8 @@ function arcPath(r, m0, m1) {
   const a0 = angOf(m0), a1 = angOf(Math.max(m1, m0 + 8)), [x0, y0] = polar(r, a0), [x1, y1] = polar(r, a1);
   return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${(a1 - a0) > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
 }
-const dur = (min) => (min >= 60 ? `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60}` : ''}` : `${Math.max(1, Math.round(min))} min`);
+// Minutes arrive as fractions (milliseconds / 60000), so round up to whole minutes before splitting into h and min.
+const dur = (raw) => { const min = Math.max(1, Math.ceil(raw - 1e-9)); return min >= 60 ? `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60}` : ''}` : `${min} min`; };
 function hydrateDial(host) {
   let data; try { data = JSON.parse(host.dataset.dial); } catch { return; }
   host.dataset.ready = '1';

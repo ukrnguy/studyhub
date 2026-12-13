@@ -1060,7 +1060,7 @@ export function mount(state, hooks) {
     const pb = personalBests(state, state.now);
     try { localStorage.setItem('pb', JSON.stringify(pb)); } catch {}
     if (!old || busy) return;
-    const hmx = (m) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`);
+    const hmx = (raw) => { const m = Math.round(raw); return m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`; };
     const beat = [['run', 'Longest focus run', hmx], ['day', 'Biggest day', hmx], ['week', 'Best week', hmx], ['chain', 'Perfect days in a row', String]].find(([k]) => pb[k] > (old[k] || 0) && (old[k] || 0) > 0);
     if (beat) { if (tq) tq.emote('trophy'); else tqTrophy = true; setTimeout(() => { sparks(innerWidth / 2, innerHeight * 0.3, 36, 150); banner(`New personal best. ${beat[1]}: ${beat[2](pb[beat[0]])}.`); }, 300); }
   }

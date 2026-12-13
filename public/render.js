@@ -188,7 +188,7 @@ function visibleSuggestions(state) {
 }
 
 const clock = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Etc/GMT+6', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms)).replace(/^24/, '00');
-const span = (min) => (min >= 60 ? `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}` : `${Math.max(1, min)} min`);
+const span = (raw) => { const min = Math.round(raw); return (min >= 60 ? `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}` : `${Math.max(1, min)} min`); };
 
 // Recent notifications: alerts the phone received plus each agent's latest report, newest first. Tap one for the detail.
 export function notices(state) {
@@ -414,7 +414,7 @@ export function todayMin(state, now) {
   for (const s of ((state.data.sessions || {}).items || [])) if (!s.mistake && key(s.at) === k) t += s.min || 0;
   return t;
 }
-const hm = (m) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`);
+const hm = (raw) => { const m = Math.round(raw); return m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`; };
 
 // The longest run of days ever reached: what unlocks footage. Never goes down, so an unlocked clip stays unlocked.
 export function recordStreak(state, now) {
@@ -458,7 +458,7 @@ export function statsHtml(state) {
   let best = 0, run = 0, prev = 0;
   for (const k of days) { const t = Date.parse(k); run = t - prev === 86400e3 ? run + 1 : 1; prev = t; best = Math.max(best, run); }
   const bigDay = Object.entries(minBy).sort((x, y) => y[1] - x[1])[0];
-  const h = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`);
+  const h = (raw) => { const m = Math.round(raw); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
   const courses = ((state.data.grades || {}).courses || []).filter((x) => x.units);
   const units = courses.reduce((t, x) => t + x.units, 0) || 1, mins = Object.values(byCourse).reduce((t, m) => t + m, 0) || 1;
   const topHour = Math.max(1, ...byHour);
@@ -567,7 +567,7 @@ export function heroOf(tab, state) {
 // At a glance: last night, Body Battery, HRV, last workout, and one suggestion with its source.
 function healthCard(h, now) {
   if (!h || !h.sleep) return '';
-  const hmn = (m) => `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`;
+  const hmn = (raw) => { const m = Math.round(raw); return `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`; };
   const dayOf = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10), today = dayOf(now);
   const when = (ms) => { const d = Math.round((Date.parse(today) - Date.parse(dayOf(ms))) / 86400e3); return d <= 0 ? `today ${clock(ms)}` : d === 1 ? 'yesterday' : new Intl.DateTimeFormat('en-CA', { timeZone: 'Etc/GMT+6', weekday: 'long' }).format(new Date(ms)); };
   const ago = Math.round((now - (h.at || 0)) / 3600e3);
@@ -732,7 +732,7 @@ const views = {
     const st = state.data.status || {};
     const overdue = (d.overdue || []).filter((t) => !done.includes(t.id));
     const unplaced = d.unplaced || [];
-    const hrs = (m) => (!m ? '' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
+    const hrs = (raw) => { const m = Math.round(raw || 0); return !m ? '' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; };
     const wk = d.days.slice(0, 7);
     const topMin = Math.max(240, ...wk.map((x) => x.plannedMin || 0));
     const PX = (i) => 22 + i * (276 / 6), PY = (m) => 84 - ((m || 0) / topMin) * 62;
@@ -861,7 +861,7 @@ export function intelFacts(state, now) {
   const key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
   const month = key(now).slice(0, 7), log = studyLog(state).filter((e) => key(e.s).slice(0, 7) === month);
   const sess = ((state.data.sessions || {}).items || []).filter((x) => !x.mistake && key(x.at).slice(0, 7) === month);
-  const h = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`);
+  const h = (raw) => { const m = Math.round(raw); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
   const mins = log.reduce((t, e) => t + runMin(e), 0) + sess.reduce((t, s) => t + Math.min(s.min || 0, 120), 0);
   const monthName = new Date(now - 6 * 3600e3).toLocaleDateString('en-CA', { month: 'long', timeZone: 'UTC' });
   if (mins >= 60) {
@@ -1023,7 +1023,7 @@ export function torqueLine(state, now, mood, hour, exam) { return torqueLines(st
 // ---------------------------------------------------------------- Torque on the page: what is worth saying here, and the one thing to do
 // Everything comes from the plan, marks and topics already on screen. A line has a key so the app says it once,
 // then stays quiet about it for a few hours. act is a button (or ''), emote a pose that fits the news.
-const tqHrs = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
+const tqHrs = (raw) => { const m = Math.round(raw); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; };
 const tqClock = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Etc/GMT+6', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
 const tqShort = (t, n = 34) => { const s = String(t || '').trim(); return s.length > n ? `${s.slice(0, n - 1)}…` : s; };
 function tqToday(state, now) {
