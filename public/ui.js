@@ -6,6 +6,7 @@ import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, st
 import { scene, phaseOf } from './scene.js';
 import { holidayOn, holidayPref, setHolidayPref, countdownText, stringLights, holidaySnow, WINTER_CLIPS } from './holiday.js';
 import { fmtKm } from './ascent/core.js';
+import { idleGuard, stillCard, LIMITS, clock as hhmm } from './idle.js';
 import './v2.js';
 
 const $ = (id) => document.getElementById(id);
@@ -753,11 +754,40 @@ export function mount(state, hooks) {
   }
 
   // ---------- focus timer: full-screen footage, a countdown, and the minutes logged as evidence ----------
-  let focusTick = 0, wake = null;
+  let focusTick = 0, wake = null, focusGuard = null, idleStopped = false;
+  // Idle guard for the timer: 20 quiet minutes (no tap, key or scroll) bring a "Still studying?" card; no answer in
+  // 3 minutes pauses the timer back at the moment it asked, so a forgotten timer stops earning.
+  function guardFocus() {
+    if (focusGuard) return;
+    const ask = stillCard();
+    focusGuard = idleGuard({
+      allow: () => LIMITS.paper,
+      onAsk: () => { const f = store.get('focus'); if (f && !f.paused) ask.show('Still studying?', `No taps for 20 min on ${String(f.title || 'this block').slice(0, 40)}. The timer pauses in 3 min.`, 'Yes, still studying'); },
+      onStop: (at) => {
+        const f = store.get('focus'); if (!f || f.paused) return;
+        f.paused = Math.max(f.start, at); store.set('focus', f); hooks.focusNow(f); idleStopped = true; paintFocus();
+        ask.show('Timer paused', `Nothing since ${hhmm(at)}, so the time after that isn't counted.`, 'Resume timer', () => { $('focus-pause').click(); });
+      },
+      onBack: () => { if (!idleStopped) ask.hide(); },
+    });
+  }
+  function unguardFocus() { if (focusGuard) { focusGuard.stop(); focusGuard = null; } idleStopped = false; stillCard().hide(); }
+  // Time with the app hidden (other app, phone locked, app closed) is left out straight away; a longer stretch asks
+  // whether it was study, and "Yes, count it" puts it back.
+  function backFrom(f) {
+    if (!f.hid) return;
+    const gap = Math.max(0, Date.now() - f.hid); delete f.hid;
+    if (!f.paused && gap >= 15e3) { f.off = (f.off || 0) + gap; if (gap >= 2 * 60e3) f.away = (f.away || 0) + gap; }
+    store.set('focus', f);
+  }
   // Paused time and time away that he chose to remove do not count.
   const elapsed = (f, at = Date.now()) => Math.max(0, at - f.start - (f.off || 0) - (f.paused ? at - f.paused : 0));
   function paintFocus() {
     const f = store.get('focus'); if (!f) return;
+    if (focusGuard && !f.paused) focusGuard.check();
+    if (idleStopped && !f.paused) { idleStopped = false; stillCard().hide(); }
+    // One block earns at most 3 hours: past that it is saved and the timer stops.
+    if (elapsed(f) >= LIMITS.cap) { endFocus(false, LIMITS.cap / 60e3); banner('Saved 3 h and stopped the timer. Start a new block if you are still going.'); return; }
     const sec = Math.floor(elapsed(f) / 1000);
     const ring = $('focus-ring');
     if (ring) {
@@ -771,7 +801,7 @@ export function mount(state, hooks) {
     $('focus').classList.toggle('paused', !!f.paused);
     $('focus-pause').textContent = f.paused ? 'Resume' : 'Pause';
     $('focus-away').hidden = !f.away;
-    if (f.away) $('focus-away-q').textContent = `You left the app for ${Math.round(f.away / 60000)} min. Was that study?`;
+    if (f.away) { $('focus-away-q').textContent = `You were away for ${Math.round(f.away / 60000)} min, so that time isn't counted. Was it study?`; $('focus-away-cut').textContent = 'No, leave it out'; }
     const h = Math.floor(sec / 3600), mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0'), ss = String(sec % 60).padStart(2, '0');
     $('focus-time').textContent = h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
     const over = Math.floor(sec / 60) - f.planned;
@@ -798,7 +828,9 @@ export function mount(state, hooks) {
     $('focus-sub').textContent = over > 0 ? `Planned ${f.planned} min. ${over} min over so far.` : `Planned ${f.planned} min`;
   }
   function startFocus(f) {
+    backFrom(f);
     store.set('focus', f);
+    guardFocus();
     hooks.focusNow(f);
     $('focus-title').textContent = f.title;
     $('focus').hidden = false; document.body.classList.add('focus'); scrollTo(0, 0);
@@ -820,6 +852,7 @@ export function mount(state, hooks) {
   }
   function endFocus(finished, minutes) {
     const f = store.get('focus'); clearInterval(focusTick); store.set('focus', null);
+    unguardFocus();
     if (roam) roam.timer('');
     hooks.focusNow(null);
     if (wake) { wake.release().catch(() => {}); wake = null; }
@@ -827,7 +860,7 @@ export function mount(state, hooks) {
     document.body.classList.remove('focus'); setTimeout(() => { $('focus').hidden = true; mountTorque(); }, finished ? 1400 : 500);
     if (!f) return;
     // Every run is saved, rounded up to the minute, so even a short one counts and Finished always marks the block done.
-    const m = minutes || Math.min(300, Math.max(1, Math.ceil(elapsed(f) / 60000)));
+    const m = minutes || Math.min(LIMITS.cap / 60e3, Math.max(1, Math.ceil(elapsed(f) / 60000)));
     hooks.logFocus({ s: f.start, m, p: f.planned || 0, c: f.course || '', t: String(f.title || '').slice(0, 60), i: String(f.id || '').split('~')[0], f: finished ? 1 : 0 }, finished ? f.id : null);
     if (finished && navigator.vibrate) navigator.vibrate(14);
   }
@@ -835,7 +868,7 @@ export function mount(state, hooks) {
   document.addEventListener('visibilitychange', () => {
     const f = store.get('focus'); if (!f || f.paused) return;
     if (document.hidden) { f.hid = Date.now(); store.set('focus', f); return; }
-    if (f.hid) { const gap = Date.now() - f.hid; delete f.hid; if (gap >= 2 * 60e3) f.away = (f.away || 0) + gap; store.set('focus', f); paintFocus(); }
+    if (f.hid) { backFrom(f); paintFocus(); }
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && store.get('focus') && navigator.wakeLock) navigator.wakeLock.request('screen').then((w) => { wake = w; }).catch(() => {}); });
 
@@ -990,8 +1023,8 @@ export function mount(state, hooks) {
     if (t.closest('#focus-yes')) { const f = store.get('focus'); if (f) { f.check = Date.now() + 30 * 60e3; store.set('focus', f); hooks.focusNow(f); paintFocus(); } return; }
     if (t.closest('#focus-no')) { const f = store.get('focus'); return endFocus(true, f ? Math.max(1, f.planned) : 0); }
     if (t.closest('#focus-pause')) { const f = store.get('focus'); if (f) { if (f.paused) { f.off = (f.off || 0) + Date.now() - f.paused; delete f.paused; } else f.paused = Date.now(); store.set('focus', f); hooks.focusNow(f); paintFocus(); } return; }
-    if (t.closest('#focus-away-keep')) { const f = store.get('focus'); if (f) { delete f.away; store.set('focus', f); paintFocus(); } return; }
-    if (t.closest('#focus-away-cut')) { const f = store.get('focus'); if (f) { f.off = (f.off || 0) + (f.away || 0); delete f.away; store.set('focus', f); paintFocus(); } return; }
+    if (t.closest('#focus-away-keep')) { const f = store.get('focus'); if (f) { f.off = Math.max(0, (f.off || 0) - (f.away || 0)); delete f.away; store.set('focus', f); paintFocus(); } return; }
+    if (t.closest('#focus-away-cut')) { const f = store.get('focus'); if (f) { delete f.away; store.set('focus', f); paintFocus(); } return; }
     if (t.closest('#focus-done')) return endFocus(true);
     if (t.closest('#focus-min')) return minimiseFocus();
     const tqf = t.closest('[data-tqfocus]');
