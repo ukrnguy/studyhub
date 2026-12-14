@@ -3,6 +3,7 @@
 import { setTex, texReady } from '../ascent/tex.js';
 import * as C from './core.js';
 import { earnings } from '../rewards.js';
+import { idleGuard, stillCard, creditMs, LIMITS, clock as hhmm } from '../idle.js';
 
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -99,18 +100,30 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
   const packById = (id) => packs().find((p) => p.id === id);
 
   // Study time: minutes spent working in Finals Mode are logged like a focus block, so they count in the study stats.
-  // Only time close to a real touch counts: an idle screen or a forgotten background tab keeps ticking, so time more than
-  // 5 minutes after the last tap, key or scroll is treated as time away. Paper work leaves the screen untouched for long
-  // stretches, so while a question is being solved or a timed run is live, time up to 90 minutes after the last touch counts.
-  let acc = 0, lastBeat = Date.now(), began = Date.now(), finished = 0, lastTouch = Date.now();
+  // The idle guard decides what counts: time within 5 minutes of the last tap, key or scroll; while a question is being
+  // solved on paper 20 minutes (45 during a live timed run), then a "Still studying?" card. No answer in 3 minutes and
+  // the time stops counting at the moment it asked. A hidden page earns nothing, and one session earns at most 3 hours.
+  let acc = 0, lastBeat = Date.now(), began = Date.now(), finished = 0, sess = 0, capped = false;
   const onPaper = () => (view.name === 'q' && work && (work.phase === 'solve' || work.phase === 'check')) || (view.name === 'run' && fm().run && !fm().run.stop);
-  const touched = () => { lastTouch = Date.now(); };
-  const touchEvents = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'input'];
-  for (const t of touchEvents) document.addEventListener(t, touched, { capture: true, passive: true });
-  root.addEventListener('scroll', touched, { passive: true });
-  function beat() {
+  const allowNow = () => (view.name === 'run' && fm().run && !fm().run.stop ? LIMITS.exam : onPaper() ? LIMITS.paper : LIMITS.quiet);
+  const ask = stillCard();
+  const guard = idleGuard({
+    allow: allowNow,
+    onAsk: () => { if (!capped) ask.show('Still studying?', `No taps for ${Math.round(allowNow() / 60e3)} min. Time stops counting in 3 min.`, 'Yes, still studying'); },
+    onStop: (at) => { if (!capped) ask.show('Time stopped counting', `Nothing since ${hhmm(at)}, so that time isn't saved. Tap anywhere to pick up again.`, "I'm back"); },
+    onBack: (gap) => { if (capped) return; ask.hide(); if (gap && !dead) { acc += gap; sess += gap; } },
+  });
+  function beat(hidden = document.hidden) {
     const now = Date.now(), from = lastBeat; lastBeat = now;
-    if (!dead) acc += C.activeMs(from, now, lastTouch, onPaper() ? 90 * 60e3 : 5 * 60e3);
+    if (dead || capped) return;
+    const add = creditMs(from, now, { lastInput: guard.last, allow: allowNow(), hidden });
+    acc += add; sess += add;
+    guard.check();
+    if (sess >= LIMITS.cap) {
+      flushTime(); capped = true;
+      ask.show('3 hours in one sitting', "That's the most one Finals session counts. Take a break, then start a fresh session.", 'Start a fresh session', () => { capped = false; sess = 0; lastBeat = Date.now(); began = Date.now(); guard.touch(); });
+      return;
+    }
     if (acc >= 5 * 60e3) flushTime();
   }
   function flushTime() {
@@ -121,8 +134,10 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
     logTime({ s: began, m, p: 0, c: view.course || '', t: 'Finals Mode', f });
     began = Date.now();
   }
-  const onHide = () => { beat(); if (document.hidden) flushTime(); };
-  document.addEventListener('visibilitychange', onHide); window.addEventListener('pagehide', onHide);
+  // Going hidden: the stretch since the last beat was still on screen; then nothing counts until the page is back.
+  const onHide = () => { if (document.hidden) { beat(false); flushTime(); } else lastBeat = Date.now(); };
+  const onPageHide = () => { beat(false); flushTime(); };
+  document.addEventListener('visibilitychange', onHide); window.addEventListener('pagehide', onPageHide);
 
   function toast(msg) { toastEl.textContent = msg; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, 4200); }
   async function put(patch, extra) { try { await save(patch, extra); return true; } catch (e) { toast('Could not save: ' + (e.code || 'error')); return false; } }
@@ -159,8 +174,8 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
   function leave(rewind) {
     if (dead) return;
     beat(); flushTime(); dead = true; clearInterval(timer);
-    document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', onHide);
-    for (const t of touchEvents) document.removeEventListener(t, touched, { capture: true });
+    document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', onPageHide);
+    guard.stop(); ask.hide();
     window.removeEventListener('popstate', onPop); window.removeEventListener('keydown', onKey);
     if (rewind) history.go(-n);                              // drop the entries this mode added
     root.classList.remove('on');
