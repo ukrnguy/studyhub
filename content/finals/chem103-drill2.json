@@ -31,21 +31,21 @@
    "scheme": [
     {
      "m": 1,
-     "t": "(a) Molecules: boiling breaks only the weak dispersion forces between {{C6H6}} molecules, not covalent bonds."
+     "t": "(a) Molecules: boiling breaks only the weak dispersion forces between $\\mathrm{C_{6}H_{6}}$ molecules, not covalent bonds."
     },
     {
      "m": 1,
-     "t": "(b) In Mg, delocalised electrons keep all the cations bound when layers slide, so the metal deforms. In {{MgF2}}, sliding puts like-charged ions next to each other; repulsion splits the crystal."
+     "t": "(b) In Mg, delocalised electrons keep all the cations bound when layers slide, so the metal deforms. In $\\mathrm{MgF_{2}}$, sliding puts like-charged ions next to each other; repulsion splits the crystal."
     },
     {
      "m": 2,
-     "t": "(c) CuZn: metallic (an alloy), no Lewis structure. {{H2S}}: covalent, H–S–H with two lone pairs on S. CaO: ionic, {{Ca^{2+}}} and [:Ö:]$^{2-}$ (eight electrons around O)."
+     "t": "(c) CuZn: metallic (an alloy), no Lewis structure. $\\mathrm{H_{2}S}$: covalent, H–S–H with two lone pairs on S. CaO: ionic, $\\mathrm{Ca^{2+}}$ and [:Ö:]$^{2-}$ (eight electrons around O)."
     }
    ],
    "solution": [
-    "(a) Molecules: boiling breaks only the weak dispersion forces between {{C6H6}} molecules, not covalent bonds.",
-    "(b) In Mg, delocalised electrons keep all the cations bound when layers slide, so the metal deforms. In {{MgF2}}, sliding puts like-charged ions next to each other; repulsion splits the crystal.",
-    "(c) CuZn: metallic (an alloy), no Lewis structure. {{H2S}}: covalent, H–S–H with two lone pairs on S. CaO: ionic, {{Ca^{2+}}} and [:Ö:]$^{2-}$ (eight electrons around O)."
+    "(a) Molecules: boiling breaks only the weak dispersion forces between $\\mathrm{C_{6}H_{6}}$ molecules, not covalent bonds.",
+    "(b) In Mg, delocalised electrons keep all the cations bound when layers slide, so the metal deforms. In $\\mathrm{MgF_{2}}$, sliding puts like-charged ions next to each other; repulsion splits the crystal.",
+    "(c) CuZn: metallic (an alloy), no Lewis structure. $\\mathrm{H_{2}S}$: covalent, H–S–H with two lone pairs on S. CaO: ionic, $\\mathrm{Ca^{2+}}$ and [:Ö:]$^{2-}$ (eight electrons around O)."
    ],
    "answer": "(a) molecules; (b) delocalised electrons vs ion repulsion; (c) metallic, covalent, ionic",
    "trap": "Writing a Lewis structure for a metal alloy.",
@@ -111,17 +111,17 @@
     },
     {
      "m": 1,
-     "t": "(b) Ethanol: {{C2H5OH + 3 O2 -> 2 CO2 + 3 H2O}}. Broken: 5 C–H (2065) + C–C (347) + C–O (358) + O–H (467) + 3 O=O (1494) = 4731 kJ. Formed: 4 C=O (3196) + 6 O–H (2802) = 5998 kJ. $\\Delta H=4731-5998=-1267$ kJ/mol."
+     "t": "(b) Ethanol: $\\mathrm{C_{2}H_{5}OH + 3\\,O_{2} \\to 2\\,CO_{2} + 3\\,H_{2}O}$. Broken: 5 C–H (2065) + C–C (347) + C–O (358) + O–H (467) + 3 O=O (1494) = 4731 kJ. Formed: 4 C=O (3196) + 6 O–H (2802) = 5998 kJ. $\\Delta H=4731-5998=-1267$ kJ/mol."
     },
     {
      "m": 3,
-     "t": "Acetic acid: {{CH3COOH + 2 O2 -> 2 CO2 + 2 H2O}}. Broken: 3 C–H (1239) + C–C (347) + C=O (745) + C–O (358) + O–H (467) + 2 O=O (996) = 4152 kJ. Formed: 4 C=O (3196) + 4 O–H (1868) = 5064 kJ. $\\Delta H=-912$ kJ/mol."
+     "t": "Acetic acid: $\\mathrm{CH_{3}COOH + 2\\,O_{2} \\to 2\\,CO_{2} + 2\\,H_{2}O}$. Broken: 3 C–H (1239) + C–C (347) + C=O (745) + C–O (358) + O–H (467) + 2 O=O (996) = 4152 kJ. Formed: 4 C=O (3196) + 4 O–H (1868) = 5064 kJ. $\\Delta H=-912$ kJ/mol."
     }
    ],
    "solution": [
     "(a) Ethanol is more reduced (no C=O, more C–H); acetic acid is already partly oxidized, so it releases less energy: ethanol is the better fuel.",
-    "(b) Ethanol: {{C2H5OH + 3 O2 -> 2 CO2 + 3 H2O}}. Broken: 5 C–H (2065) + C–C (347) + C–O (358) + O–H (467) + 3 O=O (1494) = 4731 kJ. Formed: 4 C=O (3196) + 6 O–H (2802) = 5998 kJ. $\\Delta H=4731-5998=-1267$ kJ/mol.",
-    "Acetic acid: {{CH3COOH + 2 O2 -> 2 CO2 + 2 H2O}}. Broken: 3 C–H (1239) + C–C (347) + C=O (745) + C–O (358) + O–H (467) + 2 O=O (996) = 4152 kJ. Formed: 4 C=O (3196) + 4 O–H (1868) = 5064 kJ. $\\Delta H=-912$ kJ/mol."
+    "(b) Ethanol: $\\mathrm{C_{2}H_{5}OH + 3\\,O_{2} \\to 2\\,CO_{2} + 3\\,H_{2}O}$. Broken: 5 C–H (2065) + C–C (347) + C–O (358) + O–H (467) + 3 O=O (1494) = 4731 kJ. Formed: 4 C=O (3196) + 6 O–H (2802) = 5998 kJ. $\\Delta H=4731-5998=-1267$ kJ/mol.",
+    "Acetic acid: $\\mathrm{CH_{3}COOH + 2\\,O_{2} \\to 2\\,CO_{2} + 2\\,H_{2}O}$. Broken: 3 C–H (1239) + C–C (347) + C=O (745) + C–O (358) + O–H (467) + 2 O=O (996) = 4152 kJ. Formed: 4 C=O (3196) + 4 O–H (1868) = 5064 kJ. $\\Delta H=-912$ kJ/mol."
    ],
    "answer": "Ethanol: $-1267$ kJ/mol; acetic acid: $-912$ kJ/mol; ethanol is the better fuel",
    "trap": "Counting O=O bonds wrong: two for acetic acid, three for ethanol. Check the oxygen balance.",
@@ -182,7 +182,7 @@
     },
     {
      "m": 1,
-     "t": "Formal charge depends on which resonance structure you draw and measures how well a structure works; oxidation state is independent of structure and is used for redox bookkeeping. Example: N in {{NH4^+}} has formal charge $+1$ and oxidation number $-3$; C i..."
+     "t": "Formal charge depends on which resonance structure you draw and measures how well a structure works; oxidation state is independent of structure and is used for redox bookkeeping. Example: N in $\\mathrm{NH_{4}^{+}}$ has formal charge $+1$ and oxidation number $-3$; C i..."
     },
     {
      "m": 1,
@@ -191,7 +191,7 @@
    ],
    "solution": [
     "Formal charge splits every shared pair equally between the two atoms (assumes pure covalence); oxidation state gives both electrons of each bond to the more electronegative atom (assumes pure ionic).",
-    "Formal charge depends on which resonance structure you draw and measures how well a structure works; oxidation state is independent of structure and is used for redox bookkeeping. Example: N in {{NH4^+}} has formal charge $+1$ and oxidation number $-3$; C in CO has formal charge $-1$ and oxidation number $+2$.",
+    "Formal charge depends on which resonance structure you draw and measures how well a structure works; oxidation state is independent of structure and is used for redox bookkeeping. Example: N in $\\mathrm{NH_{4}^{+}}$ has formal charge $+1$ and oxidation number $-3$; C in CO has formal charge $-1$ and oxidation number $+2$.",
     "Both sum to the overall charge of the species."
    ],
    "answer": "Equal sharing vs all to the more electronegative atom; FC depends on the structure drawn, oxidation state does not",
@@ -217,7 +217,7 @@
     },
     {
      "m": 1,
-     "t": "(b) {{H2SO4}}: S central with 2 S=O and 2 S–O–H, 32 electrons, all formal charges 0."
+     "t": "(b) $\\mathrm{H_{2}SO_{4}}$: S central with 2 S=O and 2 S–O–H, 32 electrons, all formal charges 0."
     },
     {
      "m": 1,
@@ -225,26 +225,26 @@
     },
     {
      "m": 1,
-     "t": "(d) {{NO2}} (17 e$^-$): O=N$^+$–O$^-$ with one electron on N; N $+1$, O $-1$ (resonance)."
+     "t": "(d) $\\mathrm{NO_{2}}$ (17 e$^-$): O=N$^+$–O$^-$ with one electron on N; N $+1$, O $-1$ (resonance)."
     },
     {
      "m": 1,
-     "t": "(e) {{BrF3}} (28 e$^-$): Br central, 3 Br–F, 2 lone pairs on Br; all 0."
+     "t": "(e) $\\mathrm{BrF_{3}}$ (28 e$^-$): Br central, 3 Br–F, 2 lone pairs on Br; all 0."
     },
     {
      "m": 1,
-     "t": "(f) Na$^+$ and nitrite [O=N–O]$^-$ (N has a lone pair): N 0, O 0, O $-1$. (g) SOCl$_2$ (26 e$^-$): S central; best: S=O, two S–Cl, one lone pair on S, all formal charges 0 (alternative S–O single with S $+1$, O $-1$). (h) {{SbF4^-}} (34 e$^-$): Sb central, ..."
+     "t": "(f) Na$^+$ and nitrite [O=N–O]$^-$ (N has a lone pair): N 0, O 0, O $-1$. (g) SOCl$_2$ (26 e$^-$): S central; best: S=O, two S–Cl, one lone pair on S, all formal charges 0 (alternative S–O single with S $+1$, O $-1$). (h) $\\mathrm{SbF_{4}^{-}}$ (34 e$^-$): Sb central, ..."
     }
    ],
    "solution": [
     "(a) H$_2$N–CH$_2$–C(=O)–O–H: all formal charges 0.",
-    "(b) {{H2SO4}}: S central with 2 S=O and 2 S–O–H, 32 electrons, all formal charges 0.",
+    "(b) $\\mathrm{H_{2}SO_{4}}$: S central with 2 S=O and 2 S–O–H, 32 electrons, all formal charges 0.",
     "(c) H–Be–H: only 4 electrons around Be (electron-deficient), all 0.",
-    "(d) {{NO2}} (17 e$^-$): O=N$^+$–O$^-$ with one electron on N; N $+1$, O $-1$ (resonance).",
-    "(e) {{BrF3}} (28 e$^-$): Br central, 3 Br–F, 2 lone pairs on Br; all 0.",
+    "(d) $\\mathrm{NO_{2}}$ (17 e$^-$): O=N$^+$–O$^-$ with one electron on N; N $+1$, O $-1$ (resonance).",
+    "(e) $\\mathrm{BrF_{3}}$ (28 e$^-$): Br central, 3 Br–F, 2 lone pairs on Br; all 0.",
     "(f) Na$^+$ and nitrite [O=N–O]$^-$ (N has a lone pair): N 0, O 0, O $-1$.",
     "(g) SOCl$_2$ (26 e$^-$): S central; best: S=O, two S–Cl, one lone pair on S, all formal charges 0 (alternative S–O single with S $+1$, O $-1$).",
-    "(h) {{SbF4^-}} (34 e$^-$): Sb central, 4 Sb–F, one lone pair on Sb; Sb $-1$, F 0."
+    "(h) $\\mathrm{SbF_{4}^{-}}$ (34 e$^-$): Sb central, 4 Sb–F, one lone pair on Sb; Sb $-1$, F 0."
    ],
    "answer": "Formal charges: (a) all 0; (b) all 0; (c) all 0; (d) N +1, O$^-$ −1; (e) all 0; (f) O$^-$ −1; (g) all 0; (h) Sb −1",
    "trap": "Putting S as the terminal atom in SOCl$_2$. Sulfur is the least electronegative.",
@@ -335,31 +335,31 @@
    "scheme": [
     {
      "m": 1,
-     "t": "{{ClO2}} (19 e$^-$): bent, about $sp^2$ with one unpaired electron on Cl, polar. {{ClO3^-}}: trigonal pyramidal, $sp^3$, polar; best structure two Cl=O and one Cl–O$^-$ (Cl 0, O$^-$ −1)."
+     "t": "$\\mathrm{ClO_{2}}$ (19 e$^-$): bent, about $sp^2$ with one unpaired electron on Cl, polar. $\\mathrm{ClO_{3}^{-}}$: trigonal pyramidal, $sp^3$, polar; best structure two Cl=O and one Cl–O$^-$ (Cl 0, O$^-$ −1)."
     },
     {
      "m": 1,
-     "t": "{{CO3^{2-}}}: trigonal planar, $sp^2$, nonpolar; C 0, one O 0 (C=O) and two O$^-$ (−1 each), three resonance forms."
+     "t": "$\\mathrm{CO_{3}^{2-}}$: trigonal planar, $sp^2$, nonpolar; C 0, one O 0 (C=O) and two O$^-$ (−1 each), three resonance forms."
     },
     {
      "m": 1,
-     "t": "{{BrF3}}: T-shaped, $sp^3d$, polar, all formal charges 0."
+     "t": "$\\mathrm{BrF_{3}}$: T-shaped, $sp^3d$, polar, all formal charges 0."
     },
     {
      "m": 1,
-     "t": "{{BrF4^-}}: square planar (two lone pairs opposite), $sp^3d^2$, nonpolar; Br −1."
+     "t": "$\\mathrm{BrF_{4}^{-}}$: square planar (two lone pairs opposite), $sp^3d^2$, nonpolar; Br −1."
     },
     {
      "m": 2,
-     "t": "{{SF4}}: seesaw (one equatorial lone pair), $sp^3d$, polar, all 0. {{IF5}}: square pyramidal (one lone pair), $sp^3d^2$, polar, all 0."
+     "t": "$\\mathrm{SF_{4}}$: seesaw (one equatorial lone pair), $sp^3d$, polar, all 0. $\\mathrm{IF_{5}}$: square pyramidal (one lone pair), $sp^3d^2$, polar, all 0."
     }
    ],
    "solution": [
-    "{{ClO2}} (19 e$^-$): bent, about $sp^2$ with one unpaired electron on Cl, polar. {{ClO3^-}}: trigonal pyramidal, $sp^3$, polar; best structure two Cl=O and one Cl–O$^-$ (Cl 0, O$^-$ −1).",
-    "{{CO3^{2-}}}: trigonal planar, $sp^2$, nonpolar; C 0, one O 0 (C=O) and two O$^-$ (−1 each), three resonance forms.",
-    "{{BrF3}}: T-shaped, $sp^3d$, polar, all formal charges 0.",
-    "{{BrF4^-}}: square planar (two lone pairs opposite), $sp^3d^2$, nonpolar; Br −1.",
-    "{{SF4}}: seesaw (one equatorial lone pair), $sp^3d$, polar, all 0. {{IF5}}: square pyramidal (one lone pair), $sp^3d^2$, polar, all 0."
+    "$\\mathrm{ClO_{2}}$ (19 e$^-$): bent, about $sp^2$ with one unpaired electron on Cl, polar. $\\mathrm{ClO_{3}^{-}}$: trigonal pyramidal, $sp^3$, polar; best structure two Cl=O and one Cl–O$^-$ (Cl 0, O$^-$ −1).",
+    "$\\mathrm{CO_{3}^{2-}}$: trigonal planar, $sp^2$, nonpolar; C 0, one O 0 (C=O) and two O$^-$ (−1 each), three resonance forms.",
+    "$\\mathrm{BrF_{3}}$: T-shaped, $sp^3d$, polar, all formal charges 0.",
+    "$\\mathrm{BrF_{4}^{-}}$: square planar (two lone pairs opposite), $sp^3d^2$, nonpolar; Br −1.",
+    "$\\mathrm{SF_{4}}$: seesaw (one equatorial lone pair), $sp^3d$, polar, all 0. $\\mathrm{IF_{5}}$: square pyramidal (one lone pair), $sp^3d^2$, polar, all 0."
    ],
    "answer": "ClO$_2$ bent; ClO$_3^-$ pyramidal; CO$_3^{2-}$ trigonal planar; BrF$_3$ T-shaped; BrF$_4^-$ square planar; SF$_4$ seesaw; IF$_5$ square pyramidal",
    "trap": "Calling BrF$_4^-$ tetrahedral. Count the lone pairs: 6 domains, 2 lone pairs.",

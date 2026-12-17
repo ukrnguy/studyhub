@@ -195,7 +195,7 @@
    "scheme": [
     {
      "m": 2,
-     "t": "(a)(i) molecules, H-bonding (plus dispersion). (ii) ions {{NH4^+}} and {{Cl^-}}, ionic attraction. (iii) IBr molecules, dipole–dipole. (iv) O$_2$ molecules in water, dipole–induced dipole. (v) carbon atoms in a covalent network of layers (covalent bonds in ..."
+     "t": "(a)(i) molecules, H-bonding (plus dispersion). (ii) ions $\\mathrm{NH_{4}^{+}}$ and $\\mathrm{Cl^{-}}$, ionic attraction. (iii) IBr molecules, dipole–dipole. (iv) O$_2$ molecules in water, dipole–induced dipole. (v) carbon atoms in a covalent network of layers (covalent bonds in ..."
     },
     {
      "m": 3,
@@ -203,7 +203,7 @@
     }
    ],
    "solution": [
-    "(a)(i) molecules, H-bonding (plus dispersion). (ii) ions {{NH4^+}} and {{Cl^-}}, ionic attraction. (iii) IBr molecules, dipole–dipole. (iv) O$_2$ molecules in water, dipole–induced dipole. (v) carbon atoms in a covalent network of layers (covalent bonds in the layers, dispersion between layers). (vi) Xe atoms, dispersion. (vii) {{K^+}} and {{Br^-}} ions in water, ion–dipole. (viii) molecules, H-bonding.",
+    "(a)(i) molecules, H-bonding (plus dispersion). (ii) ions $\\mathrm{NH_{4}^{+}}$ and $\\mathrm{Cl^{-}}$, ionic attraction. (iii) IBr molecules, dipole–dipole. (iv) O$_2$ molecules in water, dipole–induced dipole. (v) carbon atoms in a covalent network of layers (covalent bonds in the layers, dispersion between layers). (vi) Xe atoms, dispersion. (vii) $\\mathrm{K^{+}}$ and $\\mathrm{Br^{-}}$ ions in water, ion–dipole. (viii) molecules, H-bonding.",
     "(b)(i) (CH$_3$)$_2$NH has an N–H bond and H-bonds (N–H$\\cdots$N); (CH$_3$)$_3$N has none. (ii) HOCH$_2$CH$_2$OH has O–H groups and H-bonds (O–H$\\cdots$O); FCH$_2$CH$_2$F has no H on F."
    ],
    "answer": "See (a); (b) (CH$_3$)$_2$NH and HOCH$_2$CH$_2$OH",
@@ -342,14 +342,14 @@
     },
     {
      "m": 3,
-     "t": "(b) Counting atoms in the tetragonal cell (Ba 2, Y 1, Cu 3, O 7): {{YBa2Cu3O7}}."
+     "t": "(b) Counting atoms in the tetragonal cell (Ba 2, Y 1, Cu 3, O 7): $\\mathrm{YBa_{2}Cu_{3}O_{7}}$."
     }
    ],
    "solution": [
     "First cell (CsCl): Cs 1 (centre) and Cl $8\\times\\tfrac18=1$: CsCl, primitive cubic, ionic.",
     "Second cell (NaCl type): Cl at corners and face centres ($4$), Na at edge centres and body centre ($4$): NaCl, face-centred cubic, ionic.",
     "Third cell: Pt at 8 corners plus one at the centre ($1+1=2$), Hg 8 inside: Pt$_2$Hg$_8$ = PtHg$_4$, body-centred cubic, metallic (an alloy).",
-    "(b) Counting atoms in the tetragonal cell (Ba 2, Y 1, Cu 3, O 7): {{YBa2Cu3O7}}."
+    "(b) Counting atoms in the tetragonal cell (Ba 2, Y 1, Cu 3, O 7): $\\mathrm{YBa_{2}Cu_{3}O_{7}}$."
    ],
    "answer": "CsCl, primitive cubic, ionic; NaCl, fcc, ionic; PtHg$_4$, bcc, metallic; YBa$_2$Cu$_3$O$_7$",
    "trap": "Calling the CsCl structure body-centred cubic. The Cl and Cs are different atoms.",

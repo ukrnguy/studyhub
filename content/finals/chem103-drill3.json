@@ -39,18 +39,18 @@
     },
     {
      "m": 1,
-     "t": "(c) The small {{Li^+}} stabilises the small oxide ion {{O^{2-}}}; the larger {{Na^+}} stabilises the larger peroxide ion {{O2^{2-}}} (better lattice energy match)."
+     "t": "(c) The small $\\mathrm{Li^{+}}$ stabilises the small oxide ion $\\mathrm{O^{2-}}$; the larger $\\mathrm{Na^{+}}$ stabilises the larger peroxide ion $\\mathrm{O_{2}^{2-}}$ (better lattice energy match)."
     },
     {
      "m": 1,
-     "t": "(d) The small, highly charged {{Be^{2+}}} polarises Cl$^-$ strongly, so BeCl$_2$ is covalent (molecules, no ions in the melt); Ca$^{2+}$ is larger, CaCl$_2$ is ionic and its melt has mobile ions."
+     "t": "(d) The small, highly charged $\\mathrm{Be^{2+}}$ polarises Cl$^-$ strongly, so BeCl$_2$ is covalent (molecules, no ions in the melt); Ca$^{2+}$ is larger, CaCl$_2$ is ionic and its melt has mobile ions."
     }
    ],
    "solution": [
     "(a) O has no accessible d orbitals (n = 2 has only 2s, 2p) so cannot exceed an octet; S in period 3 can expand its octet to 12 electrons.",
     "(b) N is small, so its 2p orbitals overlap well sideways: a strong $\\pi$ bond and a triple bond. P is larger; 3p–3p $\\pi$ overlap is poor, so P$_2$ is weak and P prefers P$_4$ with single bonds.",
-    "(c) The small {{Li^+}} stabilises the small oxide ion {{O^{2-}}}; the larger {{Na^+}} stabilises the larger peroxide ion {{O2^{2-}}} (better lattice energy match).",
-    "(d) The small, highly charged {{Be^{2+}}} polarises Cl$^-$ strongly, so BeCl$_2$ is covalent (molecules, no ions in the melt); Ca$^{2+}$ is larger, CaCl$_2$ is ionic and its melt has mobile ions."
+    "(c) The small $\\mathrm{Li^{+}}$ stabilises the small oxide ion $\\mathrm{O^{2-}}$; the larger $\\mathrm{Na^{+}}$ stabilises the larger peroxide ion $\\mathrm{O_{2}^{2-}}$ (better lattice energy match).",
+    "(d) The small, highly charged $\\mathrm{Be^{2+}}$ polarises Cl$^-$ strongly, so BeCl$_2$ is covalent (molecules, no ions in the melt); Ca$^{2+}$ is larger, CaCl$_2$ is ionic and its melt has mobile ions."
    ],
    "answer": "(a) no d orbitals; (b) good $\\pi$ overlap in N; (c) cation size; (d) Be polarising power",
    "trap": "Explaining (c) by 'Na is more reactive'. It is about matching cation and anion size.",
@@ -71,26 +71,26 @@
    "scheme": [
     {
      "m": 1,
-     "t": "(a) {{2 Na + H2 -> 2 NaH}} (b) {{H2 + Cl2 -> 2 HCl}} (c) NR (BeO is insoluble, amphoteric) (d) {{CaO + H2O -> Ca(OH)2}}"
+     "t": "(a) $\\mathrm{2\\,Na + H_{2} \\to 2\\,NaH}$ (b) $\\mathrm{H_{2} + Cl_{2} \\to 2\\,HCl}$ (c) NR (BeO is insoluble, amphoteric) (d) $\\mathrm{CaO + H_{2}O \\to Ca(OH)_{2}}$"
     },
     {
      "m": 1,
-     "t": "(e) {{Br2 + 2 Rb -> 2 RbBr}} (f) {{Br2 + 2 I^- -> 2 Br^- + I2}} (g) NR (Cl$_2$ is a stronger oxidizer than Br$_2$)."
+     "t": "(e) $\\mathrm{Br_{2} + 2\\,Rb \\to 2\\,RbBr}$ (f) $\\mathrm{Br_{2} + 2\\,I^{-} \\to 2\\,Br^{-} + I_{2}}$ (g) NR (Cl$_2$ is a stronger oxidizer than Br$_2$)."
     },
     {
      "m": 1,
-     "t": "(h) {{4 As + 5 O2 -> As4O10}} (i) {{2 Bi + 5 F2 -> 2 BiF5}} (j) {{S8 + 24 F2 -> 8 SF6}}"
+     "t": "(h) $\\mathrm{4\\,As + 5\\,O_{2} \\to As_{4}O_{10}}$ (i) $\\mathrm{2\\,Bi + 5\\,F_{2} \\to 2\\,BiF_{5}}$ (j) $\\mathrm{S_{8} + 24\\,F_{2} \\to 8\\,SF_{6}}$"
     },
     {
      "m": 3,
-     "t": "(k) {{SO3 + H2O -> H2SO4}} (l) {{NaHSO4 + NaOH -> Na2SO4 + H2O}}"
+     "t": "(k) $\\mathrm{SO_{3} + H_{2}O \\to H_{2}SO_{4}}$ (l) $\\mathrm{NaHSO_{4} + NaOH \\to Na_{2}SO_{4} + H_{2}O}$"
     }
    ],
    "solution": [
-    "(a) {{2 Na + H2 -> 2 NaH}} (b) {{H2 + Cl2 -> 2 HCl}} (c) NR (BeO is insoluble, amphoteric) (d) {{CaO + H2O -> Ca(OH)2}}",
-    "(e) {{Br2 + 2 Rb -> 2 RbBr}} (f) {{Br2 + 2 I^- -> 2 Br^- + I2}} (g) NR (Cl$_2$ is a stronger oxidizer than Br$_2$).",
-    "(h) {{4 As + 5 O2 -> As4O10}} (i) {{2 Bi + 5 F2 -> 2 BiF5}} (j) {{S8 + 24 F2 -> 8 SF6}}",
-    "(k) {{SO3 + H2O -> H2SO4}} (l) {{NaHSO4 + NaOH -> Na2SO4 + H2O}}"
+    "(a) $\\mathrm{2\\,Na + H_{2} \\to 2\\,NaH}$ (b) $\\mathrm{H_{2} + Cl_{2} \\to 2\\,HCl}$ (c) NR (BeO is insoluble, amphoteric) (d) $\\mathrm{CaO + H_{2}O \\to Ca(OH)_{2}}$",
+    "(e) $\\mathrm{Br_{2} + 2\\,Rb \\to 2\\,RbBr}$ (f) $\\mathrm{Br_{2} + 2\\,I^{-} \\to 2\\,Br^{-} + I_{2}}$ (g) NR (Cl$_2$ is a stronger oxidizer than Br$_2$).",
+    "(h) $\\mathrm{4\\,As + 5\\,O_{2} \\to As_{4}O_{10}}$ (i) $\\mathrm{2\\,Bi + 5\\,F_{2} \\to 2\\,BiF_{5}}$ (j) $\\mathrm{S_{8} + 24\\,F_{2} \\to 8\\,SF_{6}}$",
+    "(k) $\\mathrm{SO_{3} + H_{2}O \\to H_{2}SO_{4}}$ (l) $\\mathrm{NaHSO_{4} + NaOH \\to Na_{2}SO_{4} + H_{2}O}$"
    ],
    "answer": "See equations: (c) and (g) are NR",
    "trap": "Writing As$_2$O$_5$ or AsO$_2$. The molecular formula of the oxide is As$_4$O$_{10}$.",
@@ -186,21 +186,21 @@
    "scheme": [
     {
      "m": 1,
-     "t": "(a) Strongly basic ({{RbOH}} is a strong base). (b) Strongly acidic. (c) Weakly acidic (HClO$_2$ is a weak acid). (d) Weakly basic (an amine). (e) Weakly acidic."
+     "t": "(a) Strongly basic ($\\mathrm{RbOH}$ is a strong base). (b) Strongly acidic. (c) Weakly acidic (HClO$_2$ is a weak acid). (d) Weakly basic (an amine). (e) Weakly acidic."
     },
     {
      "m": 1,
-     "t": "(f) {{NH4I}}: {{NH4^+ + H2O <=> NH3 + H3O^+}}; I$^-$ neutral: weakly acidic. (g) {{NaNO2}}: {{NO2^- + H2O <=> HNO2 + OH^-}}: weakly basic."
+     "t": "(f) $\\mathrm{NH_{4}I}$: $\\mathrm{NH_{4}^{+} + H_{2}O \\rightleftharpoons NH_{3} + H_{3}O^{+}}$; I$^-$ neutral: weakly acidic. (g) $\\mathrm{NaNO_{2}}$: $\\mathrm{NO_{2}^{-} + H_{2}O \\rightleftharpoons HNO_{2} + OH^{-}}$: weakly basic."
     },
     {
      "m": 3,
-     "t": "(h) Chloroacetate is the conjugate base of the weak chloroacetic acid: weakly basic. (i) {{KNO3}}: both ions neutral. (j) Weakly acidic."
+     "t": "(h) Chloroacetate is the conjugate base of the weak chloroacetic acid: weakly basic. (i) $\\mathrm{KNO_{3}}$: both ions neutral. (j) Weakly acidic."
     }
    ],
    "solution": [
-    "(a) Strongly basic ({{RbOH}} is a strong base). (b) Strongly acidic. (c) Weakly acidic (HClO$_2$ is a weak acid). (d) Weakly basic (an amine). (e) Weakly acidic.",
-    "(f) {{NH4I}}: {{NH4^+ + H2O <=> NH3 + H3O^+}}; I$^-$ neutral: weakly acidic. (g) {{NaNO2}}: {{NO2^- + H2O <=> HNO2 + OH^-}}: weakly basic.",
-    "(h) Chloroacetate is the conjugate base of the weak chloroacetic acid: weakly basic. (i) {{KNO3}}: both ions neutral. (j) Weakly acidic."
+    "(a) Strongly basic ($\\mathrm{RbOH}$ is a strong base). (b) Strongly acidic. (c) Weakly acidic (HClO$_2$ is a weak acid). (d) Weakly basic (an amine). (e) Weakly acidic.",
+    "(f) $\\mathrm{NH_{4}I}$: $\\mathrm{NH_{4}^{+} + H_{2}O \\rightleftharpoons NH_{3} + H_{3}O^{+}}$; I$^-$ neutral: weakly acidic. (g) $\\mathrm{NaNO_{2}}$: $\\mathrm{NO_{2}^{-} + H_{2}O \\rightleftharpoons HNO_{2} + OH^{-}}$: weakly basic.",
+    "(h) Chloroacetate is the conjugate base of the weak chloroacetic acid: weakly basic. (i) $\\mathrm{KNO_{3}}$: both ions neutral. (j) Weakly acidic."
    ],
    "answer": "(a) strong base; (b) strong acid; (c) weak acid; (d) weak base; (e) weak acid; (f) weakly acidic; (g) weakly basic; (h) weakly basic; (i) neutral; (j) weak acid",
    "trap": "Calling NO$_2^-$ neutral. HNO$_2$ is weak, so its conjugate base is a (weak) base.",
@@ -221,21 +221,21 @@
    "scheme": [
     {
      "m": 1,
-     "t": "Amphiprotic: {{H2O}}, {{HS^-}}, {{HCO3^-}}. Not: {{NH4^+}} (acid only), {{NO2^-}} (base only), {{HBr}} (strong acid only); {{OH^-}} acts as a base in water (its acid role would give {{O^{2-}}}, not seen in water)."
+     "t": "Amphiprotic: $\\mathrm{H_{2}O}$, $\\mathrm{HS^{-}}$, $\\mathrm{HCO_{3}^{-}}$. Not: $\\mathrm{NH_{4}^{+}}$ (acid only), $\\mathrm{NO_{2}^{-}}$ (base only), $\\mathrm{HBr}$ (strong acid only); $\\mathrm{OH^{-}}$ acts as a base in water (its acid role would give $\\mathrm{O^{2-}}$, not seen in water)."
     },
     {
      "m": 1,
-     "t": "{{H2O + NH3 <=> OH^- + NH4^+}} (acid), {{H2O + HCl -> H3O^+ + Cl^-}} (base). {{HS^- + H2O <=> S^{2-} + H3O^+}} (acid), {{HS^- + H2O <=> H2S + OH^-}} (base)."
+     "t": "$\\mathrm{H_{2}O + NH_{3} \\rightleftharpoons OH^{-} + NH_{4}^{+}}$ (acid), $\\mathrm{H_{2}O + HCl \\to H_{3}O^{+} + Cl^{-}}$ (base). $\\mathrm{HS^{-} + H_{2}O \\rightleftharpoons S^{2-} + H_{3}O^{+}}$ (acid), $\\mathrm{HS^{-} + H_{2}O \\rightleftharpoons H_{2}S + OH^{-}}$ (base)."
     },
     {
      "m": 1,
-     "t": "{{HCO3^- + H2O <=> CO3^{2-} + H3O^+}} (acid), {{HCO3^- + H2O <=> H2CO3 + OH^-}} (base)."
+     "t": "$\\mathrm{HCO_{3}^{-} + H_{2}O \\rightleftharpoons CO_{3}^{2-} + H_{3}O^{+}}$ (acid), $\\mathrm{HCO_{3}^{-} + H_{2}O \\rightleftharpoons H_{2}CO_{3} + OH^{-}}$ (base)."
     }
    ],
    "solution": [
-    "Amphiprotic: {{H2O}}, {{HS^-}}, {{HCO3^-}}. Not: {{NH4^+}} (acid only), {{NO2^-}} (base only), {{HBr}} (strong acid only); {{OH^-}} acts as a base in water (its acid role would give {{O^{2-}}}, not seen in water).",
-    "{{H2O + NH3 <=> OH^- + NH4^+}} (acid), {{H2O + HCl -> H3O^+ + Cl^-}} (base). {{HS^- + H2O <=> S^{2-} + H3O^+}} (acid), {{HS^- + H2O <=> H2S + OH^-}} (base).",
-    "{{HCO3^- + H2O <=> CO3^{2-} + H3O^+}} (acid), {{HCO3^- + H2O <=> H2CO3 + OH^-}} (base)."
+    "Amphiprotic: $\\mathrm{H_{2}O}$, $\\mathrm{HS^{-}}$, $\\mathrm{HCO_{3}^{-}}$. Not: $\\mathrm{NH_{4}^{+}}$ (acid only), $\\mathrm{NO_{2}^{-}}$ (base only), $\\mathrm{HBr}$ (strong acid only); $\\mathrm{OH^{-}}$ acts as a base in water (its acid role would give $\\mathrm{O^{2-}}$, not seen in water).",
+    "$\\mathrm{H_{2}O + NH_{3} \\rightleftharpoons OH^{-} + NH_{4}^{+}}$ (acid), $\\mathrm{H_{2}O + HCl \\to H_{3}O^{+} + Cl^{-}}$ (base). $\\mathrm{HS^{-} + H_{2}O \\rightleftharpoons S^{2-} + H_{3}O^{+}}$ (acid), $\\mathrm{HS^{-} + H_{2}O \\rightleftharpoons H_{2}S + OH^{-}}$ (base).",
+    "$\\mathrm{HCO_{3}^{-} + H_{2}O \\rightleftharpoons CO_{3}^{2-} + H_{3}O^{+}}$ (acid), $\\mathrm{HCO_{3}^{-} + H_{2}O \\rightleftharpoons H_{2}CO_{3} + OH^{-}}$ (base)."
    ],
    "answer": "H$_2$O, HS$^-$, HCO$_3^-$",
    "trap": "Naming NH$_4^+$ amphiprotic because it has an H. It has no lone pair to accept a proton.",
@@ -256,16 +256,16 @@
    "scheme": [
     {
      "m": 1,
-     "t": "(a) Perchlorate (four O on Cl, charge spread over 4 O) is the weakest base; hypochlorite (one O, charge concentrated) the strongest: {{ClO4^-}} < {{ClO3^-}} < {{ClO2^-}} < {{ClO^-}}."
+     "t": "(a) Perchlorate (four O on Cl, charge spread over 4 O) is the weakest base; hypochlorite (one O, charge concentrated) the strongest: $\\mathrm{ClO_{4}^{-}}$ < $\\mathrm{ClO_{3}^{-}}$ < $\\mathrm{ClO_{2}^{-}}$ < $\\mathrm{ClO^{-}}$."
     },
     {
      "m": 2,
-     "t": "(b) N, O and F increase in electronegativity, so the X–H bond becomes more polar and the conjugate base ({{NH2^-}}, {{OH^-}}, {{F^-}}) more stable: {{NH3}} < {{H2O}} < {{HF}}."
+     "t": "(b) N, O and F increase in electronegativity, so the X–H bond becomes more polar and the conjugate base ($\\mathrm{NH_{2}^{-}}$, $\\mathrm{OH^{-}}$, $\\mathrm{F^{-}}$) more stable: $\\mathrm{NH_{3}}$ < $\\mathrm{H_{2}O}$ < $\\mathrm{HF}$."
     }
    ],
    "solution": [
-    "(a) Perchlorate (four O on Cl, charge spread over 4 O) is the weakest base; hypochlorite (one O, charge concentrated) the strongest: {{ClO4^-}} < {{ClO3^-}} < {{ClO2^-}} < {{ClO^-}}.",
-    "(b) N, O and F increase in electronegativity, so the X–H bond becomes more polar and the conjugate base ({{NH2^-}}, {{OH^-}}, {{F^-}}) more stable: {{NH3}} < {{H2O}} < {{HF}}."
+    "(a) Perchlorate (four O on Cl, charge spread over 4 O) is the weakest base; hypochlorite (one O, charge concentrated) the strongest: $\\mathrm{ClO_{4}^{-}}$ < $\\mathrm{ClO_{3}^{-}}$ < $\\mathrm{ClO_{2}^{-}}$ < $\\mathrm{ClO^{-}}$.",
+    "(b) N, O and F increase in electronegativity, so the X–H bond becomes more polar and the conjugate base ($\\mathrm{NH_{2}^{-}}$, $\\mathrm{OH^{-}}$, $\\mathrm{F^{-}}$) more stable: $\\mathrm{NH_{3}}$ < $\\mathrm{H_{2}O}$ < $\\mathrm{HF}$."
    ],
    "answer": "(a) ClO$_4^-$ < ClO$_3^-$ < ClO$_2^-$ < ClO$^-$; (b) NH$_3$ < H$_2$O < HF",
    "trap": "Reversing the oxyanion order. The most oxidised chlorine gives the weakest base.",
@@ -321,7 +321,7 @@
    "scheme": [
     {
      "m": 1,
-     "t": "{{2 NH4NO3 -> 2 N2 + O2 + 4 H2O}}. $n(\\text{NH}_4\\text{NO}_3)=\\dfrac{3.00\\times10^6}{80.04}=3.748\\times10^4$ mol."
+     "t": "$\\mathrm{2\\,NH_{4}NO_{3} \\to 2\\,N_{2} + O_{2} + 4\\,H_{2}O}$. $n(\\text{NH}_4\\text{NO}_3)=\\dfrac{3.00\\times10^6}{80.04}=3.748\\times10^4$ mol."
     },
     {
      "m": 1,
@@ -337,7 +337,7 @@
     }
    ],
    "solution": [
-    "{{2 NH4NO3 -> 2 N2 + O2 + 4 H2O}}. $n(\\text{NH}_4\\text{NO}_3)=\\dfrac{3.00\\times10^6}{80.04}=3.748\\times10^4$ mol.",
+    "$\\mathrm{2\\,NH_{4}NO_{3} \\to 2\\,N_{2} + O_{2} + 4\\,H_{2}O}$. $n(\\text{NH}_4\\text{NO}_3)=\\dfrac{3.00\\times10^6}{80.04}=3.748\\times10^4$ mol.",
     "$n_{gas}=3.748\\times10^4\\times\\dfrac72=1.312\\times10^5$ mol.",
     "$T=307+273.15=580.15$ K; $V=\\dfrac{nRT}{p}=\\dfrac{(1.312\\times10^5)(0.08206)(580.15)}{1.00}=6.2\\times10^6$ L.",
     "Partial pressures ($p_{total}=1.00$ atm): N$_2$ $=\\tfrac27=0.286$ atm, O$_2$ $=\\tfrac17=0.143$ atm, H$_2$O $=\\tfrac47=0.571$ atm."
@@ -401,7 +401,7 @@
    "scheme": [
     {
      "m": 1,
-     "t": "Moles in 100 g: C 5.396, H 13.49, O 1.349; divide by 1.349: C 4.00, H 10.0, O 1.00 so the empirical formula is {{C4H10O}} (74.1 g/mol)."
+     "t": "Moles in 100 g: C 5.396, H 13.49, O 1.349; divide by 1.349: C 4.00, H 10.0, O 1.00 so the empirical formula is $\\mathrm{C_{4}H_{10}O}$ (74.1 g/mol)."
     },
     {
      "m": 1,
@@ -409,15 +409,15 @@
     },
     {
      "m": 2,
-     "t": "$M\\approx$ empirical mass, so the molecular formula is {{C4H10O}} (diethyl ether)."
+     "t": "$M\\approx$ empirical mass, so the molecular formula is $\\mathrm{C_{4}H_{10}O}$ (diethyl ether)."
     }
    ],
    "solution": [
-    "Moles in 100 g: C 5.396, H 13.49, O 1.349; divide by 1.349: C 4.00, H 10.0, O 1.00 so the empirical formula is {{C4H10O}} (74.1 g/mol).",
+    "Moles in 100 g: C 5.396, H 13.49, O 1.349; divide by 1.349: C 4.00, H 10.0, O 1.00 so the empirical formula is $\\mathrm{C_{4}H_{10}O}$ (74.1 g/mol).",
     "$n=\\dfrac{(0.420)(2.00)}{(0.08206)(298.15)}=0.03433$ mol, $M=\\dfrac{2.57}{0.03433}=74.9$ g/mol.",
-    "$M\\approx$ empirical mass, so the molecular formula is {{C4H10O}} (diethyl ether)."
+    "$M\\approx$ empirical mass, so the molecular formula is $\\mathrm{C_{4}H_{10}O}$ (diethyl ether)."
    ],
-   "answer": "{{C4H10O}}",
+   "answer": "$\\mathrm{C_{4}H_{10}O}$",
    "trap": "Using 25 °C without converting to kelvin.",
    "from": "Problem Set 6"
   },
