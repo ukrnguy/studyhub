@@ -105,20 +105,20 @@
     },
     {
      "m": 1,
-     "t": "(e) {{HNO2}}, nitrous acid. (f) {{Pb(CH3COO)2}} (or {{Pb(C2H3O2)2}}). (g) {{N2O4}}."
+     "t": "(e) $\\mathrm{HNO_{2}}$, nitrous acid. (f) $\\mathrm{Pb(CH_{3}COO)_{2}}$ (or $\\mathrm{Pb(C_{2}H_{3}O_{2})_{2}}$). (g) $\\mathrm{N_{2}O_{4}}$."
     },
     {
      "m": 3,
-     "t": "(h) {{NaHSO3}}. (i) {{H3PO3}}. (j) chlorate, {{ClO3^-}} ($+5+3(-2)=-1$)."
+     "t": "(h) $\\mathrm{NaHSO_{3}}$. (i) $\\mathrm{H_{3}PO_{3}}$. (j) chlorate, $\\mathrm{ClO_{3}^{-}}$ ($+5+3(-2)=-1$)."
     }
    ],
    "solution": [
     "(a) perchloric acid. (b) potassium hypoiodite. (c) sodium dichromate. (d) tetrasulfur tetranitride.",
-    "(e) {{HNO2}}, nitrous acid. (f) {{Pb(CH3COO)2}} (or {{Pb(C2H3O2)2}}). (g) {{N2O4}}.",
-    "(h) {{NaHSO3}}. (i) {{H3PO3}}. (j) chlorate, {{ClO3^-}} ($+5+3(-2)=-1$)."
+    "(e) $\\mathrm{HNO_{2}}$, nitrous acid. (f) $\\mathrm{Pb(CH_{3}COO)_{2}}$ (or $\\mathrm{Pb(C_{2}H_{3}O_{2})_{2}}$). (g) $\\mathrm{N_{2}O_{4}}$.",
+    "(h) $\\mathrm{NaHSO_{3}}$. (i) $\\mathrm{H_{3}PO_{3}}$. (j) chlorate, $\\mathrm{ClO_{3}^{-}}$ ($+5+3(-2)=-1$)."
    ],
    "answer": "(a) perchloric acid; (b) potassium hypoiodite; (c) sodium dichromate; (d) tetrasulfur tetranitride; (e) HNO$_2$; (f) Pb(CH$_3$COO)$_2$; (g) N$_2$O$_4$; (h) NaHSO$_3$; (i) H$_3$PO$_3$; (j) ClO$_3^-$",
-   "trap": "Mixing up -ite and -ate: sulfite is {{SO3^{2-}}}, sulfate is {{SO4^{2-}}}.",
+   "trap": "Mixing up -ite and -ate: sulfite is $\\mathrm{SO_{3}^{2-}}$, sulfate is $\\mathrm{SO_{4}^{2-}}$.",
    "from": "Problem Set 1"
   },
   {
@@ -256,7 +256,7 @@
     },
     {
      "m": 1,
-     "t": "$\\dfrac{hc}{142.5\\text{ nm}}=1.394\\times10^{-18}$ J $=R_HZ^2\\left(\\dfrac19-\\dfrac1{25}\\right)=R_HZ^2(0.0711)$, so $Z^2=9.0$, $Z=3$: {{Li^{2+}}}."
+     "t": "$\\dfrac{hc}{142.5\\text{ nm}}=1.394\\times10^{-18}$ J $=R_HZ^2\\left(\\dfrac19-\\dfrac1{25}\\right)=R_HZ^2(0.0711)$, so $Z^2=9.0$, $Z=3$: $\\mathrm{Li^{2+}}$."
     },
     {
      "m": 3,
@@ -265,10 +265,10 @@
    ],
    "solution": [
     "The longest wavelength (rightmost) line is $4\\to3$, B is next, $5\\to3$, and A is the next shorter, $6\\to3$.",
-    "$\\dfrac{hc}{142.5\\text{ nm}}=1.394\\times10^{-18}$ J $=R_HZ^2\\left(\\dfrac19-\\dfrac1{25}\\right)=R_HZ^2(0.0711)$, so $Z^2=9.0$, $Z=3$: {{Li^{2+}}}.",
+    "$\\dfrac{hc}{142.5\\text{ nm}}=1.394\\times10^{-18}$ J $=R_HZ^2\\left(\\dfrac19-\\dfrac1{25}\\right)=R_HZ^2(0.0711)$, so $Z^2=9.0$, $Z=3$: $\\mathrm{Li^{2+}}$.",
     "A ($6\\to3$): $\\Delta E=R_H(9)\\left(\\dfrac19-\\dfrac1{36}\\right)=1.471\\times10^{-18}$ J, so $\\lambda=\\dfrac{hc}{\\Delta E}=121.6$ nm."
    ],
-   "answer": "A is $6\\to3$ at 121.6 nm, B is $5\\to3$; ion is {{Li^{2+}}}",
+   "answer": "A is $6\\to3$ at 121.6 nm, B is $5\\to3$; ion is $\\mathrm{Li^{2+}}$",
    "trap": "Forgetting $Z^2$ in the energy: for $Z=3$ the lines are 9 times as energetic as for H.",
    "fig": "fig/chem103/ps1q7.png",
    "figAlt": "Emission lines A and B, wavelength increasing to the right",
@@ -414,22 +414,22 @@
     },
     {
      "m": 1,
-     "t": "14 p, 14 e = Si: group 14, period 3, [Ne]3s$^2$3p$^2$, 2 unpaired, paramagnetic. 17 p, 18 e = {{Cl^-}}: group 17, period 3, [Ne]3s$^2$3p$^6$, 0 unpaired, diamagnetic."
+     "t": "14 p, 14 e = Si: group 14, period 3, [Ne]3s$^2$3p$^2$, 2 unpaired, paramagnetic. 17 p, 18 e = $\\mathrm{Cl^{-}}$: group 17, period 3, [Ne]3s$^2$3p$^6$, 0 unpaired, diamagnetic."
     },
     {
      "m": 1,
-     "t": "Zn$^{2+}$ (30 p, 28 e): group 12, period 4, [Ar]3d$^{10}$, diamagnetic. 29 p = Cu: group 11, period 4, 1 unpaired, paramagnetic. Co$^{3+}$ (27 p, 24 e): group 9, period 4, [Ar]3d$^6$, 4 unpaired, paramagnetic. 15 p, 18 e = {{P^{3-}}}: group 15, period 3, [N..."
+     "t": "Zn$^{2+}$ (30 p, 28 e): group 12, period 4, [Ar]3d$^{10}$, diamagnetic. 29 p = Cu: group 11, period 4, 1 unpaired, paramagnetic. Co$^{3+}$ (27 p, 24 e): group 9, period 4, [Ar]3d$^6$, 4 unpaired, paramagnetic. 15 p, 18 e = $\\mathrm{P^{3-}}$: group 15, period 3, [N..."
     },
     {
      "m": 3,
-     "t": "Noble-gas-type: {{Cl^-}} and {{P^{3-}}} (both [Ar]). Isoelectronic with Ni (28 e$^-$): Zn$^{2+}$."
+     "t": "Noble-gas-type: $\\mathrm{Cl^{-}}$ and $\\mathrm{P^{3-}}$ (both [Ar]). Isoelectronic with Ni (28 e$^-$): Zn$^{2+}$."
     }
    ],
    "solution": [
     "Ge (32 e): group 14, period 4, [Ar]4s$^2$3d$^{10}$4p$^2$, 2 unpaired, paramagnetic. O$^-$ (8 p, 9 e): group 16, period 2, [He]2s$^2$2p$^5$, 1 unpaired, paramagnetic.",
-    "14 p, 14 e = Si: group 14, period 3, [Ne]3s$^2$3p$^2$, 2 unpaired, paramagnetic. 17 p, 18 e = {{Cl^-}}: group 17, period 3, [Ne]3s$^2$3p$^6$, 0 unpaired, diamagnetic.",
-    "Zn$^{2+}$ (30 p, 28 e): group 12, period 4, [Ar]3d$^{10}$, diamagnetic. 29 p = Cu: group 11, period 4, 1 unpaired, paramagnetic. Co$^{3+}$ (27 p, 24 e): group 9, period 4, [Ar]3d$^6$, 4 unpaired, paramagnetic. 15 p, 18 e = {{P^{3-}}}: group 15, period 3, [Ne]3s$^2$3p$^6$, 0 unpaired, diamagnetic.",
-    "Noble-gas-type: {{Cl^-}} and {{P^{3-}}} (both [Ar]). Isoelectronic with Ni (28 e$^-$): Zn$^{2+}$."
+    "14 p, 14 e = Si: group 14, period 3, [Ne]3s$^2$3p$^2$, 2 unpaired, paramagnetic. 17 p, 18 e = $\\mathrm{Cl^{-}}$: group 17, period 3, [Ne]3s$^2$3p$^6$, 0 unpaired, diamagnetic.",
+    "Zn$^{2+}$ (30 p, 28 e): group 12, period 4, [Ar]3d$^{10}$, diamagnetic. 29 p = Cu: group 11, period 4, 1 unpaired, paramagnetic. Co$^{3+}$ (27 p, 24 e): group 9, period 4, [Ar]3d$^6$, 4 unpaired, paramagnetic. 15 p, 18 e = $\\mathrm{P^{3-}}$: group 15, period 3, [Ne]3s$^2$3p$^6$, 0 unpaired, diamagnetic.",
+    "Noble-gas-type: $\\mathrm{Cl^{-}}$ and $\\mathrm{P^{3-}}$ (both [Ar]). Isoelectronic with Ni (28 e$^-$): Zn$^{2+}$."
    ],
    "answer": "Noble-gas configuration: Cl$^-$, P$^{3-}$; isoelectronic with Ni: Zn$^{2+}$",
    "trap": "Removing 3d electrons before 4s when forming transition-metal cations.",
@@ -531,26 +531,26 @@
    "scheme": [
     {
      "m": 1,
-     "t": "(a) Kr (36 e): $Z=38$ is Sr, $Z=35$ is Br: {{SrBr2}}, strontium bromide."
+     "t": "(a) Kr (36 e): $Z=38$ is Sr, $Z=35$ is Br: $\\mathrm{SrBr_{2}}$, strontium bromide."
     },
     {
      "m": 1,
-     "t": "(b) Ar (18 e): $Z=20$ Ca, $Z=16$ S: {{CaS}}, calcium sulfide."
+     "t": "(b) Ar (18 e): $Z=20$ Ca, $Z=16$ S: $\\mathrm{CaS}$, calcium sulfide."
     },
     {
      "m": 1,
-     "t": "(c) Zn$^{2+}$ ([Ar]3d$^{10}$) and F$^-$: {{ZnF2}}, zinc fluoride."
+     "t": "(c) Zn$^{2+}$ ([Ar]3d$^{10}$) and F$^-$: $\\mathrm{ZnF_{2}}$, zinc fluoride."
     },
     {
      "m": 1,
-     "t": "(d) Li (largest) and F (smallest, since Ne does not ionize): {{LiF}}, lithium fluoride."
+     "t": "(d) Li (largest) and F (smallest, since Ne does not ionize): $\\mathrm{LiF}$, lithium fluoride."
     }
    ],
    "solution": [
-    "(a) Kr (36 e): $Z=38$ is Sr, $Z=35$ is Br: {{SrBr2}}, strontium bromide.",
-    "(b) Ar (18 e): $Z=20$ Ca, $Z=16$ S: {{CaS}}, calcium sulfide.",
-    "(c) Zn$^{2+}$ ([Ar]3d$^{10}$) and F$^-$: {{ZnF2}}, zinc fluoride.",
-    "(d) Li (largest) and F (smallest, since Ne does not ionize): {{LiF}}, lithium fluoride."
+    "(a) Kr (36 e): $Z=38$ is Sr, $Z=35$ is Br: $\\mathrm{SrBr_{2}}$, strontium bromide.",
+    "(b) Ar (18 e): $Z=20$ Ca, $Z=16$ S: $\\mathrm{CaS}$, calcium sulfide.",
+    "(c) Zn$^{2+}$ ([Ar]3d$^{10}$) and F$^-$: $\\mathrm{ZnF_{2}}$, zinc fluoride.",
+    "(d) Li (largest) and F (smallest, since Ne does not ionize): $\\mathrm{LiF}$, lithium fluoride."
    ],
    "answer": "(a) SrBr$_2$; (b) CaS; (c) ZnF$_2$; (d) LiF",
    "trap": "Choosing Ne for (d). It forms no ion.",
@@ -563,7 +563,7 @@
    "topic": "Third ionization energy of Li",
    "q": "Explain why the third ionization energy of Li(g) is easier to calculate than IE$_1$ or IE$_2$. Calculate IE$_3$ for Li in kJ/mol.",
    "review": [
-    "{{Li^{2+}}} has one electron: the Bohr/hydrogenic energy $E_n=-R_HZ^2/n^2$ is exact for it."
+    "$\\mathrm{Li^{2+}}$ has one electron: the Bohr/hydrogenic energy $E_n=-R_HZ^2/n^2$ is exact for it."
    ],
    "tips": [
     "IE$_3$ takes the electron from $n=1$ to $n=\\infty$."
@@ -571,7 +571,7 @@
    "scheme": [
     {
      "m": 1,
-     "t": "IE$_1$ and IE$_2$ involve electron-electron repulsion in multi-electron species, which we cannot calculate exactly. IE$_3$ removes the last electron from the one-electron ion {{Li^{2+}}}, which is hydrogen-like."
+     "t": "IE$_1$ and IE$_2$ involve electron-electron repulsion in multi-electron species, which we cannot calculate exactly. IE$_3$ removes the last electron from the one-electron ion $\\mathrm{Li^{2+}}$, which is hydrogen-like."
     },
     {
      "m": 1,
@@ -583,7 +583,7 @@
     }
    ],
    "solution": [
-    "IE$_1$ and IE$_2$ involve electron-electron repulsion in multi-electron species, which we cannot calculate exactly. IE$_3$ removes the last electron from the one-electron ion {{Li^{2+}}}, which is hydrogen-like.",
+    "IE$_1$ and IE$_2$ involve electron-electron repulsion in multi-electron species, which we cannot calculate exactly. IE$_3$ removes the last electron from the one-electron ion $\\mathrm{Li^{2+}}$, which is hydrogen-like.",
     "IE$_3=R_H\\dfrac{Z^2}{1^2}=(2.179\\times10^{-18})(9)=1.961\\times10^{-17}$ J per ion.",
     "Per mole: $1.961\\times10^{-17}\\times6.022\\times10^{23}=1.181\\times10^{7}$ J/mol $=1.18\\times10^4$ kJ/mol."
    ],
@@ -606,7 +606,7 @@
    "scheme": [
     {
      "m": 1,
-     "t": "(a) (i) H$_2$SO$_4$: S is +6, its highest state: oxidizing. (ii) Na: gives up an electron easily: reducing. (iii) {{Cl2}}: strong electron acceptor: oxidizing. (iv) {{LiH}}: hydride ion H$^-$ gives electrons: reducing."
+     "t": "(a) (i) H$_2$SO$_4$: S is +6, its highest state: oxidizing. (ii) Na: gives up an electron easily: reducing. (iii) $\\mathrm{Cl_{2}}$: strong electron acceptor: oxidizing. (iv) $\\mathrm{LiH}$: hydride ion H$^-$ gives electrons: reducing."
     },
     {
      "m": 1,
@@ -618,7 +618,7 @@
     }
    ],
    "solution": [
-    "(a) (i) H$_2$SO$_4$: S is +6, its highest state: oxidizing. (ii) Na: gives up an electron easily: reducing. (iii) {{Cl2}}: strong electron acceptor: oxidizing. (iv) {{LiH}}: hydride ion H$^-$ gives electrons: reducing.",
+    "(a) (i) H$_2$SO$_4$: S is +6, its highest state: oxidizing. (ii) Na: gives up an electron easily: reducing. (iii) $\\mathrm{Cl_{2}}$: strong electron acceptor: oxidizing. (iv) $\\mathrm{LiH}$: hydride ion H$^-$ gives electrons: reducing.",
     "(b)(i) K$^+$ to K is reduction: a good reducing agent (or electrolysis). (ii) Si(+4) to Si(0): reduction: reducing agent (coke).",
     "(iii) S$^{2-}$ to S(0) is oxidation: oxidizing agent (e.g., O$_2$ or SO$_2$). (iv) H(+1) to H$_2$(0) is reduction: reducing agent (or electrolysis)."
    ],
@@ -641,21 +641,21 @@
    "scheme": [
     {
      "m": 1,
-     "t": "(a) {{2 Rb + 2 H2O -> 2 RbOH + H2}}. (b) NR: I$_2$ cannot oxidize Br$^-$."
+     "t": "(a) $\\mathrm{2\\,Rb + 2\\,H_{2}O \\to 2\\,RbOH + H_{2}}$. (b) NR: I$_2$ cannot oxidize Br$^-$."
     },
     {
      "m": 1,
-     "t": "(c) {{SrO + H2O -> Sr(OH)2}}. (d) {{SO3 + H2O -> H2SO4}}."
+     "t": "(c) $\\mathrm{SrO + H_{2}O \\to Sr(OH)_{2}}$. (d) $\\mathrm{SO_{3} + H_{2}O \\to H_{2}SO_{4}}$."
     },
     {
      "m": 3,
-     "t": "(e) {{Br2 + 2 I^- -> 2 Br^- + I2}}. (f) Cs: {{2 Cs + 2 H2O -> 2 CsOH + H2}}. (g) {{P4O10 + 6 H2O -> 4 H3PO4}}."
+     "t": "(e) $\\mathrm{Br_{2} + 2\\,I^{-} \\to 2\\,Br^{-} + I_{2}}$. (f) Cs: $\\mathrm{2\\,Cs + 2\\,H_{2}O \\to 2\\,CsOH + H_{2}}$. (g) $\\mathrm{P_{4}O_{10} + 6\\,H_{2}O \\to 4\\,H_{3}PO_{4}}$."
     }
    ],
    "solution": [
-    "(a) {{2 Rb + 2 H2O -> 2 RbOH + H2}}. (b) NR: I$_2$ cannot oxidize Br$^-$.",
-    "(c) {{SrO + H2O -> Sr(OH)2}}. (d) {{SO3 + H2O -> H2SO4}}.",
-    "(e) {{Br2 + 2 I^- -> 2 Br^- + I2}}. (f) Cs: {{2 Cs + 2 H2O -> 2 CsOH + H2}}. (g) {{P4O10 + 6 H2O -> 4 H3PO4}}."
+    "(a) $\\mathrm{2\\,Rb + 2\\,H_{2}O \\to 2\\,RbOH + H_{2}}$. (b) NR: I$_2$ cannot oxidize Br$^-$.",
+    "(c) $\\mathrm{SrO + H_{2}O \\to Sr(OH)_{2}}$. (d) $\\mathrm{SO_{3} + H_{2}O \\to H_{2}SO_{4}}$.",
+    "(e) $\\mathrm{Br_{2} + 2\\,I^{-} \\to 2\\,Br^{-} + I_{2}}$. (f) Cs: $\\mathrm{2\\,Cs + 2\\,H_{2}O \\to 2\\,CsOH + H_{2}}$. (g) $\\mathrm{P_{4}O_{10} + 6\\,H_{2}O \\to 4\\,H_{3}PO_{4}}$."
    ],
    "answer": "See equations: (b) is NR",
    "trap": "Writing a reaction for (b): iodine is a weaker oxidizing agent than bromine.",

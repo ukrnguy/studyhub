@@ -1,0 +1,1315 @@
+{
+ "id": "chem103-mock3",
+ "course": "CHEM 103",
+ "n": 6,
+ "label": "Trap mock",
+ "title": "Mock 3: Trap Edition (ESSC mock + weak-topic drill)",
+ "code": "OP. TRIPWIRE",
+ "minutes": 90,
+ "source": "Written for StudyHub on Dec 17 from the ESSC CHEM 103 mock final (Dec 16) and the CHEM 103 weak-topic drill, with deliberate traps that mirror questions already seen. Every answer was worked out by Claude and checked by computation. Same questions as the PDF CHEM103_mock3_trap_edition.pdf.",
+ "sheet": "fig/chem103-datasheet.png",
+ "sheetTitle": "Data sheet given on the exam (CHEM 103)",
+ "specifics": [
+  "12 questions in 43 parts, 100 marks, 90 min (about 0.9 min a mark). Marks are my own estimate",
+  "About two dozen traps: many copy a question you've done (ESSC mock or drill) and change one detail. Read every number",
+  "Each part's Trap panel names the trap and the wrong answer it leads to",
+  "Lewis structures and orbital diagrams are described in words in the solution: draw them on paper first"
+ ],
+ "total": 100,
+ "questions": [
+  {
+   "id": "q1a",
+   "n": "1a",
+   "marks": 4,
+   "topic": "One-electron ions",
+   "q": "A $\\mathrm{He^{+}}$ ion ($Z=2$) has one electron, which drops from $n=6$ to $n=4$. Use $E_n=-kZ^2/n^2$, $k=2.179\\times10^{-18}$ J, $h=6.626\\times10^{-34}$ J·s, $c=2.998\\times10^8$ m/s. Calculate the energy change (J) and the wavelength (m) of the photon.",
+   "review": [
+    "For a one-electron ion every energy carries $Z^2$: $\\Delta E=-kZ^2(1/n_f^2-1/n_i^2)$."
+   ],
+   "tips": [
+    "The data-sheet formula is for hydrogen only. What changes for $\\mathrm{He^{+}}$?",
+    "Square each $n$ first, then subtract."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "$\\Delta E=-(2.179\\times10^{-18})(2^2)(1/16-1/36)=-3.026\\times10^{-19}$ J."
+    },
+    {
+     "m": 2,
+     "t": "$\\lambda=hc/|\\Delta E|=(6.626\\times10^{-34})(2.998\\times10^8)/(3.026\\times10^{-19})=6.564\\times10^{-7}$ m (656.4 nm)."
+    }
+   ],
+   "solution": [
+    "$\\Delta E=-(2.179\\times10^{-18})(2^2)(1/16-1/36)=-3.026\\times10^{-19}$ J.",
+    "$\\lambda=hc/|\\Delta E|=(6.626\\times10^{-34})(2.998\\times10^8)/(3.026\\times10^{-19})=6.564\\times10^{-7}$ m (656.4 nm)."
+   ],
+   "answer": "$\\Delta E=-3.026\\times10^{-19}$ J; $\\lambda=6.564\\times10^{-7}$ m",
+   "trap": "Leaving out $Z^2$ gives $7.566\\times10^{-20}$ J and 2626 nm: exactly the ESSC mock's Q1 answer, built to look familiar."
+  },
+  {
+   "id": "q1b",
+   "n": "1b",
+   "marks": 1,
+   "topic": "One-electron ions",
+   "q": "A $\\mathrm{He^{+}}$ ion ($Z=2$) has one electron, which drops from $n=6$ to $n=4$. Use $E_n=-kZ^2/n^2$, $k=2.179\\times10^{-18}$ J, $h=6.626\\times10^{-34}$ J·s, $c=2.998\\times10^8$ m/s. Is the photon emitted or absorbed, and in which region of the spectrum is it?",
+   "review": [
+    "Moving to a lower level releases energy. Visible light is 400 to 700 nm."
+   ],
+   "tips": [
+    "Which way is the electron moving?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\Delta E<0$: the electron drops, so the photon is emitted. 656 nm is visible (red)."
+    }
+   ],
+   "solution": [
+    "$\\Delta E<0$: the electron drops, so the photon is emitted. 656 nm is visible (red)."
+   ],
+   "answer": "Emitted; visible (red)",
+   "trap": "The ESSC mock went up (4 → 6, absorbed). This one goes down: emitted."
+  },
+  {
+   "id": "q1c",
+   "n": "1c",
+   "marks": 3,
+   "topic": "One-electron ions",
+   "q": "A $\\mathrm{He^{+}}$ ion ($Z=2$) has one electron, which drops from $n=6$ to $n=4$. Use $E_n=-kZ^2/n^2$, $k=2.179\\times10^{-18}$ J, $h=6.626\\times10^{-34}$ J·s, $c=2.998\\times10^8$ m/s. Which transition in a hydrogen atom gives a photon of exactly the same wavelength? Show why.",
+   "review": [
+    "Same wavelength means same $\\Delta E$, so $Z^2(1/n_f^2-1/n_i^2)$ must match hydrogen's bracket."
+   ],
+   "tips": [
+    "Try dividing each $n$ by $Z$."
+   ],
+   "scheme": [
+    {
+     "m": 2,
+     "t": "$4(1/4^2-1/6^2)=1/2^2-1/3^2$: dividing each $n$ by $Z=2$ gives the hydrogen levels."
+    },
+    {
+     "m": 1,
+     "t": "Hydrogen $n=3\\to n=2$ (the red H-alpha line, 656 nm)."
+    }
+   ],
+   "solution": [
+    "$4(1/4^2-1/6^2)=1/2^2-1/3^2$: dividing each $n$ by $Z=2$ gives the hydrogen levels.",
+    "Hydrogen $n=3\\to n=2$ (the red H-alpha line, 656 nm)."
+   ],
+   "answer": "Hydrogen $3\\to2$",
+   "trap": "Multiplying the $n$ values by $Z$ instead of dividing gives 12 → 8, which is the wrong direction."
+  },
+  {
+   "id": "q2a",
+   "n": "2a",
+   "marks": 4,
+   "topic": "Combustion analysis",
+   "q": "A compound contains only C, H and O. Burning a 0.2500 g sample in excess $\\mathrm{O_{2}}$ gives 0.4580 g $\\mathrm{CO_{2}}$ and 0.1250 g $\\mathrm{H_{2}O}$. A 2.500 g sample of it is 0.01735 mol. (C 12.011, H 1.008, O 16.00; $\\mathrm{CO_{2}}$ 44.01, $\\mathrm{H_{2}O}$ 18.02 g/mol.) Find mol C, mol H, and the mass and moles of O in the 0.2500 g sample.",
+   "review": [
+    "All C ends up in $\\mathrm{CO_{2}}$, all H in $\\mathrm{H_{2}O}$ (2 H each). O comes from the mass difference."
+   ],
+   "tips": [
+    "Why can't you get O from the $\\mathrm{CO_{2}}$ and $\\mathrm{H_{2}O}$?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$n_C=0.4580/44.01=0.010407$ mol."
+    },
+    {
+     "m": 1,
+     "t": "$n_H=2\\times0.1250/18.02=0.013873$ mol."
+    },
+    {
+     "m": 2,
+     "t": "$m_C=0.12500$ g, $m_H=0.013984$ g, so $m_O=0.2500-0.12500-0.013984=0.11102$ g and $n_O=0.006939$ mol."
+    }
+   ],
+   "solution": [
+    "$n_C=0.4580/44.01=0.010407$ mol.",
+    "$n_H=2\\times0.1250/18.02=0.013873$ mol.",
+    "$m_C=0.12500$ g, $m_H=0.013984$ g, so $m_O=0.2500-0.12500-0.013984=0.11102$ g and $n_O=0.006939$ mol."
+   ],
+   "answer": "$n_C=0.01041$, $n_H=0.01387$ mol; $m_O=0.1110$ g, $n_O=0.006939$ mol",
+   "trap": "Taking O from the $\\mathrm{CO_{2}}$ and $\\mathrm{H_{2}O}$ (most of it came from the $\\mathrm{O_{2}}$ you burned it in), or forgetting the ×2 on H."
+  },
+  {
+   "id": "q2b",
+   "n": "2b",
+   "marks": 2,
+   "topic": "Combustion analysis",
+   "q": "A compound contains only C, H and O. Burning a 0.2500 g sample in excess $\\mathrm{O_{2}}$ gives 0.4580 g $\\mathrm{CO_{2}}$ and 0.1250 g $\\mathrm{H_{2}O}$. A 2.500 g sample of it is 0.01735 mol. (C 12.011, H 1.008, O 16.00; $\\mathrm{CO_{2}}$ 44.01, $\\mathrm{H_{2}O}$ 18.02 g/mol.) Determine the empirical formula.",
+   "review": [
+    "Divide by the smallest; if a ratio ends in .5, multiply everything by 2."
+   ],
+   "tips": [
+    "Look hard at the C ratio before you round."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Divide by 0.006939: C 1.500, H 1.999, O 1.000."
+    },
+    {
+     "m": 1,
+     "t": "1.5 is not a whole number: ×2 gives $\\mathrm{C_{3}H_{4}O_{2}}$."
+    }
+   ],
+   "solution": [
+    "Divide by 0.006939: C 1.500, H 1.999, O 1.000.",
+    "1.5 is not a whole number: ×2 gives $\\mathrm{C_{3}H_{4}O_{2}}$."
+   ],
+   "answer": "$\\mathrm{C_{3}H_{4}O_{2}}$",
+   "trap": "Rounding 1.5 up to 2 gives $\\mathrm{C_{2}H_{2}O}$; then $144.1/42.04=3.43$ is not a whole number."
+  },
+  {
+   "id": "q2c",
+   "n": "2c",
+   "marks": 2,
+   "topic": "Combustion analysis",
+   "q": "A compound contains only C, H and O. Burning a 0.2500 g sample in excess $\\mathrm{O_{2}}$ gives 0.4580 g $\\mathrm{CO_{2}}$ and 0.1250 g $\\mathrm{H_{2}O}$. A 2.500 g sample of it is 0.01735 mol. (C 12.011, H 1.008, O 16.00; $\\mathrm{CO_{2}}$ 44.01, $\\mathrm{H_{2}O}$ 18.02 g/mol.) Determine the molecular formula.",
+   "review": [
+    "Molecular formula = empirical × (M / empirical mass)."
+   ],
+   "tips": [
+    "Get M from the 2.500 g / 0.01735 mol data."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$M=2.500/0.01735=144.1$ g/mol; empirical mass of $\\mathrm{C_{3}H_{4}O_{2}}$ = 72.06 g/mol."
+    },
+    {
+     "m": 1,
+     "t": "$144.1/72.06=2.00$, so $\\mathrm{C_{6}H_{8}O_{4}}$."
+    }
+   ],
+   "solution": [
+    "$M=2.500/0.01735=144.1$ g/mol; empirical mass of $\\mathrm{C_{3}H_{4}O_{2}}$ = 72.06 g/mol.",
+    "$144.1/72.06=2.00$, so $\\mathrm{C_{6}H_{8}O_{4}}$."
+   ],
+   "answer": "$\\mathrm{C_{6}H_{8}O_{4}}$",
+   "trap": "A non-integer multiplier means the empirical formula is wrong; go back to the ratios."
+  },
+  {
+   "id": "q3a",
+   "n": "3(a–e)",
+   "marks": 5,
+   "topic": "Quantum numbers",
+   "q": "How many electrons in one atom can have each set? (a) $n=4,\\ m_\\ell=-2$ (b) $n=3,\\ \\ell=1,\\ m_s=+\\tfrac12$ (c) $n=3,\\ \\ell=3$ (d) $n=5,\\ m_\\ell=0,\\ m_s=-\\tfrac12$ (e) $n=4$",
+   "review": [
+    "List $\\ell=0\\ldots n-1$, keep subshells that contain $m_\\ell$, count orbitals, ×2 (×1 if $m_s$ is fixed)."
+   ],
+   "tips": [
+    "$|m_\\ell|\\le\\ell$ and $\\ell\\le n-1$.",
+    "For $n=5$, $\\ell$ goes up to 4."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(a) 4d and 4f, one orbital each: 4."
+    },
+    {
+     "m": 1,
+     "t": "(b) 3p, three orbitals, $m_s$ fixed: 3."
+    },
+    {
+     "m": 1,
+     "t": "(c) $\\ell\\le2$ for $n=3$, so no 3f: 0."
+    },
+    {
+     "m": 1,
+     "t": "(d) 5s, 5p, 5d, 5f, 5g each have one $m_\\ell=0$ orbital, $m_s$ fixed: 5."
+    },
+    {
+     "m": 1,
+     "t": "(e) $n^2=16$ orbitals × 2 = 32."
+    }
+   ],
+   "solution": [
+    "(a) 4d and 4f, one orbital each: 4.",
+    "(b) 3p, three orbitals, $m_s$ fixed: 3.",
+    "(c) $\\ell\\le2$ for $n=3$, so no 3f: 0.",
+    "(d) 5s, 5p, 5d, 5f, 5g each have one $m_\\ell=0$ orbital, $m_s$ fixed: 5.",
+    "(e) $n^2=16$ orbitals × 2 = 32."
+   ],
+   "answer": "(a) 4 (b) 3 (c) 0 (d) 5 (e) 32",
+   "trap": "(d) forgetting 5g gives 4. (e) 18 is the length of period 4, not the $n=4$ capacity."
+  },
+  {
+   "id": "q3f",
+   "n": "3f",
+   "marks": 2,
+   "topic": "Quantum numbers",
+   "q": "Which sets $(n,\\ell,m_\\ell,m_s)$ are not allowed? Give every one and say why. (i) $(3,2,-2,+\\tfrac12)$ (ii) $(4,0,+1,+\\tfrac12)$ (iii) $(2,1,-1,-\\tfrac12)$ (iv) $(3,3,0,-\\tfrac12)$",
+   "review": [
+    "Check $\\ell\\le n-1$ and $|m_\\ell|\\le\\ell$ for each."
+   ],
+   "tips": [
+    "There may be more than one."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(ii) is not allowed: $\\ell=0$ allows only $m_\\ell=0$."
+    },
+    {
+     "m": 1,
+     "t": "(iv) is not allowed: $\\ell=3$ needs $n\\ge4$."
+    }
+   ],
+   "solution": [
+    "(ii) is not allowed: $\\ell=0$ allows only $m_\\ell=0$.",
+    "(iv) is not allowed: $\\ell=3$ needs $n\\ge4$."
+   ],
+   "answer": "(ii) and (iv)",
+   "trap": "Stopping after finding the first bad set. Two fail."
+  },
+  {
+   "id": "q4a",
+   "n": "4a",
+   "marks": 4,
+   "topic": "Electron configurations",
+   "q": "Draw orbital diagrams for the ground-state valence configuration of Cr, $\\mathrm{Fe^{2+}}$, $\\mathrm{Cu^{+}}$ and S, and give the number of unpaired electrons in each.",
+   "review": [
+    "Half-filled and filled d exceptions (Cr, Cu); transition-metal ions lose 4s electrons first."
+   ],
+   "tips": [
+    "Write the neutral atom first, then remove electrons from 4s."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Cr: [Ar]4s$^1$3d$^5$, 6 unpaired."
+    },
+    {
+     "m": 1,
+     "t": "$\\mathrm{Fe^{2+}}$: [Ar]3d$^6$ (4s empty), 4 unpaired."
+    },
+    {
+     "m": 1,
+     "t": "$\\mathrm{Cu^{+}}$: [Ar]3d$^{10}$, 0 unpaired."
+    },
+    {
+     "m": 1,
+     "t": "S: 3s$^2$3p$^4$ [↑↓][↑↓][↑ ][↑ ], 2 unpaired."
+    }
+   ],
+   "solution": [
+    "Cr: [Ar]4s$^1$3d$^5$, 6 unpaired.",
+    "$\\mathrm{Fe^{2+}}$: [Ar]3d$^6$ (4s empty), 4 unpaired.",
+    "$\\mathrm{Cu^{+}}$: [Ar]3d$^{10}$, 0 unpaired.",
+    "S: 3s$^2$3p$^4$ [↑↓][↑↓][↑ ][↑ ], 2 unpaired."
+   ],
+   "answer": "Cr 6, $\\mathrm{Fe^{2+}}$ 4, $\\mathrm{Cu^{+}}$ 0, S 2",
+   "trap": "Cr as 3d$^4$4s$^2$, or $\\mathrm{Fe^{2+}}$ as 3d$^4$4s$^2$ (removing d electrons first)."
+  },
+  {
+   "id": "q4b",
+   "n": "4b",
+   "marks": 4,
+   "topic": "Orbital box diagrams",
+   "q": "Classify each valence box diagram as ground state, excited (breaks Hund), excited (breaks Aufbau) or impossible (breaks Pauli). (i) O: 2s [↑↓] 2p [↑↓][↑ ][↓ ] (ii) C: 2s [↑↓] 2p [↑↑][ ][ ] (iii) N: 2s [↑ ] 2p [↑ ][↑ ][↑ ] 3s [↑ ] (iv) F: 2s [↑↓] 2p [↑↓][↑↓][↓ ]",
+   "review": [
+    "Check Pauli first, then Aufbau, then Hund. Only Pauli makes it impossible."
+   ],
+   "tips": [
+    "Does the spin of a single lone electron matter?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(i) Unpaired 2p electrons with opposite spins: excited, breaks Hund."
+    },
+    {
+     "m": 1,
+     "t": "(ii) ↑↑ in one box: impossible, Pauli."
+    },
+    {
+     "m": 1,
+     "t": "(iii) An electron in 3s while 2s has room: excited, breaks Aufbau."
+    },
+    {
+     "m": 1,
+     "t": "(iv) One unpaired electron, either spin: ground state."
+    }
+   ],
+   "solution": [
+    "(i) Unpaired 2p electrons with opposite spins: excited, breaks Hund.",
+    "(ii) ↑↑ in one box: impossible, Pauli.",
+    "(iii) An electron in 3s while 2s has room: excited, breaks Aufbau.",
+    "(iv) One unpaired electron, either spin: ground state."
+   ],
+   "answer": "(i) Hund (ii) Pauli (iii) Aufbau (iv) ground",
+   "trap": "(iv) is bait: a single ↓ electron breaks nothing. (i) has no paired-with-empty box, but the unpaired spins aren't parallel."
+  },
+  {
+   "id": "q5a",
+   "n": "5a",
+   "marks": 2,
+   "topic": "Periodic trends",
+   "q": "Rank $\\mathrm{S^{2-}}$, $\\mathrm{Cl^{-}}$, Ar and $\\mathrm{K^{+}}$ from largest to smallest radius. Explain.",
+   "review": [
+    "Isoelectronic species: more protons pull the same electrons in tighter."
+   ],
+   "tips": [
+    "Count electrons in each, including Ar."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "All have 18 electrons; protons S 16, Cl 17, Ar 18, K 19."
+    },
+    {
+     "m": 1,
+     "t": "$\\mathrm{S^{2-}}$ > $\\mathrm{Cl^{-}}$ > Ar > $\\mathrm{K^{+}}$."
+    }
+   ],
+   "solution": [
+    "All have 18 electrons; protons S 16, Cl 17, Ar 18, K 19.",
+    "$\\mathrm{S^{2-}}$ > $\\mathrm{Cl^{-}}$ > Ar > $\\mathrm{K^{+}}$."
+   ],
+   "answer": "$\\mathrm{S^{2-}}$ > $\\mathrm{Cl^{-}}$ > Ar > $\\mathrm{K^{+}}$",
+   "trap": "Ar is neutral but still isoelectronic; it goes between $\\mathrm{Cl^{-}}$ and $\\mathrm{K^{+}}$."
+  },
+  {
+   "id": "q5b",
+   "n": "5b",
+   "marks": 3,
+   "topic": "Periodic trends",
+   "q": "In each pair, which atom has the lower first ionization energy? (i) P or S (ii) Ca or Ga (iii) N or P (iv) Cl or Ar",
+   "review": [
+    "Normal trend: IE rises across, falls down. Exceptions make the later element lower: p-electron start, and first paired p electron."
+   ],
+   "tips": [
+    "Ga follows the d-block but still starts a p subshell."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(i) S (1000 vs 1012 kJ/mol): paired 3p electron."
+    },
+    {
+     "m": 1,
+     "t": "(ii) Ga (579 vs 590 kJ/mol): 4p electron shielded by 4s$^2$."
+    },
+    {
+     "m": 1,
+     "t": "(iii) P (down the group). (iv) Cl (across the period)."
+    }
+   ],
+   "solution": [
+    "(i) S (1000 vs 1012 kJ/mol): paired 3p electron.",
+    "(ii) Ga (579 vs 590 kJ/mol): 4p electron shielded by 4s$^2$.",
+    "(iii) P (down the group). (iv) Cl (across the period)."
+   ],
+   "answer": "S, Ga, P, Cl",
+   "trap": "Picking Ca in (ii) by the across-the-period rule; the p-electron exception still applies after the d-block."
+  },
+  {
+   "id": "q5c",
+   "n": "5c",
+   "marks": 2,
+   "topic": "Successive ionization energies",
+   "q": "Identify each period 3 element from its first four ionization energies (kJ/mol): (i) 578, 1817, 2745, 11 577 (ii) 738, 1451, 7733, 10 540",
+   "review": [
+    "The big jump comes when you start removing core electrons."
+   ],
+   "tips": [
+    "Count the IEs before the jump."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "(i) Jump after the 3rd: 3 valence electrons, Al."
+    },
+    {
+     "m": 1,
+     "t": "(ii) Jump after the 2nd: 2 valence electrons, Mg."
+    }
+   ],
+   "solution": [
+    "(i) Jump after the 3rd: 3 valence electrons, Al.",
+    "(ii) Jump after the 2nd: 2 valence electrons, Mg."
+   ],
+   "answer": "(i) Al (ii) Mg",
+   "trap": "Counting the jump itself as a valence electron."
+  },
+  {
+   "id": "q5d",
+   "n": "5d",
+   "marks": 2,
+   "topic": "Periodic trends",
+   "q": "Explain why S has a lower first ionization energy than P even though S has more protons.",
+   "review": [
+    "Electron–electron repulsion inside one orbital."
+   ],
+   "tips": [
+    "Compare 3p$^3$ with 3p$^4$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "P is 3p$^3$, one electron per orbital; S is 3p$^4$, so the removed electron is paired."
+    },
+    {
+     "m": 1,
+     "t": "Repulsion within that orbital makes it easier to remove, outweighing the extra proton."
+    }
+   ],
+   "solution": [
+    "P is 3p$^3$, one electron per orbital; S is 3p$^4$, so the removed electron is paired.",
+    "Repulsion within that orbital makes it easier to remove, outweighing the extra proton."
+   ],
+   "answer": "S loses a paired 3p electron",
+   "trap": "Saying the p electron is harder to remove. It is easier."
+  },
+  {
+   "id": "q6a",
+   "n": "6a",
+   "marks": 3,
+   "topic": "Lewis and VSEPR",
+   "q": "Draw the best Lewis structure (all equivalent resonance forms), with lone pairs and nonzero formal charges. Give VSEPR designation, shape, hybridization, approximate angle(s) and polarity for $\\mathrm{NO_{2}^{-}}$.",
+   "review": [
+    "Count all domains on the centre, lone pairs included, before naming a shape."
+   ],
+   "tips": [
+    "Total the valence electrons, add or remove for the charge."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "18 e$^-$: [O=N–O]$^-$ ↔ [O–N=O]$^-$; N has one lone pair; FC N 0, double-bonded O 0, single-bonded O −1."
+    },
+    {
+     "m": 1,
+     "t": "AX$_2$E, bent, $sp^2$."
+    },
+    {
+     "m": 1,
+     "t": "About 115° (under 120°), polar."
+    }
+   ],
+   "solution": [
+    "18 e$^-$: [O=N–O]$^-$ ↔ [O–N=O]$^-$; N has one lone pair; FC N 0, double-bonded O 0, single-bonded O −1.",
+    "AX$_2$E, bent, $sp^2$.",
+    "About 115° (under 120°), polar."
+   ],
+   "answer": "Bent, $sp^2$, ≈115°, polar",
+   "trap": "Calling it linear by forgetting the lone pair on N."
+  },
+  {
+   "id": "q6b",
+   "n": "6b",
+   "marks": 3,
+   "topic": "Lewis and VSEPR",
+   "q": "Draw the best Lewis structure (all equivalent resonance forms), with lone pairs and nonzero formal charges. Give VSEPR designation, shape, hybridization, approximate angle(s) and polarity for $\\mathrm{SF_{4}}$.",
+   "review": [
+    "Count all domains on the centre, lone pairs included, before naming a shape."
+   ],
+   "tips": [
+    "Total the valence electrons, add or remove for the charge."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "34 e$^-$: four S–F bonds, one lone pair on S, all FC 0."
+    },
+    {
+     "m": 1,
+     "t": "AX$_4$E, seesaw, $sp^3d$ (lone pair equatorial)."
+    },
+    {
+     "m": 1,
+     "t": "Axial just under 180°, equatorial just under 120°; polar."
+    }
+   ],
+   "solution": [
+    "34 e$^-$: four S–F bonds, one lone pair on S, all FC 0.",
+    "AX$_4$E, seesaw, $sp^3d$ (lone pair equatorial).",
+    "Axial just under 180°, equatorial just under 120°; polar."
+   ],
+   "answer": "Seesaw, $sp^3d$, polar",
+   "trap": "Four bonded atoms is not AX$_4$: tetrahedral, $sp^3$, nonpolar is the trap."
+  },
+  {
+   "id": "q6c",
+   "n": "6c",
+   "marks": 2,
+   "topic": "Lewis and VSEPR",
+   "q": "Draw the best Lewis structure (all equivalent resonance forms), with lone pairs and nonzero formal charges. Give VSEPR designation, shape, hybridization, approximate angle(s) and polarity for $\\mathrm{ICl_{4}^{-}}$.",
+   "review": [
+    "Count all domains on the centre, lone pairs included, before naming a shape."
+   ],
+   "tips": [
+    "Total the valence electrons, add or remove for the charge."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "36 e$^-$: four I–Cl bonds, two lone pairs on I (opposite); FC(I) −1."
+    },
+    {
+     "m": 1,
+     "t": "AX$_4$E$_2$, square planar, $sp^3d^2$, 90°, nonpolar."
+    }
+   ],
+   "solution": [
+    "36 e$^-$: four I–Cl bonds, two lone pairs on I (opposite); FC(I) −1.",
+    "AX$_4$E$_2$, square planar, $sp^3d^2$, 90°, nonpolar."
+   ],
+   "answer": "Square planar, $sp^3d^2$, nonpolar",
+   "trap": "Treating it like $\\mathrm{SF_{4}}$: it has two lone pairs, not one."
+  },
+  {
+   "id": "q6d",
+   "n": "6d",
+   "marks": 2,
+   "topic": "Polarity",
+   "q": "$\\mathrm{BF_{3}}$ and $\\mathrm{NF_{3}}$ are both AX$_3$ by formula. Explain why one is polar and the other is not.",
+   "review": [
+    "Lone pairs on the centre change the shape, and the shape decides whether dipoles cancel."
+   ],
+   "tips": [
+    "Does N have a lone pair? Does B?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\mathrm{BF_{3}}$: no lone pair, trigonal planar, dipoles cancel: nonpolar."
+    },
+    {
+     "m": 1,
+     "t": "$\\mathrm{NF_{3}}$: one lone pair (AX$_3$E), trigonal pyramidal, dipoles don't cancel: polar."
+    }
+   ],
+   "solution": [
+    "$\\mathrm{BF_{3}}$: no lone pair, trigonal planar, dipoles cancel: nonpolar.",
+    "$\\mathrm{NF_{3}}$: one lone pair (AX$_3$E), trigonal pyramidal, dipoles don't cancel: polar."
+   ],
+   "answer": "$\\mathrm{BF_{3}}$ nonpolar, $\\mathrm{NF_{3}}$ polar",
+   "trap": "Assuming the same formula type means the same shape."
+  },
+  {
+   "id": "q7a",
+   "n": "7a",
+   "marks": 3,
+   "topic": "MO theory",
+   "q": "Consider $\\mathrm{C_{2}}$, $\\mathrm{N_{2}^{+}}$ and $\\mathrm{O_{2}^{-}}$, valence electrons only, each with its correct MO ordering. Write the ground-state valence MO configuration of each.",
+   "review": [
+    "B$_2$, C$_2$, N$_2$ and their ions put $\\pi_{2p}$ below $\\sigma_{2p}$; O$_2$ and F$_2$ do not."
+   ],
+   "tips": [
+    "Count valence electrons: 8, 9, 13."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\mathrm{C_{2}}$: $(\\sigma_{2s})^2(\\sigma^*_{2s})^2(\\pi_{2p})^4$."
+    },
+    {
+     "m": 1,
+     "t": "$\\mathrm{N_{2}^{+}}$: $(\\sigma_{2s})^2(\\sigma^*_{2s})^2(\\pi_{2p})^4(\\sigma_{2p})^1$."
+    },
+    {
+     "m": 1,
+     "t": "$\\mathrm{O_{2}^{-}}$: $(\\sigma_{2s})^2(\\sigma^*_{2s})^2(\\sigma_{2p})^2(\\pi_{2p})^4(\\pi^*_{2p})^3$."
+    }
+   ],
+   "solution": [
+    "$\\mathrm{C_{2}}$: $(\\sigma_{2s})^2(\\sigma^*_{2s})^2(\\pi_{2p})^4$.",
+    "$\\mathrm{N_{2}^{+}}$: $(\\sigma_{2s})^2(\\sigma^*_{2s})^2(\\pi_{2p})^4(\\sigma_{2p})^1$.",
+    "$\\mathrm{O_{2}^{-}}$: $(\\sigma_{2s})^2(\\sigma^*_{2s})^2(\\sigma_{2p})^2(\\pi_{2p})^4(\\pi^*_{2p})^3$."
+   ],
+   "answer": "See solution",
+   "trap": "Using the $\\mathrm{O_{2}}$ ordering for $\\mathrm{C_{2}}$."
+  },
+  {
+   "id": "q7b",
+   "n": "7b",
+   "marks": 2,
+   "topic": "MO theory",
+   "q": "Consider $\\mathrm{C_{2}}$, $\\mathrm{N_{2}^{+}}$ and $\\mathrm{O_{2}^{-}}$, valence electrons only, each with its correct MO ordering. Calculate the bond order of each.",
+   "review": [
+    "Bond order = (bonding − antibonding)/2."
+   ],
+   "tips": [
+    "Count $\\sigma^*_{2s}$ as antibonding."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\mathrm{C_{2}}$ $(6-2)/2=2$; $\\mathrm{N_{2}^{+}}$ $(7-2)/2=2.5$."
+    },
+    {
+     "m": 1,
+     "t": "$\\mathrm{O_{2}^{-}}$ $(8-5)/2=1.5$."
+    }
+   ],
+   "solution": [
+    "$\\mathrm{C_{2}}$ $(6-2)/2=2$; $\\mathrm{N_{2}^{+}}$ $(7-2)/2=2.5$.",
+    "$\\mathrm{O_{2}^{-}}$ $(8-5)/2=1.5$."
+   ],
+   "answer": "2, 2.5, 1.5",
+   "trap": "Forgetting the two $\\sigma^*_{2s}$ electrons."
+  },
+  {
+   "id": "q7c",
+   "n": "7c",
+   "marks": 2,
+   "topic": "MO theory",
+   "q": "Consider $\\mathrm{C_{2}}$, $\\mathrm{N_{2}^{+}}$ and $\\mathrm{O_{2}^{-}}$, valence electrons only, each with its correct MO ordering. Is each diamagnetic or paramagnetic? How many unpaired electrons?",
+   "review": [
+    "Unpaired electrons make it paramagnetic."
+   ],
+   "tips": [
+    "Fill degenerate orbitals singly first."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\mathrm{C_{2}}$: diamagnetic, 0."
+    },
+    {
+     "m": 1,
+     "t": "$\\mathrm{N_{2}^{+}}$: paramagnetic, 1. $\\mathrm{O_{2}^{-}}$: paramagnetic, 1."
+    }
+   ],
+   "solution": [
+    "$\\mathrm{C_{2}}$: diamagnetic, 0.",
+    "$\\mathrm{N_{2}^{+}}$: paramagnetic, 1. $\\mathrm{O_{2}^{-}}$: paramagnetic, 1."
+   ],
+   "answer": "$\\mathrm{C_{2}}$ dia (0); $\\mathrm{N_{2}^{+}}$ and $\\mathrm{O_{2}^{-}}$ para (1 each)",
+   "trap": "With the wrong ordering, $\\mathrm{C_{2}}$ comes out paramagnetic with 2 unpaired and the same bond order. Only the magnetism catches it."
+  },
+  {
+   "id": "q7d",
+   "n": "7d",
+   "marks": 1,
+   "topic": "MO theory",
+   "q": "Consider $\\mathrm{C_{2}}$, $\\mathrm{N_{2}^{+}}$ and $\\mathrm{O_{2}^{-}}$, valence electrons only, each with its correct MO ordering. Rank them from strongest to weakest bond.",
+   "review": [
+    "Higher bond order, stronger bond."
+   ],
+   "tips": [
+    "Use your bond orders."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\mathrm{N_{2}^{+}}$ (2.5) > $\\mathrm{C_{2}}$ (2) > $\\mathrm{O_{2}^{-}}$ (1.5)."
+    }
+   ],
+   "solution": [
+    "$\\mathrm{N_{2}^{+}}$ (2.5) > $\\mathrm{C_{2}}$ (2) > $\\mathrm{O_{2}^{-}}$ (1.5)."
+   ],
+   "answer": "$\\mathrm{N_{2}^{+}}$ > $\\mathrm{C_{2}}$ > $\\mathrm{O_{2}^{-}}$",
+   "trap": "Ranking by number of electrons instead of bond order."
+  },
+  {
+   "id": "q7e",
+   "n": "7e",
+   "marks": 2,
+   "topic": "MO theory",
+   "q": "Removing one electron from $\\mathrm{O_{2}}$ makes its bond stronger. Does removing one electron from $\\mathrm{N_{2}}$ also make its bond stronger? Explain.",
+   "review": [
+    "It depends on whether the electron removed is bonding or antibonding."
+   ],
+   "tips": [
+    "Where is $\\mathrm{N_{2}}$'s highest electron?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\mathrm{O_{2}}$ loses a $\\pi^*$ (antibonding) electron: BO 2 → 2.5."
+    },
+    {
+     "m": 1,
+     "t": "$\\mathrm{N_{2}}$ loses a $\\sigma_{2p}$ (bonding) electron: BO 3 → 2.5, so the bond gets weaker. No."
+    }
+   ],
+   "solution": [
+    "$\\mathrm{O_{2}}$ loses a $\\pi^*$ (antibonding) electron: BO 2 → 2.5.",
+    "$\\mathrm{N_{2}}$ loses a $\\sigma_{2p}$ (bonding) electron: BO 3 → 2.5, so the bond gets weaker. No."
+   ],
+   "answer": "No: $\\mathrm{N_{2}^{+}}$ is weaker than $\\mathrm{N_{2}}$",
+   "trap": "Carrying over the ESSC mock's $\\mathrm{O_{2}^{+}}$ result as a rule."
+  },
+  {
+   "id": "q8a",
+   "n": "8a",
+   "marks": 2,
+   "topic": "Oxides",
+   "q": "Write balanced equations for $\\mathrm{SO_{3}(g) + H_{2}O(l)}$ and $\\mathrm{Na_{2}O(s) + H_{2}O(l)}$. Which oxide is acidic and which is basic?",
+   "review": [
+    "Nonmetal oxides are acidic, metal oxides basic."
+   ],
+   "tips": [
+    "What does each product do in water?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\mathrm{SO_{3}(g) + H_{2}O(l) \\to H_{2}SO_{4}(aq)}$: acidic oxide."
+    },
+    {
+     "m": 1,
+     "t": "$\\mathrm{Na_{2}O(s) + H_{2}O(l) \\to 2\\,NaOH(aq)}$: basic oxide."
+    }
+   ],
+   "solution": [
+    "$\\mathrm{SO_{3}(g) + H_{2}O(l) \\to H_{2}SO_{4}(aq)}$: acidic oxide.",
+    "$\\mathrm{Na_{2}O(s) + H_{2}O(l) \\to 2\\,NaOH(aq)}$: basic oxide."
+   ],
+   "answer": "$\\mathrm{SO_{3}}$ acidic, $\\mathrm{Na_{2}O}$ basic",
+   "trap": "Forgetting the 2 in front of NaOH."
+  },
+  {
+   "id": "q8b",
+   "n": "8b",
+   "marks": 3,
+   "topic": "Salt hydrolysis",
+   "q": "Classify 0.10 M solutions of $\\mathrm{NH_{4}NO_{3}}$, $\\mathrm{KClO_{4}}$, NaF and LiI as weakly acidic, weakly basic or neutral. Write net ionic equations for any hydrolysis.",
+   "review": [
+    "Ions from strong acids or strong bases are spectators; the conjugate of a weak partner reacts with water."
+   ],
+   "tips": [
+    "Is HF a strong acid?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\mathrm{NH_{4}NO_{3}}$: weakly acidic, $\\mathrm{NH_{4}^{+} + H_{2}O \\rightleftharpoons NH_{3} + H_{3}O^{+}}$."
+    },
+    {
+     "m": 1,
+     "t": "NaF: weakly basic, $\\mathrm{F^{-} + H_{2}O \\rightleftharpoons HF + OH^{-}}$ (HF is weak)."
+    },
+    {
+     "m": 1,
+     "t": "$\\mathrm{KClO_{4}}$ and LiI: neutral."
+    }
+   ],
+   "solution": [
+    "$\\mathrm{NH_{4}NO_{3}}$: weakly acidic, $\\mathrm{NH_{4}^{+} + H_{2}O \\rightleftharpoons NH_{3} + H_{3}O^{+}}$.",
+    "NaF: weakly basic, $\\mathrm{F^{-} + H_{2}O \\rightleftharpoons HF + OH^{-}}$ (HF is weak).",
+    "$\\mathrm{KClO_{4}}$ and LiI: neutral."
+   ],
+   "answer": "$\\mathrm{NH_{4}NO_{3}}$ acidic; $\\mathrm{KClO_{4}}$ neutral; NaF basic; LiI neutral",
+   "trap": "NaF looks like KBr, but HF is a weak acid, so $\\mathrm{F^{-}}$ is a base."
+  },
+  {
+   "id": "q8c",
+   "n": "8c",
+   "marks": 1,
+   "topic": "Salt hydrolysis",
+   "q": "Write the one equation, with states, that sets the pH of 0.10 M NaF.",
+   "review": [
+    "Only free $\\mathrm{OH^{-}}$ or $\\mathrm{H_{3}O^{+}}$ sets the pH."
+   ],
+   "tips": [
+    "Which ion reacts with water?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\mathrm{F^{-}(aq) + H_{2}O(l) \\rightleftharpoons HF(aq) + OH^{-}(aq)}$."
+    }
+   ],
+   "solution": [
+    "$\\mathrm{F^{-}(aq) + H_{2}O(l) \\rightleftharpoons HF(aq) + OH^{-}(aq)}$."
+   ],
+   "answer": "$\\mathrm{F^{-}(aq) + H_{2}O(l) \\rightleftharpoons HF(aq) + OH^{-}(aq)}$",
+   "trap": "Writing Na+ in it, or making HF ionize."
+  },
+  {
+   "id": "q8d",
+   "n": "8d",
+   "marks": 2,
+   "topic": "Amphiprotic species",
+   "q": "$\\mathrm{H_{2}PO_{4}^{-}}$ is amphiprotic. Write its reactions as an acid and as a base in water.",
+   "review": [
+    "As an acid it gives up $\\mathrm{H^{+}}$; as a base it takes one."
+   ],
+   "tips": [
+    "Acid: product has one less H."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Acid: $\\mathrm{H_{2}PO_{4}^{-} + H_{2}O \\rightleftharpoons HPO_{4}^{2-} + H_{3}O^{+}}$."
+    },
+    {
+     "m": 1,
+     "t": "Base: $\\mathrm{H_{2}PO_{4}^{-} + H_{2}O \\rightleftharpoons H_{3}PO_{4} + OH^{-}}$."
+    }
+   ],
+   "solution": [
+    "Acid: $\\mathrm{H_{2}PO_{4}^{-} + H_{2}O \\rightleftharpoons HPO_{4}^{2-} + H_{3}O^{+}}$.",
+    "Base: $\\mathrm{H_{2}PO_{4}^{-} + H_{2}O \\rightleftharpoons H_{3}PO_{4} + OH^{-}}$."
+   ],
+   "answer": "See solution",
+   "trap": "Dropping the charge on $\\mathrm{HPO_{4}^{2-}}$."
+  },
+  {
+   "id": "q8e",
+   "n": "8e",
+   "marks": 2,
+   "topic": "Oxyacid strength",
+   "q": "Rank HOCl, HOBr and HOI in order of increasing acidity. Explain.",
+   "review": [
+    "In oxyacids the O–H bond breaks; a more electronegative halogen pulls density from it and stabilises $\\mathrm{OX^{-}}$."
+   ],
+   "tips": [
+    "This is not the binary-acid trend."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "HOI < HOBr < HOCl."
+    },
+    {
+     "m": 1,
+     "t": "Cl is most electronegative: it weakens O–H most and stabilises $\\mathrm{OCl^{-}}$ best."
+    }
+   ],
+   "solution": [
+    "HOI < HOBr < HOCl.",
+    "Cl is most electronegative: it weakens O–H most and stabilises $\\mathrm{OCl^{-}}$ best."
+   ],
+   "answer": "HOI < HOBr < HOCl",
+   "trap": "Copying HCl < HBr < HI. Binary acids go by H–X bond strength; oxyacids go the other way."
+  },
+  {
+   "id": "q9a",
+   "n": "9a",
+   "marks": 2,
+   "topic": "Gas stoichiometry",
+   "q": "A 2.40 g sample of $\\mathrm{(NH_{4})_{2}CO_{3}}$ (96.09 g/mol) decomposes completely: $\\mathrm{(NH_{4})_{2}CO_{3}(s) \\to NH_{3}(g) + CO_{2}(g) + H_{2}O(g)}$ (unbalanced). The gases go into a rigid 5.00 L vessel at 500 K that already holds 0.0200 mol Ar. Ideal gases; $R=0.08206$ L·atm/(mol·K) $=8.314$ J/(mol·K). Balance the equation and find the moles of each gas produced.",
+   "review": [
+    "Balance first; the mole ratio sets each gas."
+   ],
+   "tips": [
+    "Count N on both sides."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\mathrm{(NH_{4})_{2}CO_{3}(s) \\to 2\\,NH_{3}(g) + CO_{2}(g) + H_{2}O(g)}$; $n=2.40/96.09=0.02498$ mol."
+    },
+    {
+     "m": 1,
+     "t": "$\\mathrm{NH_{3}}$ 0.04995 mol; $\\mathrm{CO_{2}}$ and $\\mathrm{H_{2}O}$ 0.02498 mol each."
+    }
+   ],
+   "solution": [
+    "$\\mathrm{(NH_{4})_{2}CO_{3}(s) \\to 2\\,NH_{3}(g) + CO_{2}(g) + H_{2}O(g)}$; $n=2.40/96.09=0.02498$ mol.",
+    "$\\mathrm{NH_{3}}$ 0.04995 mol; $\\mathrm{CO_{2}}$ and $\\mathrm{H_{2}O}$ 0.02498 mol each."
+   ],
+   "answer": "$\\mathrm{NH_{3}}$ 0.0500 mol; $\\mathrm{CO_{2}}$, $\\mathrm{H_{2}O}$ 0.0250 mol",
+   "trap": "Assuming 1:1:1 like the ESSC mock; $\\mathrm{NH_{3}}$ has a 2."
+  },
+  {
+   "id": "q9b",
+   "n": "9b",
+   "marks": 3,
+   "topic": "Partial pressures",
+   "q": "A 2.40 g sample of $\\mathrm{(NH_{4})_{2}CO_{3}}$ (96.09 g/mol) decomposes completely: $\\mathrm{(NH_{4})_{2}CO_{3}(s) \\to NH_{3}(g) + CO_{2}(g) + H_{2}O(g)}$ (unbalanced). The gases go into a rigid 5.00 L vessel at 500 K that already holds 0.0200 mol Ar. Ideal gases; $R=0.08206$ L·atm/(mol·K) $=8.314$ J/(mol·K). Find each partial pressure and the total pressure.",
+   "review": [
+    "$P_i=n_iRT/V$; every gas in the vessel counts toward the total."
+   ],
+   "tips": [
+    "$RT/V=8.206$ atm/mol."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\mathrm{NH_{3}}$ 0.410 atm; $\\mathrm{CO_{2}}$ 0.205 atm; $\\mathrm{H_{2}O}$ 0.205 atm."
+    },
+    {
+     "m": 1,
+     "t": "Ar 0.164 atm."
+    },
+    {
+     "m": 1,
+     "t": "Total 0.984 atm."
+    }
+   ],
+   "solution": [
+    "$\\mathrm{NH_{3}}$ 0.410 atm; $\\mathrm{CO_{2}}$ 0.205 atm; $\\mathrm{H_{2}O}$ 0.205 atm.",
+    "Ar 0.164 atm.",
+    "Total 0.984 atm."
+   ],
+   "answer": "0.410, 0.205, 0.205, 0.164; total 0.984 atm",
+   "trap": "Forgetting the argon gives 0.820 atm."
+  },
+  {
+   "id": "q9c",
+   "n": "9c",
+   "marks": 2,
+   "topic": "Mole fraction",
+   "q": "A 2.40 g sample of $\\mathrm{(NH_{4})_{2}CO_{3}}$ (96.09 g/mol) decomposes completely: $\\mathrm{(NH_{4})_{2}CO_{3}(s) \\to NH_{3}(g) + CO_{2}(g) + H_{2}O(g)}$ (unbalanced). The gases go into a rigid 5.00 L vessel at 500 K that already holds 0.0200 mol Ar. Ideal gases; $R=0.08206$ L·atm/(mol·K) $=8.314$ J/(mol·K). Find the mole fraction of $\\mathrm{NH_{3}}$ in the vessel.",
+   "review": [
+    "$X_i=n_i/n_{total}$, with every gas in the denominator."
+   ],
+   "tips": [
+    "Include Ar in $n_{total}$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$n_{total}=0.04995+0.02498+0.02498+0.0200=0.1199$ mol."
+    },
+    {
+     "m": 1,
+     "t": "$X_{NH_3}=0.04995/0.1199=0.417$."
+    }
+   ],
+   "solution": [
+    "$n_{total}=0.04995+0.02498+0.02498+0.0200=0.1199$ mol.",
+    "$X_{NH_3}=0.04995/0.1199=0.417$."
+   ],
+   "answer": "0.417",
+   "trap": "Leaving out Ar gives 0.500."
+  },
+  {
+   "id": "q9d",
+   "n": "9d",
+   "marks": 2,
+   "topic": "RMS speed",
+   "q": "A 2.40 g sample of $\\mathrm{(NH_{4})_{2}CO_{3}}$ (96.09 g/mol) decomposes completely: $\\mathrm{(NH_{4})_{2}CO_{3}(s) \\to NH_{3}(g) + CO_{2}(g) + H_{2}O(g)}$ (unbalanced). The gases go into a rigid 5.00 L vessel at 500 K that already holds 0.0200 mol Ar. Ideal gases; $R=0.08206$ L·atm/(mol·K) $=8.314$ J/(mol·K). Which gas has the highest $u_{rms}$? Calculate it in m/s.",
+   "review": [
+    "$u_{rms}=\\sqrt{3RT/M}$ with M in kg/mol: lightest is fastest."
+   ],
+   "tips": [
+    "Compare 17.03, 18.02, 39.95, 44.01 g/mol."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\mathrm{NH_{3}}$ (17.03 g/mol) is lightest."
+    },
+    {
+     "m": 1,
+     "t": "$u=\\sqrt{3(8.314)(500)/0.01703}=856$ m/s."
+    }
+   ],
+   "solution": [
+    "$\\mathrm{NH_{3}}$ (17.03 g/mol) is lightest.",
+    "$u=\\sqrt{3(8.314)(500)/0.01703}=856$ m/s."
+   ],
+   "answer": "$\\mathrm{NH_{3}}$, 856 m/s",
+   "trap": "Saying $\\mathrm{H_{2}O}$ (fastest in the ESSC mock), or using g/mol and getting 27.1 m/s."
+  },
+  {
+   "id": "q10a",
+   "n": "10a",
+   "marks": 2,
+   "topic": "Real gases",
+   "q": "0.200 mol of a real gas occupies 1.50 L at 250 K; the measured pressure is 3.00 atm. Calculate Z and state whether the deviation is positive or negative.",
+   "review": [
+    "$Z=PV/nRT$; Z > 1 is a positive deviation."
+   ],
+   "tips": [
+    "Compare with $P_{ideal}$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$Z=(3.00)(1.50)/[(0.200)(0.08206)(250)]=1.10$."
+    },
+    {
+     "m": 1,
+     "t": "Z > 1: positive deviation ($P_{ideal}=2.74$ atm)."
+    }
+   ],
+   "solution": [
+    "$Z=(3.00)(1.50)/[(0.200)(0.08206)(250)]=1.10$.",
+    "Z > 1: positive deviation ($P_{ideal}=2.74$ atm)."
+   ],
+   "answer": "$Z=1.10$, positive",
+   "trap": "The ESSC mock had Z < 1; answering negative by habit."
+  },
+  {
+   "id": "q10b",
+   "n": "10b",
+   "marks": 2,
+   "topic": "Real gases",
+   "q": "For the gas in 10a ($Z=1.10$), explain the molecular origin of the deviation.",
+   "review": [
+    "Z > 1: excluded volume and repulsions dominate."
+   ],
+   "tips": [
+    "Which effect raises P above ideal?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "The molecules' own volume and short-range repulsions dominate over attractions."
+    },
+    {
+     "m": 1,
+     "t": "Less free space means more wall collisions, so P is above the ideal value."
+    }
+   ],
+   "solution": [
+    "The molecules' own volume and short-range repulsions dominate over attractions.",
+    "Less free space means more wall collisions, so P is above the ideal value."
+   ],
+   "answer": "Finite volume and repulsions dominate",
+   "trap": "Explaining with attractions, which lower P."
+  },
+  {
+   "id": "q10c",
+   "n": "10c",
+   "marks": 2,
+   "topic": "Intermolecular forces",
+   "q": "Rank $\\mathrm{H_{2}O}$, $\\mathrm{H_{2}S}$ and $\\mathrm{H_{2}Se}$ by increasing normal boiling point. Give the strongest IMF in each and explain.",
+   "review": [
+    "Hydrogen bonding beats a bigger molar mass."
+   ],
+   "tips": [
+    "Which can hydrogen-bond?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\mathrm{H_{2}S}$ and $\\mathrm{H_{2}Se}$: dipole–dipole, with stronger dispersion in the larger $\\mathrm{H_{2}Se}$. $\\mathrm{H_{2}O}$: hydrogen bonding."
+    },
+    {
+     "m": 1,
+     "t": "$\\mathrm{H_{2}S}$ < $\\mathrm{H_{2}Se}$ < $\\mathrm{H_{2}O}$."
+    }
+   ],
+   "solution": [
+    "$\\mathrm{H_{2}S}$ and $\\mathrm{H_{2}Se}$: dipole–dipole, with stronger dispersion in the larger $\\mathrm{H_{2}Se}$. $\\mathrm{H_{2}O}$: hydrogen bonding.",
+    "$\\mathrm{H_{2}S}$ < $\\mathrm{H_{2}Se}$ < $\\mathrm{H_{2}O}$."
+   ],
+   "answer": "$\\mathrm{H_{2}S}$ < $\\mathrm{H_{2}Se}$ < $\\mathrm{H_{2}O}$",
+   "trap": "Ranking by molar mass, which puts $\\mathrm{H_{2}O}$ lowest."
+  },
+  {
+   "id": "q10d",
+   "n": "10d",
+   "marks": 1,
+   "topic": "Intermolecular forces",
+   "q": "Which of $\\mathrm{H_{2}O}$, $\\mathrm{H_{2}S}$ and $\\mathrm{H_{2}Se}$ is most volatile (highest vapour pressure at a given temperature)?",
+   "review": [
+    "Weakest attractions, highest vapour pressure."
+   ],
+   "tips": [
+    "Use your ranking from 10c."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\mathrm{H_{2}S}$: weakest total intermolecular attraction."
+    }
+   ],
+   "solution": [
+    "$\\mathrm{H_{2}S}$: weakest total intermolecular attraction."
+   ],
+   "answer": "$\\mathrm{H_{2}S}$",
+   "trap": "Choosing the highest boiling point."
+  },
+  {
+   "id": "q11a",
+   "n": "11a",
+   "marks": 4,
+   "topic": "BCC density",
+   "q": "Chromium is body-centred cubic with atomic radius 125 pm and molar mass 52.00 g/mol. Find atoms per cell, edge length (cm) and density (g/cm³). $N_A=6.022\\times10^{23}$; 1 pm = $10^{-10}$ cm.",
+   "review": [
+    "BCC: 2 atoms per cell, atoms touch along the body diagonal, $4r=a\\sqrt3$."
+   ],
+   "tips": [
+    "Which diagonal do the atoms touch along?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$Z=8(1/8)+1=2$."
+    },
+    {
+     "m": 1,
+     "t": "$a=4(125)/\\sqrt3=288.7$ pm $=2.887\\times10^{-8}$ cm."
+    },
+    {
+     "m": 2,
+     "t": "$\\rho=2(52.00)/[(6.022\\times10^{23})(2.887\\times10^{-8})^3]=7.18$ g/cm³."
+    }
+   ],
+   "solution": [
+    "$Z=8(1/8)+1=2$.",
+    "$a=4(125)/\\sqrt3=288.7$ pm $=2.887\\times10^{-8}$ cm.",
+    "$\\rho=2(52.00)/[(6.022\\times10^{23})(2.887\\times10^{-8})^3]=7.18$ g/cm³."
+   ],
+   "answer": "2 atoms, $a=2.887\\times10^{-8}$ cm, $\\rho=7.18$ g/cm³",
+   "trap": "Reusing the ESSC mock's FCC: Z = 4 gives 14.4 g/cm³; $4r=a\\sqrt2$ gives 3.91 g/cm³."
+  },
+  {
+   "id": "q11b",
+   "n": "11b",
+   "marks": 2,
+   "topic": "Unit cell counting",
+   "q": "A cubic cell has X atoms at all 8 corners and Y atoms at the midpoint of all 12 edges, nothing else. Find the effective number of X and Y per cell and the empirical formula.",
+   "review": [
+    "Corner 1/8, edge 1/4, face 1/2, body 1."
+   ],
+   "tips": [
+    "How many cells share one edge?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "X: $8\\times1/8=1$; Y: $12\\times1/4=3$."
+    },
+    {
+     "m": 1,
+     "t": "XY$_3$."
+    }
+   ],
+   "solution": [
+    "X: $8\\times1/8=1$; Y: $12\\times1/4=3$.",
+    "XY$_3$."
+   ],
+   "answer": "XY$_3$",
+   "trap": "Counting an edge atom as 1/2 gives XY$_6$."
+  },
+  {
+   "id": "q12a",
+   "n": "12a",
+   "marks": 1,
+   "topic": "Band theory",
+   "q": "A solid has a full valence band, an empty conduction band and a 5.5 eV gap. Metal, semiconductor or insulator?",
+   "review": [
+    "No gap: metal; small gap (under about 3 eV): semiconductor; large: insulator."
+   ],
+   "tips": [
+    "Is 5.5 eV small?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Insulator."
+    }
+   ],
+   "solution": [
+    "Insulator."
+   ],
+   "answer": "Insulator",
+   "trap": "Calling any material with a full band and empty band a semiconductor."
+  },
+  {
+   "id": "q12b",
+   "n": "12b",
+   "marks": 2,
+   "topic": "Band theory",
+   "q": "An LED has a 2.6 eV band gap. Find the wavelength (nm) and colour. Use $\\lambda$(nm) $=1240/E$(eV).",
+   "review": [
+    "$\\lambda=1240/E_g$."
+   ],
+   "tips": [
+    "Blue is roughly 450 to 495 nm."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$\\lambda=1240/2.6=477$ nm."
+    },
+    {
+     "m": 1,
+     "t": "Blue."
+    }
+   ],
+   "solution": [
+    "$\\lambda=1240/2.6=477$ nm.",
+    "Blue."
+   ],
+   "answer": "477 nm, blue",
+   "trap": "Dividing the wrong way round."
+  },
+  {
+   "id": "q12c",
+   "n": "12c",
+   "marks": 2,
+   "topic": "Band theory",
+   "q": "A semiconductor has a 1.8 eV gap. 650 nm light shines on it. Does its conductivity increase? Use $\\lambda$(nm) $=1240/E$(eV).",
+   "review": [
+    "Compare photon energy with the gap."
+   ],
+   "tips": [
+    "Convert 650 nm to eV."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$E=1240/650=1.91$ eV."
+    },
+    {
+     "m": 1,
+     "t": "$1.91\\ge1.8$: yes, electrons are promoted and conductivity rises."
+    }
+   ],
+   "solution": [
+    "$E=1240/650=1.91$ eV.",
+    "$1.91\\ge1.8$: yes, electrons are promoted and conductivity rises."
+   ],
+   "answer": "Yes (1.91 eV ≥ 1.8 eV)",
+   "trap": "\"Red light is too weak\" (the drill's F3 answer). Here the gap is smaller, so red works."
+  },
+  {
+   "id": "q12d",
+   "n": "12d",
+   "marks": 1,
+   "topic": "Band theory",
+   "q": "The same 1.8 eV material is lit by a very bright 750 nm lamp instead. Does conductivity increase?",
+   "review": [
+    "Brightness adds photons, not energy per photon."
+   ],
+   "tips": [
+    "Convert 750 nm to eV."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "$1240/750=1.65$ eV < 1.8 eV: no, however bright."
+    }
+   ],
+   "solution": [
+    "$1240/750=1.65$ eV < 1.8 eV: no, however bright."
+   ],
+   "answer": "No",
+   "trap": "\"Very bright, so yes.\""
+  },
+  {
+   "id": "q12e",
+   "n": "12e",
+   "marks": 2,
+   "topic": "Band theory",
+   "q": "A copper wire and a silicon chip are heated. What happens to the conductivity of each, and why?",
+   "review": [
+    "Heat hurts metals and helps semiconductors."
+   ],
+   "tips": [
+    "What does heat do to lattice vibrations, and to electrons near a gap?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Cu falls: atoms vibrate more and scatter electrons."
+    },
+    {
+     "m": 1,
+     "t": "Si rises: more electrons cross the 1.1 eV gap."
+    }
+   ],
+   "solution": [
+    "Cu falls: atoms vibrate more and scatter electrons.",
+    "Si rises: more electrons cross the 1.1 eV gap."
+   ],
+   "answer": "Cu falls, Si rises",
+   "trap": "Saying both rise."
+  }
+ ]
+}

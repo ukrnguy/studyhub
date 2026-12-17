@@ -142,12 +142,13 @@ test('encmp100 packs: both sample-final parts, every question a five-way choice 
   assert.ok(markPrompt(en[0].questions[0]).includes('(e) np.sqrt(a**2 + b**2)'));
 });
 
-test('chem103 packs: one mock and four drills, all with a data sheet and existing figures', async () => {
+test('chem103 packs: two mocks and four drills, all with a data sheet and existing figures', async () => {
   const { existsSync } = await import('node:fs');
   const ch = packs.filter((x) => x.course === 'CHEM 103');
-  assert.equal(ch.length, 5);
+  assert.equal(ch.length, 6);
   assert.equal(ch.filter((x) => x.kind === 'drill').length, 4);
   assert.equal(ch.find((x) => x.id === 'chem103-mock1').total, 100);
+  assert.equal(ch.find((x) => x.id === 'chem103-mock3').total, 100);
   for (const p of ch) {
     assert.ok(existsSync(new URL('../public/finals/' + p.sheet, import.meta.url)), p.id);
     for (const q of p.questions) for (const f of [].concat(q.fig || [])) assert.ok(existsSync(new URL('../public/finals/' + f, import.meta.url)), q.id + ' ' + f);

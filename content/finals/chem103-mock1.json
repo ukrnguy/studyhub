@@ -42,15 +42,15 @@
     },
     {
      "m": 3,
-     "t": "Empirical formula {{C4H5N2O}} (empirical mass 97.1 g/mol)."
+     "t": "Empirical formula $\\mathrm{C_{4}H_{5}N_{2}O}$ (empirical mass 97.1 g/mol)."
     }
    ],
    "solution": [
     "Moles: C $49.4/12.011=4.113$; H $5.2/1.008=5.159$; N $28.8/14.007=2.056$; O $16.6/15.999=1.038$.",
     "Divide by 1.038: C 3.96, H 4.97, N 1.98, O 1.00, so the ratio is about 4 : 5 : 2 : 1.",
-    "Empirical formula {{C4H5N2O}} (empirical mass 97.1 g/mol)."
+    "Empirical formula $\\mathrm{C_{4}H_{5}N_{2}O}$ (empirical mass 97.1 g/mol)."
    ],
-   "answer": "{{C4H5N2O}}",
+   "answer": "$\\mathrm{C_{4}H_{5}N_{2}O}$",
    "trap": "Dividing by the wrong number or rounding 3.96 down to 3. Divide by the smallest, then check each ratio is a whole number."
   },
   {
@@ -77,15 +77,15 @@
     },
     {
      "m": 1,
-     "t": "Molecular formula $=2\\times$ empirical: {{C8H10N4O2}}."
+     "t": "Molecular formula $=2\\times$ empirical: $\\mathrm{C_{8}H_{10}N_{4}O_{2}}$."
     }
    ],
    "solution": [
     "Empirical mass: $4(12.011)+5(1.008)+2(14.007)+15.999=97.1$ g/mol.",
     "$194/97.1=2.0$.",
-    "Molecular formula $=2\\times$ empirical: {{C8H10N4O2}}."
+    "Molecular formula $=2\\times$ empirical: $\\mathrm{C_{8}H_{10}N_{4}O_{2}}$."
    ],
-   "answer": "{{C8H10N4O2}}",
+   "answer": "$\\mathrm{C_{8}H_{10}N_{4}O_{2}}$",
    "trap": "Forgetting to multiply every subscript by the factor."
   },
   {
@@ -128,29 +128,29 @@
    "n": "2b",
    "marks": 4,
    "topic": "Electron configurations",
-   "q": "The red colour of ruby arises from the {{Cr^{3+}}} ion. Write the electron configuration and the number of unpaired electrons for a Cr atom and for a {{Cr^{3+}}} ion.",
+   "q": "The red colour of ruby arises from the $\\mathrm{Cr^{3+}}$ ion. Write the electron configuration and the number of unpaired electrons for a Cr atom and for a $\\mathrm{Cr^{3+}}$ ion.",
    "review": [
     "Cr is an exception: a half-filled d subshell is extra stable. For cations, remove the 4s electrons first."
    ],
    "tips": [
     "Cr (Z = 24): move one 4s electron into 3d.",
-    "For {{Cr^{3+}}} remove three electrons: the 4s electron first, then two from 3d."
+    "For $\\mathrm{Cr^{3+}}$ remove three electrons: the 4s electron first, then two from 3d."
    ],
    "scheme": [
     {
      "m": 2,
-     "t": "Cr atom: {{[Ar] 4s^1 3d^5}}, with $1+5=6$ unpaired electrons (paramagnetic)."
+     "t": "Cr atom: $\\mathrm{[Ar] 4s^{1} 3d^{5}}$, with $1+5=6$ unpaired electrons (paramagnetic)."
     },
     {
      "m": 2,
-     "t": "{{Cr^{3+}}}: remove the 4s electron and two 3d electrons: {{[Ar] 3d^3}}, with 3 unpaired electrons."
+     "t": "$\\mathrm{Cr^{3+}}$: remove the 4s electron and two 3d electrons: $\\mathrm{[Ar] 3d^{3}}$, with 3 unpaired electrons."
     }
    ],
    "solution": [
-    "Cr atom: {{[Ar] 4s^1 3d^5}}, with $1+5=6$ unpaired electrons (paramagnetic).",
-    "{{Cr^{3+}}}: remove the 4s electron and two 3d electrons: {{[Ar] 3d^3}}, with 3 unpaired electrons."
+    "Cr atom: $\\mathrm{[Ar] 4s^{1} 3d^{5}}$, with $1+5=6$ unpaired electrons (paramagnetic).",
+    "$\\mathrm{Cr^{3+}}$: remove the 4s electron and two 3d electrons: $\\mathrm{[Ar] 3d^{3}}$, with 3 unpaired electrons."
    ],
-   "answer": "Cr: [Ar]4s$^1$3d$^5$, 6 unpaired. {{Cr^{3+}}}: [Ar]3d$^3$, 3 unpaired.",
+   "answer": "Cr: [Ar]4s$^1$3d$^5$, 6 unpaired. $\\mathrm{Cr^{3+}}$: [Ar]3d$^3$, 3 unpaired.",
    "trap": "Writing [Ar]4s$^2$3d$^4$ for Cr, or removing the 3d electrons before the 4s."
   },
   {
@@ -193,7 +193,7 @@
    "n": "3a (ClF3)",
    "marks": 4,
    "topic": "VSEPR: ClF3",
-   "q": "For the molecule {{ClF3}} give the Lewis structure (all valence electrons), the molecular shape, the hybridization around the central atom, and whether it is polar (show the dipole moment).",
+   "q": "For the molecule $\\mathrm{ClF_{3}}$ give the Lewis structure (all valence electrons), the molecular shape, the hybridization around the central atom, and whether it is polar (show the dipole moment).",
    "review": [
     "Count electron domains on the central atom. Lone pairs go in equatorial positions of a trigonal bipyramid."
    ],
@@ -263,9 +263,9 @@
    "n": "3b",
    "marks": 5,
    "topic": "Resonance, formal charge, oxidation number",
-   "q": "{{NO2}} forms in photochemical smog. Draw all resonance structures. What are the formal charge and oxidation number of N in this molecule?",
+   "q": "$\\mathrm{NO_{2}}$ forms in photochemical smog. Draw all resonance structures. What are the formal charge and oxidation number of N in this molecule?",
    "review": [
-    "{{NO2}} has an odd number of electrons: 17. The unpaired electron sits on N.",
+    "$\\mathrm{NO_{2}}$ has an odd number of electrons: 17. The unpaired electron sits on N.",
     "Formal charge = valence e$^-$ $-$ (lone-pair e$^-$ + ½ bonding e$^-$). Oxidation number gives all shared electrons to the more electronegative atom."
    ],
    "tips": [
@@ -420,7 +420,7 @@
    "scheme": [
     {
      "m": 1,
-     "t": "Ni: $8\\times\\tfrac18=1$. Ti: 1 at the centre. Formula {{NiTi}}."
+     "t": "Ni: $8\\times\\tfrac18=1$. Ti: 1 at the centre. Formula $\\mathrm{NiTi}$."
     },
     {
      "m": 2,
@@ -428,10 +428,10 @@
     }
    ],
    "solution": [
-    "Ni: $8\\times\\tfrac18=1$. Ti: 1 at the centre. Formula {{NiTi}}.",
+    "Ni: $8\\times\\tfrac18=1$. Ti: 1 at the centre. Formula $\\mathrm{NiTi}$.",
     "The centre atom (Ti) differs from the corner atom (Ni), so the centre is not a lattice point: the lattice is primitive (simple) cubic, with a two-atom basis (this is the CsCl structure)."
    ],
-   "answer": "{{NiTi}}; primitive (simple) cubic lattice",
+   "answer": "$\\mathrm{NiTi}$; primitive (simple) cubic lattice",
    "trap": "Calling it body-centred cubic. That needs identical atoms at corners and centre."
   },
   {
@@ -688,21 +688,21 @@
    "scheme": [
     {
      "m": 1,
-     "t": "(i) {{NH4ClO4}}: {{ClO4^-}} (conjugate base of strong HClO$_4$) is neutral; {{NH4^+ + H2O <=> NH3 + H3O^+}} so the solution is weakly acidic."
+     "t": "(i) $\\mathrm{NH_{4}ClO_{4}}$: $\\mathrm{ClO_{4}^{-}}$ (conjugate base of strong HClO$_4$) is neutral; $\\mathrm{NH_{4}^{+} + H_{2}O \\rightleftharpoons NH_{3} + H_{3}O^{+}}$ so the solution is weakly acidic."
     },
     {
      "m": 1,
-     "t": "(ii) NaClO: {{Na^+}} neutral; {{ClO^- + H2O <=> HClO + OH^-}} (HClO is a weak acid), so weakly basic."
+     "t": "(ii) NaClO: $\\mathrm{Na^{+}}$ neutral; $\\mathrm{ClO^{-} + H_{2}O \\rightleftharpoons HClO + OH^{-}}$ (HClO is a weak acid), so weakly basic."
     },
     {
      "m": 2,
-     "t": "(iii) KI: {{K^+}} and {{I^-}} (conjugate base of strong HI) are both neutral: neutral solution."
+     "t": "(iii) KI: $\\mathrm{K^{+}}$ and $\\mathrm{I^{-}}$ (conjugate base of strong HI) are both neutral: neutral solution."
     }
    ],
    "solution": [
-    "(i) {{NH4ClO4}}: {{ClO4^-}} (conjugate base of strong HClO$_4$) is neutral; {{NH4^+ + H2O <=> NH3 + H3O^+}} so the solution is weakly acidic.",
-    "(ii) NaClO: {{Na^+}} neutral; {{ClO^- + H2O <=> HClO + OH^-}} (HClO is a weak acid), so weakly basic.",
-    "(iii) KI: {{K^+}} and {{I^-}} (conjugate base of strong HI) are both neutral: neutral solution."
+    "(i) $\\mathrm{NH_{4}ClO_{4}}$: $\\mathrm{ClO_{4}^{-}}$ (conjugate base of strong HClO$_4$) is neutral; $\\mathrm{NH_{4}^{+} + H_{2}O \\rightleftharpoons NH_{3} + H_{3}O^{+}}$ so the solution is weakly acidic.",
+    "(ii) NaClO: $\\mathrm{Na^{+}}$ neutral; $\\mathrm{ClO^{-} + H_{2}O \\rightleftharpoons HClO + OH^{-}}$ (HClO is a weak acid), so weakly basic.",
+    "(iii) KI: $\\mathrm{K^{+}}$ and $\\mathrm{I^{-}}$ (conjugate base of strong HI) are both neutral: neutral solution."
    ],
    "answer": "(i) weakly acidic; (ii) weakly basic; (iii) neutral",
    "trap": "Calling the perchlorate ion basic. It comes from a strong acid."
@@ -753,12 +753,12 @@
    ],
    "tips": [
     "There is no water here: can Arrhenius apply?",
-    "Write the equation: {{HCl + NH3 -> NH4Cl}}."
+    "Write the equation: $\\mathrm{HCl + NH_{3} \\to NH_{4}Cl}$."
    ],
    "scheme": [
     {
      "m": 1,
-     "t": "{{HCl(g) + NH3(g) -> NH4Cl(s)}}."
+     "t": "$\\mathrm{HCl(g) + NH_{3}(g) \\to NH_{4}Cl(s)}$."
     },
     {
      "m": 1,
@@ -770,7 +770,7 @@
     }
    ],
    "solution": [
-    "{{HCl(g) + NH3(g) -> NH4Cl(s)}}.",
+    "$\\mathrm{HCl(g) + NH_{3}(g) \\to NH_{4}Cl(s)}$.",
     "Arrhenius: not applicable, since there is no aqueous solution.",
     "Brønsted-Lowry: HCl is the acid (donates $H^+$), NH$_3$ is the base (accepts $H^+$).",
     "Lewis: NH$_3$ is the base (donates its lone pair to $H^+$), and HCl (really its $H^+$) is the acid (accepts the pair)."
@@ -788,18 +788,18 @@
     "Metal + oxygen gives the metal oxide."
    ],
    "tips": [
-    "Mg forms {{Mg^{2+}}}, oxide is {{O^{2-}}}."
+    "Mg forms $\\mathrm{Mg^{2+}}$, oxide is $\\mathrm{O^{2-}}$."
    ],
    "scheme": [
     {
      "m": 1,
-     "t": "{{2 Mg(s) + O2(g) -> 2 MgO(s)}}"
+     "t": "$\\mathrm{2\\,Mg(s) + O_{2}(g) \\to 2\\,MgO(s)}$"
     }
    ],
    "solution": [
-    "{{2 Mg(s) + O2(g) -> 2 MgO(s)}}"
+    "$\\mathrm{2\\,Mg(s) + O_{2}(g) \\to 2\\,MgO(s)}$"
    ],
-   "answer": "{{2 Mg + O2 -> 2 MgO}}",
+   "answer": "$\\mathrm{2\\,Mg + O_{2} \\to 2\\,MgO}$",
    "trap": "Writing MgO$_2$."
   },
   {
@@ -812,18 +812,18 @@
     "Active metal + water gives hydroxide + hydrogen (Mg reacts slowly; powder reacts faster)."
    ],
    "tips": [
-    "Mg is a Group 2 metal, so the hydroxide is {{Mg(OH)2}}."
+    "Mg is a Group 2 metal, so the hydroxide is $\\mathrm{Mg(OH)_{2}}$."
    ],
    "scheme": [
     {
      "m": 1,
-     "t": "{{Mg(s) + 2 H2O(l) -> Mg(OH)2(s) + H2(g)}}"
+     "t": "$\\mathrm{Mg(s) + 2\\,H_{2}O(l) \\to Mg(OH)_{2}(s) + H_{2}(g)}$"
     }
    ],
    "solution": [
-    "{{Mg(s) + 2 H2O(l) -> Mg(OH)2(s) + H2(g)}}"
+    "$\\mathrm{Mg(s) + 2\\,H_{2}O(l) \\to Mg(OH)_{2}(s) + H_{2}(g)}$"
    ],
-   "answer": "{{Mg + 2 H2O -> Mg(OH)2 + H2}}",
+   "answer": "$\\mathrm{Mg + 2\\,H_{2}O \\to Mg(OH)_{2} + H_{2}}$",
    "trap": "Writing MgOH."
   },
   {
@@ -841,13 +841,13 @@
    "scheme": [
     {
      "m": 1,
-     "t": "{{2 H2O2(aq) -> 2 H2O(l) + O2(g)}} (KI catalyst written over the arrow)."
+     "t": "$\\mathrm{2\\,H_{2}O_{2}(aq) \\to 2\\,H_{2}O(l) + O_{2}(g)}$ (KI catalyst written over the arrow)."
     }
    ],
    "solution": [
-    "{{2 H2O2(aq) -> 2 H2O(l) + O2(g)}} (KI catalyst written over the arrow)."
+    "$\\mathrm{2\\,H_{2}O_{2}(aq) \\to 2\\,H_{2}O(l) + O_{2}(g)}$ (KI catalyst written over the arrow)."
    ],
-   "answer": "{{2 H2O2 -> 2 H2O + O2}}",
+   "answer": "$\\mathrm{2\\,H_{2}O_{2} \\to 2\\,H_{2}O + O_{2}}$",
    "trap": "Putting KI on the reactant side as a reactant."
   },
   {
@@ -865,13 +865,13 @@
    "scheme": [
     {
      "m": 1,
-     "t": "{{2 H2(g) + O2(g) -> 2 H2O(g)}}"
+     "t": "$\\mathrm{2\\,H_{2}(g) + O_{2}(g) \\to 2\\,H_{2}O(g)}$"
     }
    ],
    "solution": [
-    "{{2 H2(g) + O2(g) -> 2 H2O(g)}}"
+    "$\\mathrm{2\\,H_{2}(g) + O_{2}(g) \\to 2\\,H_{2}O(g)}$"
    ],
-   "answer": "{{2 H2 + O2 -> 2 H2O}}",
+   "answer": "$\\mathrm{2\\,H_{2} + O_{2} \\to 2\\,H_{2}O}$",
    "trap": "Writing H$_2$O$_2$."
   },
   {
@@ -889,13 +889,13 @@
    "scheme": [
     {
      "m": 1,
-     "t": "{{2 K(s) + 2 H2O(l) -> 2 KOH(aq) + H2(g)}}"
+     "t": "$\\mathrm{2\\,K(s) + 2\\,H_{2}O(l) \\to 2\\,KOH(aq) + H_{2}(g)}$"
     }
    ],
    "solution": [
-    "{{2 K(s) + 2 H2O(l) -> 2 KOH(aq) + H2(g)}}"
+    "$\\mathrm{2\\,K(s) + 2\\,H_{2}O(l) \\to 2\\,KOH(aq) + H_{2}(g)}$"
    ],
-   "answer": "{{2 K + 2 H2O -> 2 KOH + H2}}",
+   "answer": "$\\mathrm{2\\,K + 2\\,H_{2}O \\to 2\\,KOH + H_{2}}$",
    "trap": "Forgetting to balance H."
   },
   {
@@ -914,19 +914,19 @@
    "scheme": [
     {
      "m": 1,
-     "t": "{{S8(s) + 12 O2(g) -> 8 SO3(g)}}"
+     "t": "$\\mathrm{S_{8}(s) + 12\\,O_{2}(g) \\to 8\\,SO_{3}(g)}$"
     },
     {
      "m": 1,
-     "t": "{{SO3(g) + H2O(l) -> H2SO4(aq)}} (If your lecture notes burn sulfur only to SO$_2$, that also gives {{SO2 + H2O -> H2SO3}}; the SO$_3$ route is what 'excess oxygen' implies.)"
+     "t": "$\\mathrm{SO_{3}(g) + H_{2}O(l) \\to H_{2}SO_{4}(aq)}$ (If your lecture notes burn sulfur only to SO$_2$, that also gives $\\mathrm{SO_{2} + H_{2}O \\to H_{2}SO_{3}}$; the SO$_3$ route is what 'excess oxygen' implies.)"
     }
    ],
    "solution": [
-    "{{S8(s) + 12 O2(g) -> 8 SO3(g)}}",
-    "{{SO3(g) + H2O(l) -> H2SO4(aq)}} (If your lecture notes burn sulfur only to SO$_2$, that also gives {{SO2 + H2O -> H2SO3}}; the SO$_3$ route is what 'excess oxygen' implies.)"
+    "$\\mathrm{S_{8}(s) + 12\\,O_{2}(g) \\to 8\\,SO_{3}(g)}$",
+    "$\\mathrm{SO_{3}(g) + H_{2}O(l) \\to H_{2}SO_{4}(aq)}$ (If your lecture notes burn sulfur only to SO$_2$, that also gives $\\mathrm{SO_{2} + H_{2}O \\to H_{2}SO_{3}}$; the SO$_3$ route is what 'excess oxygen' implies.)"
    ],
-   "answer": "{{S8 + 12 O2 -> 8 SO3}}; {{SO3 + H2O -> H2SO4}}",
-   "trap": "Writing S instead of S$_8$ without a mole ratio of 1:1. {{S + O2 -> SO2}} is also balanced, but check which oxide the course expects."
+   "answer": "$\\mathrm{S_{8} + 12\\,O_{2} \\to 8\\,SO_{3}}$; $\\mathrm{SO_{3} + H_{2}O \\to H_{2}SO_{4}}$",
+   "trap": "Writing S instead of S$_8$ without a mole ratio of 1:1. $\\mathrm{S + O_{2} \\to SO_{2}}$ is also balanced, but check which oxide the course expects."
   },
   {
    "id": "q9a",
@@ -1003,23 +1003,23 @@
     "Limited oxygen: lower oxide, P(III). Excess oxygen: P$_4$O$_{10}$, P(V)."
    ],
    "tips": [
-    "Balance: {{P4 + 3 O2 -> P4O6}}."
+    "Balance: $\\mathrm{P_{4} + 3\\,O_{2} \\to P_{4}O_{6}}$."
    ],
    "scheme": [
     {
      "m": 1,
-     "t": "A is tetraphosphorus hexaoxide, {{P4O6}} (phosphorus(III) oxide)."
+     "t": "A is tetraphosphorus hexaoxide, $\\mathrm{P_{4}O_{6}}$ (phosphorus(III) oxide)."
     },
     {
      "m": 1,
-     "t": "Nonmetal–nonmetal compound: covalent molecular. It is an acidic oxide (reacts with water to give phosphorous acid {{H3PO3}})."
+     "t": "Nonmetal–nonmetal compound: covalent molecular. It is an acidic oxide (reacts with water to give phosphorous acid $\\mathrm{H_{3}PO_{3}}$)."
     }
    ],
    "solution": [
-    "A is tetraphosphorus hexaoxide, {{P4O6}} (phosphorus(III) oxide).",
-    "Nonmetal–nonmetal compound: covalent molecular. It is an acidic oxide (reacts with water to give phosphorous acid {{H3PO3}})."
+    "A is tetraphosphorus hexaoxide, $\\mathrm{P_{4}O_{6}}$ (phosphorus(III) oxide).",
+    "Nonmetal–nonmetal compound: covalent molecular. It is an acidic oxide (reacts with water to give phosphorous acid $\\mathrm{H_{3}PO_{3}}$)."
    ],
-   "answer": "{{P4O6}}, tetraphosphorus hexaoxide; covalent; acidic oxide",
+   "answer": "$\\mathrm{P_{4}O_{6}}$, tetraphosphorus hexaoxide; covalent; acidic oxide",
    "trap": "Writing P$_2$O$_3$ as the molecular formula; the molecule is P$_4$O$_6$."
   },
   {
@@ -1046,13 +1046,13 @@
     },
     {
      "m": 2,
-     "t": "Fullerene ({{C60}}): molecular, each C is roughly $sp^2$ (curved), in a football-shaped cage of 12 pentagons and 20 hexagons with delocalised $\\pi$ electrons. Black or dark solid, soluble in organic solvents, a poor conductor/semiconductor in the solid stat..."
+     "t": "Fullerene ($\\mathrm{C_{60}}$): molecular, each C is roughly $sp^2$ (curved), in a football-shaped cage of 12 pentagons and 20 hexagons with delocalised $\\pi$ electrons. Black or dark solid, soluble in organic solvents, a poor conductor/semiconductor in the solid stat..."
     }
    ],
    "solution": [
     "Diamond: each C is $sp^3$, tetrahedral, bonded to four others in a 3D covalent network. Colourless, transparent, the hardest known material; electrical insulator (no delocalised electrons); used in cutting tools and gems.",
     "Graphite: each C is $sp^2$, trigonal planar, in flat hexagonal sheets held together by weak dispersion forces; the leftover $p$ orbitals form delocalised $\\pi$ bonds. Grey-black, shiny, soft and slippery; conducts electricity along the sheets; used in pencils, lubricants and electrodes.",
-    "Fullerene ({{C60}}): molecular, each C is roughly $sp^2$ (curved), in a football-shaped cage of 12 pentagons and 20 hexagons with delocalised $\\pi$ electrons. Black or dark solid, soluble in organic solvents, a poor conductor/semiconductor in the solid state; studied for materials and medicine."
+    "Fullerene ($\\mathrm{C_{60}}$): molecular, each C is roughly $sp^2$ (curved), in a football-shaped cage of 12 pentagons and 20 hexagons with delocalised $\\pi$ electrons. Black or dark solid, soluble in organic solvents, a poor conductor/semiconductor in the solid state; studied for materials and medicine."
    ],
    "answer": "Diamond ($sp^3$ network, hard insulator); graphite ($sp^2$ layers, conductor, soft); fullerene ($sp^2$ cages, molecular)",
    "trap": "Saying graphite conducts because it is a metal. It conducts through delocalised $\\pi$ electrons, but only along the layers."
