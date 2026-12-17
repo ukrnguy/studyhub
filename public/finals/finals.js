@@ -24,8 +24,9 @@ const prov = (q) => (q.from || (q.seen && q.seen.length)
   ? el('p', { class: 'fm-seen' }, el('b', {}, q.from ? `From the ${q.from}` : `Seen in ${seenN(q)} exams`), q.seen && q.seen.length ? el('span', {}, `${q.from ? 'also' : 'also on'}: ${q.seen.join(' · ')}`) : null)
   : null);
 // Figures (statics, diagrams): q.fig is one path or a list, relative to /finals/. Tap to open full size.
+// q.solFig works the same way but is shown only with the worked solution (drawn answers such as Lewis structures).
 const figUrl = (f) => new URL(f, import.meta.url).href;
-const figs = (q) => (q.fig ? [].concat(q.fig).map((f) => el('a', { class: 'fm-figlink', href: figUrl(f), target: '_blank', rel: 'noopener' }, el('img', { class: 'fm-fig', src: figUrl(f), alt: q.figAlt || `Figure for question ${q.n}`, loading: 'lazy' }))) : null);
+const figs = (q, key = 'fig') => (q[key] ? [].concat(q[key]).map((f) => el('a', { class: 'fm-figlink', href: figUrl(f), target: '_blank', rel: 'noopener' }, el('img', { class: 'fm-fig', src: figUrl(f), alt: q.figAlt || `Figure for question ${q.n}`, loading: 'lazy' }))) : null);
 // Question body: text, then q.code (a script shown as written, ENCMP 100), the figures, then q.choices for multiple choice.
 // A choice question with a key (C.isMC) gets option buttons instead of a printed list. o.mode: 'show' (read only),
 // 'pick' (tap to choose, o.onPick(i, box)) or 'reveal' (correct option and o.pick marked). Packs whose options are code
@@ -609,7 +610,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
         mc && w.pick != null ? el('small', {}, rec.s ? `(${C.mcLabel(q, w.pick)}) locked in` : `You picked (${C.mcLabel(q, w.pick)}) · answer is (${q.key})`) : null), w.deb ? debrief(w.deb) : null);
       if (lost.length && !mc) out.push(panel('Marks you left', `-${q.marks - rec.s}`, el('ul', { class: 'fm-list bad' }, lost.map((l) => el('li', { class: 'fm-tex', tex: l.t })))));
       if (q.keyfix) out.push(panel('Answer key warning', 'Verified', el('p', { class: 'fm-tex', tex: q.keyfix })));
-      out.push(panel('Full-mark solution', `${q.marks}/${q.marks}`, el('ol', { class: 'fm-sol' }, q.solution.map((s) => el('li', { class: 'fm-tex', tex: s }))), q.plot ? plot(q.plot) : null,
+      out.push(panel('Full-mark solution', `${q.marks}/${q.marks}`, el('ol', { class: 'fm-sol' }, q.solution.map((s) => el('li', { class: 'fm-tex', tex: s }))), q.plot ? plot(q.plot) : null, ...(figs(q, 'solFig') || []),
         el('p', { class: 'fm-answer' }, el('span', {}, 'Answer'), el('b', { class: 'fm-tex', tex: q.answer }))),
       panel('Trap', 'Remember', el('p', { class: 'fm-tex', tex: q.trap })),
       ...(st === 'secured'
@@ -725,7 +726,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
           mcq ? el('div', {}, body(q, p, { mode: 'reveal', pick: pk }), Number.isInteger(pk) ? null : el('p', { class: 'fm-note' }, 'No answer tapped. On the real exam, never leave a bubble blank.'),
             el('p', { class: 'fm-answer' }, el('span', {}, 'Answer'), el('b', { class: 'fm-tex', tex: q.answer })))
           : el('div', {}, body(q, p), el('ul', { class: 'fm-scheme' }, q.scheme.map((l, k) => el('li', {}, el('button', { type: 'button', 'aria-pressed': t[k] ? 'true' : 'false', on: () => { t[k] = !t[k]; const y = root.scrollTop; paint(); root.scrollTop = y; } }, el('i', {}), el('span', { class: 'fm-tex', tex: l.t }), el('b', {}, `+${l.m}`))))),
-            el('p', { class: 'fm-answer' }, el('span', {}, 'Answer'), el('b', { class: 'fm-tex', tex: q.answer }))));
+            ...(figs(q, 'solFig') || []), el('p', { class: 'fm-answer' }, el('span', {}, 'Answer'), el('b', { class: 'fm-tex', tex: q.answer }))));
       }), file];
   }
 

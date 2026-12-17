@@ -13,7 +13,7 @@
   "12 questions in 43 parts, 100 marks, 90 min (about 0.9 min a mark). Marks are my own estimate",
   "About two dozen traps: many copy a question you've done (ESSC mock or drill) and change one detail. Read every number",
   "Each part's Trap panel names the trap and the wrong answer it leads to",
-  "Lewis structures and orbital diagrams are described in words in the solution: draw them on paper first"
+  "Lewis structures, orbital diagrams and the BCC body diagonal are drawn in figures that appear with the solution: draw yours on paper first, then compare"
  ],
  "total": 100,
  "questions": [
@@ -303,7 +303,8 @@
     "S: 3s$^2$3p$^4$ [↑↓][↑↓][↑ ][↑ ], 2 unpaired."
    ],
    "answer": "Cr 6, $\\mathrm{Fe^{2+}}$ 4, $\\mathrm{Cu^{+}}$ 0, S 2",
-   "trap": "Cr as 3d$^4$4s$^2$, or $\\mathrm{Fe^{2+}}$ as 3d$^4$4s$^2$ (removing d electrons first)."
+   "trap": "Cr as 3d$^4$4s$^2$, or $\\mathrm{Fe^{2+}}$ as 3d$^4$4s$^2$ (removing d electrons first).",
+   "solFig": "fig/chem103/mock3-q4a-orbitals.png"
   },
   {
    "id": "q4b",
@@ -497,7 +498,8 @@
     "About 115° (under 120°), polar."
    ],
    "answer": "Bent, $sp^2$, ≈115°, polar",
-   "trap": "Calling it linear by forgetting the lone pair on N."
+   "trap": "Calling it linear by forgetting the lone pair on N.",
+   "solFig": "fig/chem103/mock3-q6a-no2.png"
   },
   {
    "id": "q6b",
@@ -531,7 +533,8 @@
     "Axial just under 180°, equatorial just under 120°; polar."
    ],
    "answer": "Seesaw, $sp^3d$, polar",
-   "trap": "Four bonded atoms is not AX$_4$: tetrahedral, $sp^3$, nonpolar is the trap."
+   "trap": "Four bonded atoms is not AX$_4$: tetrahedral, $sp^3$, nonpolar is the trap.",
+   "solFig": "fig/chem103/mock3-q6b-sf4.png"
   },
   {
    "id": "q6c",
@@ -560,7 +563,8 @@
     "AX$_4$E$_2$, square planar, $sp^3d^2$, 90°, nonpolar."
    ],
    "answer": "Square planar, $sp^3d^2$, nonpolar",
-   "trap": "Treating it like $\\mathrm{SF_{4}}$: it has two lone pairs, not one."
+   "trap": "Treating it like $\\mathrm{SF_{4}}$: it has two lone pairs, not one.",
+   "solFig": "fig/chem103/mock3-q6c-icl4.png"
   },
   {
    "id": "q6d",
@@ -589,7 +593,8 @@
     "$\\mathrm{NF_{3}}$: one lone pair (AX$_3$E), trigonal pyramidal, dipoles don't cancel: polar."
    ],
    "answer": "$\\mathrm{BF_{3}}$ nonpolar, $\\mathrm{NF_{3}}$ polar",
-   "trap": "Assuming the same formula type means the same shape."
+   "trap": "Assuming the same formula type means the same shape.",
+   "solFig": "fig/chem103/mock3-q6d-bf3-nf3.png"
   },
   {
    "id": "q7a",
@@ -1145,7 +1150,9 @@
     "$\\rho=2(52.00)/[(6.022\\times10^{23})(2.887\\times10^{-8})^3]=7.18$ g/cm³."
    ],
    "answer": "2 atoms, $a=2.887\\times10^{-8}$ cm, $\\rho=7.18$ g/cm³",
-   "trap": "Reusing the ESSC mock's FCC: Z = 4 gives 14.4 g/cm³; $4r=a\\sqrt2$ gives 3.91 g/cm³."
+   "trap": "Reusing the ESSC mock's FCC: Z = 4 gives 14.4 g/cm³; $4r=a\\sqrt2$ gives 3.91 g/cm³.",
+   "fig": "fig/chem103/mock3-q11-cells.png",
+   "solFig": "fig/chem103/mock3-q11a-diagonal.png"
   },
   {
    "id": "q11b",
@@ -1174,7 +1181,8 @@
     "XY$_3$."
    ],
    "answer": "XY$_3$",
-   "trap": "Counting an edge atom as 1/2 gives XY$_6$."
+   "trap": "Counting an edge atom as 1/2 gives XY$_6$.",
+   "fig": "fig/chem103/mock3-q11-cells.png"
   },
   {
    "id": "q12a",

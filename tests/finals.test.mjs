@@ -151,7 +151,7 @@ test('chem103 packs: two mocks and four drills, all with a data sheet and existi
   assert.equal(ch.find((x) => x.id === 'chem103-mock3').total, 100);
   for (const p of ch) {
     assert.ok(existsSync(new URL('../public/finals/' + p.sheet, import.meta.url)), p.id);
-    for (const q of p.questions) for (const f of [].concat(q.fig || [])) assert.ok(existsSync(new URL('../public/finals/' + f, import.meta.url)), q.id + ' ' + f);
+    for (const q of p.questions) for (const f of [].concat(q.fig || [], q.solFig || [])) assert.ok(existsSync(new URL('../public/finals/' + f, import.meta.url)), q.id + ' ' + f);
   }
 });
 
