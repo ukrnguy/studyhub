@@ -1,0 +1,1471 @@
+{
+ "id": "phys130-2025",
+ "course": "PHYS 130",
+ "n": 1,
+ "label": "Dec 2025 final",
+ "title": "Final Exam, December 19, 2025 (43 MCQ)",
+ "code": "OP. STANDING WAVE",
+ "minutes": 180,
+ "total": 43,
+ "source": "U of A PHYS 130 consolidated final, Friday Dec 19, 2025 (version 3), from the exam text and figure descriptions Vlad uploaded on Dec 17. Your copy shows highlighted answers only for Q1, 9, 25, 30 and 40, and those agree with this key. Every other answer was worked out by Claude and checked by computation. The figures are redrawn from written descriptions, so they may differ in detail from the paper.",
+ "specifics": [
+  "43 multiple-choice questions, 1 mark each, 3 hours: about 4 min a question. Bank time on the one-line theory questions for the long ones (Doppler, lens systems, thin films)",
+  "Allowed: non-programmable calculator with the gold Engineering sticker and one letter-size sheet of notes, both sides. $g = 9.81$ m/s$^2$, air density $1.21$ kg/m$^3$, $I_0 = 10^{-12}$ W/m$^2$, $c = 3.00\\times10^8$ m/s",
+  "Figures are redrawn from descriptions. Q34 (rainbow) and Q39 (two-slit pattern) depend most on the drawing: the key matches the figure shown here",
+  "Your final: PHYS 130, Tue Dec 22, 08:30 to 11:30, the Pavilion (Butterdome, enter through Van Vliet). ScanTron only, about 40 to 45 MCQ, cumulative, typically 65 to 75% post-midterm (Ch 8.5 to 8.7, 9, 10, 11). Bubble as you go: there is no extra time at the end"
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "n": "1",
+   "marks": 1,
+   "topic": "Damped oscillations",
+   "q": "The plot shows the displacement of an underdamped harmonic oscillator against time. If the time $t_1$ marked on the diagram is $2.7$ s, what is the damped angular frequency $\\omega_d$ of the oscillator?",
+   "choices": [
+    "$2.33$ rad/s",
+    "$3.60$ rad/s",
+    "$1.75$ rad/s",
+    "$0.278$ rad/s",
+    "$0.370$ rad/s"
+   ],
+   "key": "C",
+   "fig": "fig/phys130/q01.svg",
+   "figAlt": "Damped sine curve x against t starting at zero; dashed gridlines at the first peak, the first trough (labelled t1), the second peak and the second trough",
+   "review": [
+    "Zero crossing to peak is a quarter period; peak to trough is half a period."
+   ],
+   "tips": [
+    "How many quarter periods fit between $t = 0$ and $t_1$?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (C)"
+    }
+   ],
+   "solution": [
+    "The curve starts at $0$, peaks at $T_d/4$ and reaches the trough at $t_1 = 3T_d/4$.",
+    "$T_d = \\dfrac{2.7}{0.75} = 3.6$ s, so $\\omega_d = \\dfrac{2\\pi}{3.6} = 1.75$ rad/s."
+   ],
+   "answer": "(C) $1.75$ rad/s",
+   "trap": "Reading $t_1$ as the period ($2\\pi/2.7 = 2.33$, choice A) or as half a period. Count quarter periods from the start."
+  },
+  {
+   "id": "q2",
+   "n": "2",
+   "marks": 1,
+   "topic": "SHM: initial conditions",
+   "q": "The small-amplitude oscillations of a pendulum follow $\\theta(t) = A\\cos(3t + \\phi)$, with $A > 0$ and all quantities in SI units. At $t = 0$ the angular displacement is $+0.2$ rad and the angular velocity is $-6.1$ rad/s. What is the initial phase $\\phi$?",
+   "choices": [
+    "$-0.200$ rad",
+    "$1.67$ rad",
+    "$1.47$ rad",
+    "$-1.67$ rad",
+    "$-1.47$ rad"
+   ],
+   "key": "C",
+   "review": [
+    "Use both conditions to fix the quadrant, not just $\\tan\\phi$."
+   ],
+   "tips": [
+    "Signs of $\\cos\\phi$ and $\\sin\\phi$ first."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (C)"
+    }
+   ],
+   "solution": [
+    "$\\theta(0) = A\\cos\\phi = 0.2$ and $\\dot\\theta(0) = -3A\\sin\\phi = -6.1$, so $A\\sin\\phi = 2.03$.",
+    "Both $\\cos\\phi$ and $\\sin\\phi$ are positive: first quadrant. $\\tan\\phi = 2.03/0.2 = 10.2$, $\\phi = 1.47$ rad."
+   ],
+   "answer": "(C) $1.47$ rad",
+   "trap": "Dropping the minus sign in $\\dot\\theta = -\\omega A\\sin$, which puts $\\phi$ in the fourth quadrant ($-1.47$, choice E)."
+  },
+  {
+   "id": "q3",
+   "n": "3",
+   "marks": 1,
+   "topic": "SHM: phase from a picture",
+   "q": "The body of a monster truck oscillates up and down on its shock absorbers in simple harmonic motion between $-A$ and $A$ on the axis shown. At $t = 0$ the body is at the dotted line (just below $0$) and moving downward. If $x(t) = A\\cos(\\omega t + \\phi)$, what can you say about the initial phase?",
+   "choices": [
+    "$0 < \\phi < \\pi/2$",
+    "$\\pi/2 < \\phi < \\pi$",
+    "$\\pi < \\phi < 3\\pi/2$",
+    "$3\\pi/2 < \\phi < 2\\pi$",
+    "$-\\pi/2 < \\phi < 0$"
+   ],
+   "key": "B",
+   "fig": "fig/phys130/q03.svg",
+   "figAlt": "Vertical x axis with ticks A, 0 and minus A; a dashed line from just below 0 to a monster truck on spring suspension",
+   "review": [
+    "Sign of $x$ gives the sign of $\\cos\\phi$; sign of $v$ gives the opposite sign of $\\sin\\phi$."
+   ],
+   "tips": [
+    "Which quadrant has $\\cos < 0$ and $\\sin > 0$?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (B)"
+    }
+   ],
+   "solution": [
+    "$x(0) = A\\cos\\phi < 0$, so $\\cos\\phi < 0$.",
+    "$v(0) = -A\\omega\\sin\\phi < 0$ (moving down), so $\\sin\\phi > 0$.",
+    "$\\cos < 0$ and $\\sin > 0$: second quadrant, $\\pi/2 < \\phi < \\pi$ (just past $\\pi/2$)."
+   ],
+   "answer": "(B) $\\pi/2 < \\phi < \\pi$",
+   "trap": "Forgetting the minus sign in $v = -A\\omega\\sin(\\omega t + \\phi)$ and landing in the third quadrant (C)."
+  },
+  {
+   "id": "q4",
+   "n": "4",
+   "marks": 1,
+   "topic": "SHM: max speed and acceleration",
+   "q": "A block on a spring of constant $3$ kN/m oscillates in simple harmonic motion. Passing through equilibrium its speed is $2$ m/s; when it is momentarily at rest its acceleration is $5$ m/s$^2$. What is the mass of the block?",
+   "choices": [
+    "$1200$ kg",
+    "$600$ kg",
+    "$240$ kg",
+    "$800$ kg",
+    "$480$ kg"
+   ],
+   "key": "E",
+   "review": [
+    "Divide $a_{max}$ by $v_{max}$ to get $\\omega$ with no amplitude needed."
+   ],
+   "tips": [
+    "$a_{max}/v_{max} = ?$"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (E)"
+    }
+   ],
+   "solution": [
+    "$v_{max} = A\\omega = 2$ and $a_{max} = A\\omega^2 = 5$, so $\\omega = 5/2 = 2.5$ rad/s.",
+    "$m = k/\\omega^2 = 3000/6.25 = 480$ kg."
+   ],
+   "answer": "(E) $480$ kg",
+   "trap": "Using $k/\\omega$ instead of $k/\\omega^2$ ($1200$ kg, choice A)."
+  },
+  {
+   "id": "q5",
+   "n": "5",
+   "marks": 1,
+   "topic": "SHM energy",
+   "q": "A mass-spring system in simple harmonic motion has a maximum speed of $6$ cm/s. At one moment, $30\\%$ of the total mechanical energy is potential. How fast is the mass moving then?",
+   "choices": [
+    "$5.02$ cm/s",
+    "$4.20$ cm/s",
+    "$1.80$ cm/s",
+    "$3.29$ cm/s",
+    "$3.60$ cm/s"
+   ],
+   "key": "A",
+   "review": [
+    "Energy goes with $v^2$, so take a square root."
+   ],
+   "tips": [
+    "What fraction of the energy is kinetic?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (A)"
+    }
+   ],
+   "solution": [
+    "Kinetic energy is $70\\%$ of the total, and $K \\propto v^2$.",
+    "$v = v_{max}\\sqrt{0.7} = 6\\times0.837 = 5.02$ cm/s."
+   ],
+   "answer": "(A) $5.02$ cm/s",
+   "trap": "Scaling the speed linearly ($0.7\\times6 = 4.20$, choice B) or using $30\\%$ ($3.29$, choice D)."
+  },
+  {
+   "id": "q6",
+   "n": "6",
+   "marks": 1,
+   "topic": "Damping: decay rate",
+   "q": "A civil engineer models the sway $x(t)$ of a bridge by $\\ddot x + \\alpha\\dot x + \\beta x = 0$. The bridge oscillates, and the amplitude decays to $60\\%$ of its initial value after $2.5$ s. What is $\\alpha$ (SI units)?",
+   "choices": [
+    "$0.409$ s$^{-1}$",
+    "$0.204$ s$^{-1}$",
+    "$0.367$ s$^{-1}$",
+    "$0.733$ s$^{-1}$",
+    "$0.102$ s$^{-1}$"
+   ],
+   "key": "A",
+   "review": [
+    "With $\\ddot x + 2\\gamma\\dot x + \\omega_0^2x = 0$, the envelope is $e^{-\\gamma t}$."
+   ],
+   "tips": [
+    "Match $\\alpha$ to $2\\gamma$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (A)"
+    }
+   ],
+   "solution": [
+    "Underdamped solution: amplitude $\\propto e^{-\\alpha t/2}$ (here $\\alpha = b/m = 2\\gamma$).",
+    "$e^{-\\alpha(2.5)/2} = 0.6 \\Rightarrow \\alpha = \\dfrac{-2\\ln0.6}{2.5} = 0.409$ s$^{-1}$."
+   ],
+   "answer": "(A) $0.409$ s$^{-1}$",
+   "trap": "Forgetting the factor 2: $-\\ln0.6/2.5 = 0.204$ (choice B) is the amplitude decay rate $\\alpha/2$, not $\\alpha$."
+  },
+  {
+   "id": "q7",
+   "n": "7",
+   "marks": 1,
+   "topic": "Driven oscillations: resonance",
+   "q": "Your niece wants to swing as high as possible. Treat the swing as a simple pendulum of length $3$ m with damping ratio $0.44$. How long should you wait between pushes to get the largest amplitude?",
+   "choices": [
+    "$3.47$ s",
+    "$1.42$ s",
+    "$4.44$ s",
+    "$1.81$ s",
+    "$0.707$ s"
+   ],
+   "key": "C",
+   "review": [
+    "Peak amplitude response sits below $\\omega_0$: $\\omega_r = \\omega_0\\sqrt{1-2\\zeta^2}$."
+   ],
+   "tips": [
+    "Is the answer a frequency or a time?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (C)"
+    }
+   ],
+   "solution": [
+    "$\\omega_0 = \\sqrt{g/L} = \\sqrt{9.81/3} = 1.81$ rad/s.",
+    "Amplitude resonance: $\\omega_r = \\omega_0\\sqrt{1 - 2\\zeta^2} = 1.81\\sqrt{1 - 2(0.44)^2} = 1.42$ rad/s.",
+    "Time between pushes $T = 2\\pi/\\omega_r = 4.44$ s."
+   ],
+   "answer": "(C) $4.44$ s",
+   "trap": "Pushing at the natural period $2\\pi/\\omega_0 = 3.47$ s (choice A), or quoting $\\omega_r$ or $\\omega_0$ themselves (B, D) instead of a time."
+  },
+  {
+   "id": "q8",
+   "n": "8",
+   "marks": 1,
+   "topic": "Damping regimes",
+   "q": "A damped mass-spring system returns to equilibrium without oscillating, in the fastest possible way. The spring is replaced by one three times as stiff; mass and damping constant stay the same. Which statement is correct?",
+   "choices": [
+    "The new system is overdamped.",
+    "The new system is critically damped.",
+    "The new system is underdamped but cannot exhibit resonance.",
+    "The new system is underdamped and can exhibit resonance.",
+    "There is not enough information to determine the damping regime of the new system."
+   ],
+   "key": "D",
+   "review": [
+    "$\\zeta \\propto 1/\\sqrt k$."
+   ],
+   "tips": [
+    "Compute the new $\\zeta$ and compare with $0.707$."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (D)"
+    }
+   ],
+   "solution": [
+    "Originally critical: $\\zeta = \\dfrac{b}{2\\sqrt{mk}} = 1$.",
+    "With $3k$: $\\zeta = 1/\\sqrt3 = 0.577 < 1$, underdamped.",
+    "Amplitude resonance exists when $\\zeta < 1/\\sqrt2 = 0.707$. $0.577 < 0.707$, so it can resonate."
+   ],
+   "answer": "(D) The new system is underdamped and can exhibit resonance.",
+   "trap": "Stopping at \"underdamped\" and guessing about resonance. The cut-off is $\\zeta = 1/\\sqrt2$, not $\\zeta = 1$."
+  },
+  {
+   "id": "q9",
+   "n": "9",
+   "marks": 1,
+   "topic": "Waves: particle motion",
+   "q": "The figure is a snapshot of a wave on a string traveling in the $+x$ direction. Which particle(s) is/are moving downward with decreasing speed?",
+   "choices": [
+    "1 and 5",
+    "3 only",
+    "6 only",
+    "4 only",
+    "1, 4, and 6"
+   ],
+   "key": "C",
+   "fig": "fig/phys130/q09.svg",
+   "figAlt": "Snapshot of a sine wave over two wavelengths with six marked points: 1 rising toward the first crest, 2 at the crest, 3 below the axis heading to the trough, 4 on the axis on a rising slope, 5 above the axis after the second crest, 6 below the axis rising toward the next zero",
+   "review": [
+    "Shift the whole wave slightly right to see where each point goes next."
+   ],
+   "tips": [
+    "Which way is each point moving, and is it heading toward or away from $y = 0$?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (C)"
+    }
+   ],
+   "solution": [
+    "For a wave moving in $+x$, $v_y = -v\\,\\dfrac{\\partial y}{\\partial x}$: points on an upward slope move down.",
+    "Moving down: 1, 4 and 6 (upward slopes). Speed decreases when moving away from $y = 0$.",
+    "1 is above the axis moving down toward $0$ (speeding up); 4 is at $y = 0$ (max speed); 6 is below the axis moving further down (slowing). Only 6."
+   ],
+   "answer": "(C) 6 only",
+   "trap": "Picking every point on an upward slope (E): that answers \"moving down\", not \"moving down and slowing\".",
+   "solFig": "fig/phys130/q09-sol.svg"
+  },
+  {
+   "id": "q10",
+   "n": "10",
+   "marks": 1,
+   "topic": "Waves: phase constant",
+   "q": "A wave on a string is $y(x,t) = 6\\sin(5x - 2t + \\phi)$ (SI units). At $x = 0$, $t = 0$ the transverse velocity is $3$ m/s and the displacement is negative. What is $\\phi$?",
+   "choices": [
+    "$1.82$ rad",
+    "$-1.82$ rad",
+    "$1.32$ rad",
+    "$-1.32$ rad",
+    "$-0.253$ rad"
+   ],
+   "key": "B",
+   "review": [
+    "The chain rule gives a factor $-2$ from the $-2t$."
+   ],
+   "tips": [
+    "Signs of $\\cos\\phi$ and $\\sin\\phi$ first."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (B)"
+    }
+   ],
+   "solution": [
+    "$v_y = \\partial y/\\partial t = -12\\cos(5x - 2t + \\phi)$. At the origin: $-12\\cos\\phi = 3$, so $\\cos\\phi = -0.25$.",
+    "Displacement $6\\sin\\phi < 0$, so $\\sin\\phi < 0$: third quadrant.",
+    "$\\phi = -\\arccos(-0.25) = -1.82$ rad."
+   ],
+   "answer": "(B) $-1.82$ rad",
+   "trap": "Taking $\\arccos(-0.25) = +1.82$ (choice A) without checking that $\\sin\\phi$ must be negative."
+  },
+  {
+   "id": "q11",
+   "n": "11",
+   "marks": 1,
+   "topic": "Waves: direction and speed",
+   "q": "In $5$ s a wave on a string travels $4$ m in the $-x$ direction. Which equation can describe it (SI units)?",
+   "choices": [
+    "$y = A\\cos(5t - 4x + 4)$",
+    "$y = A\\sin(5t + 4x + 4)$",
+    "$y = A\\cos(8x + 10t - 4)$",
+    "$y = A\\cos(-10x + 8t + 5)$",
+    "$y = A\\sin(10x + 8t - 5)$"
+   ],
+   "key": "E",
+   "review": [
+    "$v = \\omega/k$ (coefficient of $t$ over coefficient of $x$)."
+   ],
+   "tips": [
+    "Filter by direction, then by speed."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (E)"
+    }
+   ],
+   "solution": [
+    "Speed $= 4/5 = 0.8$ m/s. Travelling in $-x$ needs $kx$ and $\\omega t$ with the same sign.",
+    "Same sign: B ($\\omega/k = 5/4$), C ($10/8 = 1.25$), E ($8/10 = 0.8$). Only E has $0.8$ m/s."
+   ],
+   "answer": "(E) $y = A\\sin(10x + 8t - 5)$",
+   "trap": "Reading the speed as $k/\\omega$ instead of $\\omega/k$, which makes C look right."
+  },
+  {
+   "id": "q12",
+   "n": "12",
+   "marks": 1,
+   "topic": "Standing waves: tension",
+   "q": "A string clamped at both ends has length $20$ cm and mass $30$ g. At tension $T$ its fundamental frequency is $0.7$ Hz. What is $T$?",
+   "choices": [
+    "$0.042$ N",
+    "$0.0118$ N",
+    "$0.00294$ N",
+    "$0.021$ N",
+    "$0.0018$ N"
+   ],
+   "key": "B",
+   "review": [
+    "$f_1 = \\dfrac{1}{2L}\\sqrt{T/\\mu}$."
+   ],
+   "tips": [
+    "Get $v$ from $f$ and $\\lambda = 2L$ first."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (B)"
+    }
+   ],
+   "solution": [
+    "$\\mu = 0.030/0.20 = 0.15$ kg/m. Fundamental: $\\lambda = 2L = 0.4$ m, so $v = \\lambda f = 0.28$ m/s.",
+    "$T = \\mu v^2 = 0.15\\times0.0784 = 0.0118$ N."
+   ],
+   "answer": "(B) $0.0118$ N",
+   "trap": "Using $\\lambda = L$ ($0.00294$ N, choice C), or $\\mu$ in g/cm."
+  },
+  {
+   "id": "q13",
+   "n": "13",
+   "marks": 1,
+   "topic": "Sound: phase velocity",
+   "q": "The displacement in a sound wave is $\\Psi = (0.4\\times10^{-3}\\ \\text{m})\\cos(0.6x - 24t - 0.2)$ (SI units). What is the phase velocity?",
+   "choices": [
+    "$343$ m/s",
+    "$0.025$ m/s",
+    "$0.017$ m/s",
+    "$40$ m/s",
+    "$24$ m/s"
+   ],
+   "key": "D",
+   "review": [
+    "$v_p = \\omega/k$."
+   ],
+   "tips": [
+    "Which number multiplies $t$ and which multiplies $x$?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (D)"
+    }
+   ],
+   "solution": [
+    "$v_p = \\omega/k = 24/0.6 = 40$ m/s."
+   ],
+   "answer": "(D) $40$ m/s",
+   "trap": "Writing $343$ m/s from habit: the equation, not air, sets the speed here. Or $k/\\omega = 0.025$ (B)."
+  },
+  {
+   "id": "q14",
+   "n": "14",
+   "marks": 1,
+   "topic": "Sound: decibels",
+   "q": "Two sounds have intensity levels $11.3$ dB and $4.9$ dB. What is the ratio of their intensities?",
+   "choices": [
+    "$6.4$",
+    "$2.31$",
+    "$4.37$",
+    "$2.5\\times10^6$",
+    "$3.63$"
+   ],
+   "key": "C",
+   "review": [
+    "A ratio of intensities is a difference of levels."
+   ],
+   "tips": [
+    "$10^{\\Delta\\beta/10}$"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (C)"
+    }
+   ],
+   "solution": [
+    "$\\Delta\\beta = 10\\log_{10}(I_1/I_2) = 6.4$ dB.",
+    "$I_1/I_2 = 10^{0.64} = 4.37$."
+   ],
+   "answer": "(C) $4.37$",
+   "trap": "Answering the dB difference itself ($6.4$, A) or dividing $11.3/4.9 = 2.31$ (B)."
+  },
+  {
+   "id": "q15",
+   "n": "15",
+   "marks": 1,
+   "topic": "Doppler effect",
+   "q": "A stationary child throws a buzzer at $4.0$ m/s toward a second child, who runs toward the first child at $1.3$ m/s. The first child hears $412$ Hz. What frequency does the second child hear? Take $v_{sound} = 343$ m/s.",
+   "choices": [
+    "$412$ Hz",
+    "$417$ Hz",
+    "$420$ Hz",
+    "$406$ Hz",
+    "$423$ Hz"
+   ],
+   "key": "E",
+   "review": [
+    "$f = f_0\\dfrac{v \\pm v_o}{v \\mp v_s}$: top signs when moving toward each other."
+   ],
+   "tips": [
+    "What does the buzzer actually emit?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (E)"
+    }
+   ],
+   "solution": [
+    "The buzzer moves away from child 1: $412 = f_0\\dfrac{343}{343 + 4}$, so $f_0 = 416.8$ Hz.",
+    "Child 2: source approaching, observer approaching: $f = f_0\\dfrac{343 + 1.3}{343 - 4} = 416.8\\times\\dfrac{344.3}{339} = 423$ Hz."
+   ],
+   "answer": "(E) $423$ Hz",
+   "trap": "Treating $412$ Hz as the emitted frequency ($412\\times344.3/339 = 418$ is not even offered) or as what child 2 hears (A). First undo the Doppler shift child 1 hears."
+  },
+  {
+   "id": "q16",
+   "n": "16",
+   "marks": 1,
+   "topic": "Shock waves",
+   "q": "A plane flies directly over you at high speed. A few seconds later you hear the sonic boom, when the plane is $27^\\circ$ above the horizon. It flies horizontally at constant speed; $v_{sound} = 343$ m/s. How fast is the plane?",
+   "choices": [
+    "$756$ m/s",
+    "$3430$ m/s",
+    "$156$ m/s",
+    "$34.3$ m/s",
+    "$516$ m/s"
+   ],
+   "key": "A",
+   "review": [
+    "Mach angle: $\\sin\\theta = v_{sound}/v_{source}$."
+   ],
+   "tips": [
+    "Where is the plane on the cone when the boom reaches you?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (A)"
+    }
+   ],
+   "solution": [
+    "You hear the boom when the Mach cone surface reaches you. The line from you to the plane lies on that cone, so it makes the cone half-angle $\\theta$ with the flight path: $\\theta = 27^\\circ$.",
+    "$\\sin\\theta = v_s/v \\Rightarrow v = 343/\\sin27^\\circ = 756$ m/s."
+   ],
+   "answer": "(A) $756$ m/s",
+   "trap": "Using $\\tan$ or $\\cos$ ($343/\\cos27^\\circ = 385$, not offered; $343\\tan27^\\circ = 175$, close to C). The Mach relation is $\\sin\\theta = v_s/v$.",
+   "solFig": "fig/phys130/q16-sol.svg"
+  },
+  {
+   "id": "q17",
+   "n": "17",
+   "marks": 1,
+   "topic": "Reflection at a fixed end",
+   "q": "A single upright pulse on a string reaches the end of the string, which is securely clamped. What happens to the pulse?",
+   "choices": [
+    "It is reflected from the end, still upright.",
+    "It is absorbed by the clamp and dissipates.",
+    "It is partly reflected and partly refracted.",
+    "It is reflected from the end, now inverted.",
+    "There is not enough information to determine what happens."
+   ],
+   "key": "D",
+   "review": [
+    "Fixed end: inverted. Free end: upright."
+   ],
+   "tips": [
+    "What force does the clamp exert?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (D)"
+    }
+   ],
+   "solution": [
+    "A fixed end cannot move, so the clamp pulls back opposite to the string and the reflected pulse is inverted (phase change $\\pi$)."
+   ],
+   "answer": "(D) It is reflected from the end, now inverted.",
+   "trap": "Mixing up fixed and free ends: a free end reflects the pulse upright (A)."
+  },
+  {
+   "id": "q18",
+   "n": "18",
+   "marks": 1,
+   "topic": "Beats",
+   "q": "Which describes the conditions needed to produce a beat frequency $f_b$ with sound?",
+   "choices": [
+    "Two notes are played at the same frequency.",
+    "Two notes are played, at $f_b$ and $0.5\\,f_b$.",
+    "Two notes are played, just above and below $f_b$.",
+    "Two notes are played, with a frequency difference of $f_b$ between them.",
+    "Two notes are played, with the louder one above $f_b$ and a quieter one below $f_b$."
+   ],
+   "key": "D",
+   "review": [
+    "Beats come from the difference frequency."
+   ],
+   "tips": [
+    "$f_b = |f_1 - f_2|$"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (D)"
+    }
+   ],
+   "solution": [
+    "$f_b = |f_1 - f_2|$: two nearby frequencies with difference $f_b$."
+   ],
+   "answer": "(D) Two notes are played, with a frequency difference of $f_b$ between them.",
+   "trap": "Choosing C: the notes are near each other, not near $f_b$. Their average is the tone you hear."
+  },
+  {
+   "id": "q19",
+   "n": "19",
+   "marks": 1,
+   "topic": "Two-source interference",
+   "q": "Two loudspeakers $2.1$ m apart north-south play in phase at the same frequency. A listener stands $5.0$ m east of the northern speaker. At which wavelength do the two sounds cancel completely?",
+   "choices": [
+    "$0.423$ m",
+    "$0.846$ m",
+    "$1.08$ m",
+    "$0.539$ m",
+    "$2.10$ m"
+   ],
+   "key": "B",
+   "review": [
+    "Destructive: path difference is an odd number of half wavelengths."
+   ],
+   "tips": [
+    "Find the path difference first."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (B)"
+    }
+   ],
+   "solution": [
+    "Path difference $\\Delta = \\sqrt{5.0^2 + 2.1^2} - 5.0 = 5.423 - 5.000 = 0.423$ m.",
+    "Cancellation: $\\Delta = (m + \\tfrac12)\\lambda$, so $\\lambda = 0.846, 0.282, 0.169, \\dots$ m. Only $0.846$ m is offered."
+   ],
+   "answer": "(B) $0.846$ m",
+   "trap": "Setting $\\lambda = \\Delta$ ($0.423$ m, A): that is constructive interference."
+  },
+  {
+   "id": "q20",
+   "n": "20",
+   "marks": 1,
+   "topic": "Standing waves: fixed-free string",
+   "q": "A $36$ cm string clamped at one end and free at the other vibrates at its next-to-lowest harmonic. The wave speed is $275$ cm/s. What is the frequency?",
+   "choices": [
+    "$5.73$ Hz",
+    "$7.64$ Hz",
+    "$3.85$ Hz",
+    "$10.2$ Hz",
+    "$2.50$ Hz"
+   ],
+   "key": "A",
+   "review": [
+    "Fixed-free: $L = n\\lambda/4$ with $n$ odd."
+   ],
+   "tips": [
+    "Which harmonics exist on a fixed-free string?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (A)"
+    }
+   ],
+   "solution": [
+    "Fixed-free: only odd harmonics, $f_n = \\dfrac{nv}{4L}$, $n = 1, 3, 5, \\dots$",
+    "Next-to-lowest is $n = 3$: $f = \\dfrac{3\\times275}{4\\times36} = 5.73$ Hz."
+   ],
+   "answer": "(A) $5.73$ Hz",
+   "trap": "Using $n = 2$ ($3.82$ Hz, close to C): a fixed-free string has no even harmonics."
+  },
+  {
+   "id": "q21",
+   "n": "21",
+   "marks": 1,
+   "topic": "Standing waves: antinode spacing",
+   "q": "A string clamped at both ends vibrates in a standing wave. What is the distance between two adjacent antinodes?",
+   "choices": [
+    "$\\lambda$",
+    "$\\lambda/2$",
+    "$\\lambda/4$",
+    "$\\lambda/8$",
+    "$2\\lambda/3$"
+   ],
+   "key": "B",
+   "review": [
+    "Sketch one full wavelength of a standing wave."
+   ],
+   "tips": [
+    "How many antinodes in one $\\lambda$?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (B)"
+    }
+   ],
+   "solution": [
+    "Adjacent nodes, and adjacent antinodes, are $\\lambda/2$ apart. Node to neighbouring antinode is $\\lambda/4$."
+   ],
+   "answer": "(B) $\\lambda/2$",
+   "trap": "Confusing antinode-to-antinode ($\\lambda/2$) with node-to-antinode ($\\lambda/4$, C)."
+  },
+  {
+   "id": "q22",
+   "n": "22",
+   "marks": 1,
+   "topic": "Superposition",
+   "q": "Two waves of amplitude $A$, identical except for phase, travel the same direction in the same medium. Their phase difference is $1.1$ rad. What is the amplitude of the resultant?",
+   "choices": [
+    "$1.1A$",
+    "$0.91A$",
+    "$1.7A$",
+    "$1.9A$",
+    "$1.4A$"
+   ],
+   "key": "C",
+   "review": [
+    "Sum of two equal sines: $2A\\cos(\\Delta\\phi/2)$."
+   ],
+   "tips": [
+    "Halve the phase difference."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (C)"
+    }
+   ],
+   "solution": [
+    "$A_{res} = 2A\\cos(\\Delta\\phi/2) = 2A\\cos0.55 = 1.70A$."
+   ],
+   "answer": "(C) $1.7A$",
+   "trap": "Forgetting the half angle: $2A\\cos1.1 = 0.91A$ (B)."
+  },
+  {
+   "id": "q23",
+   "n": "23",
+   "marks": 1,
+   "topic": "Total internal reflection",
+   "q": "A glass prism shaped as a right triangle with angles $90^\\circ$, $\\beta$, $\\beta$ sits in a liquid of index $1.28$. A horizontal ray enters the glass and hits the glass/liquid face at P, where it is totally internally reflected straight down, as shown. What is the minimum index of the glass for total internal reflection at P?",
+   "choices": [
+    "$0.91$",
+    "$1.62$",
+    "$1.20$",
+    "$1.81$",
+    "$1.15$"
+   ],
+   "key": "D",
+   "fig": "fig/phys130/q23.svg",
+   "figAlt": "Liquid-filled box containing a right-angled glass prism; a horizontal ray enters the vertical face, reflects at point P on the hypotenuse and leaves vertically downward through the bottom face; both acute angles labelled beta",
+   "review": [
+    "$\\sin\\theta_c = n_{outside}/n_{inside}$."
+   ],
+   "tips": [
+    "What is $\\beta$, and what is the angle of incidence at P?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (D)"
+    }
+   ],
+   "solution": [
+    "Two equal angles in a right triangle: $\\beta = 45^\\circ$. The horizontal ray meets the hypotenuse at $45^\\circ$ to its normal.",
+    "TIR needs $45^\\circ \\ge \\theta_c$: $n_g\\sin45^\\circ \\ge 1.28 \\Rightarrow n_g \\ge 1.28/0.707 = 1.81$."
+   ],
+   "answer": "(D) $1.81$",
+   "trap": "Multiplying instead of dividing ($1.28\\times0.707 = 0.91$, A). A glass index below the liquid can never give TIR."
+  },
+  {
+   "id": "q24",
+   "n": "24",
+   "marks": 1,
+   "topic": "Index from travel time",
+   "q": "A ray enters a glass hemisphere of radius $R = 5$ cm at A, is totally internally reflected at the centre of the flat face, and leaves at B, as shown. The time from A to B is $0.50$ ns. What is the refractive index? ($c = 3\\times10^8$ m/s)",
+   "choices": [
+    "$1.5$",
+    "$1.2$",
+    "$1.8$",
+    "$1.3$",
+    "$3.0$"
+   ],
+   "key": "A",
+   "fig": "fig/phys130/q24.svg",
+   "figAlt": "Glass hemisphere with the flat face on top; a ray enters the curved surface at A along a radius, reflects at the centre of the flat face, and exits at B along a radius",
+   "review": [
+    "Rays along a radius hit the curved surface at normal incidence, so they don't bend."
+   ],
+   "tips": [
+    "How long is the path inside the glass?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (A)"
+    }
+   ],
+   "solution": [
+    "The ray goes from the curved surface to the centre and back out, so each leg is a radius: path $= 2R = 0.10$ m.",
+    "$v = 0.10/(0.50\\times10^{-9}) = 2.0\\times10^8$ m/s, $n = c/v = 1.5$."
+   ],
+   "answer": "(A) $1.5$",
+   "trap": "Using one radius only ($n = 3.0$, E)."
+  },
+  {
+   "id": "q25",
+   "n": "25",
+   "marks": 1,
+   "topic": "Refraction through a slab",
+   "q": "A ray in air enters a water film ($n_w = 1.33$, thickness $H = 3$ mm) at $35^\\circ$ incidence, as shown. It leaves on a line parallel to, but displaced from, its original path (dotted). What is the length $\\Delta L$ marked along the bottom surface?",
+   "choices": [
+    "$5.6\\ \\mu$m",
+    "$0.012$ mm",
+    "$0.67$ mm",
+    "$7.8$ mm",
+    "$2.3$ cm"
+   ],
+   "key": "C",
+   "fig": "fig/phys130/q25.svg",
+   "figAlt": "Water layer of thickness H between air; a ray at 35 degrees from the normal enters, bends toward the normal, and exits parallel to its original path; a dotted line continues the original path; Delta L is marked along the bottom surface between the two",
+   "review": [
+    "Horizontal run across a layer is $H\\tan\\theta$."
+   ],
+   "tips": [
+    "Two horizontal runs: the real ray and the dotted one."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (C)"
+    }
+   ],
+   "solution": [
+    "Snell: $\\sin\\theta_w = \\sin35^\\circ/1.33 = 0.431$, $\\theta_w = 25.5^\\circ$.",
+    "Along the bottom: $\\Delta L = H(\\tan35^\\circ - \\tan25.5^\\circ) = 3(0.700 - 0.478) = 0.67$ mm."
+   ],
+   "answer": "(C) $0.67$ mm",
+   "trap": "Computing the perpendicular shift between the two parallel lines instead of the distance along the surface the figure marks ($0.53$ mm), or mixing degrees and radians."
+  },
+  {
+   "id": "q26",
+   "n": "26",
+   "marks": 1,
+   "topic": "Mirrors",
+   "q": "A $6$ cm object stands $2$ cm in front of a concave mirror with radius of curvature $8$ cm. Which statement describes the image?",
+   "choices": [
+    "A virtual, rightway-up image is created on the opposite side of the mirror as the object",
+    "A real, inverted image is created on the same side of the mirror as the object",
+    "A virtual, inverted image is created on the same side of the mirror as the object",
+    "A real, rightway-up image is created on the opposite side of the mirror as the object",
+    "A virtual, inverted image is created on the opposite side of the mirror as the object"
+   ],
+   "key": "A",
+   "review": [
+    "Object inside the focal length of a concave mirror: virtual, upright, enlarged."
+   ],
+   "tips": [
+    "Is $d_o$ less than $f$?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (A)"
+    }
+   ],
+   "solution": [
+    "$f = R/2 = 4$ cm. $\\dfrac1{d_i} = \\dfrac14 - \\dfrac12 = -\\dfrac14$, $d_i = -4$ cm: virtual, behind the mirror.",
+    "$m = -d_i/d_o = +2$: upright, twice as tall."
+   ],
+   "answer": "(A) A virtual, rightway-up image is created on the opposite side of the mirror as the object",
+   "trap": "Using $f = R = 8$ cm still gives virtual and upright, but people often then assume real because the mirror is concave. Inside $f$, a concave mirror acts like a magnifier."
+  },
+  {
+   "id": "q27",
+   "n": "27",
+   "marks": 1,
+   "topic": "Lensmaker equation",
+   "q": "A $3$ cm object is $5$ cm from a planoconvex lens ($n = 1.42$, $R_1 = 20$ cm, $R_2 = \\infty$) shaped as in the figure. What is the height of the image?",
+   "choices": [
+    "$7.82$ cm",
+    "$3.35$ cm",
+    "$2.61$ cm",
+    "$-4.13$ cm",
+    "$-1.82$ cm"
+   ],
+   "key": "B",
+   "fig": "fig/phys130/q27.svg",
+   "figAlt": "Object arrow 5 cm to the left of a planoconvex lens whose curved face (R1 = 20 cm) faces the object and whose back face is flat",
+   "review": [
+    "Object well inside $f$ of a converging lens: virtual, upright, a bit bigger."
+   ],
+   "tips": [
+    "Get $f$ from the lensmaker equation first."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (B)"
+    }
+   ],
+   "solution": [
+    "$\\dfrac1f = (n - 1)\\left(\\dfrac1{R_1} - \\dfrac1{R_2}\\right) = \\dfrac{0.42}{20}$, $f = 47.6$ cm.",
+    "$\\dfrac1{d_i} = \\dfrac1{47.6} - \\dfrac15$, $d_i = -5.59$ cm (virtual).",
+    "$m = -d_i/d_o = 1.117$, height $= 3.35$ cm (upright)."
+   ],
+   "answer": "(B) $3.35$ cm",
+   "trap": "Sign slips in the thin-lens equation that give a real, inverted image. With $d_o \\ll f$ the image must be virtual and slightly enlarged."
+  },
+  {
+   "id": "q28",
+   "n": "28",
+   "marks": 1,
+   "topic": "Two-lens system",
+   "q": "Two diverging lenses 1 and 2 are $10$ cm apart as in the figure, each with $|f| = 3$ cm. An object is $4$ cm to the left of lens 1. Where is the final image, relative to lens 2?",
+   "choices": [
+    "$1.98$ cm to the right of lens 2",
+    "$1.09$ cm to the left of lens 2",
+    "$2.20$ cm to the left of lens 2",
+    "$1.62$ cm to the right of lens 2",
+    "$2.39$ cm to the left of lens 2"
+   ],
+   "key": "E",
+   "fig": "fig/phys130/q28.svg",
+   "figAlt": "Object 4 cm left of diverging Lens 1; diverging Lens 2 is 10 cm to the right of Lens 1",
+   "review": [
+    "Diverging lens: $f < 0$, real object always gives a virtual image on the same side."
+   ],
+   "tips": [
+    "Where is image 1 relative to lens 2?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (E)"
+    }
+   ],
+   "solution": [
+    "Lens 1: $\\dfrac1{d_i} = -\\dfrac13 - \\dfrac14$, $d_{i1} = -1.71$ cm (1.71 cm left of lens 1).",
+    "That image is $10 + 1.71 = 11.71$ cm left of lens 2: $\\dfrac1{d_i} = -\\dfrac13 - \\dfrac1{11.71}$, $d_{i2} = -2.39$ cm.",
+    "Final image $2.39$ cm to the left of lens 2."
+   ],
+   "answer": "(E) $2.39$ cm to the left of lens 2",
+   "trap": "Using $10 - 1.71 = 8.29$ cm as the second object distance (gives $2.20$ cm, C). The first image is on the far side from lens 2."
+  },
+  {
+   "id": "q29",
+   "n": "29",
+   "marks": 1,
+   "topic": "Aberrations",
+   "q": "Which best describes chromatic aberration?",
+   "choices": [
+    "An effect in lenses where the intensity of different wavelengths varies.",
+    "An effect in mirrors where rays further from the optical axis have different focal points.",
+    "An effect in lenses where different wavelengths have different focal points.",
+    "An effect in mirrors where different colors are reflected differently.",
+    "An effect in lenses where different polarizations are refracted differently."
+   ],
+   "key": "C",
+   "review": [
+    "Chromatic: colour. Spherical: distance from axis."
+   ],
+   "tips": [
+    "Which surface type depends on $n(\\lambda)$?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (C)"
+    }
+   ],
+   "solution": [
+    "Glass is dispersive ($n$ depends on $\\lambda$), so a lens focuses different colours at different points. Mirrors don't have it: reflection doesn't depend on wavelength."
+   ],
+   "answer": "(C) An effect in lenses where different wavelengths have different focal points.",
+   "trap": "B describes spherical aberration."
+  },
+  {
+   "id": "q30",
+   "n": "30",
+   "marks": 1,
+   "topic": "Brewster angle",
+   "q": "A ray in air hits a material with $n = 1.45$ at P. The reflected ray reaches a detector $5.0$ m horizontally from P, at height $H$ above the surface. The detected light is fully polarized. What is $H$?",
+   "choices": [
+    "$6.1$ m",
+    "$8.6$ m",
+    "$2.9$ m",
+    "$7.0$ m",
+    "$3.4$ m"
+   ],
+   "key": "E",
+   "fig": "fig/phys130/q30.svg",
+   "figAlt": "Light reflects at point P on a block of index 1.45 and travels to a detector 5 m to the right horizontally and H above the surface",
+   "review": [
+    "$\\tan\\theta_B = n_2/n_1$, angle from the normal."
+   ],
+   "tips": [
+    "Horizontal over vertical is the tangent of the angle from the normal."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (E)"
+    }
+   ],
+   "solution": [
+    "Fully polarized reflection: Brewster angle, $\\tan\\theta_B = 1.45$, $\\theta_B = 55.4^\\circ$ from the normal.",
+    "The reflected ray also makes $\\theta_B$ with the vertical normal: $\\tan\\theta_B = 5.0/H$, so $H = 5.0/1.45 = 3.4$ m."
+   ],
+   "answer": "(E) $3.4$ m",
+   "trap": "Measuring $\\theta_B$ from the surface instead of the normal: $H = 5.0\\times1.45 = 7.3$ m (near D)."
+  },
+  {
+   "id": "q31",
+   "n": "31",
+   "marks": 1,
+   "topic": "Malus's law",
+   "q": "Unpolarized light passes through two polarizing sheets; $28.0\\%$ of the initial intensity is transmitted. What is the angle between their polarizing directions?",
+   "choices": [
+    "$41.6^\\circ$",
+    "$56.6^\\circ$",
+    "$55.9^\\circ$",
+    "$68.0^\\circ$",
+    "$73.7^\\circ$"
+   ],
+   "key": "A",
+   "review": [
+    "Unpolarized through one polarizer: half."
+   ],
+   "tips": [
+    "What comes out of the first sheet?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (A)"
+    }
+   ],
+   "solution": [
+    "First sheet passes half: $I_1 = I_0/2$.",
+    "$I_2 = \\tfrac12I_0\\cos^2\\theta = 0.28I_0 \\Rightarrow \\cos^2\\theta = 0.56$, $\\theta = 41.6^\\circ$."
+   ],
+   "answer": "(A) $41.6^\\circ$",
+   "trap": "Skipping the first factor of $\\tfrac12$: $\\cos^2\\theta = 0.28$ gives $58.1^\\circ$, next to B and C."
+  },
+  {
+   "id": "q32",
+   "n": "32",
+   "marks": 1,
+   "topic": "Partial polarization",
+   "q": "Partially polarized light is a mix of polarized and unpolarized light. Rotating a polarizer in the beam, the transmitted intensity ranges from $I_{min}$ to $I_{max} = 5I_{min}$. What fraction of the beam's intensity is polarized light?",
+   "choices": [
+    "$5/6$",
+    "$1/4$",
+    "$2/3$",
+    "$3/5$",
+    "$7/10$"
+   ],
+   "key": "C",
+   "review": [
+    "Write $I_{max}$ and $I_{min}$ in terms of $I_u$ and $I_p$."
+   ],
+   "tips": [
+    "What does the unpolarized part contribute at every angle?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (C)"
+    }
+   ],
+   "solution": [
+    "Unpolarized part $I_u$ always gives $I_u/2$; polarized part $I_p$ gives $0$ to $I_p$.",
+    "$I_{min} = I_u/2$, $I_{max} = I_u/2 + I_p = 5I_u/2 \\Rightarrow I_p = 2I_u$.",
+    "Fraction $= \\dfrac{I_p}{I_p + I_u} = \\dfrac23$."
+   ],
+   "answer": "(C) $2/3$",
+   "trap": "Forgetting that the unpolarized part is halved, giving $I_p = 4I_u$ and $4/5$ (not offered) or picking $5/6$ (A)."
+  },
+  {
+   "id": "q33",
+   "n": "33",
+   "marks": 1,
+   "topic": "Light entering a medium",
+   "q": "What happens to the wavelength and frequency of light entering a transparent medium from air?",
+   "choices": [
+    "wavelength decreases, frequency increases",
+    "wavelength decreases, frequency remains constant",
+    "wavelength remains constant, frequency decreases",
+    "wavelength increases, frequency decreases",
+    "wavelength increases, frequency remains constant"
+   ],
+   "key": "B",
+   "review": [
+    "$f$ fixed; $v$ and $\\lambda$ both divided by $n$."
+   ],
+   "tips": [
+    "What does the source fix?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (B)"
+    }
+   ],
+   "solution": [
+    "Frequency is set by the source and stays the same. Speed drops to $c/n$, so $\\lambda = v/f$ drops to $\\lambda_0/n$."
+   ],
+   "answer": "(B) wavelength decreases, frequency remains constant",
+   "trap": "Thinking colour (frequency) changes in glass."
+  },
+  {
+   "id": "q34",
+   "n": "34",
+   "marks": 1,
+   "topic": "Rainbows",
+   "q": "On a sunny, rainy day you stand with your back to the sun and see a bright primary rainbow, with longer wavelengths higher in the sky than shorter ones. Which diagram best approximates the path of a ray of sunlight that makes this rainbow?",
+   "choices": [
+    "Diagram A",
+    "Diagram B",
+    "Diagram C",
+    "Diagram D",
+    "Diagram E"
+   ],
+   "key": "A",
+   "fig": "fig/phys130/q34.svg",
+   "figAlt": "Four water drops A to D lit by horizontal sunlight from the left, and a flat water layer E. A: enters the top, one reflection, exits down-left. B: passes through with no reflection. C: enters the bottom, one reflection, exits up-left. D: two internal reflections, exits down-left. E: reflects in a thin water layer",
+   "review": [
+    "Primary: one internal reflection, $42^\\circ$. Secondary: two reflections, $51^\\circ$, colours reversed."
+   ],
+   "tips": [
+    "Count the internal reflections, then check the exit ray can reach your eye."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (A)"
+    }
+   ],
+   "solution": [
+    "Primary bow: sunlight enters the upper part of the drop, refracts, reflects once off the back, and leaves heading back toward the sun's side and downward (about $42^\\circ$ below the incoming direction) to reach your eye: diagram A.",
+    "B has no reflection (light carries on away from you). C leaves going upward, away from an observer on the ground. D has two internal reflections: that is the secondary bow, whose colours are reversed (red lowest). E is reflection from a flat film, not a drop."
+   ],
+   "answer": "(A) Diagram A",
+   "trap": "Picking D: two reflections make the fainter secondary bow, with red on the inside, which contradicts \"longer wavelengths higher\"."
+  },
+  {
+   "id": "q35",
+   "n": "35",
+   "marks": 1,
+   "topic": "Dispersion relations",
+   "q": "Light travels in a medium with dispersion relation $k = (\\alpha\\omega)^2$, $\\alpha$ a constant. With phase velocity $v_p$, what is the group velocity and what type of dispersion is it?",
+   "choices": [
+    "$v_g = \\tfrac12v_p$, normal",
+    "$v_g = \\tfrac12v_p$, anomalous",
+    "$v_g = 2v_p$, normal",
+    "$v_g = 2v_p$, anomalous",
+    "$v_g = \\tfrac{1}{2\\alpha}v_p$, cannot be determined"
+   ],
+   "key": "A",
+   "review": [
+    "Normal dispersion: $v_g < v_p$. Anomalous: $v_g > v_p$."
+   ],
+   "tips": [
+    "Find $dk/d\\omega$, then invert it."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (A)"
+    }
+   ],
+   "solution": [
+    "$v_p = \\omega/k = \\dfrac1{\\alpha^2\\omega}$.",
+    "$v_g = \\dfrac{d\\omega}{dk} = \\left(\\dfrac{dk}{d\\omega}\\right)^{-1} = \\dfrac1{2\\alpha^2\\omega} = \\tfrac12v_p$.",
+    "$v_g < v_p$ ($v_p$ falls as $\\omega$ rises): normal dispersion."
+   ],
+   "answer": "(A) $v_g = \\tfrac12v_p$, normal",
+   "trap": "Differentiating $k$ with respect to $\\omega$ and calling that $v_g$, which gives $2v_p$ (C or D). $v_g = d\\omega/dk$ is the inverse."
+  },
+  {
+   "id": "q36",
+   "n": "36",
+   "marks": 1,
+   "topic": "Thin-film wedge",
+   "q": "Two glass slides ($n = 1.5$), $L = 8.0$ cm long, touch at the left end and are separated by a thin plastic sheet at the right. Light of $480$ nm shines straight down and $150$ dark fringes are seen in total. How thick is the plastic?",
+   "choices": [
+    "$72\\ \\mu$m",
+    "$56\\ \\mu$m",
+    "$24\\ \\mu$m",
+    "$18\\ \\mu$m",
+    "$36\\ \\mu$m"
+   ],
+   "key": "E",
+   "fig": "fig/phys130/q36.svg",
+   "figAlt": "Two glass slides touching at the left and separated by a plastic spacer at the right end, length L; light falls straight down and an observer looks from above",
+   "review": [
+    "Adjacent dark fringes are $\\lambda/2$ apart in thickness."
+   ],
+   "tips": [
+    "Is the film glass or air?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (E)"
+    }
+   ],
+   "solution": [
+    "The air wedge: one reflection (air to glass at the bottom slide) flips phase, so dark fringes sit where $2t = m\\lambda$, starting with $m = 0$ at the contact line.",
+    "$150$ dark fringes run from $m = 0$ to about $m = 149{-}150$: $t \\approx \\dfrac{150\\times480\\ \\text{nm}}{2} = 36\\ \\mu$m."
+   ],
+   "answer": "(E) $36\\ \\mu$m",
+   "trap": "Dropping the factor 2 ($72\\ \\mu$m, A), or using $\\lambda/n$ with the glass index: the film is air, so $n = 1$."
+  },
+  {
+   "id": "q37",
+   "n": "37",
+   "marks": 1,
+   "topic": "Thin-film interference",
+   "q": "A plastic film $110$ nm thick is surrounded by air. In white light at normal incidence, an observer sees bright red reflection at $\\lambda = 691$ nm. Which could be the film's refractive index?",
+   "choices": [
+    "$1.33$",
+    "$1.85$",
+    "$1.57$",
+    "$2.07$",
+    "$3.14$"
+   ],
+   "key": "C",
+   "review": [
+    "Count phase flips: one flip means bright at half-integer orders."
+   ],
+   "tips": [
+    "Which surfaces flip the phase?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (C)"
+    }
+   ],
+   "solution": [
+    "Film in air: only the top reflection flips phase. Bright reflection: $2nt = (m + \\tfrac12)\\lambda$.",
+    "$m = 0$: $n = \\dfrac{691}{4\\times110} = 1.57$. ($m = 1$ gives $4.71$, not offered.)"
+   ],
+   "answer": "(C) $1.57$",
+   "trap": "Using $2nt = m\\lambda$ (no relative flip), which gives $n = 3.14$ (E)."
+  },
+  {
+   "id": "q38",
+   "n": "38",
+   "marks": 1,
+   "topic": "Newton's rings",
+   "q": "In a Newton's rings set-up a convex plastic lens ($n_1$) rests on a flat glass plate ($n_3$), all immersed in oil ($n_2$), lit and viewed from above. For which index orderings is the centre of the pattern bright? X: $n_1 < n_2 < n_3$. Y: $n_2 < n_1 = n_3$. Z: $n_1 = n_3 < n_2$.",
+   "choices": [
+    "Case X only",
+    "Case Y only",
+    "Case Z only",
+    "Cases Y and Z",
+    "None of the above; the central ring must be dark"
+   ],
+   "key": "A",
+   "fig": "fig/phys130/q38.svg",
+   "figAlt": "Container of oil n2 with a flat plate n3 at the bottom and a plano-convex lens n1 resting on it, touching at the centre; a light bulb and an eye above",
+   "review": [
+    "Flip when light reflects off a higher index."
+   ],
+   "tips": [
+    "Which two reflections interfere at the centre?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (A)"
+    }
+   ],
+   "solution": [
+    "At the centre the oil gap is zero, so only the two reflection phase flips matter: bright if both or neither flip.",
+    "X: lens to oil ($n_1 < n_2$) flips; oil to plate ($n_2 < n_3$) flips. Both flip: bright.",
+    "Y: no flip, then flip: dark. Z: flip, then no flip: dark."
+   ],
+   "answer": "(A) Case X only",
+   "trap": "Remembering \"the centre is always dark\" from the air-gap version (E). That holds only when exactly one reflection flips."
+  },
+  {
+   "id": "q39",
+   "n": "39",
+   "marks": 1,
+   "topic": "Double slit with diffraction",
+   "q": "Monochromatic light through a pair of slits gives the intensity pattern plotted. Which slit width and slit separation could produce it?",
+   "choices": [
+    "width $2\\ \\mu$m, separation $14\\ \\mu$m",
+    "width $3\\ \\mu$m, separation $15\\ \\mu$m",
+    "width $4\\ \\mu$m, separation $8\\ \\mu$m",
+    "width $5\\ \\mu$m, separation $20\\ \\mu$m",
+    "width $6\\ \\mu$m, separation $18\\ \\mu$m"
+   ],
+   "key": "D",
+   "fig": "fig/phys130/q39.svg",
+   "figAlt": "Double-slit intensity against x: seven tall fringes under a central diffraction envelope, then the fourth-order fringes missing and small side lobes beyond",
+   "review": [
+    "Fringes in the central envelope $= 2(d/a) - 1$."
+   ],
+   "tips": [
+    "Which order is the first one missing?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (D)"
+    }
+   ],
+   "solution": [
+    "Count the bright fringes inside the central diffraction peak: 7 (orders $0, \\pm1, \\pm2, \\pm3$). The $\\pm4$ orders fall on the first diffraction zeros and are missing.",
+    "Missing order $m = d/a = 4$: only $5\\ \\mu$m and $20\\ \\mu$m has $d/a = 4$.",
+    "(Other options: $d/a = 7, 5, 2, 3$ give $13, 9, 3, 5$ fringes in the central peak.)"
+   ],
+   "answer": "(D) width $5\\ \\mu$m, separation $20\\ \\mu$m",
+   "trap": "Counting all visible peaks, side lobes included, instead of those inside the central envelope."
+  },
+  {
+   "id": "q40",
+   "n": "40",
+   "marks": 1,
+   "topic": "Interference patterns",
+   "q": "Students using light of wavelength $\\lambda$ get an interference pattern with the intensity profile shown. What device did they use?",
+   "choices": [
+    "a pair of slits, each with width $= \\lambda$",
+    "a diffraction grating",
+    "a single slit with width $\\ll \\lambda$",
+    "a single slit with width $= \\lambda$",
+    "a pair of slits, each with width $\\ll \\lambda$"
+   ],
+   "key": "E",
+   "fig": "fig/phys130/q40.svg",
+   "figAlt": "Intensity against x: evenly spaced cos-squared fringes of almost equal height, falling off very slightly at the edges",
+   "review": [
+    "Narrow slit, wide diffraction peak."
+   ],
+   "tips": [
+    "What shape are the fringes, and does their height vary?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (E)"
+    }
+   ],
+   "solution": [
+    "Evenly spaced $\\cos^2$ fringes of nearly equal height: two-slit interference with almost no diffraction envelope, so each slit is much narrower than $\\lambda$ (its diffraction peak is very wide)."
+   ],
+   "answer": "(E) a pair of slits, each with width $\\ll \\lambda$",
+   "trap": "B: a grating gives sharp, narrow principal maxima with small peaks between them, not broad $\\cos^2$ fringes."
+  },
+  {
+   "id": "q41",
+   "n": "41",
+   "marks": 1,
+   "topic": "Single-slit diffraction",
+   "q": "Light of $\\lambda = 515$ nm passes a single slit; the screen is $1.40$ m away. The centre of the pattern to the second minimum is $8.00$ cm. What is the slit width?",
+   "choices": [
+    "$18\\ \\mu$m",
+    "$24\\ \\mu$m",
+    "$9.0\\ \\mu$m",
+    "$36\\ \\mu$m",
+    "$20\\ \\mu$m"
+   ],
+   "key": "A",
+   "review": [
+    "Single slit minima: $a\\sin\\theta = m\\lambda$."
+   ],
+   "tips": [
+    "Which $m$ is the second minimum?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (A)"
+    }
+   ],
+   "solution": [
+    "Minima: $a\\sin\\theta = m\\lambda$, $m = 2$. $\\tan\\theta = 8.00/140$, $\\sin\\theta \\approx 0.0571$.",
+    "$a = \\dfrac{2\\times515\\times10^{-9}}{0.0571} = 18\\ \\mu$m."
+   ],
+   "answer": "(A) $18\\ \\mu$m",
+   "trap": "Using $m = 1$ ($9.0\\ \\mu$m, C)."
+  },
+  {
+   "id": "q42",
+   "n": "42",
+   "marks": 1,
+   "topic": "Grating resolving power",
+   "q": "A grating $2.00$ cm wide must resolve $1.400\\ \\mu$m and $1.401\\ \\mu$m in third order, with the whole grating lit. What minimum line density (lines per cm) is needed?",
+   "choices": [
+    "$933$ cm$^{-1}$",
+    "$4.67\\times10^5$ cm$^{-1}$",
+    "$467$ cm$^{-1}$",
+    "$233$ cm$^{-1}$",
+    "$933\\times10^4$ cm$^{-1}$"
+   ],
+   "key": "D",
+   "review": [
+    "$R = mN$, $N$ = number of illuminated lines."
+   ],
+   "tips": [
+    "Lines in total, then per cm."
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (D)"
+    }
+   ],
+   "solution": [
+    "$R = \\lambda/\\Delta\\lambda = 1.400/0.001 = 1400 = mN$, so $N = 1400/3 = 467$ lines.",
+    "Over $2.00$ cm: $467/2.00 = 233$ lines/cm."
+   ],
+   "answer": "(D) $233$ cm$^{-1}$",
+   "trap": "Stopping at the number of lines $N = 467$ (C) without dividing by the width."
+  },
+  {
+   "id": "q43",
+   "n": "43",
+   "marks": 1,
+   "topic": "Grating orders",
+   "q": "A grating with $300$ lines/mm spreads white light ($400$–$700$ nm). How many complete orders of the visible spectrum appear on one side of the central fringe?",
+   "choices": [
+    "none",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "key": "D",
+   "review": [
+    "$\\sin\\theta = m\\lambda/d \\le 1$ for the longest wavelength."
+   ],
+   "tips": [
+    "Which end of the spectrum limits a complete order?"
+   ],
+   "scheme": [
+    {
+     "m": 1,
+     "t": "Correct choice (D)"
+    }
+   ],
+   "solution": [
+    "$d = 1/300$ mm $= 3333$ nm. Order $m$ is complete if the red end fits: $m\\times700 < 3333$, so $m < 4.76$.",
+    "Orders 1 to 4 are complete; order 5 is cut off (red would need $\\sin\\theta > 1$)."
+   ],
+   "answer": "(D) 4",
+   "trap": "Using $400$ nm ($m < 8.3$) or rounding $4.76$ up to 5 (E). The whole spectrum, red end included, must fit."
+  }
+ ]
+}
