@@ -201,7 +201,7 @@ test('every multiple-choice question has tappable options keyed to its scheme an
     assert.ok(!/\s\([a-fA-F]\)\s+\S/.test(q.q.replace(/\(a\) to \(d\)/g, '')), `${p.id} ${q.id} still prints its options in the text`);
     for (const c of q.choices) assert.equal((c.split('$').length - 1) % 2, 0, `${p.id} ${q.id} ${c}`);
   }
-  assert.equal(n, 60 + 30 + 24 + 4 + 3 + 7 + 8 + 26 + 19 + 41);   // + ENGG 130 diagnosis and theory set
+  assert.equal(n, 60 + 30 + 24 + 4 + 3 + 7 + 8 + 26 + 19 + 41 + 43);   // + ENGG 130 diagnosis and theory set, + PHYS 130 Dec 2025 final
 });
 
 test('multiple choice grading: a tap ticks the single scheme line only when it hits the key', () => {
@@ -281,4 +281,22 @@ test('ENGG 130 theory set: exam-list weeks 6 to 12, every question a keyed four-
     assert.ok(q.answer.startsWith(`(${q.key})`), q.id);
     for (const t of [q.q, q.answer, q.trap, ...q.solution, ...q.choices, ...q.review, ...q.tips]) assert.equal((t.split('$').length - 1) % 2, 0, q.id + ' ' + t);
   }
+});
+
+test('phys130 Dec 2025 final: 43 one-mark MCQ in 180 min, every figure exists, all $ balanced', async () => {
+  const { existsSync } = await import('node:fs');
+  const p = packs.find((x) => x.id === 'phys130-2025');
+  assert.ok(p && p.course === 'PHYS 130');
+  assert.equal(p.questions.length, 43);
+  assert.equal(p.total, 43);
+  assert.equal(p.minutes, 180);
+  for (const q of p.questions) {
+    assert.equal(q.marks, 1, q.id);
+    assert.ok(C2.isMC(q) && q.choices.length === 5, q.id);
+    assert.ok(q.answer.startsWith(`(${q.key})`) && q.trap && q.topic, q.id);
+    for (const t of [q.q, q.answer, q.trap, ...q.solution, ...q.choices, ...q.review, ...q.tips]) assert.equal((t.split('$').length - 1) % 2, 0, q.id + ' ' + t);
+    for (const f of [].concat(q.fig || [], q.solFig || [])) assert.ok(existsSync(new URL('../public/finals/' + f, import.meta.url)), q.id + ' ' + f);
+  }
+  // keys highlighted on the student's copy of the paper
+  for (const [n, k] of [[1, 'C'], [9, 'C'], [25, 'C'], [30, 'E'], [40, 'E']]) assert.equal(p.questions[n - 1].key, k, 'Q' + n);
 });
