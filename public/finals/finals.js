@@ -613,6 +613,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
       out.push(panel('Full-mark solution', `${q.marks}/${q.marks}`, el('ol', { class: 'fm-sol' }, q.solution.map((s) => el('li', { class: 'fm-tex', tex: s }))), q.plot ? plot(q.plot) : null, ...(figs(q, 'solFig') || []),
         el('p', { class: 'fm-answer' }, el('span', {}, 'Answer'), el('b', { class: 'fm-tex', tex: q.answer }))),
       panel('Trap', 'Remember', el('p', { class: 'fm-tex', tex: q.trap })),
+      q.exam ? panel('Exam tip', 'On the day', el('p', { class: 'fm-tex', tex: q.exam })) : null,
       ...(st === 'secured'
         ? [next ? btn(`Next target · Q${next.n} ${next.topic}`, () => { work = null; swap({ ...view, q: next.id }); }) : btn('Every mark secured. War room', () => { work = null; swap({ name: 'war', course: p.course, pack: p.id }); }),
           btn('Redo this one', () => { work = null; paint(); root.scrollTop = 0; }, 'fm-link')]

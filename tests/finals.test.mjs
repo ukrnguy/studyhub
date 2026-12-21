@@ -201,7 +201,7 @@ test('every multiple-choice question has tappable options keyed to its scheme an
     assert.ok(!/\s\([a-fA-F]\)\s+\S/.test(q.q.replace(/\(a\) to \(d\)/g, '')), `${p.id} ${q.id} still prints its options in the text`);
     for (const c of q.choices) assert.equal((c.split('$').length - 1) % 2, 0, `${p.id} ${q.id} ${c}`);
   }
-  assert.equal(n, 60 + 30 + 24 + 4 + 3 + 7 + 8 + 26 + 19 + 41 + 43);   // + ENGG 130 diagnosis and theory set, + PHYS 130 Dec 2025 final
+  assert.equal(n, 60 + 30 + 24 + 4 + 3 + 7 + 8 + 26 + 19 + 41 + 43 + 50);   // + ENGG 130 diagnosis and theory set, + PHYS 130 Dec 2025 and Dec 2019 finals
 });
 
 test('multiple choice grading: a tap ticks the single scheme line only when it hits the key', () => {
@@ -299,4 +299,31 @@ test('phys130 Dec 2025 final: 43 one-mark MCQ in 180 min, every figure exists, a
   }
   // keys highlighted on the student's copy of the paper
   for (const [n, k] of [[1, 'C'], [9, 'C'], [25, 'C'], [30, 'E'], [40, 'E']]) assert.equal(p.questions[n - 1].key, k, 'Q' + n);
+});
+
+test('phys130 Dec 2019 final: 50 one-mark MCQ in 180 min, each with an exam tip, figures exist, keys match the arithmetic', async () => {
+  const { existsSync } = await import('node:fs');
+  const p = packs.find((x) => x.id === 'phys130-2019');
+  assert.ok(p && p.course === 'PHYS 130');
+  assert.equal(p.questions.length, 50);
+  assert.equal(p.total, 50);
+  assert.equal(p.minutes, 180);
+  for (const q of p.questions) {
+    assert.equal(q.marks, 1, q.id);
+    assert.ok(C2.isMC(q) && q.choices.length === 5 && new Set(q.choices).size === 5, q.id);
+    assert.ok(q.answer === `(${q.key}) ${q.choices['abcde'.indexOf(q.key)]}` && q.trap && q.topic && q.exam, q.id);
+    for (const t of [q.q, q.answer, q.trap, q.exam, ...q.solution, ...q.choices, ...q.review, ...q.tips]) assert.equal((t.split('$').length - 1) % 2, 0, q.id + ' ' + t);
+    for (const f of [].concat(q.fig || [], q.solFig || [])) assert.ok(existsSync(new URL('../public/finals/' + f, import.meta.url)), q.id + ' ' + f);
+  }
+  // numeric keys recomputed from the givens; the keyed option must be the closest one
+  const { PI, sin, tan, asin, sqrt, log } = Math, rad = PI / 180;
+  const shift = (n) => 100 * tan(asin(1.33 * sin(30 * rad) / n));
+  const want = { 1: 20, 5: 5 * PI / 24, 7: log(10) / 80, 14: 5e-3 / (1.21 * 340 * 1e-9) / (2 * PI), 15: 0.3 * 10 ** 0.7, 16: 4 * sin(0.3 * PI), 17: 1.44, 18: 343 * 207 / 1847,
+    19: 5000 / tan(asin(1 / 1.5)) / 495, 23: 5 * 340 / (4 * 0.048), 24: asin(sin(40 * rad) * sin(60 * rad)) / rad, 29: 100 / 7.25, 34: 2 * 50e-6 / 500e-9 / 12, 36: 1320 / 2.8,
+    38: 100 * 0.5 * 0.75 * 0.25, 40: shift(1.61) - shift(1.65), 45: 7, 46: 1.22 * 550e-9 / 0.48e-6 / 2, 47: 1.15, 48: 7, 49: 1.25 };
+  for (const [n, v] of Object.entries(want)) {
+    const q = p.questions[n - 1], nums = q.choices.map((c) => parseFloat(c.replace(/[$,]/g, ''))).map((x, i) => (n === '1' && i === 4 ? 100 : x));
+    const best = nums.reduce((b, x, i) => (Math.abs(x - v) < Math.abs((nums[b] ?? Infinity) - v) || Number.isNaN(nums[b]) ? i : b), 0);
+    assert.equal('abcde'[best], q.key, `Q${n}: ${v} against ${q.choices}`);
+  }
 });
