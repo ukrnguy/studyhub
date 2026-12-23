@@ -15,6 +15,7 @@ export const TABS = { home: 'Today', week: 'Plan', grades: 'Grades', progress: '
 import { missionOf, collection, premiere, mastery, DROP_CAP, CLIP_TIERS, tierOf } from './rewards.js';
 import { fmtKm } from './ascent/core.js';
 import { holidayLine } from './holiday.js';
+import { niceName, dayAhead, dayFit, dueNext, isLight, isWork } from './day.js';
 import { COLORS, codeFromSlug, codeIn as courseOf, reviewCourse, slug } from './courses.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -112,6 +113,32 @@ function tlRow(i, done) {
     ${(i.kind === 'task' || i.kind === 'block' || i.kind === 'review') && i.id && !over ? btn('done', i.id, 'Done') : ''}</li>`;
 }
 
+// One line of a day: time, a circle to finish it (or a colour bar for a class), the name, and one fact on the right.
+// Tapping the name opens its actions, so a list of six things is six lines and not eighteen buttons.
+const rowKey = (i) => String(i.id || `${i.title}@${i.at || i.time}`);
+const DONE_TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12.5l3.8 3.8L17.5 8.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function dayRow(i, state, done, opt = {}) {
+  const over = i.id && (done.includes(i.id) || done.reviewed[i.id] > 0), key = rowKey(i), open = state.openRow === key;
+  const canFinish = (isWork(i) || i.kind === 'task') && i.id && !over;
+  const errText = /^Logged error: /.test(i.sub || '') ? i.sub.replace(/^Logged error: /, '') : '';
+  const gone = errText && i.id && done.dismissed[i.id] && sameErr(done.dismissed[i.id].err, errText);
+  const start = String(i.time || '').replace('due ', '').split(/[–-]/)[0];
+  const mark = canFinish ? `<button class="o" data-act="done" data-id="${esc(i.id)}" aria-label="Mark ${esc(niceName(i.title))} done"></button>` : over ? `<span class="o on">${DONE_TICK}</span>` : '<i class="bar"></i>';
+  const right = opt.right != null ? opt.right : i.kind === 'task' ? 'due' : isWork(i) ? hm(minsOf(i)) : i.where || '';
+  const logged = done.timed && done.timed['t:' + String(i.title || '').slice(0, 60)];
+  const facts = [opt.fact, i.kind !== 'task' && i.end > i.at ? String(i.time) : '', isWork(i) ? '' : i.where, gone ? 'Closed notes, 40 min' : i.sub, logged ? `${over ? 'Done in' : 'Logged'} ${hm(logged)}` : ''].filter(Boolean);
+  const acts = over ? '' : [
+    isWork(i) && i.id ? startBtn(i, opt.min) : i.kind === 'task' && i.id && opt.min ? startBtn({ id: i.id, title: i.title }, opt.min) : '',
+    i.kind === 'review' ? claudeLink(i) : '',
+    (i.kind === 'block' || opt.min) && i.id && !i.recap && !i.check && !/^(rv|lc)-/.test(String(i.id)) ? `<button class="act ghost" data-opens="${esc(String(i.id).split('~')[0])}">Not open yet</button>` : '',
+    errText && !gone ? dismissBtn(i.id, errText) : ''].join('');
+  return `<li class="row k-${esc(i.kind)}${over ? ' over' : ''}${open ? ' open' : ''}${i.warn ? ' warn' : ''}" style="--c:${COLORS[courseOf(i.title)] || 'var(--muted)'}">
+    ${opt.noTime ? '' : `<span class="t">${esc(start)}</span>`}${mark}<button class="rb" data-row="${esc(key)}" aria-expanded="${open}"><b>${esc(niceName(i.title))}</b></button><span class="r">${esc(right)}</span>
+    ${open ? `<div class="more">${facts.length ? `<p>${facts.map(esc).join('<br>')}</p>` : ''}${acts ? `<div class="acts">${acts}</div>` : ''}</div>` : ''}</li>`;
+}
+// A settings-style line that opens: what it is on the left, its current value on the right.
+const foldRow = (key, name, value, body, open = false) => `<details class="fr" data-k="${key}"${open ? ' open' : ''}><summary><span>${name}</span><em>${esc(value)}</em></summary><div class="fb">${body}</div></details>`;
+
 // Day grid: a time axis with each item drawn at its real length, like a calendar day view. Classes are solid,
 // planned work is outlined in its course colour, meals are hatched, due times are pins. Tap a block for its actions.
 const toMin = (t) => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
@@ -138,7 +165,7 @@ function dayGrid(day, state, done, isToday) {
   }
   flush();
   const pick = state.gridPick && state.gridPick.day === day.key ? state.gridPick.n : -1;
-  const hours = []; for (let h = h0; h <= h1; h += 60) hours.push(`<span class="gh" style="top:${y(h)}px">${String(h / 60).padStart(2, '0')}</span><i class="gl" style="top:${y(h)}px"></i>`);
+  const hours = []; for (let h = h0; h <= h1; h += 60) hours.push(`<span class="sh" style="top:${y(h)}px">${String(h / 60).padStart(2, '0')}</span><i class="gl" style="top:${y(h)}px"></i>`);
   const cell = (r) => {
     const i = r.i, c = COLORS[courseOf(i.title)] || 'var(--muted)', over = i.id && (done.includes(i.id) || done.reviewed[i.id] > 0);
     const h = Math.max(20, (r.e - r.s) * PX - 2), tall = h >= 44;
@@ -465,11 +492,11 @@ export function statsHtml(state) {
   const units = courses.reduce((t, x) => t + x.units, 0) || 1, mins = Object.values(byCourse).reduce((t, m) => t + m, 0) || 1;
   const topHour = Math.max(1, ...byHour);
   const bestHour = byHour.indexOf(Math.max(...byHour));
-  return `<div class="stats3 big"><div><b>${Math.round(total / 6) / 10}</b><span>hours measured</span></div><div><b>${days.length}</b><span>days with work done</span></div><div><b>${best}</b><span>longest run of days</span></div></div>
-    <section class="exam"><div class="head"><h3>Last 12 weeks</h3><span></span></div><div class="heat">${cells.join('')}</div>
-      ${bigDay ? `<p class="muted">Biggest day: ${esc(bigDay[0])}, ${h(bigDay[1])}.</p>` : ''}</section>
-    <section class="exam"><div class="head"><h3>Time against GPA weight</h3><span>Solid: your time · thin: GPA weight</span></div>
+  return `<section class="exam"><div class="head"><h3>Time against GPA weight</h3><span>Solid: your time · thin: GPA weight</span></div>
       <ul class="shares">${courses.map((x) => { const t = Math.round(((byCourse[x.code] || 0) / mins) * 100), u = Math.round((x.units / units) * 100); return `<li style="--c:${COLORS[x.code] || '#8b94a3'}"><b>${esc(x.code)}</b><span class="two"><i style="width:${t}%"></i><em style="width:${u}%"></em></span><span class="sub">${t}% of time · ${u}% of units</span></li>`; }).join('')}</ul></section>
+    <div class="stats3 big"><div><b>${Math.round(total / 6) / 10}</b><span>hours measured</span></div><div><b>${days.length}</b><span>days with work done</span></div><div><b>${best}</b><span>longest run of days</span></div></div>
+    <section class="exam"><div class="head"><h3>Last 12 weeks</h3><span></span></div><div class="heat">${cells.join('')}</div>
+      ${bigDay ? `<p class="muted">Biggest day: ${esc(shortDay(bigDay[0]))}, ${h(bigDay[1])}.</p>` : ''}</section>
     <section class="exam"><div class="head"><h3>Your estimates</h3><span>Real minutes against planned</span></div>
       ${Object.keys(est).length ? `<ul class="comp2">${Object.entries(est).map(([k, v]) => { const r = v.a / v.p; return `<li><span>${esc(k)}<span class="sub">${v.n} finished block${v.n === 1 ? '' : 's'} · ${v.a} min real, ${v.p} planned</span></span><b>${r > 1.1 ? `${Math.round((r - 1) * 100)}% over` : r < 0.9 ? `${Math.round((1 - r) * 100)}% under` : 'on plan'}</b></li>`; }).join('')}</ul>` : '<p class="muted">Appears after your first block finished with the timer.</p>'}</section>
     <section class="exam"><div class="head"><h3>When you work</h3><span>${Math.max(...byHour) ? `Most at ${String(bestHour).padStart(2, '0')}:00` : ''}</span></div>
@@ -511,9 +538,11 @@ export function heroOf(tab, state) {
   const mega = (value, count, unit, under) => `<h1 class="mega"><span${count == null ? '' : ` data-count="${esc(count)}"`}>${esc(value)}</span>${unit ? `<small>${esc(unit)}</small>` : ''}</h1><p class="under">${esc(under)}</p>`;
   if (tab === 'grades') return typeof (g && g.termGpa) === 'number' ? mega(g.termGpa.toFixed(2), g.termGpa.toFixed(2), '', `Projected term GPA. Target ${g.target}.`) : mega('Grades', null, '', 'Marks appear after the next sync.');
   if (tab === 'week') {
-    const min = w && Array.isArray(w.days) ? w.days.slice(0, 7).reduce((n, x) => n + (x.plannedMin || 0), 0) : 0;
-    const h = Math.round(min / 6) / 10;
-    return mega(String(h), String(h), 'h', 'of planned work in the next 7 days.');
+    const days = ((w && w.days) || []).slice(0, 7);
+    if (!days.length) return '<h1 class="lede">Plan</h1>';
+    const dn = agentDone(state), d = days.find((x) => x.key === state.planDay) || days[0], today = d === days[0];
+    const f = dayFit(d, now, (i) => i.id && (dn.includes(i.id) || dn.reviewed[i.id] > 0), today);
+    return `<h1 class="lede">${f.work ? `${esc(hm(f.work))} of work, ${f.free ? `${esc(hm(f.free))} to fit it in` : 'no free time left'}` : today ? 'Nothing left to do today' : 'No work planned'}</h1><p class="under">${today ? 'Today, around your classes' : `${esc(d.label)}, around your classes`}</p>`;
   }
   if (tab === 'progress') {
     const fs = focusStats(state, now), bp = buildProgress(state, now);
@@ -521,27 +550,17 @@ export function heroOf(tab, state) {
     return mega(String(fs.streak), String(fs.streak), fs.streak === 1 ? 'day' : 'days', `Streak. Torque is at ${tq.pct}%.`);
   }
   if (!w || !Array.isArray(w.days) || !w.days.length) return '<h1 class="lede">StudyHub</h1>';
-  const done = agentDone(state);
-  const isDone = (i) => i.id && (done.includes(i.id) || done.reviewed[i.id] > 0);
-  const today = w.days[0];
-  const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
-  const mine = today.items.filter((i) => (i.kind === 'block' || i.kind === 'review') && !isDone(i) && (i.end || i.at) > now);
-  const due = today.items.filter((i) => i.kind === 'task' && !done.includes(i.id)).length;
-  const lede = mine.length
-    ? `${words[mine.length] || mine.length} block${mine.length === 1 ? '' : 's'} left today${today.freeAfter ? `, free after ${today.freeAfter}` : ''}.`
-    : due ? `No blocks left today, ${due} due.` : (today.plannedMin ? 'Done for today. The evening is yours.' : 'Nothing planned today.');
-  const next = today.items.find((i) => i.at && (i.end || i.at) > now && !isDone(i) && i.kind !== 'task');
-  // Ascent, the memory game: sits under the next-up card, with the best height for the last mode played.
-  const rec = (state.controls || {}).recall || {}, ascBest = (rec.best || {})[rec.last || 'math100'];
-  const ascent = `<button class="sky-mark" data-act="ascent" aria-label="Ascent, the memory game. Press and hold to launch."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 3 4.5 7 4 11l2 3-3.5-.5L12 22l-2.5-6.5L6 16l2-3c-.5-4 1-8 4-11z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="1.6" fill="currentColor"/></svg><span><b>${ascBest > 0 ? esc(fmtKm(ascBest)) : 'Ascent'}</b><small>Hold to launch</small></span></button>`;
-  let card = '';
-  if (next) {
-    const live = next.at <= now;
-    const mins = Math.round(((live ? next.end || next.at : next.at) - now) / 60000);
-    card = `<div class="next" style="--c:${COLORS[courseOf(next.title)] || '#f0b45a'}"><span class="bar"></span>
-      <span class="nb"><span class="k">${live ? `Now, ${esc(span(mins))} left` : `Next at ${esc(clock(next.at))}, in ${esc(span(mins))}`}</span><b>${esc(next.title)}</b></span>
-      ${(next.kind === 'block' || next.kind === 'review') && next.id ? startBtn(next, live ? Math.max(5, mins) : undefined, 'Start') : ''}</div>`;
-  }
+  const { today, d } = dayOf(state, now);
+  const words = ['No', 'One thing', 'Two things', 'Three things', 'Four things', 'Five things', 'Six things', 'Seven things', 'Eight things'];
+  const due = today.items.filter((i) => i.kind === 'task' && d.rows.includes(i)).length;
+  const night = new Date(now - 6 * 3600e3).getUTCHours() >= 17;
+  const rest = d.left ? `${words[d.left] || `${d.left} things`} left ${night ? 'tonight' : 'today'}` : due ? `No blocks left, ${due} due today` : today.plannedMin ? 'Done for today' : 'Nothing planned today';
+  const free = today.freeAfter && d.left ? `Free after ${today.freeAfter}` : !d.left && !due && today.plannedMin ? 'The evening is yours.' : '';
+  // A class within the hour and a half leads; otherwise what is left does.
+  let head = rest, under = free;
+  const ev = d.event;
+  if (ev && ev.at <= now) { head = `${niceName(ev.title)} until ${clock(ev.end || ev.at)}`; under = ev.where ? `In ${ev.where}` : free; }
+  else if (ev && ev.at - now <= 90 * 60e3) { head = `${niceName(ev.title).replace(/ lecture$/, '')} in ${span(Math.round((ev.at - now) / 60e3))}`; under = `${clock(ev.at)}${ev.where ? ` in ${ev.where}` : ''}`; }
   // Inside two weeks of an exam, the countdown leads and the day's sentence moves under it.
   const todayKey = new Date(now - 6 * 3600e3).toISOString().slice(0, 10);
   const left = (f) => Math.round((Date.parse(f.date + 'T00:00:00Z') - Date.parse(todayKey + 'T00:00:00Z')) / 86400e3);
@@ -550,21 +569,22 @@ export function heroOf(tab, state) {
   const hello = state.hello ? `<p class="hello">${esc(state.hello)}</p>` : '';
   if (exam && exam.left <= 14) {
     const at = exam.start ? ` at ${exam.start}` : '';
-    const head = exam.left === 0 ? `${exam.code} final today${at}.` : exam.left === 1 ? `${exam.code} final tomorrow${at}.` : `${exam.left} days to the ${exam.code} final.`;
+    const title = exam.left === 0 ? `${exam.code} final today${at}.` : exam.left === 1 ? `${exam.code} final tomorrow${at}.` : `${exam.left} days to the ${exam.code} final.`;
     const after = ahead.length - 1;
-    const tm2 = todayMin(state, now);
-    const pc2 = perfectChain(state, now), pd2 = pc2.today, pbadge = pd2.total ? `<span class="pday${pd2.ok ? ' on' : ''}">${pd2.ok ? '◆ Perfect day' : `◇ ${pd2.n} of ${pd2.total} for a perfect day`}${pc2.run > 1 ? ` · ${pc2.run} in a row` : ''}</span>` : '';
-    return `${hello}<p class="studied"><b>${tm2 ? esc(hm(tm2)) : '0 min'}</b> studied today${pbadge}</p><h1 class="lede exam door" role="button" tabindex="0" data-open="fmode" aria-label="${esc(head)} Open Finals Mode" style="--c:${COLORS[exam.code] || '#f0b45a'}">${esc(head)}<i class="chev" aria-hidden="true"></i></h1><p class="under">${esc(lede)}${after ? ` ${after} more final${after === 1 ? '' : 's'} after it.` : ''}</p>${today.health ? `<p class="under hnote">${esc(today.health)}</p>` : ''}${card}${ascent}`;
+    return `${hello}<h1 class="lede exam door" role="button" tabindex="0" data-open="fmode" aria-label="${esc(title)} Open Finals Mode" style="--c:${COLORS[exam.code] || '#f0b45a'}">${esc(title)}<i class="chev" aria-hidden="true"></i></h1><p class="under">${esc(head)}.${after ? ` ${after} more final${after === 1 ? '' : 's'} after it.` : ''}</p>`;
   }
-  const tm = todayMin(state, now);
-  const cm = commitOf(state);
-  const hnote = today.health ? `<p class="under hnote">${esc(today.health)}</p>` : '';
-  const pc = perfectChain(state, now), pd = pc.today;
-  const perfect = pd.total ? `<span class="pday${pd.ok ? ' on' : ''}" title="Perfect day: everything planned today done">${pd.ok ? '◆ Perfect day' : `◇ ${pd.n} of ${pd.total} for a perfect day`}${pc.run > 1 ? ` · ${pc.run} in a row` : ''}</span>` : '';
-  const studied = `<p class="studied"><b>${tm ? esc(hm(tm)) : '0 min'}</b> studied today${cm && cm.total ? `<span class="wk"><b>${cm.n}</b> of ${cm.total} this week</span>` : ''}${perfect}</p>`;
-  return `${hello}<h1 class="lede">${esc(lede)}</h1>${studied}${hnote}${card}${ascent}`;
+  return `${hello}<h1 class="lede">${esc(head)}</h1>${under ? `<p class="under">${esc(under)}</p>` : ''}`;
 }
 
+// Today's items sorted into what matters now (day.js). `quiet` gives the footage more of the screen.
+function dayOf(state, now) {
+  const done = agentDone(state), today = state.data.week.days[0];
+  return { done, today, d: dayAhead(today.items, now, (i) => i.id && (done.includes(i.id) || done.reviewed[i.id] > 0)) };
+}
+export function isQuiet(state) {
+  const w = state.data.week;
+  return !!(w && Array.isArray(w.days) && w.days.length) && isLight(dayOf(state, state.now || Date.now()).d);
+}
 
 // At a glance: last night, Body Battery, HRV, last workout, and one suggestion with its source.
 function healthCard(h, now) {
@@ -581,12 +601,24 @@ function healthCard(h, now) {
     cell(h.hrv || '–', 'HRV status', '', /^(low|poor)$/i.test(h.hrv || '')),
     cell(a ? `${a.label} ${a.min} min` : '–', 'Last workout', a ? [when(a.start), a.km ? `${a.km} km` : '', h.week7 ? `${h.week7} this week` : ''].filter(Boolean).join(' · ') : 'none in 2 weeks', false),
   ].join('');
-  return `<section class="sec hcard"><div class="head"><h3>Body</h3><span>Garmin${ago >= 3 ? ` · ${ago} h ago` : ''}</span></div>
+  const off = (s.last != null && s.last < 360) || (h.bb != null && h.bb < 40) || /^(low|poor)$/i.test(h.hrv || '');
+  return foldRow('body', 'Body', off ? (s.last != null && s.last < 360 ? `Short sleep, ${hmn(s.last)}` : h.bb != null && h.bb < 40 ? `Body Battery ${h.bb}` : 'HRV low') : s.last != null ? `Slept ${hmn(s.last)}` : 'No sleep data yet', `<p class="muted">Garmin${ago >= 3 ? `, ${ago} h ago` : ''}</p>
     <div class="hstats">${cells}</div>
     ${h.insight ? `<details class="mini hyou"><summary><b>Your data</b> · ${esc(h.insight.headline)}</summary>${h.insight.ready ? `<ul>${h.insight.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul><p class="muted">Your own numbers, compared day by day. It shows what goes together, not what causes what.</p>` : '<p class="muted">Every timed block and quiz answer is matched with that morning\'s sleep and Body Battery. Results show here once both sides have enough days.</p>'}</details>` : ''}
     ${t ? `<div class="htip"><h2>${esc(t.action)}</h2><p class="muted">${esc(t.data)}</p>
       <details class="mini"><summary>${esc(t.evidence)} evidence · source</summary><p class="muted">${esc(t.evidenceNote || '')}</p><a href="${esc(t.sourceUrl)}" target="_blank" rel="noopener">${esc(t.sourceTitle)}</a></details></div>` : ''}
-    ${(h.heads || []).length ? `<p class="muted hheads">Also before finals: ${esc(h.heads.join('; '))}</p>` : ''}</section>`;
+    ${(h.heads || []).length ? `<p class="muted hheads">Also before finals: ${esc(h.heads.join('; '))}</p>` : ''}`, off);
+}
+
+const shortDay = (k, weekday = false) => new Date(k.slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-CA', weekday ? { weekday: 'long', timeZone: 'UTC' } : { month: 'short', day: 'numeric', timeZone: 'UTC' });
+// The one thing to do now. It carries the screen's only filled button.
+function doNow(d, state, now) {
+  const i = d.act, min = minsOf(i), live = i.at <= now && i.end > now, late = i.end <= now;
+  const fits = d.event && d.event.at > now && (live || late || i.at < d.event.at) && now + min * 60e3 <= d.event.at + 5 * 60e3;
+  const when = live ? `Now, ${span(Math.round((i.end - now) / 60000))} left` : late ? `Planned for ${clock(i.at)}, ${hm(min)}` : `At ${clock(i.at)}, ${hm(min)}`;
+  return `<div class="now1" style="--c:${COLORS[courseOf(i.title)] || 'var(--lamp)'}"><button class="rb" data-row="${esc(rowKey(i))}" aria-expanded="${state.openRow === rowKey(i)}"><b>${esc(niceName(i.title))}</b><span>${esc(when)}${fits ? ', fits before class' : ''}</span></button>
+    ${startBtn(i, live ? Math.max(5, Math.round((i.end - now) / 60000)) : undefined, 'Start')}
+    ${state.openRow === rowKey(i) ? `<div class="more">${i.sub ? `<p>${esc(i.sub)}</p>` : ''}<div class="acts">${btn('done', i.id, 'Mark done')}${i.kind === 'review' ? claudeLink(i) : ''}</div></div>` : ''}</div>`;
 }
 
 const views = {
@@ -604,40 +636,42 @@ const views = {
     let html = '';
 
     if (w && Array.isArray(w.days) && w.days.length) {
-      const today = w.days[0];
-      const isDone = (i) => i.id && (done.includes(i.id) || done.reviewed[i.id] > 0);
+      const { today, d } = dayOf(state, now);
       const overdue = (w.overdue || []).filter((t) => !done.includes(t.id));
-      if (overdue.length) html += `<div class="card alert"><h2>Overdue, ${overdue.length}</h2><ul class="list">${overdue.slice(0, 4).map((t) => line({ kind: 'task', time: t.due.slice(5), title: t.title, id: t.id }, done)).join('')}</ul></div>`;
+      if (overdue.length) html += `<section class="sec alert"><div class="head"><h3>Overdue</h3><span>${overdue.length}</span></div><ul class="rows">${overdue.slice(0, 4).map((t) => dayRow({ kind: 'task', id: t.id, title: t.title }, state, done, { noTime: true, right: shortDay(t.due), min: 30 })).join('')}</ul></section>`;
 
-      const showTomorrow = !today.items.some((i) => (i.end || i.at || 0) > now - 1800e3 || i.kind === 'task');
-      const day = showTomorrow && w.days[1] ? w.days[1] : today;
-      let placedNow = showTomorrow;
-      const rows = day.items.map((i) => {
-        let mark = '';
-        if (!placedNow && (i.at || 0) > now) { placedNow = true; mark = `<li class="nowline"><span>${esc(new Intl.DateTimeFormat('en-CA', { timeZone: 'Etc/GMT+6', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(now)))}</span></li>`; }
-        return mark + tlRow(i, done);
-      }).join('');
-      const dialData = { start: Date.parse(`${day.key}T00:00:00-06:00`), now, items: day.items.filter((i) => i.at).map((i) => ({ id: i.id || '', t: i.title, k: i.kind, a: i.at, e: i.end || i.at, c: COLORS[courseOf(i.title)] || '#a89a88', d: isDone(i) ? 1 : 0 })) };
-      if (dialData.items.length && Number.isFinite(dialData.start)) html += `<section class="dial" data-dial="${esc(JSON.stringify(dialData))}" aria-label="The day on a 24 hour dial"></section>`;
-      html += `<section class="sec"><div class="head"><h3>${showTomorrow ? 'Tomorrow' : 'Today'}</h3><button class="link" data-go="week">Open the week</button></div>
-        ${rows ? `<ul class="timeline-v">${rows}</ul>` : '<p class="muted pad">Nothing scheduled.</p>'}</section>`;
-      html += healthCard(state.data.health, now);
+      // The day: the one thing to do first, then what is left. When today is over, tomorrow.
+      const over = !d.act && !d.rows.length && w.days[1];
+      const rows = over ? w.days[1].items.filter((i) => i.kind !== 'meal') : d.rows;
+      const note = today.health ? `<p class="note1">${esc(today.health)}</p>` : '';
+      const pd = perfectToday(state, now), tm = todayMin(state, now), past = d.past;
+      html += `<section class="sec daylist">${over ? '<div class="head"><h3>Tomorrow</h3></div>' : ''}${d.act ? doNow(d, state, now) : ''}${note}
+        ${rows.length ? `<ul class="rows">${rows.map((i) => dayRow(i, state, done)).join('')}</ul>` : d.act ? '' : '<p class="muted pad">Nothing scheduled.</p>'}
+        ${past.length ? `<details class="fr past" data-k="past"><summary><span>Earlier today</span><em>${past.length}</em></summary><ul class="rows">${past.map((i) => dayRow(i, state, done)).join('')}</ul></details>` : ''}
+        <p class="tally"><span>${tm ? esc(hm(tm)) : '0 min'} studied today</span>${pd.total ? `<span>${pd.ok ? 'All done' : `${pd.n} of ${pd.total} done`}</span>` : ''}</p></section>`;
+
+      const todayKey = new Date(now - 6 * 3600e3).toISOString().slice(0, 10);
+      const due = dueNext((w.todos || []).filter((t) => !done.includes(t.id)), todayKey);
+      if (due.length) html += `<div class="dues n${due.length}">${due.map((x) => { const t = x.items[0]; return `<button data-go="week" style="--c:${COLORS[courseOf(t.title)] || 'var(--muted)'}"><b>${x.days === 0 ? 'Due today' : x.days === 1 ? 'Tomorrow' : esc(shortDay(x.key, x.days < 7))}</b><span>${esc(t.title)}${x.items.length > 1 ? `, ${x.items.length - 1} more` : ''}</span></button>`; }).join('')}</div>`;
+
+      // Everything that can wait is one line each.
+      let more = healthCard(state.data.health, now);
       const id = ideaOfDay(state);
-      if (id) html += id.gone
-        ? `<section class="sec idea1 gone"><p class="muted">That was today's idea.${id.more ? ' <button class="link" data-idea="next">Next idea</button>' : ''}</p></section>`
-        : `<section class="sec idea1"><div class="head"><h3>Today's idea</h3>${id.more ? '<button class="link" data-idea="next">Next idea</button>' : ''}</div>
-        <h2>${esc(id.s.action)}</h2><p class="muted">${esc(id.s.data)}</p>
-        <details class="mini"><summary>${esc(id.s.evidence)} evidence · source</summary><p class="muted">${esc(id.s.evidenceNote || '')}</p><a href="${esc(id.s.sourceUrl)}" target="_blank" rel="noopener">${esc(id.s.sourceTitle || 'Source')}</a></details>
-        <button class="act" data-idea="got" data-act="snooze" data-days="3650" data-id="${esc(id.s.id)}">Got it</button></section>`;
+      if (id && !id.gone) more += foldRow('idea', "Today's idea", '', `<h2>${esc(id.s.action)}</h2><p class="muted">${esc(id.s.data)}</p>
+        <details class="mini" data-k="ideasrc"><summary>${esc(id.s.evidence)} evidence, source</summary><p class="muted">${esc(id.s.evidenceNote || '')}</p><a href="${esc(id.s.sourceUrl)}" target="_blank" rel="noopener">${esc(id.s.sourceTitle || 'Source')}</a></details>
+        <div class="acts"><button class="act" data-idea="got" data-act="snooze" data-days="3650" data-id="${esc(id.s.id)}">Got it</button>${id.more ? '<button class="act ghost" data-idea="next">Next idea</button>' : ''}</div>`);
+      more += foldRow('have', 'I have a few minutes', state.have ? `${state.have} min` : '', `<div class="chips">${[15, 30, 45, 60, 90].map((m) => `<button class="chip${state.have === m ? ' on' : ''}" data-have="${m}">${m} min</button>`).join('')}</div>
+        ${state.have ? pickFor(state.have, state, done) : ''}`, !!state.have);
       if (state.clips) {
         const col = collection(state, state.clips, recordStreak(state, now));
-        html += col.pending
-          ? `<section class="sec"><button class="drop ready" data-drop="open"><span class="crate" aria-hidden="true"></span><span><b>${col.pending === 1 ? 'Supply drop ready' : `${col.pending} supply drops ready`}</b><span class="sub">Tap to open</span></span></button></section>`
-          : `<section class="sec"><div class="drop"><span class="crate sealed" aria-hidden="true"></span><span><b>Next supply drop</b><span class="sub">${col.today >= DROP_CAP ? `All ${DROP_CAP} earned today. More tomorrow.` : 'Finish a timed block of 25+ min (half its plan or more), time 45+ min in one go, or ace a warm-up.'}</span></span></div></section>`;
+        more += col.pending
+          ? `<button class="fr go ready" data-drop="open"><span>${col.pending === 1 ? 'Supply drop ready' : 'Supply drops ready'}</span><em>${col.pending}</em></button>`
+          : foldRow('drop', 'Next supply drop', col.today >= DROP_CAP ? 'Tomorrow' : '', `<p class="muted">${col.today >= DROP_CAP ? `All ${DROP_CAP} earned today. More tomorrow.` : 'Finish a timed block of 25+ min (half its plan or more), time 45+ min in one go, or ace a warm-up.'}</p>`);
       }
-      html += `<section class="sec have"><div class="head"><h3>I have</h3><span></span></div>
-        <div class="chips">${[15, 30, 45, 60, 90].map((m) => `<button class="chip${state.have === m ? ' on' : ''}" data-have="${m}">${m} min</button>`).join('')}</div>
-        ${state.have ? pickFor(state.have, state, done) : ''}</section>`;
+      // Ascent, the memory game: hold the line, or hold the footage above.
+      const rec = (state.controls || {}).recall || {}, best = (rec.best || {})[rec.last || 'math100'];
+      more += `<button class="fr go sky-mark" data-act="ascent" aria-label="Ascent, the memory game."><span>Ascent</span><em>${best > 0 ? `${esc(fmtKm(best))}` : 'Memory game'}</em></button>`;
+      html += `<section class="sec extras">${more}</section>`;
     }
 
     return html;
@@ -682,7 +716,7 @@ const views = {
       <p class="payline">${ups[0] ? `Best return: <b>${esc(ups[0].c.code)}</b>. ${pct0(ups[0].up.need)} on what is left lifts it to ${esc(ups[0].up.g)}, worth +${ups[0].up.gain.toFixed(2)} GPA.` : 'No course is within reach of the next letter on what is left.'}${tight ? ` Least room to slip: <b>${esc(tight.c.code)}</b>, which drops a letter below ${pct0(tight.keep.need)} on what is left.` : ''}</p>
       <ul class="lev">${lev.map((l) => `<li style="--c:${COLORS[l.c.code] || '#8b94a3'}"><span class="lc"><b>${esc(l.c.code)}</b><span class="sub">${esc(l.rest)}% of the course left · you average ${pct0(l.c.current)}${l.c.curved ? ' · estimate' : ''}</span></span>
         <span class="lv"><b>${l.up ? `${pct0(l.up.need)} → ${esc(l.up.g)}` : '4.0 already'}</b><span class="sub">${l.up ? `+${l.up.gain.toFixed(2)} GPA` : 'no GPA to gain above this'}</span></span>
-        <span class="lv"><b>${pct0(l.keep.need)} keeps ${esc(l.base.grade)}</b><span class="sub">${l.keep.room >= 0 ? `${Math.round(l.keep.room)} points of room` : 'already below your average'}</span></span></li>`).join('')}</ul>
+        <span class="lv"><b>${pct0(l.keep.need)} keeps ${esc(l.base.grade)}</b><span class="sub">${l.keep.room >= 0 ? `${Math.round(l.keep.room)} point${Math.round(l.keep.room) === 1 ? '' : 's'} of room` : 'already below your average'}</span></span></li>`).join('')}</ul>
       <div class="head whead"><h3>What if</h3><span>Term GPA <b id="what-gpa" class="${has && d.termGpa >= goal ? 'good' : 'bad'}">${has ? d.termGpa.toFixed(2) : '–'}</b></span></div>
       <details class="mini all"><summary>Adjust every course</summary>
       ${lev.map((l) => `<div class="what" style="--c:${COLORS[l.c.code] || '#8b94a3'}"><span class="wc">${esc(l.c.code)}</span><input type="range" min="40" max="100" step="1" value="${Math.round(Math.min(100, Math.max(40, l.c.current)))}" data-what="${esc(l.c.code)}" aria-label="${esc(l.c.code)} average on remaining work"><span class="wv">${Math.round(l.c.current)}%</span><span class="wr">${l.base.final.toFixed(1)}% · ${esc(l.base.grade)}</span></div>`).join('')}</details></section>` : '';
@@ -702,13 +736,13 @@ const views = {
         }).join('')}</div></section>`;
     }
 
-    return top + gauge + placement + landing + payoff + d.courses.map((c) => {
+    return payoff + top + `<div class="courses">` + d.courses.map((c) => {
       const extra = [(c.classNotes || []).map((n) => `<p class="small note">Class average, ${esc(n.date)}: ${esc(n.text)}</p>`).join(''),
         c.final ? `<p class="small">Final: ${esc(c.final.date)} at ${esc(c.final.start)}, ${esc(c.final.hours)} h, ${esc(c.final.place)}</p>` : '',
         c.scaleSource ? `<p class="muted">${esc(c.scaleSource)}</p>` : ''].join('');
-      return `<section class="sec course2" style="--c:${COLORS[c.code] || '#8b94a3'}">
-        <div class="chead"><h2>${esc(c.code)}</h2><div class="cnum ${tone(c.current)}">${c.current == null ? '–' : `<span data-count="${esc(c.current)}">${esc(c.current)}</span><small>%</small>`}</div></div>
-        <p class="muted">${esc(c.note || '')}${c.letter ? ` · ${c.curved ? 'about ' : ''}${esc(c.letter.grade)} today` : ''}${c.canvasCurrent != null ? ` · Canvas shows ${esc(c.canvasCurrent)}%` : ''}</p>
+      return `<details class="sec course2" data-k="c-${esc(c.code)}" style="--c:${COLORS[c.code] || '#8b94a3'}">
+        <summary class="chead"><h2>${esc(c.code)}</h2><span class="cl">${c.letter ? `${c.curved ? 'about ' : ''}${esc(c.letter.grade)}` : ''}</span><div class="cnum ${tone(c.current)}">${c.current == null ? '–' : `<span data-count="${esc(c.current)}">${esc(c.current)}</span><small>%</small>`}</div></summary>
+        <p class="muted">${esc(c.note || '')}${c.canvasCurrent != null ? `. Canvas shows ${esc(c.canvasCurrent)}%` : ''}</p>
         ${spark(c)}
         <div class="stack" aria-hidden="true">${(c.components || []).map((k) => `<span style="flex:${Number(k.weight) || 1}"><i style="width:${k.pct == null ? 0 : k.pct}%"></i></span>`).join('')}</div>
         <ul class="comp2">${(c.components || []).map((k) => {
@@ -722,8 +756,8 @@ const views = {
         ${c.gate ? `<p class="warn small">${esc(c.gate)}</p>` : ''}
         <a class="act claude bank" href="https://claude.ai/new?q=${encodeURIComponent(`Mistake bank for StudyHub. Course: ${c.code}. I am attaching a photo of returned work that has ALREADY been marked. For each place I lost marks, name the topic and the exact error in one sentence, and explain the idea I got wrong. Do not redo or rewrite the work. Then log each mistake to StudyHub.`)}" target="_blank" rel="noopener">Log a returned test or quiz</a>
         ${extra ? `<details class="mini"><summary>Final exam, class averages, grade scale</summary>${extra}</details>` : ''}
-      </section>`;
-    }).join('');
+      </details>`;
+    }).join('') + '</div>' + gauge + placement + landing;
   },
 
   week(state) {
@@ -736,23 +770,12 @@ const views = {
     const unplaced = d.unplaced || [];
     const hrs = (m) => (!m ? '' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
     const wk = d.days.slice(0, 7);
-    const topMin = Math.max(240, ...wk.map((x) => x.plannedMin || 0));
-    const PX = (i) => 22 + i * (276 / 6), PY = (m) => 84 - ((m || 0) / topMin) * 62;
-    const pts = wk.map((x, i) => [PX(i), PY(x.plannedMin)]);
-    const path = pts.map((q, i) => (i === 0 ? `M${q[0]},${q[1]}` : `C${(pts[i - 1][0] + q[0]) / 2},${pts[i - 1][1]} ${(pts[i - 1][0] + q[0]) / 2},${q[1]} ${q[0]},${q[1]}`)).join(' ');
-    const totalH = Math.round(wk.reduce((n, x) => n + (x.plannedMin || 0), 0) / 6) / 10;
-    const profile = pts.length === 7 ? `<div class="card flat"><svg class="profile" viewBox="0 0 320 112" role="img" aria-label="Planned work over the next 7 days, ${esc(totalH)} hours in total">
-      <defs><linearGradient id="lampwash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0b45a" stop-opacity=".22"/><stop offset="1" stop-color="#f0b45a" stop-opacity="0"/></linearGradient></defs>
-      <line class="axis" x1="10" x2="310" y1="84" y2="84"/><line class="axis" x1="10" x2="310" y1="${PY(120)}" y2="${PY(120)}" stroke-dasharray="2 5"/><text x="310" y="${PY(120) - 4}" text-anchor="end">2 h</text>
-      <path class="wash" d="${path} L${pts[6][0]},84 L${pts[0][0]},84 Z"/><path class="trace" d="${path}"/>
-      ${pts.map((q, i) => `<circle class="${i === 0 ? 'now' : 'pt'}" cx="${q[0]}" cy="${q[1]}" r="${i === 0 ? 4 : 2.6}"/>`).join('')}
-      ${wk.map((x, i) => `<text x="${PX(i)}" y="102" text-anchor="middle">${esc(x.label.slice(0, 3))}</text>`).join('')}</svg></div>` : '';
     const dayCard = (day, n) => `
       <section class="sec day${day.weekend ? ' weekend' : ''}${n === 0 ? ' today' : ''}"><div class="dhead"><h2>${n === 0 ? 'Today' : esc(day.label)}</h2>
         <span>${[day.plannedMin ? hrs(day.plannedMin) : '', day.freeAfter ? `free after ${esc(day.freeAfter)}` : ''].filter(Boolean).join(' · ')}</span></div>
-        ${(day.items || []).length ? `<ul class="timeline-v">${day.items.map((i) => tlRow(i, done)).join('')}</ul>` : '<p class="muted quiet">Nothing scheduled</p>'}
+        ${(day.items || []).length ? `<ul class="rows">${day.items.filter((i) => i.kind !== 'meal').map((i) => dayRow(i, state, done)).join('')}</ul>` : '<p class="muted quiet">Nothing scheduled</p>'}
       </section>`;
-    const alertList = (title, list) => `<div class="card alert"><h2>${title}</h2><ul class="list">${list.map((t) => line({ kind: 'task', time: t.due.slice(5), title: t.title, id: t.id }, done)).join('')}</ul></div>`;
+    const alertList = (title, list) => `<section class="sec alert"><div class="head"><h3>${title}</h3><span>${list.length}</span></div><ul class="rows">${list.map((t) => dayRow({ kind: 'task', id: t.id, title: t.title }, state, done, { noTime: true, right: shortDay(t.due), min: 30 })).join('')}</ul></section>`;
     let top = '';
     const w = d;
     const cm = commitOf(state), nx = commitOf(state, 'nextCommit');
@@ -760,7 +783,7 @@ const views = {
     if (cm) top += `<section class="sec commit"><div class="head"><h3>This week's commitment</h3><span>${esc(dayOf(cm.week))} to ${esc(dayOf(cm.end))}</span></div>
       <div class="rbar"><span style="width:${cm.total ? Math.round((cm.n / cm.total) * 100) : 0}%"></span></div>
       <p class="rline"><b>${cm.n} of ${cm.total}</b> done. ${cm.n >= cm.total && cm.total ? 'Week complete.' : 'All done by Friday: a new clip.'}</p>
-      <ul class="clist">${cm.items.map((x) => `<li class="${x.done ? 'ok' : ''}"><i></i><span>${esc(x.title)}</span></li>`).join('')}</ul>
+      <details class="mini" data-k="commit"><summary>${cm.total} item${cm.total === 1 ? '' : 's'}</summary><ul class="clist">${cm.items.map((x) => `<li class="${x.done ? 'ok' : ''}"><i></i><span>${esc(x.title)}</span></li>`).join('')}</ul></details>
       ${nx ? `<details class="mini"><summary>Next week is locked: ${nx.total} items</summary><ul class="clist">${nx.items.map((x) => `<li><i></i><span>${esc(x.title)}</span></li>`).join('')}</ul></details>` : ''}</section>`;
     top += '<!--grid-->';
     const todos = (d.todos || []).filter((t) => !(done.includes(t.id)));
@@ -768,10 +791,10 @@ const views = {
     if (todos.length) {
       const k = state.controls || {}, mine = {};
       for (const e of (k.focusLog || [])) if (e && e.i && e.m > 0) mine[e.i] = (mine[e.i] || 0) + e.m;
-      top += `<section class="sec todos"><div class="head"><h3>All to-dos</h3><span>${todos.length} open · work ahead on any</span></div>
-        <ul class="tlist${state.todoAll ? ' all' : ''}">${todos.map((t) => { const lg = Math.max(t.logged || 0, mine[t.id] || 0), left = Math.max(15, Math.round((t.est - lg) / 5) * 5);
-          return `<li style="--c:${COLORS[courseOf(t.title)] || 'var(--muted)'}"><span class="tt"><b>${esc(t.title)}</b><span class="sub">${t.due ? `Due ${esc(dayOf(t.due))}` : 'No due date'} · ${lg ? `${esc(hm(lg))} logged of about ${esc(hm(t.est))}` : `about ${esc(hm(t.est))}`}</span></span>
-          <span class="two-btn">${t.opens && t.opens > todayKey ? `<button class="act ghost" data-opens="${esc(t.id)}">Opens ${esc(dayOf(t.opens))}</button>` : `${startBtn({ id: t.id, title: t.title }, left)}<button class="act ghost" data-opens="${esc(t.id)}">Not open yet</button>`}${btn('done', t.id, 'Done')}</span></li>`; }).join('')}</ul>
+      top += `<section class="sec todos"><div class="head"><h3>To-dos</h3><span>${todos.length} open</span></div>
+        <ul class="rows tlist${state.todoAll ? ' all' : ''}">${todos.map((t) => { const lg = Math.max(t.logged || 0, mine[t.id] || 0), left = Math.max(15, Math.round((t.est - lg) / 5) * 5);
+          const shut = t.opens && t.opens > todayKey;
+          return dayRow({ kind: 'task', id: t.id, title: t.title }, state, done, { noTime: true, right: shut ? `opens ${dayOf(t.opens)}` : t.due ? dayOf(t.due) : 'no date', min: left, fact: lg ? `${hm(lg)} logged of about ${hm(t.est)}` : `About ${hm(t.est)}` }); }).join('')}</ul>
         ${todos.length > 6 && !state.todoAll ? `<button class="link" data-todos="all">Show all ${todos.length}</button>` : ''}</section>`;
     }
     if (w && Array.isArray(w.finals) && w.finals.length) {
@@ -786,31 +809,45 @@ const views = {
 
     const selKey = wk.some((x) => x.key === state.planDay) ? state.planDay : wk[0].key;
     const sd = wk.find((x) => x.key === selKey), si = wk.indexOf(sd);
-    const strip = `<div class="dstrip">${wk.map((x, n) => `<button class="ds${x.key === selKey ? ' on' : ''}${x.weekend ? ' we' : ''}" data-pday="${esc(x.key)}"><span>${n === 0 ? 'Today' : esc(x.label.slice(0, 3))}</span><b>${esc(x.label.replace(/^[A-Za-z]+, [A-Za-z]+ /, ''))}</b><i style="--p:${Math.min(1, (x.plannedMin || 0) / 240)}"></i><em>${x.plannedMin ? esc(hrs(x.plannedMin)) : 'free'}</em></button>`).join('')}</div>`;
-    const grid = `<section class="sec planday"><div class="dhead"><h2>${si === 0 ? 'Today' : esc(sd.label)}</h2><span>${[sd.plannedMin ? hrs(sd.plannedMin) + ' planned' : '', sd.freeAfter ? `free after ${esc(sd.freeAfter)}` : ''].filter(Boolean).join(' · ')}</span></div>${dayGrid(sd, state, done, si === 0)}</section>`;
-    return top.replace('<!--grid-->', strip + grid) + (overdue.length ? alertList(`Overdue, ${overdue.length}`, overdue) : '')
-      + (unplaced.length ? alertList('No free slot before the deadline', unplaced) : '')
-      + (d.days.length > 7 ? `<details class="fold"><summary>Later: ${esc(d.days[7].label)} to ${esc(d.days[d.days.length - 1].label)}</summary>${d.days.slice(7).map((x) => dayCard(x, 9)).join('')}</details>` : '')
+    const isDone = (i) => i.id && (done.includes(i.id) || done.reviewed[i.id] > 0), dueOn = (k) => (d.todos || []).filter((t) => t.due && t.due.slice(0, 10) === k && !done.includes(t.id)).slice(0, 3);
+    const strip = `<div class="dstrip">${wk.map((x, n) => `<button class="ds${x.key === selKey ? ' on' : ''}${x.weekend ? ' we' : ''}" data-pday="${esc(x.key)}"><span>${n === 0 ? 'Today' : esc(x.label.slice(0, 3))}</span><b>${esc(x.label.replace(/^[A-Za-z]+, [A-Za-z]+ /, ''))}</b><i>${dueOn(x.key).map((t) => `<u style="--c:${COLORS[courseOf(t.title)] || 'var(--muted)'}"></u>`).join('')}</i></button>`).join('')}</div>`;
+    // The day as classes and the free time between them: work sits in the stretch it is planned for.
+    const fit = dayFit(sd, Date.now(), isDone, si === 0), gone = fit.segs.filter((x) => x.past && x.item.kind !== 'meal');
+    const finished = (sd.items || []).filter((i) => (isWork(i) || i.kind === 'task') && isDone(i)), dueToday = (sd.items || []).filter((i) => i.kind === 'task' && !isDone(i));
+    const loose = (sd.items || []).filter((i) => !i.at && i.kind !== 'task');
+    const rowsOf = (list) => `<ul class="rows">${list.map((i) => dayRow(i, state, done)).join('')}</ul>`;
+    const body = fit.segs.filter((x) => !x.past).map((x) => x.gap
+      ? x.items.length ? `<div class="slot"><p class="sh"><b>${clock(x.start)} to ${clock(x.end)}</b><span>${esc(hm(x.used))} of ${esc(hm(Math.max(x.free, x.used)))} used</span></p>${rowsOf(x.items)}</div>` : `<p class="gfree">${esc(hm(x.free))} free</p>`
+      : x.item.kind === 'meal' ? `<p class="gmeal"><span>${clock(x.item.at)}</span>${esc(x.item.title)}</p>` : rowsOf([x.item])).join('');
+    const grid = `<section class="sec planday">${strip}
+      ${loose.length || dueToday.length ? rowsOf([...dueToday, ...loose]) : ''}
+      ${fit.earlier.length ? `<div class="slot late"><p class="sh"><b>Earlier, not done</b></p>${rowsOf(fit.earlier)}</div>` : ''}
+      ${body}
+      ${gone.length || finished.length ? `<details class="fr past" data-k="planpast"><summary><span>${si === 0 ? 'Earlier today' : 'Done'}</span><em>${gone.length + finished.length}</em></summary>${rowsOf([...gone.map((x) => x.item), ...finished])}</details>` : ''}
+      <details class="fr" data-k="grid"><summary><span>Hour by hour</span><em></em></summary>${dayGrid(sd, state, done, si === 0)}</details></section>`;
+    return (overdue.length ? alertList('Overdue', overdue) : '') + (unplaced.length ? alertList('No free slot before the deadline', unplaced) : '')
+      + top.replace('<!--grid-->', '').replace(/^/, () => grid)
+      + (d.days.length > 7 ? `<details class="fold" data-k="later"><summary>Later: ${esc(d.days[7].label)} to ${esc(d.days[d.days.length - 1].label)}</summary>${d.days.slice(7).map((x) => dayCard(x, 9)).join('')}</details>` : '')
       ;
   },
 
   progress(state) {
     const now = state.now || Date.now();
     const p = state.data.patterns;
-    let html = '';
+    const part = {};
     const at = attendStats(state);
-    if (at.total) html += `<section class="sec attend"><div class="head"><h3>Lectures</h3><span>${at.week.n} of ${at.week.of} this week · best run ${at.best}</span></div>
+    if (at.total) part.lectures = `<section class="sec attend"><div class="head"><h3>Lectures</h3><span>${at.week.n} of ${at.week.of} this week · best run ${at.best}</span></div>
       <div class="arow"><b class="big">${at.streak}</b><span>in a row</span><div class="adots">${at.recent.map((x) => `<i class="${x.v === 'n' ? 'no' : x.v === 'r' ? 'rec' : 'ok'}"></i>`).join('')}</div></div></section>`;
     const tq = torqueState(state, now), item = TQ_ITEMS[tq.month] || TQ_ITEMS['2026-11'];
     const moodWord = { full: 'fully charged', steady: 'steady', low: 'low on charge' }[tq.mood];
-    html += `<section class="sec tq-room"><div class="head"><h3>Torque</h3><span>${tq.pct}% · ${moodWord}</span></div>
+    part.torque = `<section class="sec tq-room"><div class="head"><h3>Torque</h3><span>${tq.pct}% · ${moodWord}</span></div>
       <div class="tq-host room" data-torque="room"></div>
       <div class="tq-bat ${tq.mood}"><i style="width:${tq.pct}%"></i></div>
       <p class="tq-item">${tq.unlocked ? `<b>${esc(item)}</b> earned. He wears it until the month ends.` : `This month: <b>${esc(item)}</b> at ${esc(tq.total)} h of study. ${esc(tq.done)} h so far.`}</p></section>`;
     if (state.clips) {
       const col = collection(state, state.clips, recordStreak(state, now));
       const mine = state.clips.filter((x) => col.owned.has(x.id)).sort((a, b) => CLIP_TIERS[tierOf(b)].rank - CLIP_TIERS[tierOf(a)].rank);
-      html += `<section class="sec"><div class="head"><h3>Collection</h3><span>${mine.length} clips · ${col.shards} of 3 shards</span></div>
+      part.collection = `<section class="sec"><div class="head"><h3>Collection</h3><span>${mine.length} clips · ${col.shards} of 3 shards</span></div>
         ${col.pending ? `<button class="act" data-drop="open">Open ${col.pending === 1 ? 'your supply drop' : `${col.pending} supply drops`}</button>` : ''}
         <div class="coll${state.collAll ? ' all' : ''}">${col.shards && col.target ? (() => { const t = state.clips.find((x) => x.id === col.target) || {}; return `<span class="cc shard" style="--still:url(/media/${esc(t.id)}.jpg)"><span class="sh-g">${[1, 2, 3].map((k) => `<i class="${k <= col.shards ? 'on' : ''}"></i>`).join('')}</span><span>${esc(t.title)} · ${col.shards} of 3 shards</span></span>`; })() : ''}${mine.map((x) => `<button class="cc t-${tierOf(x)}" data-play="${esc(x.id)}" style="--still:url(/media/${esc(x.id)}.jpg)"><em>${esc(CLIP_TIERS[tierOf(x)].n)}</em><span>${esc(x.title)}</span></button>`).join('')}${col.locked.filter((x) => !(col.shards && x.id === col.target)).sort((a, b) => CLIP_TIERS[tierOf(b)].rank - CLIP_TIERS[tierOf(a)].rank).map((x) => `<span class="cc locked t-${tierOf(x)}"><span>${esc(CLIP_TIERS[tierOf(x)].n)}</span></span>`).join('')}</div>
         ${mine.length + col.locked.length > 6 && !state.collAll ? `<button class="link" data-coll="all">Show all ${mine.length + col.locked.length}</button>` : ''}</section>`;
@@ -822,24 +859,24 @@ const views = {
     const top = Math.max(60, ...fs.days.map((d) => d.min));
     const hours = Math.round(fs.weekMin / 6) / 10;
     const pr = premiere(fs);
-    html += `<section class="sec"><div class="head"><h3>Streak and focus</h3><span>Last 7 days</span></div>
+    part.streak = `<section class="sec"><div class="head"><h3>Streak and focus</h3><span>Last 7 days</span></div>
       ${fs.cracked ? `<p class="crack">Streak cracked: yesterday had no finished block. ${fs.todayDone ? 'One more block today repairs it.' : 'Two finished blocks today repair it.'}</p>` : ''}
       <div class="stats3"><div><b data-count="${fs.streak}">${fs.streak}</b><span>day streak</span></div><div><b data-count="${hours}">${hours}</b><span>hours, last 7 days</span></div><div><b data-count="${finished}">${finished}</b><span>finished</span></div></div>
       <div class="days7">${fs.days.map((d, n) => `<span class="${d.done ? 'hit' : d.rest ? 'rest' : ''}${n === 6 ? ' now' : ''}${((state.controls || {}).perfect || {})[d.k] ? ' perfect' : ''}" style="--i:${n}"><i style="height:${d.rest ? 0 : Math.max(d.done ? 12 : 0, Math.round((d.min / top) * 100))}%"></i><em>${d.rest ? 'rest' : esc(d.label)}</em></span>`).join('')}</div>
       <p class="muted">Friday film: ${pr.ok ? 'earned, 5 of 7 lit' : `${pr.n} of 5 days lit`}. Gold rim: a perfect day.</p>
       <button class="act" data-act="rest" data-id="${fs.today}" data-on="${fs.restToday ? '1' : ''}">${fs.restToday ? 'Undo rest day' : 'Make today a rest day'}</button></section>`;
     const pb = personalBests(state, now), pcc = perfectChain(state, now);
-    html += `<section class="sec"><div class="head"><h3>Personal bests</h3><span>You against you</span></div>
+    part.bests = `<section class="sec"><div class="head"><h3>Personal bests</h3><span>You against you</span></div>
       <div class="stats3 pbs"><div><b>${pb.run ? esc(hm(pb.run)) : '–'}</b><span>longest focus run</span></div><div><b>${pb.day ? esc(hm(pb.day)) : '–'}</b><span>biggest day</span></div><div><b>${pb.week ? esc(hm(pb.week)) : '–'}</b><span>best week (Sat–Fri)</span></div><div><b>${pb.chain}</b><span>perfect days in a row${pcc.run ? ` · now ${pcc.run}` : ''}</span></div></div></section>`;
-    html += readinessHtml(state, now);
-    html += `<section class="sec"><div class="head"><h3>Stats</h3><span></span></div></section>` + statsHtml(state);
+    part.ready = readinessHtml(state, now);
+    part.stats = `<section class="sec statsec">${statsHtml(state)}</section>`;
     const pat = (p && p.overall ? `<details class="fold"><summary>Hand-in timing: ${esc(p.overall.late)} late of ${esc(p.overall.count)}</summary><div class="card">
 
         <p class="muted">Median ${esc(p.overall.medianMarginH)} h before the deadline · ${esc(p.lateNight || 0)} sent between midnight and 5 am</p>
         <ul class="comp">${(p.byCourse || []).map((c) => `<li><span>${esc(c.course)}<span class="sub">${esc(c.late)} late · ${esc(c.lastHour)} in the last hour · ${esc(c.count)} total</span></span>
           <span class="cbar bad"><span style="width:${c.count ? Math.round(((c.late + c.lastHour) / c.count) * 100) : 0}%"></span></span><b>${esc(c.medianMarginH)} h</b></li>`).join('')}</ul>
       </div></details>` : '');
-    html += `<details class="fold"><summary>How it works</summary><div class="card"><ul class="rules">
+    part.how = `<details class="fold" data-k="how"><summary>How it works</summary><div class="card"><ul class="rules">
       <li><b>Streak</b><span class="sub">A day counts with one finished block or a logged Claude session. Rest days keep it. A missed day is repaired by two finished blocks the next day, once a week.</span></li>
       <li><b>Supply drops</b><span class="sub">A timed block finished at 25+ min and half its plan, any timed session of 45+ min, a warm-up with every answer right, or an unaided Claude session of 30 min. Up to ${DROP_CAP} a day. In Finals Mode: every full hour of work in a day. Outside the daily limit: a timed run filed, every mark of a mock secured and each exam written (those two always hold top-tier footage). Inside: a look ahead, a footage fact, a shard (three complete a clip), a field report on your own study, or, rarely, new footage. Watch the light before you open it.</span></li>
       <li><b>Footage tiers</b><span class="sub">By how cinematic a clip is: Reel, Scene, Feature, and the rare Legendary Cut. A new clip is a Reel 60% of the time, a Scene 28%, a Feature 10%, a Legendary Cut 2%. Ten clips in a row without a Feature or better and the next one is at least a Feature. Legendary Cuts come round now and then on Today, not every time.</span></li>
@@ -847,7 +884,7 @@ const views = {
       <li><b>Week</b><span class="sub">Saturday to Friday. Friday 20:00 locks the coming week. Every item done earns a new clip. The week film plays Friday at 20:00 when 5 of 7 days counted.</span></li>
       <li><b>Mastery</b><span class="sub">Bronze: reviewed. Silver: one clean check. Gold: two, on different days. Red: an open error.</span></li>
     </ul></div></details>`;
-    return html + pat;
+    return ['streak', 'ready', 'stats', 'lectures', 'bests', 'torque', 'collection'].map((k) => part[k] || '').join('') + pat + part.how;
   },
 };
 

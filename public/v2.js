@@ -1,6 +1,6 @@
-// Design v2 behaviours: colour taken from the playing footage, the 24 hour day dial, the GPA landscape,
+// Design v2 behaviours: colour taken from the playing footage, the GPA landscape,
 // and the ring-to-course shared-element move. Nothing here touches data; it only draws what render.js hands over
-// in data-dial / data-land attributes, and it is skipped quietly when something is missing.
+// in data-land attributes, and it is skipped quietly when something is missing.
 import { gpaOf, project } from './render.js';
 
 const root = document.documentElement;
@@ -43,69 +43,6 @@ const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS,
   film.addEventListener('loadeddata', () => { first = true; setTimeout(sample, 250); });
   setInterval(sample, 2000);
 })();
-
-// ---------- 2. Day dial ----------
-const dialState = { tab: '', intro: false };
-const polar = (r, deg) => [100 + r * Math.cos(deg * Math.PI / 180), 100 + r * Math.sin(deg * Math.PI / 180)];
-const angOf = (min) => (min / 1440) * 360 + 90; // midnight at the bottom, noon at the top
-function arcPath(r, m0, m1) {
-  const a0 = angOf(m0), a1 = angOf(Math.max(m1, m0 + 8)), [x0, y0] = polar(r, a0), [x1, y1] = polar(r, a1);
-  return `M${x0.toFixed(2)} ${y0.toFixed(2)} A${r} ${r} 0 ${(a1 - a0) > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
-}
-// Whole minutes only: countdowns pass fractions (ms / 60000), which used to print as 18.5695333 on the dial.
-const dur = (x) => { const min = Math.max(1, Math.round(x)); return min >= 60 ? `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60}` : ''}` : `${min} min`; };
-function hydrateDial(host) {
-  let data; try { data = JSON.parse(host.dataset.dial); } catch { return; }
-  host.dataset.ready = '1';
-  const mins = (ms) => Math.min(1440, Math.max(0, (ms - data.start) / 60000));
-  const svg = el('svg', { viewBox: '0 0 200 200', role: 'img', 'aria-label': 'Today on a 24 hour dial' });
-  el('circle', { cx: 100, cy: 100, r: 78, class: 'ringbg' }, svg);
-  el('path', { d: arcPath(78, 23 * 60, 1440) + ' ' + arcPath(78, 0, 7 * 60).replace(/^M/, 'M'), class: 'night' }, svg);
-  for (const [h, lab] of [[0, '0'], [6, '6'], [12, '12'], [18, '18']]) {
-    const [x1, y1] = polar(92, angOf(h * 60)), [x2, y2] = polar(98, angOf(h * 60)), [tx, ty] = polar(106, angOf(h * 60));
-    el('line', { x1, y1, x2, y2, class: 'tick' }, svg); const t = el('text', { x: tx, y: ty + 3, class: 'tl-lab' }, svg); t.textContent = lab;
-  }
-  const arcs = [];
-  data.items.filter((i) => i.k !== 'task').forEach((i, n) => {
-    const m0 = mins(i.a), m1 = mins(i.e);
-    const p = el('path', { d: arcPath(78, m0, m1), class: `arc ${i.k === 'event' ? 'event' : ''} ${i.d ? 'done' : ''}`, style: `--c:${i.c}`, tabindex: 0, role: 'button', 'aria-label': `${i.t}, ${dur(m1 - m0)}` }, svg);
-    p.dataset.id = i.id; p.dataset.title = i.t;
-    if (!calm && !dialState.intro) { const len = 78 * Math.max(8, m1 - m0) / 1440 * 2 * Math.PI; p.style.strokeDasharray = `${len} ${len + 600}`; p.style.strokeDashoffset = String(len); p.getBoundingClientRect(); p.style.transition = `stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1) ${n * 70}ms, stroke-width .2s, opacity .2s`; requestAnimationFrame(() => { p.style.strokeDashoffset = '0'; }); }
-    arcs.push(p);
-  });
-  data.items.filter((i) => i.k === 'task').forEach((i) => {
-    const [x, y] = polar(92, angOf(mins(i.a)));
-    const c = el('circle', { cx: x, cy: y, r: 3.4, class: 'due', style: `--c:${i.c}`, tabindex: 0, role: 'button', 'aria-label': `Due: ${i.t}` }, svg); c.dataset.id = i.id; c.dataset.title = i.t;
-  });
-  const hand = el('line', { x1: 100, y1: 100, x2: 100, y2: 100, class: 'now' }, svg), dot = el('circle', { r: 4.2, class: 'nowdot' }, svg);
-  const mt = el('text', { x: 100, y: 104, class: 'mid-t' }, svg), ms = el('text', { x: 100, y: 120, class: 'mid-s' }, svg);
-  host.replaceChildren(svg);
-  dialState.intro = true;
-  function tick() {
-    if (!host.isConnected) return clearInterval(timer);
-    const now = Date.now(), m = mins(now);
-    const [dx, dy] = polar(78, angOf(m));
-    hand.setAttribute('x2', String(dx)); hand.setAttribute('y2', String(dy));
-    hand.setAttribute('x1', String(polar(50, angOf(m))[0])); hand.setAttribute('y1', String(polar(50, angOf(m))[1]));
-    dot.setAttribute('cx', String(dx)); dot.setAttribute('cy', String(dy));
-    const cur = data.items.find((i) => i.k !== 'task' && i.a <= now && i.e > now && !i.d), next = data.items.filter((i) => i.a > now && !i.d).sort((a, b) => a.a - b.a)[0];
-    const short = (t) => (t.length > 24 ? `${t.slice(0, 23)}…` : t);
-    if (cur) { mt.textContent = `${dur((cur.e - now) / 60000)} left`; ms.textContent = short(cur.t); mt.setAttribute('font-size', '22'); }
-    else if (next) { mt.textContent = dur((next.a - now) / 60000); ms.textContent = `until ${short(next.t)}`; mt.removeAttribute('font-size'); }
-    else { mt.textContent = 'Clear'; ms.textContent = 'Nothing else today'; mt.removeAttribute('font-size'); }
-  }
-  tick(); const timer = setInterval(tick, 20000);
-  const focus = (t) => {
-    const view = $('view'); if (!view) return;
-    const rows = [...view.querySelectorAll('.timeline-v > li')];
-    const row = (t.dataset.id && view.querySelector(`.timeline-v [data-id="${CSS.escape(t.dataset.id)}"]`)?.closest('li')) || rows.find((r) => r.querySelector('b')?.textContent === t.dataset.title);
-    arcs.forEach((a) => a.classList.toggle('on', a === t));
-    if (!row) return;
-    row.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash');
-  };
-  svg.addEventListener('click', (e) => { const t = e.target.closest('.arc,.due'); if (t) focus(t); });
-  svg.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.arc,.due')) { e.preventDefault(); focus(e.target); } });
-}
 
 // ---------- 3. GPA landscape ----------
 const land = { th: 0.62, picks: {}, axes: null, spun: false };
@@ -192,6 +129,7 @@ document.addEventListener('click', (e) => {
   const code = (ring.querySelector('.code') || {}).textContent;
   const head = [...document.querySelectorAll('#view .course2 .chead')].find((h) => code && h.textContent.replace(/\s+/g, ' ').includes(code.replace(/\s+/g, ' ').trim()));
   if (!head) return;
+  head.closest('details')?.setAttribute('open', '');
   const jump = () => head.scrollIntoView({ block: 'start', behavior: 'auto' });
   if (!document.startViewTransition || calm) { head.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   ring.style.viewTransitionName = 'course-head';
@@ -201,9 +139,6 @@ document.addEventListener('click', (e) => {
 
 // ---------- Mount whatever render() has put on screen ----------
 function hydrate() {
-  const tab = document.body.dataset.tab || '';
-  if (tab !== dialState.tab) { dialState.tab = tab; dialState.intro = false; }
-  document.querySelectorAll('[data-dial]:not([data-ready])').forEach(hydrateDial);
   document.querySelectorAll('[data-land]:not([data-ready])').forEach(hydrateLand);
 }
 const view = $('view');
@@ -224,11 +159,10 @@ if (view) { let q = 0; new MutationObserver(() => { cancelAnimationFrame(q); q =
     if (e.button > 0 || document.body.dataset.tab !== 'home' || ['ascent', 'fm', 'focus', 'quiz', 'inbox', 'intro', 'film'].some((c) => document.body.classList.contains(c))) return;
     const mark = document.querySelector('.sky-mark'); if (!mark) return;
     const t = e.target;
-    const onMark = mark.contains(t);
-    if (!onMark && (!t.closest('#hero') || t.closest('button,a,input,select,summary,[data-open],[data-act],.next,.dial,.sec'))) return;
+    // The Ascent row opens with a plain tap; holding works on the picture.
+    if (!t.closest('#hero') || t.closest('button,a,input,select,summary,[data-open],[data-act]')) return;
     h = { x: e.clientX, y: e.clientY, t0: performance.now(), p: 0, mark, raf: 0 };
-    const r = mark.getBoundingClientRect();
-    ring.style.left = (onMark ? r.left + 20 : e.clientX) + 'px'; ring.style.top = (onMark ? r.top + r.height / 2 : e.clientY) + 'px'; ring.classList.add('on');
+    ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px'; ring.classList.add('on');
     const step = (t1) => {
       if (!h) return; h.p = Math.min(1, (t1 - h.t0) / HOLD); ring.style.setProperty('--p', String(h.p));
       if (h.p >= 1) { const m = h.mark; stop(true); launch(m); return; }
@@ -242,15 +176,8 @@ if (view) { let q = 0; new MutationObserver(() => { cancelAnimationFrame(q); q =
   function launch(mark) {
     if (navigator.vibrate) try { navigator.vibrate(18); } catch { /* not supported */ }
     const stage = $('stage'); if (stage && !calm) stage.classList.add('launch');
-    mark.dataset.go = '1';
     setTimeout(() => { mark.click(); setTimeout(() => stage && stage.classList.remove('launch'), 400); }, calm ? 0 : 420);
   }
-  // A plain tap on the mark teaches the gesture instead of launching.
-  document.addEventListener('click', (e) => {
-    const m = e.target.closest('.sky-mark'); if (!m) return;
-    if (m.dataset.go) { delete m.dataset.go; return; }
-    e.stopPropagation(); e.preventDefault(); m.classList.remove('hint'); void m.offsetWidth; m.classList.add('hint');
-  }, true);
 })();
 
 // ---------- 6. Finals door by keyboard ----------
@@ -265,7 +192,7 @@ document.addEventListener('keydown', (e) => { const d = e.target.closest && e.ta
   new MutationObserver(place).observe(nav, { attributes: true, subtree: true, attributeFilter: ['class'] });
   window.addEventListener('resize', place); setTimeout(place, 50); setTimeout(place, 600);
   let g = null;
-  const blocked = 'input,select,textarea,canvas,.tq-roam,.tq-home,svg.dial-svg,[data-dial],[data-land],.chart,[contenteditable],#fm,#ascent,#inbox';
+  const blocked = 'input,select,textarea,canvas,.tq-roam,.tq-home,[data-land],.chart,[contenteditable],#fm,#ascent,#inbox';
   // A drag that starts inside something that scrolls sideways belongs to that element, not to the tabs.
   const sideScroll = (el) => { for (; el && el !== document.body; el = el.parentElement) { if (el.scrollWidth > el.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true; } return false; };
   document.addEventListener('touchstart', (e) => {

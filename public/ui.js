@@ -3,7 +3,8 @@ import { collection, rollDrop, missionOf, premiere, TIERS, CLIP_TIERS, tierOf, p
 import { playDrop } from './drop.js';
 import { playChest, preloadChest } from './chest.js';
 import { COLORS } from './courses.js';
-import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts, torqueState, torqueAction, torqueTalk, torqueSuggest, torqueFlags, perfectToday, personalBests } from './render.js';
+import { matchLight } from './day.js';
+import { TABS, renderTab, heroOf, isQuiet, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts, torqueState, torqueAction, torqueTalk, torqueSuggest, torqueFlags, perfectToday, personalBests } from './render.js';
 import { scene, phaseOf } from './scene.js';
 import { holidayOn, holidayPref, setHolidayPref, countdownText, stringLights, holidaySnow, WINTER_CLIPS } from './holiday.js';
 import { fmtKm } from './ascent/core.js';
@@ -164,7 +165,8 @@ export function mount(state, hooks) {
   const pool = () => {
     const au = clips.filter((c) => c.aurora); if (auroraOn() && au.length) return au;
     const o = owned(), all = clips.filter((c) => !c.aurora && o.has(c.id)), day = all.filter((c) => tierOf(c) !== 'legend');
-    const list = day.length ? day : all;
+    // The footage follows the light outside: daylight clips by day, launches after dark.
+    const list = matchLight(day.length ? day : all, document.documentElement.dataset.phase);
     // Holiday mood: the snowy clips he owns come up about three times as often
     if (!state.holiday) return list;
     const snowy = list.filter((c) => WINTER_CLIPS.includes(c.id));
@@ -196,6 +198,7 @@ export function mount(state, hooks) {
       stage.classList.add('has-film');
       stage.classList.remove('swap');
     }, advance && !fade ? 380 : 0);
+    $('stage').style.setProperty('--still', `url(/media/${c.id}.jpg)`);
     $('clip').hidden = false;
     $('clip-name').textContent = c.title;
     $('peek-where').textContent = c.where;
@@ -203,7 +206,7 @@ export function mount(state, hooks) {
     $('peek-fact').textContent = c.fact;
     $('peek-src').textContent = `Footage: ${c.credit}, ${c.lic}`;
     $('peek-src').href = c.page;
-    $('credit').textContent = `Footage: ${c.title}. ${c.credit}, ${c.lic}.`;
+    $('credit').innerHTML = ''; $('credit').append(Object.assign(document.createElement('button'), { textContent: `Footage: ${c.title}. ${c.credit}, ${c.lic}.` }));
     $('intro-clip').textContent = `${c.title}. ${c.where}.`;
   }
   function dissolve(stage) {
@@ -969,7 +972,7 @@ export function mount(state, hooks) {
     document.documentElement.dataset.nav = tab === 'home' ? 'to-home' : state.tab === 'home' ? 'from-home' : 'between';
     if (roam) roam.leaving();
     const swap = () => { state.tab = tab; scrollTo(0, 0); render(); };
-    if (document.startViewTransition && !calm) { const vt = document.startViewTransition(swap); if (roam) roam.transition = vt.finished; } else { if (roam) roam.transition = null; swap(); }
+    if (document.startViewTransition && !calm) { const root = document.documentElement; root.classList.add('vt'); const vt = document.startViewTransition(swap); vt.finished.finally(() => root.classList.remove('vt')); if (roam) roam.transition = vt.finished; } else { if (roam) roam.transition = null; swap(); }
   }
   document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => go(b.dataset.tab)));
   $('app').addEventListener('click', (e) => {
@@ -981,7 +984,9 @@ export function mount(state, hooks) {
     if (t.closest('[data-open="stats"]')) return openPanel('stats');
     if (t.closest('[data-open="film"]')) return playFilm();
     if (t.closest('#inbox-close')) { document.body.classList.remove('inbox'); setTimeout(() => { if (!document.body.classList.contains('inbox')) $('inbox').hidden = true; }, 400); return; }
-    if (t.closest('#clip')) return peek(true);
+    if (t.closest('#clip') || t.closest('#credit')) return peek(true);
+    const rw = t.closest('[data-row]');
+    if (rw) { state.openRow = state.openRow === rw.dataset.row ? null : rw.dataset.row; return render(); }
     if (t.closest('#peek-close')) return peek(false);
     if (t.closest('#peek-next')) return pickClip(true);
     if (t.closest('#signout') || t.closest('[data-switch]')) return hooks.signOut();
@@ -1061,7 +1066,7 @@ export function mount(state, hooks) {
     }
     if (b.dataset.act !== 'done' || calm) return hooks.act(b);
     // Finishing something: a tick and a short buzz, then it is saved and the row settles as done.
-    const row = b.closest('.tl, .next, li');
+    const row = b.closest('.tl, .now1, li');
     if (!row || row.classList.contains('going')) return;
     row.classList.add('going');
     b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1110,7 +1115,13 @@ export function mount(state, hooks) {
       ? `<p class="empty">Signed in as ${String(state.email || 'another account').replace(/[<>&]/g, '')}.<br>StudyHub only opens for the owner account.</p><button class="primary wide" data-switch>Switch account</button>`
       : `<h2 class="tabname">${TABS[state.tab]}</h2>` + renderTab(state.tab, state);
     if (heroHtml !== lastHero || !$('hero-body').firstChild) { lastHero = heroHtml; $('hero-body').innerHTML = heroHtml; }
-    if (viewHtml !== lastView || !$('view').firstChild) { lastView = viewHtml; $('view').innerHTML = viewHtml; }
+    if (viewHtml !== lastView || !$('view').firstChild) {
+      // Sections he opened stay open when the page redraws.
+      const opened = fresh ? [] : [...$('view').querySelectorAll('details[data-k][open]')].map((x) => x.dataset.k), shut = fresh ? [] : [...$('view').querySelectorAll('details[data-k]:not([open])')].map((x) => x.dataset.k);
+      lastView = viewHtml; $('view').innerHTML = viewHtml;
+      $('view').querySelectorAll('details[data-k]').forEach((x) => { if (opened.includes(x.dataset.k)) x.open = true; else if (shut.includes(x.dataset.k)) x.open = false; });
+    }
+    document.body.classList.toggle('quiet', !state.denied && isQuiet(state));
     checkUnlocks();
     checkWins();
     animateReadiness();
@@ -1187,6 +1198,9 @@ export function mount(state, hooks) {
   addEventListener('online', render);
   addEventListener('offline', render);
   setInterval(() => { if (!document.hidden) { loadWeather(); render(); } }, 5 * 60e3);
+  // The headline counts minutes, so it is redrawn every minute while the app is in front, and at once on return.
+  setInterval(() => { if (!document.hidden && state.tab !== 'progress') render(); }, 60e3);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
   loadWeather();
   { const f = store.get('focus'); if (f) setTimeout(() => startFocus(f), 0); }
   return { render, banner, enter };
