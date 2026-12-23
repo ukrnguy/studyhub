@@ -8,6 +8,7 @@ import { getMessaging } from 'firebase-admin/messaging';
 import { JWT } from 'google-auth-library';
 import { buildWeek, buildSuggestions, buildHealthCard, bedtimePlan, dayKey, localHour, topicKey } from './plan.mjs';
 import { personalInsights } from './insights.mjs';
+import { courseInfo, hasCheck, labIn, lectureIn, normCode, reviewCourse, slug, TERM } from '../public/courses.js';
 import { buildDeck, deckAlertOf } from './deck.mjs';
 import IcalExpander from 'ical-expander';
 import cronParser from 'cron-parser';
@@ -165,13 +166,19 @@ async function tdAll(path) {
   return out;
 }
 
+// This term's project and last term's: the "(do not complete)" helper tasks stay wherever they already are.
+// The first one that exists is where a missing helper task gets created.
+const TERM_PROJECTS = [TERM.name, 'Fall 2026'];
+async function termTasks() {
+  const all = await tdAll('/projects'), projects = TERM_PROJECTS.map((n) => all.find((p) => p.name === n)).filter(Boolean);
+  const tasks = [];
+  for (const p of projects) tasks.push(...await tdAll(`/tasks?project_id=${p.id}`));
+  return { tasks, home: projects[0] || null };
+}
+
 const FEED_TITLE = 'StudyHub Feed (do not complete)';
 async function syncTodoist(controls) {
-  const projects = await tdAll('/projects');
-  const term = projects.filter((p) => /^(Fall 2026|Winter 2027)$/.test(p.name));
-  const fall = term.find((p) => p.name === 'Fall 2026');
-  let tasks = [];
-  for (const p of term) tasks.push(...await tdAll(`/tasks?project_id=${p.id}`));
+  let { tasks, home } = await termTasks();
 
   // Feed task: agents add one comment per run, first line "STUDYHUB|<agent-id>|<ISO time>|<status>".
   let feed = tasks.find((t) => t.content === FEED_TITLE);
@@ -181,8 +188,8 @@ async function syncTodoist(controls) {
     `PAUSED: ${paused.length ? paused.join(', ') : 'none'}`,
     `Updated: ${stamp}`,
   ].join('\n');
-  if (!feed && fall) {
-    feed = await td('/tasks', { method: 'POST', body: JSON.stringify({ content: FEED_TITLE, description, project_id: fall.id, priority: 1 }) });
+  if (!feed && home) {
+    feed = await td('/tasks', { method: 'POST', body: JSON.stringify({ content: FEED_TITLE, description, project_id: home.id, priority: 1 }) });
   } else if (feed && !String(feed.description || '').includes(`PAUSED: ${paused.length ? paused.join(', ') : 'none'}`)) {
     await td(`/tasks/${feed.id}`, { method: 'POST', body: JSON.stringify({ description }) });
   }
@@ -198,12 +205,12 @@ async function syncTodoist(controls) {
       const mm = head.match(/^MISTAKE\|([^|]+)\|([^|]+)\|([^|]+)\|([^|]*)/i);
       if (mm && !isNaN(new Date(mm[1]))) {
         const err = rest.join(' ').trim();
-        if (err && err !== '-') sessions.push({ at: new Date(mm[1]).getTime(), course: mm[2].trim().toUpperCase(), topic: mm[3].trim().slice(0, 80), min: 0, unaided: false, err: err.slice(0, 200), mistake: true, src: mm[4].trim().slice(0, 60) });
+        if (err && err !== '-') sessions.push({ at: new Date(mm[1]).getTime(), course: normCode(mm[2].trim().toUpperCase()) || mm[2].trim().toUpperCase(), topic: mm[3].trim().slice(0, 80), min: 0, unaided: false, err: err.slice(0, 200), mistake: true, src: mm[4].trim().slice(0, 60) });
         continue;
       }
       if (sm && !isNaN(new Date(sm[1]))) {
         const err = rest.join(' ').trim();
-        sessions.push({ at: new Date(sm[1]).getTime(), course: sm[2].trim().toUpperCase(), topic: sm[3].trim().slice(0, 80), min: Number(sm[4]), unaided: /yes/i.test(sm[5]), mode: /assign/i.test(sm[6] || '') ? 'assignment' : 'study', err: err === '-' ? '' : err.slice(0, 200) });
+        sessions.push({ at: new Date(sm[1]).getTime(), course: normCode(sm[2].trim().toUpperCase()) || sm[2].trim().toUpperCase(), topic: sm[3].trim().slice(0, 80), min: Number(sm[4]), unaided: /yes/i.test(sm[5]), mode: /assign/i.test(sm[6] || '') ? 'assignment' : 'study', err: err === '-' ? '' : err.slice(0, 200) });
         continue;
       }
       const m = head.match(/^STUDYHUB\|([a-z-]+)\|([^|]+)\|([a-z]+)/i);
@@ -230,7 +237,8 @@ async function syncTodoist(controls) {
   const topics = [];
   for (const line of String((topicTask && topicTask.description) || '').split('\n').slice(1)) {
     const f = line.split('|').map((x) => x.trim());
-    if (f.length < 5 || !/^[A-Z]+ \d+$/.test(f[0])) continue;
+    f[0] = normCode(f[0]);
+    if (f.length < 5 || !f[0]) continue;
     topics.push({ course: f[0], topic: f[1], taught: f[2], last: /^\d{4}-\d\d-\d\d$/.test(f[3]) ? f[3] : null, error: f[4] === '-' ? '' : f.slice(4).join(', ') });
   }
   // Warm-up questions: "COURSE | TOPIC | QUESTION | A | B | C | D | LETTER | EXPLANATION" per line. Only for topics already taught and reviewed.
@@ -239,6 +247,7 @@ async function syncTodoist(controls) {
   const quiz = [];
   for (const line of String((quizTask && quizTask.description) || '').split('\n').slice(1)) {
     const f = line.split('|').map((x) => x.trim());
+    f[0] = normCode(f[0]) || f[0];
     const c = 'ABCD'.indexOf(String(f[7] || '').toUpperCase());
     if (f.length < 9 || c < 0 || !f[2]) continue;
     const want = topicKey(f[0], f[1]);
@@ -261,8 +270,9 @@ async function syncTodoist(controls) {
   const extraOf = {};
   for (const line of lecTasks.flatMap((t) => String(t.description || '').split('\n').slice(1))) {
     const f = line.split('|').map((x) => x.trim());
-    if (!/^\d{4}-\d\d-\d\d$/.test(f[0]) || !/^[A-Z]+ \d+$/.test(f[1]) || f[0] < oldest || f[0] > todayK) continue;
-    const kind = String(f[3] || '').toUpperCase(), lc = `lc-${f[1].replace(' ', '').toLowerCase()}-${f[0]}`, x = (extraOf[lc] ||= { practice: [], ideas: {} });
+    f[1] = normCode(f[1]);
+    if (!/^\d{4}-\d\d-\d\d$/.test(f[0]) || !f[1] || f[0] < oldest || f[0] > todayK) continue;
+    const kind = String(f[3] || '').toUpperCase(), lc = `lc-${slug(f[1])}-${f[0]}`, x = (extraOf[lc] ||= { practice: [], ideas: {} });
     if (kind === 'PRACTICE' && f[4] && f[5] && x.practice.length < 2) x.practice.push({ p: f[4].slice(0, 400), a: f[5].slice(0, 200), s: f.slice(6).join(', ').slice(0, 600) });
     // Key-idea slide: "DATE | COURSE | TOPIC | IDEA | n | TITLE | BODY", n = which question it explains (1-3), 0 = the lecture in one slide.
     else if (kind === 'IDEA' && /^[0-3]$/.test(f[4] || '') && f[5] && f[6]) x.ideas[f[4]] = { t: f[5].slice(0, 70), b: f.slice(6).join(', ').slice(0, 420) };
@@ -272,13 +282,14 @@ async function syncTodoist(controls) {
   for (const line of lecTasks.flatMap((t) => String(t.description || '').split('\n').slice(1))) {
     const f = line.split('|').map((x) => x.trim());
     if (['PRACTICE', 'SLIDES', 'SOURCE', 'IDEA'].includes(String(f[3] || '').toUpperCase())) continue;
+    f[1] = normCode(f[1]);
     const c = 'ABCD'.indexOf(String(f[8] || '').toUpperCase());
-    if (f.length < 10 || c < 0 || !f[3] || !/^\d{4}-\d\d-\d\d$/.test(f[0]) || !/^[A-Z]+ \d+$/.test(f[1]) || /ENGG 100/.test(f[1])) continue;
+    if (f.length < 10 || c < 0 || !f[3] || !/^\d{4}-\d\d-\d\d$/.test(f[0]) || !f[1] || (courseInfo(f[1]) && !hasCheck(f[1]))) continue;
     if (f[0] < oldest || f[0] > todayK) continue;
     const want = topicKey(f[1], f[2]);
     let t = topics.find((x) => topicKey(x.course, x.topic) === want);
     if (!t) { const sw = new Set(wordsOf(f[2])); t = topics.filter((x) => x.course === f[1]).find((x) => { const tw = wordsOf(x.topic); return tw.filter((w) => sw.has(w)).length / Math.max(1, Math.min(sw.size, tw.length)) >= 0.7; }); }
-    const lc = `lc-${f[1].replace(' ', '').toLowerCase()}-${f[0]}`;
+    const lc = `lc-${slug(f[1])}-${f[0]}`;
     let h = 0; for (const ch of f[3]) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     const item = { id: `${lc}-q${h.toString(36)}`, k: t ? topicKey(t.course, t.topic) : null, lc, lec: f[0], course: f[1], topic: f[2].slice(0, 70), q: f[3], o: f.slice(4, 8), c, e: f.slice(9).join(', ') };
     const ck = (checkMap[lc] ||= { id: lc, code: f[1], date: f[0], n: 0, ids: [] });
@@ -393,11 +404,10 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
   ];
   // The plan reads from 12 h ago on; labs of the past 8 days are passed on their own, for their post-lab work.
   const calItems = allCal.filter((it) => it.end.getTime() >= now.getTime() - 12 * 3600e3);
-  const pastLabs = allCal.filter((it) => it.end.getTime() < now.getTime() - 12 * 3600e3 && /^(PHYS ?130|CHEM ?103) LAB\b/i.test(String(it.title || '')));
+  const pastLabs = allCal.filter((it) => it.end.getTime() < now.getTime() - 12 * 3600e3 && (courseInfo(labIn(it.title)) || {}).postlab);
   // Lecture-check alert: only once that course's lecture today has ended (or when it has no lecture on the calendar).
-  const LEC = /^(ENGG ?130|MATH ?100|PHYS ?130|CHEM ?103|ENCMP ?100) LEC\b/i;
   const lecEnded = (ck) => {
-    const lec = calItems.filter((it) => !it.allDay && dayKey(it.start) === ck.date && (String(it.title || '').match(LEC) || [])[1]?.toUpperCase().replace(/ ?(\d)/, ' $1') === ck.code);
+    const lec = calItems.filter((it) => !it.allDay && dayKey(it.start) === ck.date && lectureIn(it.title) === ck.code);
     return !lec.length || lec.some((it) => it.end.getTime() <= now.getTime());
   };
   const ready = checkAlertQueue.filter(lecEnded);
@@ -438,7 +448,7 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
       if (!i.id || i.recap || !(i.kind === 'block' || i.kind === 'review')) continue;
       const kind = i.kind === 'review' ? 'review' : 'task', id = i.id;
       if (seen.has(id)) continue; seen.add(id);
-      items.push({ id, kind, title: i.kind === 'review' ? `Review block: ${(i.title.match(/Review: ([A-Z]+ \d{3})/) || [])[1] || 'mixed'}` : String(i.title).replace(/ \(part \d+ of \d+\)$/, '') });
+      items.push({ id, kind, title: i.kind === 'review' ? `Review block: ${reviewCourse(i.title) || 'mixed'}` : String(i.title).replace(/ \(part \d+ of \d+\)$/, '') });
     }
     return items;
   };
@@ -613,8 +623,7 @@ for (const [course, marks] of Object.entries(controls.manual || {})) manual[cour
 await step('stemble', async () => {
   const hand = ((controls.manual || {})['CHEM 103'] || {}).Quizzes;
   if (typeof hand === 'number') return true;
-  const fallP = (await tdAll('/projects')).find((x) => x.name === 'Fall 2026');
-  const all = fallP ? await tdAll(`/tasks?project_id=${fallP.id}`) : [];
+  const { tasks: all } = await termTasks();
   const t = all.find((x) => x.content === 'StudyHub Stemble (do not complete)');
   if (!t) return true;
   let sc = 0, mx = 0, n = 0;
@@ -668,9 +677,8 @@ await step('week', () => writeWeek(tdResult ? tdResult.tasks : [], tdResult ? td
 // Line formats: `START | END | MOOD | TEXT` (Edmonton 'YYYY-MM-DD HH:MM'; MOOD full, steady, low or any)
 // and `NOTIFY | YYYY-MM-DD HH:MM | TEXT`.
 await step('torque', async () => {
-  const fallP = (await tdAll('/projects')).find((x) => x.name === 'Fall 2026');
-  if (!fallP) return true;
-  const all = await tdAll(`/tasks?project_id=${fallP.id}`);
+  const { tasks: all, home } = await termTasks();
+  if (!home) return true;
   const ed = (txt) => { const m = String(txt || '').trim().match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})$/); return m ? Date.parse(`${m[1]}T${m[2]}:${m[3]}:00-06:00`) : NaN; };
   const tq = all.find((x) => x.content === 'StudyHub Torque (do not complete)');
   const lines = [], notes = [];
@@ -701,7 +709,7 @@ await step('torque', async () => {
     out.push(`BODY | last night ${last ? Math.round(last.min / 6) / 10 + ' h sleep' : 'no sleep data'} | Body Battery peak ${bb ? bb[1] : '?'} | recent activities: ${(health.activities || []).slice(-3).map((a) => `${a.date || ''} ${a.name || a.type || ''}`).join('; ') || 'none'}`);
   }
   const ctx = all.find((x) => x.content === 'StudyHub Context (do not complete)'), description = out.join('\n');
-  if (!ctx) await td('/tasks', { method: 'POST', body: JSON.stringify({ content: 'StudyHub Context (do not complete)', description, project_id: fallP.id, priority: 1 }) });
+  if (!ctx) await td('/tasks', { method: 'POST', body: JSON.stringify({ content: 'StudyHub Context (do not complete)', description, project_id: home.id, priority: 1 }) });
   else if (ctx.description !== description) await td(`/tasks/${ctx.id}`, { method: 'POST', body: JSON.stringify({ description }) });
   console.log(`torque: ${lines.length} lines, ${notes.length} scheduled messages`);
   return true;

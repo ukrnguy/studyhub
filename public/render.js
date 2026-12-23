@@ -15,6 +15,7 @@ export const TABS = { home: 'Today', week: 'Plan', grades: 'Grades', progress: '
 import { missionOf, collection, premiere, mastery, DROP_CAP, CLIP_TIERS, tierOf } from './rewards.js';
 import { fmtKm } from './ascent/core.js';
 import { holidayLine } from './holiday.js';
+import { COLORS, codeFromSlug, codeIn as courseOf, reviewCourse, slug } from './courses.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = (v) => (v == null ? '–' : esc(v) + '%');
@@ -24,8 +25,6 @@ export const when = (iso) => {
   return isNaN(d) ? 'never' : d.toLocaleString('en-CA', { timeZone: 'Etc/GMT+6', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 };
 const empty = (what) => `<p class="empty">No ${what} yet.<br>It appears here after the next sync.</p>`;
-const COLORS = { 'ENGG 130': '#7e9db1', 'MATH 100': '#c8a85e', 'PHYS 130': '#a48fb0', 'CHEM 103': '#84a889', 'ENCMP 100': '#cc8d72', 'ENGG 100': '#a89a88' };
-const courseOf = (title) => { const m = String(title).match(/(ENGG ?130|ENGG ?100|MATH ?100|PHYS ?130|CHEM ?103|ENCMP ?100)/i); return m ? m[1].toUpperCase().replace(/ ?(\d)/, ' $1') : ''; };
 const dot = (title) => `<i class="dot" style="background:${COLORS[courseOf(title)] || '#5a4e42'}"></i>`;
 const tone = (v) => (v == null ? '' : v >= 85 ? 'good' : v >= 73 ? 'warn' : 'bad');
 const btn = (act, id, label, extra = '') => `<button class="act" data-act="${act}" data-id="${esc(id)}" ${extra}>${label}</button>`;
@@ -93,10 +92,10 @@ function pickFor(min, state, done) {
 
 // A review block opens a Claude study session already set up for that topic and its logged error.
 function claudeLink(i) {
-  const m = String(i.title).match(/^Review: ([A-Z]+ \d+)(?: · (.+))?$/);
-  if (!m) return '';
+  const course = reviewCourse(i.title), topic = (String(i.title).match(/ · (.+)$/) || [])[1];
+  if (!course) return '';
   const err = /^Logged error: /.test(i.sub || '') ? i.sub.replace(/^Logged error: /, '') : '';
-  const q = `Study session for StudyHub. Course: ${m[1]}. Topic: ${m[2] || 'mixed problems from earlier weeks'}.${err ? ` My logged error on it: ${err}.` : ''} Use my university study skill: short explanation, then practice, then check I can do it without help. Concept work only, nothing graded. At the end, log the session to StudyHub.`;
+  const q = `Study session for StudyHub. Course: ${course}. Topic: ${topic || 'mixed problems from earlier weeks'}.${err ? ` My logged error on it: ${err}.` : ''} Use my university study skill: short explanation, then practice, then check I can do it without help. Concept work only, nothing graded. At the end, log the session to StudyHub.`;
   return `<a class="act claude" href="https://claude.ai/new?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">Study with Claude</a>`;
 }
 
@@ -346,7 +345,7 @@ function leverage(courses) {
 // Tapping Done earns nothing. Each run counts at most 1.5x its plan (or plan + 30 min), each day at most 5 h,
 // so a forgotten timer cannot fill it. Target: 55 h a month, scaled down when the build starts mid-month.
 // Lecture attendance: one id per lecture (course, date, start), answered "y" (was there), "r" (watched the recording) or "n".
-export const lecId = (code, key, start) => `at-${code.replace(' ', '').toLowerCase()}-${key}-${start.replace(':', '')}`;
+export const lecId = (code, key, start) => `at-${slug(code)}-${key}-${start.replace(':', '')}`;
 export function lecturesEnded(state, now) {
   const w = state.data.week, out = [];
   for (const d of ((w && w.days) || []).slice(0, 2)) for (const i of d.items || []) {
@@ -383,7 +382,7 @@ export function studyLog(state) {
       const first = Math.min(...Object.entries(quiz).filter(([k, q]) => k.startsWith(id + '-') && q && q.at).map(([, q]) => q.at), at);
       min = Math.max(3, Math.min(30, Math.round((at - first) / 60e3) + 1));
     }
-    out.push({ s: at - min * 60e3, m: min, f: 1, p: min, i: id, c: `${m[2].toUpperCase()} ${m[3]}`, t: m[1] === 'r' ? 'Lecture recap' : 'Lecture check', auto: 1 });
+    out.push({ s: at - min * 60e3, m: min, f: 1, p: min, i: id, c: codeFromSlug(m[2] + m[3]) || `${m[2].toUpperCase()} ${m[3]}`, t: m[1] === 'r' ? 'Lecture recap' : 'Lecture check', auto: 1 });
   }
   return out;
 }

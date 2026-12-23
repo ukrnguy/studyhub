@@ -2,6 +2,7 @@
 import { collection, rollDrop, missionOf, premiere, TIERS, CLIP_TIERS, tierOf, pickLocked, DROP_CAP as DROP_LIMIT } from './rewards.js';
 import { playDrop } from './drop.js';
 import { playChest, preloadChest } from './chest.js';
+import { COLORS } from './courses.js';
 import { TABS, renderTab, heroOf, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts, torqueState, torqueAction, torqueTalk, torqueSuggest, torqueFlags, perfectToday, personalBests } from './render.js';
 import { scene, phaseOf } from './scene.js';
 import { holidayOn, holidayPref, setHolidayPref, countdownText, stringLights, holidaySnow, WINTER_CLIPS } from './holiday.js';
@@ -425,7 +426,7 @@ export function mount(state, hooks) {
     const esc2 = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     $('att-k').textContent = due.length > 1 ? `Roll call · ${due.length} lectures` : 'Roll call';
     $('att-h').textContent = due.length > 1 ? 'Were you at these?' : `Were you at ${due[0].code}?`;
-    $('att-list').innerHTML = due.map((l, n) => `<li data-att="${esc2(l.id)}" style="--c:${({ 'ENGG 130': '#7e9db1', 'MATH 100': '#c8a85e', 'PHYS 130': '#a48fb0', 'CHEM 103': '#84a889', 'ENCMP 100': '#cc8d72' })[l.code] || '#a89a88'};--n:${n}">
+    $('att-list').innerHTML = due.map((l, n) => `<li data-att="${esc2(l.id)}" style="--c:${COLORS[l.code] || '#a89a88'};--n:${n}">
       <span class="att-l"><b>${esc2(l.code)}</b><span>${esc2(l.time)}</span></span>
       <span class="att-b"><button data-v="y" class="yes">Was there</button><button data-v="r">Recording</button><button data-v="n">Missed</button></span><i class="stamp" aria-hidden="true"></i></li>`).join('');
     paintAttendStreak();
@@ -611,8 +612,8 @@ export function mount(state, hooks) {
     const fresh = (((state.data.quiz || {}).items) || []).filter((q) => !q.lec && !(seen[q.id] && Date.now() - seen[q.id].at < 7 * 86400e3));
     const own = fresh.filter((q) => q.k === id);
     // No questions for this exact topic yet: warm up on other topics from the same course instead.
-    const code = (String(id).match(/^rv-([a-z]+-\d{3})/) || [])[1];
-    const same = code ? fresh.filter((q) => q.k !== id && q.course.toLowerCase().replace(' ', '-') === code) : [];
+    const code = (String(id).match(/^rv-([a-z]+(?:-[a-z]+)?-\d{3})/) || [])[1];
+    const same = code ? fresh.filter((q) => q.k !== id && q.course.toLowerCase().replace(/ /g, '-') === code) : [];
     return [...own, ...same].slice(0, 3);
   }
   // A burst of sparks from a point: the reward for a right answer. Skipped under reduced motion.
