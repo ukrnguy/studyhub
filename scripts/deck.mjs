@@ -6,7 +6,7 @@ export function cardId(course, front) {
 
 // Shared by Todoist lines and the seed test: course shape, non-empty fields, answer not among 3 distinct wrongs.
 export function validCard(c) {
-  if (!c || !/^[A-Z]+ \d{3}$/.test(c.course)) return false;
+  if (!c || !/^[A-Z]+(?: [A-Z]+)? \d{3}$/.test(c.course)) return false;
   if (!c.set || !c.front || !c.answer || !c.why) return false;
   const w = c.wrong;
   return Array.isArray(w) && w.length === 3 && w.every((x) => typeof x === 'string' && x) && !w.includes(c.answer) && new Set(w).size === 3;
