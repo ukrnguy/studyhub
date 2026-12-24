@@ -128,10 +128,10 @@ body[data-tab] #app .dues > button { text-align: left; border-radius: 20px; padd
 #app .mini > summary { min-height: 44px; display: flex; align-items: center; color: var(--muted); font-size: .9rem; margin: 0; }
 
 /* ---------- Plan ---------- */
-#app .dstrip { gap: 0; margin: 0 -.25rem .5rem; }
+#app .dstrip { gap: 0; margin: 0 -.25rem .5rem; isolation: isolate; }
 #app .ds { border: 0; background: none; border-radius: 15px; padding: .4rem 0 .3rem; gap: .05rem; min-height: 60px; color: #fff; }
 #app .ds span { font-size: .8rem; color: var(--muted); } #app .ds b { font-size: 1.15rem; }
-#app .ds.on { background: #fff; color: #111; } #app .ds.on span { color: #444; } #app .ds.on b { color: #111; }
+#app .ds { position: relative; } #app .ds.on { color: #111; } #app .ds.on::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: #fff; }   /* a layer of its own, so it can glide */ #app .ds.on span { color: #444; } #app .ds.on b { color: #111; }
 #app .ds i { display: flex; gap: 3px; justify-content: center; width: auto; height: 7px; margin-top: .2rem; background: none; overflow: visible; border-radius: 0; } #app .ds i::after { display: none; } #app .ds u { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
 #app .slot { background: rgba(255, 255, 255, .07); border-radius: var(--r-m); padding: .55rem .8rem .1rem; margin: .4rem -.35rem; }
 #app .slot .sh { position: static; display: flex; justify-content: space-between; font-size: .86rem; color: var(--muted); margin: 0; width: auto; } #app .slot .sh b { color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -178,8 +178,34 @@ body[data-tab] #app .fold { background: none; border: 0; padding: 0; margin: 0 0
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), inset 0 -1px 0 rgba(255, 255, 255, .08), 0 10px 30px rgba(0, 0, 0, .38); }
 html.lite #app nav { background: #24201d; -webkit-backdrop-filter: none; backdrop-filter: none; }
 #app nav button, #app nav button.on { font-size: .75rem; font-weight: 550; letter-spacing: 0; gap: .1rem; min-height: 50px; padding: .3rem 0; color: #fff; border-radius: 30px; }
-#app nav button.on { background: rgba(255, 255, 255, .18); } #app nav button svg { width: 23px; height: 23px; opacity: 1; } #app nav button.on svg { color: #f0c068; }
-#app nav .nav-dot { display: none; }
+#app nav button, #app nav button.on { position: relative; z-index: 1; background: none; } #app nav button svg { width: 23px; height: 23px; opacity: 1; } #app nav button.on svg { color: #f0c068; }
+/* The marker sits under the icons and travels: with the finger on a swipe (pager.js), by itself on a tap. */
+#app nav .nav-dot { position: absolute; top: 5px; bottom: 5px; left: 0; border-radius: 30px; background: rgba(255, 255, 255, .18); pointer-events: none; transition: transform .42s cubic-bezier(.2, .8, .2, 1); }
+::view-transition-old(nav) { display: none; } ::view-transition-new(nav) { animation: none; }
+
+/* ---------- Swiping between tabs: the pages move over the footage, 1:1 with the finger (pager.js) ---------- */
+#app { touch-action: pan-y pinch-zoom; }   /* sideways drags are ours; scrolling and zooming stay the browser's */
+body.paging #app :is(#hero, .sheet), #app .pg { will-change: translate; }
+body.paging #app #hero { transition: none; } body.paging:not(.paged-low) #app #hero::before { translate: var(--sx, 0px) var(--sy, 0px); }
+body.paging #app nav .nav-dot { transition: none; }
+#app .pg { position: fixed; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+/* The neighbour is drawn while the body still carries the old tab's name, so it states its own sizes. Keep in step with the headline rules above. */
+#app .pg #hero { animation: none; } #app .pg[data-tab] #hero { min-height: 32svh; }
+#app .pg #hero::before { display: none; }
+/* Starting from further down a page there is no shade on screen yet, so the new page brings its own, soft at the sides until it lands. */
+#app .pg.shaded #hero::before { --s: calc(90px * (1 - var(--k, 0))); display: block; left: 0; right: 0; opacity: var(--k, 0); -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--s) calc(100% - var(--s)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--s) calc(100% - var(--s)), transparent); }
+#app .pg[data-tab="home"] #hero { min-height: 38svh; } body.quiet #app .pg[data-tab="home"] #hero { min-height: 56svh; }
+#app .pg[data-tab="week"] #hero { min-height: 27svh; }
+#app .pg[data-tab] #hero .lede { font-size: clamp(1.95rem, 8.6vw, 2.7rem); max-width: 15ch; }
+#app .pg[data-tab] #hero .lede.exam { font-size: clamp(2.1rem, 9.6vw, 3.1rem); }
+#app .pg[data-tab="week"] #hero :is(.lede, .lede.exam) { font-size: clamp(1.7rem, 7.4vw, 2.3rem); max-width: 19ch; }
+@media not all and (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  /* The clip is drawn a little wider than the screen and drifts a few px per tab: near things move, far things barely do. */
+  #stage > #film, #stage > .film-hold { left: -18px; width: calc(100% + 36px); max-width: none; translate: var(--px, 0px) 0; }
+  #stage > #film { transition: opacity .9s ease, height .55s cubic-bezier(.2, .8, .2, 1), translate .6s cubic-bezier(.2, .8, .2, 1); }
+  body.paging #stage > #film { transition: opacity .9s ease; }
+}
+@media (prefers-reduced-motion: reduce) { #app nav .nav-dot, #stage > #film { transition: none; } #stage > #film, #stage > .film-hold { translate: none; } }
 
 /* ---------- Screens over the app ---------- */
 /* Focus: the picture and the clock, nothing else. */

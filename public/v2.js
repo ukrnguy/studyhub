@@ -182,29 +182,3 @@ if (view) { let q = 0; new MutationObserver(() => { cancelAnimationFrame(q); q =
 
 // ---------- 6. Finals door by keyboard ----------
 document.addEventListener('keydown', (e) => { const d = e.target.closest && e.target.closest('.lede.door'); if (d && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); d.click(); } });
-
-// ---------- 7. Swipe between tabs, sliding indicator ----------
-(() => {
-  const nav = document.querySelector('nav'); if (!nav) return;
-  const btns = [...nav.querySelectorAll('button[data-tab]')];
-  const dot = document.createElement('i'); dot.className = 'nav-dot'; nav.appendChild(dot);
-  const place = () => { const on = nav.querySelector('button.on') || btns[0], nr = nav.getBoundingClientRect(), br = on.getBoundingClientRect(); dot.style.setProperty('--nx', `${br.left - nr.left + br.width / 2 - 14}px`); };
-  new MutationObserver(place).observe(nav, { attributes: true, subtree: true, attributeFilter: ['class'] });
-  window.addEventListener('resize', place); setTimeout(place, 50); setTimeout(place, 600);
-  let g = null;
-  const blocked = 'input,select,textarea,canvas,.tq-roam,.tq-home,[data-land],.chart,[contenteditable],#fm,#ascent,#inbox';
-  // A drag that starts inside something that scrolls sideways belongs to that element, not to the tabs.
-  const sideScroll = (el) => { for (; el && el !== document.body; el = el.parentElement) { if (el.scrollWidth > el.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true; } return false; };
-  document.addEventListener('touchstart', (e) => {
-    if (e.touches.length !== 1 || ['ascent', 'fm', 'focus', 'quiz', 'inbox', 'intro', 'film', 'attend'].some((c) => document.body.classList.contains(c))) { g = null; return; }
-    if (e.target.closest(blocked) || sideScroll(e.target)) { g = null; return; }
-    const t = e.touches[0]; g = { x: t.clientX, y: t.clientY, t: Date.now() };
-  }, { passive: true });
-  document.addEventListener('touchend', (e) => {
-    if (!g) return; const t = e.changedTouches[0], dx = t.clientX - g.x, dy = t.clientY - g.y, dt = Date.now() - g.t; g = null;
-    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || dt > 900) return;
-    const i = btns.findIndex((b) => b.classList.contains('on')), j = i + (dx < 0 ? 1 : -1);
-    if (i < 0 || j < 0 || j >= btns.length) return;
-    btns[j].click(); root.dataset.nav = dx < 0 ? 'swipe-next' : 'swipe-prev';
-  }, { passive: true });
-})();

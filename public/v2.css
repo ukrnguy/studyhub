@@ -128,13 +128,12 @@ body[data-tab="home"] #hero, #app .sky-mark { -webkit-touch-callout: none; -webk
 #app .lede.door:hover .chev, #app .lede.door:active .chev { transform: translate(.15em, -.12em) rotate(45deg); opacity: 1; }
 #app .lede.door:focus-visible { outline: 2px solid var(--tint, #dcae60); outline-offset: 6px; border-radius: 6px; }
 
-/* ---------- Quieter nav: icons, label only on the active tab, sliding indicator ---------- */
+/* ---------- Quieter nav: icons, label only on the active tab ---------- */
 #app nav { position: fixed; }
 #app nav button { font-size: 0; gap: 0; }
 #app nav button svg { width: 24px; height: 24px; }
 #app nav button.on { font-size: .72rem; }
 #app nav button::before { display: none; }
-#app nav .nav-dot { position: absolute; top: 0; left: 0; height: 2px; width: 28px; border-radius: 2px; background: var(--tint, #dcae60); transform: translateX(var(--nx, 0px)); transition: transform .35s cubic-bezier(.2, .8, .2, 1), background .6s; pointer-events: none; }
 
 /* swipe direction for the page change */
 html[data-nav="swipe-next"]::view-transition-old(root), html[data-nav="swipe-next"]::view-transition-old(sheet), html[data-nav="swipe-next"]::view-transition-old(hero) { animation: .32s cubic-bezier(.2, .8, .2, 1) both slide-out-l; }
