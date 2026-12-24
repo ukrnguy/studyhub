@@ -9,6 +9,7 @@ import { scene, phaseOf } from './scene.js';
 import { holidayOn, holidayPref, setHolidayPref, countdownText, stringLights, holidaySnow, WINTER_CLIPS } from './holiday.js';
 import { fmtKm } from './ascent/core.js';
 import { idleGuard, stillCard, LIMITS, clock as hhmm } from './idle.js';
+import { pager } from './pager.js';
 import './v2.js';
 
 const $ = (id) => document.getElementById(id);
@@ -969,12 +970,20 @@ export function mount(state, hooks) {
   function go(tab) {
     if (!TABS[tab]) tab = 'home';
     if (tab === state.tab) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    pages.stop();
     document.documentElement.dataset.nav = tab === 'home' ? 'to-home' : state.tab === 'home' ? 'from-home' : 'between';
     if (roam) roam.leaving();
     const swap = () => { state.tab = tab; scrollTo(0, 0); render(); };
     if (document.startViewTransition && !calm) { const root = document.documentElement; root.classList.add('vt'); const vt = document.startViewTransition(swap); vt.finished.finally(() => root.classList.remove('vt')); if (roam) roam.transition = vt.finished; } else { if (roam) roam.transition = null; swap(); }
   }
   document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => go(b.dataset.tab)));
+  // Swiping: the pages move with the finger (pager.js). show() is the last frame of a swipe, so nothing animates in again.
+  const pages = pager({
+    tabs: Object.keys(TABS), calm, current: () => state.tab,
+    page: (tab) => pageOf(tab),
+    show: (tab) => { if (roam) { roam.leaving(); roam.transition = null; } state.tab = tab; slid = true; scrollTo(0, 0); render(); slid = false; },
+    step: (tab, dir) => { go(tab); document.documentElement.dataset.nav = dir > 0 ? 'swipe-next' : 'swipe-prev'; },
+  });
   $('app').addEventListener('click', (e) => {
     const t = e.target;
     const openPanel = (mode) => { panel = mode; lastNotes = ''; $('inbox').hidden = false; $('inbox').scrollTop = 0; document.body.classList.add('inbox'); render(); };
@@ -1005,7 +1014,7 @@ export function mount(state, hooks) {
     if (t.closest('[data-coll]')) { state.collAll = true; return render(); }
     if (t.closest('[data-todos]')) { state.todoAll = true; return render(); }
     const pd = t.closest('[data-pday]');
-    if (pd) { state.planDay = pd.dataset.pday; state.gridPick = null; if (state.tab !== 'week') return go('week'); return render(); }
+    if (pd) { state.planDay = pd.dataset.pday; state.gridPick = null; if (state.tab !== 'week') return go('week'); const was = document.querySelector('#view .ds.on'), from = was && was.getBoundingClientRect(); render(); return slideDay(from); }
     const gc = t.closest('[data-grid]');
     if (gc) { const [day, n] = gc.dataset.grid.split(':'); const same = state.gridPick && state.gridPick.day === day && state.gridPick.n === Number(n); state.gridPick = same ? null : { day, n: Number(n) }; render(); if (!same) setTimeout(() => { const el = document.querySelector('.gsel'); if (el) el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' }); }, 60); return; }
     const op = t.closest('[data-opens]');
@@ -1099,6 +1108,21 @@ export function mount(state, hooks) {
     });
   }
 
+  var slid;   // true while a swipe hands over to the real page
+  function pageOf(tab) {
+    if (state.denied) return { hero: '<h1 class="lede">Wrong account.</h1>', view: `<p class="empty">Signed in as ${String(state.email || 'another account').replace(/[<>&]/g, '')}.<br>StudyHub only opens for the owner account.</p><button class="primary wide" data-switch>Switch account</button>` };
+    return { hero: heroOf(tab, state), view: `<h2 class="tabname">${TABS[tab]}</h2>` + renderTab(tab, state) };
+  }
+  // Plan's days: the marker glides from the old day to the new one and the day arrives from the side it lies on.
+  function slideDay(from) {
+    const on = document.querySelector('#view .ds.on'); if (!on || !from || calm) return;
+    const dx = from.left - on.getBoundingClientRect().left; if (Math.abs(dx) < 2) return;
+    const opts = { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' };
+    on.animate([{ translate: `${dx}px 0` }, { translate: '0 0' }], { ...opts, pseudoElement: '::before' });
+    const strip = on.parentElement, side = dx < 0 ? 28 : -28;
+    for (let n = strip.nextElementSibling; n; n = n.nextElementSibling) n.animate([{ translate: `${side}px 0`, opacity: 0 }, { translate: '0 0', opacity: 1 }], opts);
+  }
+
   function render() {
     if (fmRun) fmRun.update();
     else if (state.gotControls && state.data.week && store.get('fmOpen')) finalsMode();
@@ -1110,10 +1134,7 @@ export function mount(state, hooks) {
     // Only touch the DOM when the markup actually changed. render() runs on every Firestore snapshot (a dozen at
     // start-up, then each time anything syncs), and rebuilding identical markup replayed the entrance animation on the
     // headline (the jitter on Today) and threw away Torque's room on Progress.
-    const heroHtml = state.denied ? '<h1 class="lede">Wrong account.</h1>' : heroOf(state.tab, state);
-    const viewHtml = state.denied
-      ? `<p class="empty">Signed in as ${String(state.email || 'another account').replace(/[<>&]/g, '')}.<br>StudyHub only opens for the owner account.</p><button class="primary wide" data-switch>Switch account</button>`
-      : `<h2 class="tabname">${TABS[state.tab]}</h2>` + renderTab(state.tab, state);
+    const { hero: heroHtml, view: viewHtml } = pageOf(state.tab);
     if (heroHtml !== lastHero || !$('hero-body').firstChild) { lastHero = heroHtml; $('hero-body').innerHTML = heroHtml; }
     if (viewHtml !== lastView || !$('view').firstChild) {
       // Sections he opened stay open when the page redraws.
@@ -1149,7 +1170,7 @@ export function mount(state, hooks) {
     $('banner').hidden = !text;
     if (fresh) {
       shownTab = state.tab;
-      replayEnter();
+      if (!slid) replayEnter();
     }
   }
   // The entrance (words settle up into place) plays once per tab change or arrival. The class comes off afterwards,
