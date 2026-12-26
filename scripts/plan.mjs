@@ -7,6 +7,7 @@
 //  4. Blocks go in the afternoon focus window first, then the evening.
 
 import { TERM, codeIn, courseInfo, hasCheck, labIn, lectureIn, slug } from '../public/courses.js';
+import { BUDGET, KINDS, firstPaper, fitDaily, fitDay, guessKinds, historyBy, nextStep } from '../public/review.js';
 
 // Alberta is on UTC-6 all year. A fixed offset avoids depending on each machine's timezone data.
 const TZ = 'Etc/GMT+6';
@@ -35,7 +36,7 @@ export const RULES = [
   { id: 'padding', rule: 'Every time estimate is raised by 25%.', why: 'Students predicted 33.9 days for a thesis and took 55.5; only about 30% finished when they predicted.', evidence: 'Moderate', sourceTitle: 'Buehler, Griffin & Ross 1994, JPSP', sourceUrl: 'https://doi.org/10.1037/0022-3514.67.3.366' },
   { id: 'breaks', rule: 'Blocks are capped at 90 minutes with a 15-minute break after each (20 after a long one).', why: 'Meta-analysis of 22 samples: short breaks raise vigor (d = 0.36) and cut fatigue (d = 0.35); demanding work needs breaks longer than 10 minutes.', evidence: 'Moderate', sourceTitle: 'Albulescu et al. 2022, PLOS ONE', sourceUrl: 'https://doi.org/10.1371/journal.pone.0272460' },
   { id: 'exercise', rule: 'When you train during the day, the review block goes about 30 minutes after it when that slot is free.', why: 'A single exercise session gives a small boost to thinking afterwards (g = 0.10 across 79 studies).', evidence: 'Weak', sourceTitle: 'Chang et al. 2012, Brain Research', sourceUrl: 'https://doi.org/10.1016/j.brainres.2012.02.068' },
-  { id: 'lecture', rule: 'Each lecture gets a check the same day, a few hours after it: 3 multiple-choice questions with the answer shown at once, then a short review of what they tested (misses first), the slides, and a practice problem. A miss puts that topic in a review block the next day.', why: 'A test on the same day as the class raised exam scores by about 10%. Across 222 classroom studies, targeted questions beat "write down everything you remember", and feedback after each answer added to the gain. Restudying right after a test is worth more than restudying cold (test-potentiated learning).', evidence: 'Strong', sourceTitle: 'Yang et al. 2021, Psychological Bulletin; Lyle & Crawford 2011', sourceUrl: 'https://doi.org/10.1037/bul0000309' },
+  { id: 'lecture', rule: 'Each lecture gets a short review the same day, picked by its topic: cards for something to memorize, a paper problem for something to practise, a "why" question for an idea, a solved example for something complicated. All of a day\'s reviews together stop at 20 minutes, and homework on the topic replaces the paper problem. The reason you tap after a miss decides what comes next.', why: 'A test on the same day as the class raised exam scores by about 10%. Across 222 classroom studies, targeted questions beat "write down everything you remember", and feedback after each answer added to the gain. Restudying right after a test is worth more than restudying cold (test-potentiated learning).', evidence: 'Strong', sourceTitle: 'Yang et al. 2021, Psychological Bulletin; Lyle & Crawford 2011', sourceUrl: 'https://doi.org/10.1037/bul0000309' },
   { id: 'ceiling', rule: 'Inside 3 weeks of a final the cap rises to 3 hours on class days and 4 hours on days with no classes (plus one 40-minute review). It never goes past that.', why: 'People at the top of demanding fields sustain about 4 hours a day of full-concentration practice, in sessions of about 90 minutes; more hours came with lower quality, not more learning.', evidence: 'Moderate', sourceTitle: 'Ericsson, Krampe & Tesch-Romer 1993, Psychological Review', sourceUrl: 'https://doi.org/10.1037/0033-295X.100.3.363' },
   { id: 'labs', rule: 'Study labs (MATH 101, MATH 102) get up to 2 hours of prep, the lab assignment included, split over two of the three days before. Prelabs (EN PH 131) get 30 minutes the day before. Labs in the first week of term get none. Extra homework is offered in "I have N minutes", never planned.', why: 'The same hours spread over two sessions are retained better than one session the night before.', evidence: 'Strong', sourceTitle: 'Cepeda et al. 2006, Psychological Bulletin', sourceUrl: 'https://doi.org/10.1037/0033-2909.132.3.354' },
   { id: 'day', rule: 'Lunch and dinner are kept free (35 minutes, 20 on a tight day), 15 minutes are kept for the walk before and after each class, and a block of 25 minutes or more only goes in a free stretch of at least 45 minutes.', why: 'Your own setup: Lister is a 10 to 15 minute walk from class, and short gaps between classes are not usable for real work.', evidence: 'Your data', sourceTitle: 'Your answers, Nov 14', sourceUrl: '' },
@@ -48,9 +49,13 @@ export const NOT_USED = 'Not used: self-set, evenly spaced deadlines. The 2002 s
 const PAD = 1.25, MAX_BLOCK = 90, CAP_WEEKDAY = 150, CAP_WEEKEND = 240, CAP_STRETCH_CLASS = 180, CAP_STRETCH_FREE = 240, STRETCH_DAYS = 21;
 const CLASS = /\b(LEC|LAB|SEM)\b/;
 const WALK = 15, MIN_GAP = 45;
-// A lecture check: the questions (about 10 min), then the review step with any practice problem (about 10 min more).
-const ckMin = (ck) => (ck.practice ? 20 : 15);
-const ckSub = (ck) => `${ck.n} questions with key ideas${ck.practice ? ` + ${ck.practice === 1 ? 'a practice problem' : `${ck.practice} practice problems`}` : ''} · about ${ckMin(ck)} min`;
+// A lecture review: what is in it depends on the topic's type (public/review.js), and all of a day's reviews share one budget.
+const ckSub = (ck) => {
+  const p = ck.paper ? { ex: 'a solved example', solve: 'a paper problem' }[firstPaper(ck.kinds)] : '', n = Math.min(ck.n, KINDS[ck.kinds[0]].qs);
+  return `${KINDS[ck.kinds[0]].n} · ${n} question${n === 1 ? '' : 's'}${p ? ` and ${p}` : ''} · about ${ck.min} min${ck.covered && firstPaper(ck.kinds) ? ` · no paper problem, ${ck.covered} covers it` : ''}`;
+};
+const HOMEWORK = /\b(homework|hw ?\d*|assignment|problem set|webwork|worksheet)\b/i;
+const RECAP_MIN = 5;
 // Lab preparation and post-lab work, per course, live in public/courses.js. A lab in the first week of term gets neither:
 // nothing has been taught yet.
 const firstWeek = (key) => { const n = (Date.parse(key) - Date.parse(TERM.start)) / 86400e3; return n >= 0 && n < 7; };
@@ -97,7 +102,7 @@ export function estimateMinutes(title) {
 
 export const topicKey = (code, topic) => 'rv-' + `${code}-${topic}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams = [], topics = [], reviewed = {}, pace = {}, logged = {}, commit = null, opens = {}, checks = [], lectureMiss = {}, practiced = {}, doneIds = [], health = null, attend = {} }) {
+export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams = [], topics = [], reviewed = {}, pace = {}, logged = {}, commit = null, opens = {}, checks = [], lectureMiss = {}, practiced = {}, doneIds = [], health = null, attend = {}, review = {} }) {
   const doneSet = new Set(doneIds);
   // Plan to the end of term: every dated to-do up to the last final gets its time, not just the next 12 days.
   const lastExam = exams.map((e) => e.date).sort().pop();
@@ -296,33 +301,54 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
       if (cs) { catchUpEnd[`${code}|${key}`] = cs[1].getTime(); dd.items.push({ kind: 'block', sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, title: `Catch up: ${code} lecture`, sub: 'Recording or slides first, then the lecture check', id: `cu-${lid}`, end: cs[1].getTime() }); break; }
     }
   }
-  // Lecture recaps: 15 minutes after each lecture, same day, writing down from memory what was taught.
+  // The day's lecture reviews share one budget. Homework due within a week already practises the topic, so its paper problem goes.
+  const homework = (ck) => { const t = tasks.find((x) => x.due && codeIn(x.content) === ck.code && HOMEWORK.test(x.content) && !/\blab\b/i.test(x.content) && String(x.due.date).slice(0, 10) > ck.date && Date.parse(String(x.due.date).slice(0, 10)) - Date.parse(ck.date) <= 7 * 86400e3); return t ? t.content.replace(codeIn(t.content), '').replace(/^[\s:·—–-]+/, '').slice(0, 40) || 'homework' : ''; };
+  checks = checks.filter((c) => !c.skip).map((c) => ({ ...c, kinds: c.kinds || ['prac'], covered: c.covered || homework(c) }));
+  const skipped = new Set((review.skip || []));
+  const dates = [...new Set(checks.map((c) => (c.date < today ? today : c.date)))];
+  checks = dates.flatMap((k) => {
+    const on = checks.filter((c) => (c.date < today ? today : c.date) === k), waiting = calItems.filter((it) => !it.allDay && dayKey(it.start) === k && checkedLecture(it.title) && !on.some((c) => c.code === checkedLecture(it.title) && c.date === k) && !skipped.has(`lc-${slug(checkedLecture(it.title))}-${k}`)).length;
+    return fitDay(on, BUDGET - waiting * RECAP_MIN);
+  });
+  const ckItem = (ck, extra = '') => ({ kind: 'block', recap: true, check: true, title: `Check: ${ck.code} lecture`, sub: ckSub(ck) + extra, id: ck.id, min: ck.min, paper: ck.paper, covered: ck.covered || '' });
+  // Lecture recaps: 5 minutes after each lecture, same day, saying from memory what was taught.
   for (const it of calItems) {
     const code = checkedLecture(it.title);
     if (!code || it.allDay) continue;
     const d = byKey[dayKey(it.start)]; if (!d || it.end.getTime() < now.getTime() - 3 * 3600e3) continue;
     const id = `lr-${slug(code)}-${d.key}`;
-    if (d.items.some((i) => i.id === id)) continue;
-    // Questions on this lecture have arrived: a 10-minute check replaces the recap, at least two hours after class.
+    if (d.items.some((i) => i.id === id) || skipped.has(`lc-${slug(code)}-${d.key}`)) continue;
+    // Questions on this lecture have arrived: a short check replaces the recap, at least two hours after class.
     const ck = checks.find((c) => c.code === code && c.date === d.key);
     if (ck) {
       if (ck.done || d.items.some((i) => i.id === ck.id)) continue;
-      const cs = allocate(d, hmNum(it.end.getTime()), 21 * 60 + 30, ckMin(ck), Math.max(it.end.getTime() + 120 * 60e3, catchUpEnd[`${code}|${d.key}`] || 0), 600) || allocate(d, hmNum(it.end.getTime()), 22 * 60, ckMin(ck), Math.max(it.end.getTime(), catchUpEnd[`${code}|${d.key}`] || 0), 600);
-      if (cs) { ck.placed = true; d.items.push({ kind: 'block', recap: true, check: true, sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, title: `Check: ${code} lecture`, sub: ckSub(ck), id: ck.id, end: cs[1].getTime() }); }
+      const cs = allocate(d, hmNum(it.end.getTime()), 21 * 60 + 30, ck.min, Math.max(it.end.getTime() + 120 * 60e3, catchUpEnd[`${code}|${d.key}`] || 0), 600) || allocate(d, hmNum(it.end.getTime()), 22 * 60, ck.min, Math.max(it.end.getTime(), catchUpEnd[`${code}|${d.key}`] || 0), 600);
+      if (cs) { ck.placed = true; d.items.push({ ...ckItem(ck), sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, end: cs[1].getTime() }); }
       continue;
     }
-    const slot = allocate(d, hmNum(it.end.getTime()), 21 * 60 + 30, 15, it.end.getTime(), 30);
+    const slot = allocate(d, hmNum(it.end.getTime()), 21 * 60 + 30, RECAP_MIN, it.end.getTime(), 30);
     if (!slot) continue;
-    d.items.push({ kind: 'block', recap: true, sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Recap: ${code} lecture`, sub: 'From memory, then check the slides', id, end: slot[1].getTime() });
+    d.items.push({ kind: 'block', recap: true, sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Recap: ${code} lecture`, sub: 'Say it from memory, then check the slides', id, min: RECAP_MIN, end: slot[1].getTime() });
+  }
+  // Older topics that are due share what is left of today's budget (not on weekends).
+  const oldId = `dr-${today}`, used0 = checks.filter((c) => c.date === today || (!c.done && c.date < today)).reduce((n, c) => n + c.min, 0) + calItems.filter((it) => !it.allDay && dayKey(it.start) === today && checkedLecture(it.title) && !checks.some((c) => c.code === checkedLecture(it.title) && c.date === today) && !skipped.has(`lc-${slug(checkedLecture(it.title))}-${today}`)).length * RECAP_MIN;
+  if (!doneSet.has(oldId) && !['Sat', 'Sun'].includes(days[0].dow)) {
+    const fit = fitDaily((review.due || []).filter((c) => !c.stuck), Math.min(12, BUDGET - used0));
+    if (fit.list.length) {
+      const names = [...new Set(fit.list.map((c) => `${c.course} ${c.topic}`))];
+      const row = { kind: 'block', recap: true, check: true, title: 'Older topics', sub: `${names.slice(0, 3).join(' · ')}${names.length > 3 ? ` and ${names.length - 3} more` : ''} · about ${fit.min} min`, id: oldId, min: fit.min, steps: fit.list.map(({ rank, due, stuck, min, ...x }) => x) };
+      const cs = allocate(days[0], 8 * 60, 22 * 60, fit.min, 0, 600);
+      days[0].items.push(cs ? { ...row, sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, end: cs[1].getTime() } : { ...row, sort: zoned(today, 23 * 60 + 58).getTime(), time: 'any time' });
+    }
   }
   // Checks from the last two days still unanswered go on today; after that they are dropped, so nothing piles up.
   for (const ck of checks) {
     if (ck.done || ck.placed || ck.date > today) continue;
-    const cs = allocate(days[0], 8 * 60, 22 * 60, ckMin(ck), 0, 600);
-    const sub = `${ckSub(ck)}${ck.date < today ? ' · from ' + dayLabel(zoned(ck.date, 720)) : ''}`;
-    if (cs) days[0].items.push({ kind: 'block', recap: true, check: true, sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, title: `Check: ${ck.code} lecture`, sub, id: ck.id, end: cs[1].getTime() });
+    const cs = allocate(days[0], 8 * 60, 22 * 60, ck.min, 0, 600);
+    const from = ck.date < today ? ' · from ' + dayLabel(zoned(ck.date, 720)) : '';
+    if (cs) days[0].items.push({ ...ckItem(ck, from), sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, end: cs[1].getTime() });
     // No free slot left today: it still shows, as an any-time item, so it can be done whenever there is a gap.
-    else days[0].items.push({ kind: 'block', recap: true, check: true, sort: zoned(today, 23 * 60 + 59).getTime(), time: 'any time', title: `Check: ${ck.code} lecture`, sub, id: ck.id });
+    else days[0].items.push({ ...ckItem(ck, from), sort: zoned(today, 23 * 60 + 59).getTime(), time: 'any time' });
   }
   // The week's commitment: a committed to-do must be planned by the end of that week, whatever its due date.
   const commitIds = new Set(((commit && commit.items) || []).filter((x) => x.kind === 'task').map((x) => x.id));
@@ -407,10 +433,17 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
   const lastMs = (t) => Math.max(t.last ? Date.parse(t.last + 'T12:00:00Z') : 0, reviewed[topicKey(t.course, t.topic)] || 0, practiced[topicKey(t.course, t.topic)] || 0);
   const helped = (t) => { const p = practiced[topicKey(t.course, t.topic)] || 0; return p && p >= (reviewed[topicKey(t.course, t.topic)] || 0) && p >= (t.last ? Date.parse(t.last + 'T12:00:00Z') : 0) ? p : 0; };
   const openError = (t) => t.error && !/^fixed/i.test(t.error) && !(reviewed[topicKey(t.course, t.topic)] > 0);
+  // A topic with its own questions comes back in the daily reviews, so the longer blocks are for the rest: topics without
+  // questions, complicated ones due for a full solve, and ones he didn't get twice in a row.
+  const hist = historyBy(review.quiz, review.solved), kindsOf = (t) => (review.kinds || {})[topicKey(t.course, t.topic)] || guessKinds(t.topic);
+  const stand = (t) => { const k = topicKey(t.course, t.topic); return (review.banked || {})[k] ? nextStep(hist[k], kindsOf(t), Date.parse(review.banked[k] + 'T18:00:00Z'), now.getTime()) : undefined; };
+  const inDaily = (t) => { const st = stand(t); return st !== undefined && !(st && (st.stuck || (st.step === 'solve' && st.kind === 'cx' && st.due <= now.getTime()))); };
+  const blockMin = (t) => (t ? { mem: 15, und: 20, prac: 30, cx: 40 }[kindsOf(t)[0]] : 40);
+  const blockSub = (t) => ({ mem: 'Cards and recall, no problems', und: 'Say why, then check', prac: 'One or two problems on paper', cx: 'One full problem, alone' }[kindsOf(t)[0]]);
   const poolOf = (code) => {
     const exam = exams.find((e) => e.code === code);
     const gapDays = Math.min(7, Math.max(2, Math.round(0.15 * (exam ? Math.max(daysTo(exam.date), 0) : 30))));
-    return topics.filter((t) => t.course === code && !used.has(t.topic) && now.getTime() - lastMs(t) > gapDays * 86400e3);
+    return topics.filter((t) => t.course === code && !used.has(t.topic) && !inDaily(t) && now.getTime() - lastMs(t) > gapDays * 86400e3);
   };
   const pickTopic = (code) => {
     const pool = poolOf(code);
@@ -421,14 +454,14 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
   // A missed lecture-check question: that topic gets a 25-minute review the day after the miss (today if that has passed).
   for (const t of topics) {
     const k = topicKey(t.course, t.topic), at = lectureMiss[k];
-    if (!at || !openError(t) || used.has(t.topic)) continue;
+    if (!at || !openError(t) || used.has(t.topic) || inDaily(t)) continue;
     const from = Math.max(0, days.findIndex((d) => d.key > dayKey(new Date(at))));
     for (const d of days.slice(from, from + 3)) {
       if (d.items.some((i) => i.id === k)) break;
       const slot = allocate(d, 13 * 60, 21 * 60 + 30, 25, 0, 40);
       if (!slot) continue;
       used.add(t.topic);
-      d.items.push({ kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${t.course} · ${t.topic}`, sub: `Logged error: ${t.error}`, id: k, end: slot[1].getTime() });
+      d.items.push({ kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${t.course} · ${t.topic}`, sub: `Logged error: ${t.error}`, id: k, topicKind: kindsOf(t)[0], end: slot[1].getTime() });
       break;
     }
   }
@@ -444,12 +477,12 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     // A course that is only starting has no older weeks to mix: it gets a block only when one of its topics is due.
     const live = ranked.filter((c) => !starting.includes(c) || poolOf(c).length);
     if (!live.length && !finalsNear.length) break;
-    const slot = (afterTraining ? allocate(d, 9 * 60, 19 * 60, 40, d.trainingEnd + 30 * 60e3, 40) : null) || allocate(d, 13 * 60, 18 * 60, 40, 0, 40);
-    if (!slot) continue;
     const code = finalsNear.length && (reviews % 2 === 0 || !live.length) ? finalsNear[0].code : live[reviews % live.length];
-    const t = pickTopic(code);
+    const t = pickTopic(code), len = blockMin(t);
+    const slot = (afterTraining ? allocate(d, 9 * 60, 19 * 60, len, d.trainingEnd + 30 * 60e3, 40) : null) || allocate(d, 13 * 60, 18 * 60, len, 0, 40);
+    if (!slot) { if (t) used.delete(t.topic); continue; }
     d.items.push(t
-      ? { kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${code} · ${t.topic}`, sub: openError(t) ? `Logged error: ${t.error}` : helped(t) ? `Worked on with Claude ${dayLabel(new Date(helped(t))).replace(/^[A-Za-z]+, /, '')} · now without help` : lastMs(t) ? 'Closed notes' : 'First review · closed notes', id: topicKey(code, t.topic), end: slot[1].getTime() }
+      ? { kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${code} · ${t.topic}`, sub: openError(t) ? `Logged error: ${t.error}` : helped(t) ? `Worked on with Claude ${dayLabel(new Date(helped(t))).replace(/^[A-Za-z]+, /, '')} · now without help` : `${lastMs(t) ? '' : 'First review · '}${blockSub(t)}`, id: topicKey(code, t.topic), topicKind: kindsOf(t)[0], end: slot[1].getTime() }
       : { kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${code}`, sub: 'Mixed problems · closed notes', end: slot[1].getTime() });
     reviews++;
   }

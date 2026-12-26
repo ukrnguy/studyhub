@@ -185,10 +185,10 @@ html.lite #app nav { background: #24201d; -webkit-backdrop-filter: none; backdro
 
 /* ---------- Swiping between tabs: the pages move over the footage, 1:1 with the finger (pager.js) ---------- */
 #app { touch-action: pan-y pinch-zoom; }   /* sideways drags are ours; scrolling and zooming stay the browser's */
-body.paging #app :is(#hero, .sheet), #app .pg { will-change: translate; }
+body.paging #app :is(#hero, .sheet), #app .pg { will-change: translate; } body.paging #app #hero-body { will-change: translate, opacity; }
 body.paging #app #hero { transition: none; } body.paging:not(.paged-low) #app #hero::before { translate: var(--sx, 0px) var(--sy, 0px); }
 body.paging #app nav .nav-dot { transition: none; }
-#app .pg { position: fixed; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+#app .pg { position: fixed; inset: 0; z-index: 2; overflow: visible clip; pointer-events: none; }   /* open at the sides: the headline runs ahead of its panels */
 /* The neighbour is drawn while the body still carries the old tab's name, so it states its own sizes. Keep in step with the headline rules above. */
 #app .pg #hero { animation: none; } #app .pg[data-tab] #hero { min-height: 32svh; }
 #app .pg #hero::before { display: none; }
@@ -271,3 +271,14 @@ body:is(.focus, .peek) #app .topline { opacity: 0; pointer-events: none; }
 /* Nothing to read below 12px */
 #app :is(.ring .sub, .need span, .gb span, .gb small, .hours span, .hist span, .cc *) { font-size: max(.75rem, 12px); }
 #app .need { margin-bottom: .8rem; } #app .land .l-hint, #app .need span b, #app .hist em, #app .hours em { font-size: max(.75rem, 12px); }
+
+/* Reviews by topic type: the reason for a miss, the topic's type, paper problems */
+.whys[hidden], #quiz .peek-actions [hidden], .kindb[hidden] { display: none; }
+.whys { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: .2rem 0 1rem; max-width: 30rem; }
+.whys p { grid-column: 1 / -1; margin: 0; font-size: .92rem; color: var(--muted); }
+.whys button { min-height: 44px; padding: 0 1rem; border: 0; border-radius: 99px; font-size: .95rem; color: #fff; background: rgba(255, 255, 255, .13); transition: background-color .25s, color .25s, transform .15s; }
+.whys button:active { transform: scale(.97); } .whys button[aria-pressed="true"] { background: #fff; color: #17130f; }
+.kindb { align-self: flex-start; min-height: 44px; margin: -.5rem 0 -.2rem; padding: 0; border: 0; background: none; color: var(--muted); font-size: .92rem; text-decoration: underline; text-underline-offset: .25em; text-decoration-color: rgba(255, 255, 255, .35); }
+#rev-ans[hidden], #rev-check[hidden] { display: none; }
+#rev-check { font-size: .95rem; margin: 0 0 1rem; color: #ffd58a; }
+#rev-ans { margin: .4rem 0 1.1rem; padding-top: .9rem; border-top: 1px solid rgba(255, 255, 255, .16); }

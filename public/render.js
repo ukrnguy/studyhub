@@ -17,7 +17,7 @@ import { missionOf, collection, premiere, mastery, DROP_CAP, CLIP_TIERS, tierOf 
 import { fmtKm } from './ascent/core.js';
 import { holidayLine } from './holiday.js';
 import { niceName, dayAhead, dayFit, dueNext, isLight, isWork } from './day.js';
-import { COLORS, codeFromSlug, codeIn as courseOf, reviewCourse, slug } from './courses.js';
+import { COLORS, TERM, codeFromSlug, codeIn as courseOf, reviewCourse, slug } from './courses.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pct = (v) => (v == null ? '–' : esc(v) + '%');
@@ -44,8 +44,8 @@ const isDismissed = (state, id, err) => { const d = ((state.controls || {}).dism
 const dismissBtn = (id, err) => `<button class="act ghosty" data-act="dismiss" data-id="${esc(id)}" data-err="${esc(String(err).slice(0, 200))}">Not an issue</button>`;
 
 // One row of a day: time, rail dot, title, and a Done button for work you can finish.
-const minsOf = (i) => (i.at && i.end ? Math.max(10, Math.round((i.end - i.at) / 60000)) : 30);
-const startBtn = (i, min, label = 'Start timer') => i.check || String(i.id || '').startsWith('lc-') ? `<button class="act start" data-act="check" data-id="${esc(i.id)}">Answer</button>` : `<button class="act start" data-act="focus" data-id="${esc(i.id)}" data-min="${min || minsOf(i)}" data-title="${esc(i.title)}" data-course="${esc(courseOf(i.title) || '')}">${label}</button>`;
+const minsOf = (i) => (i.min ? i.min : i.at && i.end ? Math.max(10, Math.round((i.end - i.at) / 60000)) : 30);
+const startBtn = (i, min, label = 'Start timer') => i.check || /^(lc|dr)-/.test(String(i.id || '')) ? `<button class="act start" data-act="check" data-id="${esc(i.id)}">Answer</button>` : `<button class="act start" data-act="focus" data-id="${esc(i.id)}" data-min="${min || minsOf(i)}" data-title="${esc(i.title)}" data-course="${esc(courseOf(i.title) || '')}">${label}</button>`;
 
 // Streak: a day counts when at least one planned block was finished, however long it took. A rest day (marked by him, or a
 // day the plan gave no blocks) keeps the streak. A day with blocks and nothing finished ends it.
@@ -92,12 +92,16 @@ function pickFor(min, state, done) {
   return `<div class="pick" style="--c:${COLORS[courseOf(i.title)] || '#f0b45a'}"><span class="bar"></span><span class="nb"><span class="k">${fit ? `Fits in ${min} minutes` : `Does not fit whole. Do the first ${min} minutes.`}</span><b>${esc(i.title)}</b>${i.sub ? `<span class="sub">${esc(i.sub)}</span>` : ''}</span>${startBtn(i, fit ? minsOf(i) : min, 'Start')}</div>` + extra;
 }
 
+// "Prove it": one harder question on the topic settles the whole block. Shown when the topic has one he hasn't tried this week.
+export const proveFor = (state, k) => ((((state.data || {}).quiz || {}).items) || []).find((q) => q.pv && q.k === k && !(((((state.controls || {}).quiz) || {})[q.id] || {}).at > Date.now() - 7 * 86400e3));
+const proveBtn = (i, state) => (proveFor(state, i.id) ? `<button class="act" data-act="prove" data-id="${esc(i.id)}">Prove it</button>` : '');
 // A review block opens a Claude study session already set up for that topic and its logged error.
 function claudeLink(i) {
   const course = reviewCourse(i.title), topic = (String(i.title).match(/ · (.+)$/) || [])[1];
   if (!course) return '';
   const err = /^Logged error: /.test(i.sub || '') ? i.sub.replace(/^Logged error: /, '') : '';
-  const q = `Study session for StudyHub. Course: ${course}. Topic: ${topic || 'mixed problems from earlier weeks'}.${err ? ` My logged error on it: ${err}.` : ''} Use my university study skill: short explanation, then practice, then check I can do it without help. Concept work only, nothing graded. At the end, log the session to StudyHub.`;
+  const how = { mem: 'It is mostly memorizing: quiz me with quick recall, no long problems.', und: 'It is an idea to understand: ask me to predict and say why, then correct my reasoning.', prac: 'It is a skill to practise: give me one or two problems to do on paper.', cx: 'It is complicated: show one solved example, then have me do only the setup, then one full problem alone.' }[i.topicKind] || 'Short explanation, then practice, then check I can do it without help.';
+  const q = `Study session for StudyHub. Course: ${course}. Topic: ${topic || 'mixed problems from earlier weeks'}.${err ? ` My logged error on it: ${err}.` : ''} Use my university study skill. ${how} Concept work only, nothing graded. At the end, log the session to StudyHub.`;
   return `<a class="act claude" href="https://claude.ai/new?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">Study with Claude</a>`;
 }
 
@@ -107,7 +111,7 @@ function tlRow(i, done) {
   // A logged error he marked "Not an issue" is hidden at once; the next sync removes it from the plan.
   const errText = /^Logged error: /.test(i.sub || '') ? i.sub.replace(/^Logged error: /, '') : '';
   const gone = errText && i.id && done.dismissed[i.id] && sameErr(done.dismissed[i.id].err, errText);
-  if (gone) i = { ...i, sub: 'Closed notes, 40 min' };
+  if (gone) i = { ...i, sub: 'Closed notes' };
   return `<li class="tl k-${esc(i.kind)}${over ? ' over' : ''}${i.warn ? ' warn' : ''}" style="--c:${c}">
     <span class="t">${esc(String(i.time || '').replace('due ', '').split(/[–-]/)[0])}</span><span class="rail"><i></i></span>
     <span class="b"><b>${esc(i.title)}</b>${(() => { const t = done.timed && (done.timed['t:' + String(i.title || '').slice(0, 60)]); return t ? `<span class="timed${over ? ' fin' : ''}">${over ? 'Done in' : 'Logged'} ${esc(hm(t))}</span>` : ''; })()}${i.kind === 'task' ? '<span class="sub">Due</span>' : i.sub || i.where ? `<span class="sub">${esc(i.sub || i.where)}</span>` : ''}${(i.kind === 'block' || i.kind === 'review') && i.id && !over ? startBtn(i) : ''}${i.kind === 'block' && i.id && !i.recap && !String(i.id).startsWith('rv-') && !over ? `<button class="act ghost" data-opens="${esc(String(i.id).split('~')[0])}">Not open yet</button>` : ''}${i.kind === 'review' && !over ? claudeLink(i) : ''}${errText && !gone && !over ? dismissBtn(i.id, errText) : ''}</span>
@@ -127,11 +131,11 @@ function dayRow(i, state, done, opt = {}) {
   const mark = canFinish ? `<button class="o" data-act="done" data-id="${esc(i.id)}" aria-label="Mark ${esc(niceName(i.title))} done"></button>` : over ? `<span class="o on">${DONE_TICK}</span>` : '<i class="bar"></i>';
   const right = opt.right != null ? opt.right : i.kind === 'task' ? 'due' : isWork(i) ? hm(minsOf(i)) : i.where || '';
   const logged = done.timed && done.timed['t:' + String(i.title || '').slice(0, 60)];
-  const facts = [opt.fact, i.kind !== 'task' && i.end > i.at ? String(i.time) : '', isWork(i) ? '' : i.where, gone ? 'Closed notes, 40 min' : i.sub, logged ? `${over ? 'Done in' : 'Logged'} ${hm(logged)}` : ''].filter(Boolean);
+  const facts = [opt.fact, i.kind !== 'task' && i.end > i.at ? String(i.time) : '', isWork(i) ? '' : i.where, gone ? 'Closed notes' : i.sub, logged ? `${over ? 'Done in' : 'Logged'} ${hm(logged)}` : ''].filter(Boolean);
   const acts = over ? '' : [
     isWork(i) && i.id ? startBtn(i, opt.min) : i.kind === 'task' && i.id && opt.min ? startBtn({ id: i.id, title: i.title }, opt.min) : '',
-    i.kind === 'review' ? claudeLink(i) : '',
-    (i.kind === 'block' || opt.min) && i.id && !i.recap && !i.check && !/^(rv|lc)-/.test(String(i.id)) ? `<button class="act ghost" data-opens="${esc(String(i.id).split('~')[0])}">Not open yet</button>` : '',
+    i.kind === 'review' ? claudeLink(i) : '', i.kind === 'review' ? proveBtn(i, state) : '',
+    (i.kind === 'block' || opt.min) && i.id && !i.recap && !i.check && !/^(rv|lc|dr)-/.test(String(i.id)) ? `<button class="act ghost" data-opens="${esc(String(i.id).split('~')[0])}">Not open yet</button>` : '',
     errText && !gone ? dismissBtn(i.id, errText) : ''].join('');
   return `<li class="row k-${esc(i.kind)}${over ? ' over' : ''}${open ? ' open' : ''}${i.warn ? ' warn' : ''}" style="--c:${COLORS[courseOf(i.title)] || 'var(--muted)'}">
     ${opt.noTime ? '' : `<span class="t">${esc(start)}</span>`}${mark}<button class="rb" data-row="${esc(key)}" aria-expanded="${open}"><b>${esc(niceName(i.title))}</b></button><span class="r">${esc(right)}</span>
@@ -185,7 +189,7 @@ function dayGrid(day, state, done, isToday) {
 }
 
 function agentDone(state) {
-  const list = [...((state.controls && state.controls.doneTasks) || []), ...Object.keys((state.controls && state.controls.doneAt) || {}).filter((k) => k.startsWith('lc-') || k.includes('~'))];
+  const list = [...((state.controls && state.controls.doneTasks) || []), ...Object.keys((state.controls && state.controls.doneAt) || {}).filter((k) => /^(lc|dr)-/.test(k) || k.includes('~'))];
   list.reviewed = (state.controls && state.controls.reviewed) || {};
   list.dismissed = (state.controls && state.controls.dismissed) || {};
   list.timed = {};
@@ -397,20 +401,21 @@ export function attendStats(state) {
 }
 export function runMin(e) { return Math.min(e.m || 0, 180); }
 // Study minutes: timer runs, plus lecture recaps and lecture checks ticked off without the timer.
-// A recap counts its planned 15 min; a check counts from its first answer to its finish (3 to 30 min).
+// A recap counts its planned minutes; a check counts from its first answer to its finish (3 to 30 min).
 export function studyLog(state) {
   const c = state.controls || {}, log = (c.focusLog || []).filter((e) => e && e.s && e.m > 0);
   const timed = new Set(log.map((e) => e.i).filter(Boolean)), quiz = c.quiz || {};
   const out = [...log];
   for (const [id, at] of Object.entries(c.doneAt || {})) {
-    const m = id.match(/^l([rc])-([a-z]+)(\d{3})-\d{4}-\d{2}-\d{2}$/);
+    const m = id.match(/^l([rc])-([a-z]+)(\d{3})-\d{4}-\d{2}-\d{2}$/) || id.match(/^(d)r-\d{4}-\d{2}-\d{2}$/);
     if (!m || !(at > 0) || timed.has(id)) continue;
-    let min = 15;
-    if (m[1] === 'c') {
-      const first = Math.min(...Object.entries(quiz).filter(([k, q]) => k.startsWith(id + '-') && q && q.at).map(([, q]) => q.at), at);
+    let min = m[0].slice(-10) >= TERM.start ? 5 : 15;   // recaps were 15 minutes in the fall
+    if (m[1] !== 'r') {
+      const mine = m[1] === 'd' ? ([k, q]) => k.includes(`~${id.slice(3)}`) && q && q.at : ([k, q]) => k.startsWith(id + '-') && !k.includes('~') && q && q.at;
+      const first = Math.min(...Object.entries(quiz).filter(mine).map(([, q]) => q.at), at);
       min = Math.max(3, Math.min(30, Math.round((at - first) / 60e3) + 1));
     }
-    out.push({ s: at - min * 60e3, m: min, f: 1, p: min, i: id, c: codeFromSlug(m[2] + m[3]) || `${m[2].toUpperCase()} ${m[3]}`, t: m[1] === 'r' ? 'Lecture recap' : 'Lecture check', auto: 1 });
+    out.push({ s: at - min * 60e3, m: min, f: 1, p: min, i: id, c: m[1] === 'd' ? '' : codeFromSlug(m[2] + m[3]) || `${m[2].toUpperCase()} ${m[3]}`, t: m[1] === 'r' ? 'Lecture recap' : m[1] === 'd' ? 'Older topics' : 'Lecture check', auto: 1 });
   }
   return out;
 }

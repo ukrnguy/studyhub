@@ -2,7 +2,7 @@
 // Pure functions over the plan's day items ({ title, kind, id, at, end, time }), so they can be tested without a page.
 const MIN = 60e3, OFFSET = 6 * 3600e3;   // Alberta time is UTC-6, as everywhere else in the app
 export const isWork = (i) => i.kind === 'block' || i.kind === 'review';
-export const minsOf = (i) => (i.at && i.end ? Math.max(10, Math.round((i.end - i.at) / MIN)) : 30);
+export const minsOf = (i) => (i.min ? i.min : i.at && i.end ? Math.max(10, Math.round((i.end - i.at) / MIN)) : 30);
 
 // Calendar shorthand in words: "MATH 102 LEC" is a lecture, "Check: MATH 102 lecture" is a lecture check.
 export function niceName(title) {

@@ -53,12 +53,13 @@
       <div id="quiz-sparks" aria-hidden="true"></div>
       <div id="quiz-run">
         <div id="quiz-pips" aria-hidden="true"></div>
-        <p id="quiz-top"></p>
+        <p id="quiz-top"></p><button id="quiz-kind" class="kindb" hidden></button><div id="quiz-kinds" class="whys" hidden></div>
         <p id="quiz-combo" aria-live="polite"></p>
         <h2 id="quiz-q"></h2>
         <div id="quiz-opts"></div>
         <p id="quiz-exp"></p>
-        <div class="peek-actions"><button id="quiz-next" class="primary" hidden>Next</button><button id="quiz-skip" class="glass">Skip warm-up</button></div>
+        <div id="quiz-why" class="whys" hidden></div>
+        <div class="peek-actions"><button id="quiz-next" class="primary" hidden>Next</button><button id="quiz-prove" class="glass" hidden>Prove it</button><button id="quiz-skip" class="glass">Skip warm-up</button></div>
       </div>
       <div id="quiz-idea" hidden>
         <p id="idea-k"></p>
@@ -71,21 +72,16 @@
         <h2 id="quiz-verdict"></h2>
         <ul id="quiz-lines"></ul>
         <a id="res-slides" class="act" target="_blank" rel="noopener" hidden>Open the slides</a>
-        <div class="peek-actions"><button id="quiz-close" class="primary">Done</button></div>
+        <div class="peek-actions"><button id="quiz-close" class="primary">Done</button><button id="res-paper" class="glass" hidden>Paper problem</button></div>
       </div>
       <div id="quiz-rev" hidden>
         <p id="rev-top"></p>
         <h2 id="rev-h"></h2>
-        <ol id="rev-ideas"></ol>
-        <a id="rev-slides" class="act" target="_blank" rel="noopener" hidden>Open the slides</a>
-        <div id="rev-prac" hidden>
-          <p class="k">Practice problem <span id="rev-pn"></span></p>
-          <p id="rev-p"></p>
-          <button id="rev-show" class="glass">Show answer</button>
-          <div id="rev-ans" hidden><p id="rev-a"></p><p id="rev-s"></p>
-            <div class="peek-actions"><button id="rev-got" class="primary">Got it</button><button id="rev-miss" class="glass">Missed it</button></div></div>
-        </div>
-        <div class="peek-actions"><button id="rev-done" class="primary" hidden>Done</button></div>
+        <p id="rev-p"></p>
+        <p id="rev-check" hidden>Before you look, take 30 seconds: signs, units, and does the size make sense?</p>
+        <div id="rev-ans" hidden><p id="rev-a"></p><p id="rev-s"></p></div>
+        <div id="rev-why" class="whys" hidden></div>
+        <div class="peek-actions"><button id="rev-show" class="primary">Show answer</button><button id="rev-got" class="primary" hidden>Got it</button><button id="rev-miss" class="glass" hidden>Missed it</button><button id="rev-next" class="primary" hidden>Next</button><button id="rev-later" class="glass">Not now</button></div>
       </div>
     </div>
     <div id="focus" hidden>
