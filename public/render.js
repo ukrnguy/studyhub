@@ -12,6 +12,7 @@ function finalsDoor(state) {
 export const TABS = { home: 'Today', week: 'Plan', grades: 'Grades', progress: 'Progress' };
 
 // The month's build film: four stages, each a quarter of the month's blocks.
+import { pickVoice, voiceDay } from './voice.js';
 import { missionOf, collection, premiere, mastery, DROP_CAP, CLIP_TIERS, tierOf } from './rewards.js';
 import { fmtKm } from './ascent/core.js';
 import { holidayLine } from './holiday.js';
@@ -1015,55 +1016,42 @@ function readinessHtml(state, now) {
 export function torqueState(state, now) {
   const key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
   const done = {};
-  for (const e of studyLog(state)) if (e && e.s > now - 5 * 86400e3) done[key(e.s)] = (done[key(e.s)] || 0) + runMin(e);
-  for (const s of ((state.data.sessions || {}).items || [])) if (!s.mistake && s.at > now - 5 * 86400e3) done[key(s.at)] = (done[key(s.at)] || 0) + Math.min(s.min || 0, 120);
+  for (const e of studyLog(state)) if (e && e.s > now - 19 * 86400e3) done[key(e.s)] = (done[key(e.s)] || 0) + runMin(e);
+  for (const s of ((state.data.sessions || {}).items || [])) if (!s.mistake && s.at > now - 19 * 86400e3) done[key(s.at)] = (done[key(s.at)] || 0) + Math.min(s.min || 0, 120);
   const w = state.data.week || {}, plan = { ...(w.plannedMinByDay || {}) };
   for (const d of (w.days || [])) if (d.key && plan[d.key] == null) plan[d.key] = d.plannedMin || 0;
   const hour = new Date(now - 6 * 3600e3).getUTCHours() + new Date(now - 6 * 3600e3).getUTCMinutes() / 60;
+  // A day off (nothing planned, or marked as rest) holds the charge where the last working day left it, never low.
+  // Study on a day off can still raise it.
+  const restOn = (state.controls || {}).rest || {}, off = (k) => !!restOn[k] || !(Number(plan[k] || 0) > 0);
+  let from = 0; while (from <= 14 && off(key(now - from * 86400e3))) from++;
   let got = 0, want = 0;
-  for (let i = 0; i <= 3; i++) {
+  for (let i = from; i <= from + 3 && from <= 14; i++) {
     const k = key(now - i * 86400e3), p = Number(plan[k] || 0), d = done[k] || 0;
     if (i === 0) { const frac = Math.max(0, Math.min(1, (hour - 8) / 14)); want += p * frac; got += Math.min(d, p * frac + d); continue; }
-    if (p <= 0) continue;   // a rest day
+    if (off(k)) continue;
     want += p; got += d;
   }
-  const charge = want >= 30 ? Math.max(0, Math.min(1, got / want)) : Math.max(0.35, Math.min(1, got / 120));
+  let charge = want >= 30 ? Math.max(0, Math.min(1, got / want)) : Math.max(0.35, Math.min(1, got / 120));
+  if (from > 0) charge = Math.min(1, Math.max(charge, 0.5, (done[key(now)] || 0) / 120));
   const mood = charge >= 0.7 ? 'full' : charge >= 0.35 ? 'steady' : 'low';
   const today = (w.days || [])[0] || {}, next = (w.days || [])[1] || {};
   const examRe = /\b(quiz|exam|midterm|final|test)\b/i;
   const exam = [...(today.items || []), ...(next.items || [])].find((i) => examRe.test(i.title || '') && !(i.done));
   const month = key(now).slice(0, 7), bp = buildProgress(state, now);
-  const lines = torqueLines(state, now, mood, hour, exam), line = lines[0];
-  return { item: TQ_ITEMS[month] || TQ_ITEMS['2026-11'], charge, pct: Math.round(charge * 100), mood, night: hour >= 23 || hour < 7, exam: !!exam, month, unlocked: bp.p >= 1, done: bp.done, total: bp.total, p: bp.p, line, lines, ownCount: lines.own || 0 };
+  return { item: TQ_ITEMS[month] || TQ_ITEMS['2026-11'], charge, pct: Math.round(charge * 100), mood, night: hour >= 23 || hour < 7, exam: !!exam, month, unlocked: bp.p >= 1, done: bp.done, total: bp.total, p: bp.p };
 }
-// What he says now: a line the voice task wrote for this time window and mood, else one of his own.
-export function torqueLines(state, now, mood, hour, exam) {
-  const own = ((state.data.torque || {}).lines || []).filter((l) => l && l.s <= now && now < l.e && (l.mood === 'any' || l.mood === mood)).map((l) => l.text);
-  const n = state.name || 'Vlad';
-  let fb;
-  if (hour >= 23 || hour < 6) fb = [`Powering down. Sleep is when today's studying sticks, ${n}.`, 'Lights low, cells charging. See you in the morning.'];
-  else if (exam) fb = [`${exam.title} is close. You've done the work. Read the question twice, then trust it.`, `Big one coming: ${exam.title}. Quick review, good sleep, steady hands.`];
-  else if (mood === 'full') fb = ['Fully charged and dialed in. Let\'s keep this rhythm.', 'Cells are full. That\'s your work showing.', 'This is what consistency looks like. Next block?'];
-  else if (mood === 'low') fb = [`Charge is low, ${n}. One block. Start it now, then we talk.`, 'I don\'t run on good intentions. One finished block gets me back up.', 'No speeches. Open the next block and do 25 minutes.'];
-  else fb = ['Steady. The next block keeps it that way.', 'Halfway charged. A short block now beats a long one later.', 'We\'re holding. Let\'s push it to full today.'];
-  const rot = (arr) => { const k = Math.floor(now / 3600e3) % arr.length; return [...arr.slice(k), ...arr.slice(0, k)]; };
-  const out = [...own, ...rot(fb)]; out.own = own.length; return out;   // the voice task's lines first, then his own
+// The find or joke he has ready (voice.js), or null. No jokes on an exam day or the day a mark under 70% lands.
+export function torqueVoice(state, now, asked = false) {
+  if (!state.gotControls) return null;
+  const today = ((state.data.week || {}).days || [])[0] || {}, finals = (state.data.week || {}).finals || [];
+  const exam = finals.some((f) => f.daysLeft === 0) || (today.items || []).some((i) => /\b(exam|midterm|final|test)\b/i.test(i.title || ''));
+  const bad = (((state.data.alerts || {}).items) || []).some((a) => a.tag === 'grade' && voiceDay(a.at) === voiceDay(now) && /Below 70%/.test(a.detail || ''));
+  return pickVoice((state.data.torque || {}).items, (state.controls || {}).tqSaid, now, { asked, quiet: exam || bad });
 }
-// The one action Torque can offer under what he says: start the block his line is about (same course),
-// or, for his own general lines, the next block left today. Nothing if there's nothing to start.
-export function torqueAction(state, now, text, own) {
-  const w = state.data.week || {}, today = (w.days || [])[0];
-  if (!today) return '';
-  const done = agentDone(state), isDone = (i) => i.id && (done.includes(i.id) || done.reviewed[i.id] > 0);
-  const open = today.items.filter((i) => (i.kind === 'block' || i.kind === 'review') && i.id && !isDone(i) && (i.end || i.at || now + 1) > now);
-  const course = courseOf(text || '');
-  const pick = course ? open.find((i) => courseOf(i.title) === course) : own ? open[0] : null;
-  if (!pick) return '';
-  const live = pick.at && pick.at <= now, mins = live && pick.end ? Math.max(5, Math.round((pick.end - now) / 60000)) : undefined;
-  const short = String(pick.title).replace(/\s*[-–:].*$/, '').slice(0, 28);
-  return startBtn(pick, mins, `Start ${short}`);
+export function voiceButtons(v) {
+  return `<button class="act" data-tqv="good" data-id="${esc(v.id)}">Good one</button><button class="act" data-tqv="knew" data-id="${esc(v.id)}">Knew that</button>${v.url ? `<a class="act" href="${esc(v.url)}" target="_blank" rel="noopener">Source</a>` : ''}`;
 }
-export function torqueLine(state, now, mood, hour, exam) { return torqueLines(state, now, mood, hour, exam)[0]; }
 
 // ---------------------------------------------------------------- Torque on the page: what is worth saying here, and the one thing to do
 // Everything comes from the plan, marks and topics already on screen. A line has a key so the app says it once,
@@ -1145,11 +1133,11 @@ export function torqueSuggest(state, now) {
   const T = tqToday(state, now);
   if (T.overdue.length) { const o = T.overdue[0]; return { text: `Best move: clear ${tqShort(o.title)}. It is overdue.`, act: startBtn({ id: o.id, title: o.title }, 30, 'Start on it') }; }
   if (T.live) { const left = Math.max(5, Math.round((T.live.end - now) / 60000)); return { text: `Best move: ${tqShort(T.live.title)}, it is on now.`, act: startBtn(T.live, left, 'Start it') }; }
-  if (hour >= 23 || hour < 5) return { text: 'Best move now is sleep. That is when today sticks.', act: '' };
+  if (hour >= 23 || hour < 5) return { text: 'Nothing here that can\'t wait until morning.', act: '' };
   if (T.next) return { text: `Best move: start ${tqShort(T.next.title)} early. It is at ${tqClock(T.next.at)}.`, act: startBtn(T.next, undefined, 'Start early') };
   const r = readinessOf(state, now).filter((x) => x.daysLeft >= 0 && x.daysLeft <= 21).sort((a, b) => a.daysLeft - b.daysLeft)[0];
   if (r && r.weak[0]) { const t = r.weak[0]; return { text: `Best move: 25 minutes on ${tqShort(t.t, 40)} for the ${r.code} final.`, act: startBtn({ id: t.id, title: `Review: ${r.code} · ${t.t}` }, 25, 'Review it') }; }
   const h = tqHeavy(T.w);
   if (h && h.i > 0) return { text: `${dayWord(h.day, h.i)} is heavy. A block today makes it lighter.`, act: `<button class="act start" data-pday="${esc(h.day.key)}">Show ${esc(dayWord(h.day, h.i))}</button>` };
-  return { text: 'Nothing urgent. A short walk counts as recovery.', act: '' };
+  return { text: 'Nothing urgent, and nothing clever to add.', act: '' };
 }
