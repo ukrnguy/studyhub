@@ -15,7 +15,7 @@ export const TABS = { home: 'Today', week: 'Plan', grades: 'Grades', progress: '
 import { missionOf, collection, premiere, mastery, DROP_CAP, CLIP_TIERS, tierOf } from './rewards.js';
 import { fmtKm } from './ascent/core.js';
 import { holidayLine } from './holiday.js';
-import { waiting } from './story.js';
+import { waiting, watched } from './story.js';
 import { niceName, dayAhead, dayFit, dueNext, isLight, isWork } from './day.js';
 import { COLORS, TERM, codeFromSlug, codeIn as courseOf, reviewCourse, slug } from './courses.js';
 
@@ -892,7 +892,8 @@ const views = {
       <li><b>Week</b><span class="sub">Saturday to Friday. Friday 20:00 locks the coming week. Every item done earns a new clip. The week film plays Friday at 20:00 when 5 of 7 days counted.</span></li>
       <li><b>Mastery</b><span class="sub">Bronze: reviewed. Silver: one clean check. Gold: two, on different days. Red: an open error.</span></li>
     </ul></div></details>`;
-    return ['streak', 'ready', 'stats', 'lectures', 'bests', 'torque', 'collection'].map((k) => part[k] || '').join('') + pat + part.how;
+    if (watched((state.controls || {}).story) > 1) part.notes = '<section class="sec"><button class="fr go" data-story="notes"><span>Build notes</span><em>The engineering behind each part</em></button></section>';
+    return ['streak', 'ready', 'stats', 'lectures', 'notes', 'bests', 'torque', 'collection'].map((k) => part[k] || '').join('') + pat + part.how;
   },
 };
 

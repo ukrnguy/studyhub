@@ -6,6 +6,7 @@ import { FILES } from './story/files.js';
 
 export const COUNT = 11;            // scenes that exist so far
 const LONG = [0, 5, 10];            // the longer ones keep at least four days between them
+const SECOND = 6;                   // from here on it waits for the second week, so syllabus week stays the introduction
 const DAY = 86400e3, dayNo = (ms) => Math.floor((ms - 6 * 3600e3) / DAY); // Edmonton days
 const OPEN = Date.parse(TERM.start + 'T00:00:00-06:00');
 
@@ -16,6 +17,7 @@ export function nextScene(rec, now, open = OPEN) {
   let i = 0; while (at[i]) i += 1;
   if (i >= COUNT) return null;
   if (i && dayNo(at[i - 1]) >= dayNo(now)) return null;           // one a day at most
+  if (i >= SECOND && now < open + 7 * DAY) return null;
   const k = LONG.indexOf(i);
   if (k > 0 && dayNo(now) - dayNo(at[LONG[k - 1]]) < 4) return null;
   return i;
@@ -26,6 +28,9 @@ export function waiting(rec, now, open = OPEN) {
   if (i === null || !rec || !rec.ready) return null;
   return i && rec.ready <= rec.at[i - 1] ? null : i;
 }
+
+// How many scenes were watched. The build notes open with the first part.
+export const watched = (rec) => Object.keys((rec && rec.at) || {}).length;
 
 // ---------- the sealed files ----------
 const BOX = 'studyhub-story', SEED = 0x5d1e7a93;

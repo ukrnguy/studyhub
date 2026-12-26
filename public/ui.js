@@ -944,11 +944,11 @@ export function mount(state, hooks) {
     $('app').append(box); requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('on')));
   }
   function storyAway() { const b = document.querySelector('.story-in'); if (b) { b.classList.remove('on'); setTimeout(() => b.remove(), 400); } }
-  async function storyOpen() {
+  async function storyOpen(notes) {
     storyAway(); if (storyOn) return;
-    const i = waiting(storyRec(), Date.now()); if (i === null) return;
+    const i = notes ? 'notes' : waiting(storyRec(), Date.now()); if (i === null) return;
     storyOn = true; document.body.classList.add('story'); film.pause();
-    try { if (await playScene(i, storyRec(), storyKeep, calm)) storyKeep({ at: { [i]: Date.now() } }); }
+    try { if (await playScene(i, storyRec(), storyKeep, calm) && !notes) storyKeep({ at: { [i]: Date.now() } }); }
     catch (err) { console.error(err); banner('Could not open it. Check the connection and try again.'); }
     storyOn = false; document.body.classList.remove('story');
     if (film.getAttribute('src') && !document.hidden) film.play().catch(() => {});
@@ -1096,7 +1096,7 @@ export function mount(state, hooks) {
     }
     const replay = t.closest('[data-stage]');
     if (replay) return stageShow(Number(replay.dataset.stage));
-    const st = t.closest('[data-story]'); if (st) { if (st.dataset.story === 'open') return storyOpen(); storyAway(); return render(); }
+    const st = t.closest('[data-story]'); if (st) { if (st.dataset.story !== 'later') return storyOpen(st.dataset.story === 'notes'); storyAway(); return render(); }
     if (t.closest('[data-drop]')) return openDrop();
     if (t.closest('[data-coll]')) { state.collAll = true; return render(); }
     if (t.closest('[data-todos]')) { state.todoAll = true; return render(); }

@@ -21,6 +21,11 @@ test('the longer scenes keep four days between them', () => {
   assert.equal(nextScene(rec, D(4)), null);
   assert.equal(nextScene(rec, D(5)), 5);
 });
+test('syllabus week is the introduction: the seventh scene waits for week two', () => {
+  const rec = { at: { 0: D(1), 1: D(1), 2: D(1), 3: D(1), 4: D(2), 5: D(5) } };
+  assert.equal(nextScene(rec, D(7)), null);
+  assert.equal(nextScene(rec, D(8)), 6);
+});
 test('it stops when the scenes run out', () => assert.equal(nextScene(watched(...Array.from({ length: COUNT }, (_, i) => i + 1)), D(40)), null));
 test('a scene waits only once a session earned it, and keeps waiting', () => {
   assert.equal(waiting({}, D(1)), null);
