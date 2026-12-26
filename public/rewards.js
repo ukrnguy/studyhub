@@ -38,9 +38,9 @@ export function earnings(state) {
     const ok = e.s >= RULE2 ? (e.f && e.m >= 25 && e.m >= 0.5 * (e.p || 25)) || e.m >= 45 : e.f && e.m >= 30 && e.m >= 0.75 * (e.p || 25);
     if (ok) ev.push({ key: `f${e.s}`, at: e.s + Math.min(e.m, 240) * 60e3, why: `${e.m} min on ${e.t || 'a block'}` });
   }
-  const qs = Object.values(c.quiz || {}).filter((q) => q && q.at >= REWARDS_START).sort((a, b) => a.at - b.at);
+  const qs = Object.values(c.quiz || {}).filter((q) => q && q.at >= REWARDS_START && q.s !== 'ex').sort((a, b) => a.at - b.at);
   for (let i = 0; i < qs.length;) {
-    let j = i; while (j + 1 < qs.length && qs[j + 1].at - qs[j].at < 4 * 60e3) j += 1;
+    let j = i; while (j + 1 < qs.length && (qs[j + 1].at - qs[j].at < 4 * 60e3 || (qs[j].r && qs[j].r === qs[j + 1].r))) j += 1;   // r: one review, paper time included
     const run = qs.slice(i, j + 1);
     if (run.length >= 2 && run.every((q) => q.ok)) ev.push({ key: `q${run[run.length - 1].at}`, at: run[run.length - 1].at, why: `a clean warm-up (${run.length} of ${run.length})` });
     i = j + 1;
@@ -173,7 +173,7 @@ export function mastery(state, m) {
   if (m.state === 'helped') return 'help'; // worked on with Claude's help, not yet done alone
   const c = state.controls || {}, days = new Set();
   const byDay = {};
-  for (const q of Object.values(c.quiz || {})) if (q && q.k === m.id) { const k = key(q.at); byDay[k] = byDay[k] === undefined ? q.ok : byDay[k] && q.ok; }
+  for (const q of Object.values(c.quiz || {})) if (q && q.k === m.id && q.s !== 'ex') { const k = key(q.at); byDay[k] = byDay[k] === undefined ? q.ok : byDay[k] && q.ok; }
   for (const [k, ok] of Object.entries(byDay)) if (ok) days.add(k);
   for (const s of ((state.data.sessions || {}).items || [])) if (!s.mistake && s.unaided && s.key === m.id) days.add(key(s.at));
   return days.size >= 2 ? 'gold' : days.size === 1 ? 'silver' : 'bronze';
