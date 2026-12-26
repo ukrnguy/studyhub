@@ -4,8 +4,8 @@
 import { TERM } from './courses.js';
 import { FILES } from './story/files.js';
 
-export const COUNT = 11;            // scenes that exist so far
-const LONG = [0, 5, 10];            // the longer ones keep at least four days between them
+export const COUNT = 12;            // scenes that exist so far
+const LONG = [0, 5, 11];            // the longer ones keep at least four days between them
 const SECOND = 6;                   // from here on it waits for the second week, so syllabus week stays the introduction
 const DAY = 86400e3, dayNo = (ms) => Math.floor((ms - 6 * 3600e3) / DAY); // Edmonton days
 const OPEN = Date.parse(TERM.start + 'T00:00:00-06:00');
