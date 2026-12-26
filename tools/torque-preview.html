@@ -6,7 +6,7 @@
 <title>Torque on the page (preview)</title>
 <!-- Dev harness, not deployed: the real app markup and ui.js with fake data (no Firebase), for Torque's roaming,
      opening, talk and mini timer. Serve the repo root (python3 -m http.server 8765) and run tools/torque-check.mjs.
-     ?tab=week opens another tab; ?hour=23 fakes the clock; ?stay=1 makes him stay home (default: he always comes out). -->
+     ?tab=week opens another tab; ?hour=23 fakes the clock; ?stay=1 makes him stay home (default: he always comes out); ?voice=1 gives him a find and two jokes. -->
 <link rel="stylesheet" href="../public/styles.css"><link rel="stylesheet" href="../public/premium.css"><link rel="stylesheet" href="../public/v2.css"><link rel="stylesheet" href="../public/scenic.css">
 </head>
 <body>
@@ -134,7 +134,7 @@ const at = now + 40 * 60e3;
 const mk = (t, min, kind, extra = {}) => ({ kind, id: 'i' + t, title: t, at: now + min * 60e3, end: now + (min + 50) * 60e3, time: `${clock(now + min * 60e3)}–${clock(now + (min + 50) * 60e3)}`, ...extra });
 const days = ['Today', 'Sun, Dec 6', 'Mon, Dec 7', 'Tue, Dec 8', 'Wed, Dec 9', 'Thu, Dec 10', 'Fri, Dec 11'].map((label, n) => ({
   key: key(now + n * 24 * H), label, weekend: n === 1, plannedMin: [150, 210, 120, 90, 0, 60, 100][n], freeAfter: '21:30',
-  items: n === 4 ? [] : [mk('MATH 100 lecture', -120 + n, 'event'), mk('MATH 100 review: chain rule', 40, 'block'), mk('ENGG 130 lab assignment', 120, 'block'), mk('CHEM 103 postlab due', 300, 'task')],
+  items: n === 4 ? [] : [mk('MATH 100 lecture', -120 + n, 'event'), mk('MATH 100 review: chain rule', 40, 'block'), mk('ENGG 130 lab assignment', 120, 'block'), ...(Q.has('voice') ? [] : [mk('CHEM 103 postlab due', 300, 'task')])],
 }));
 const SCALE = [{ g: 'A+', p: 4.3, c: 90 }, { g: 'A', p: 4, c: 85 }, { g: 'A-', p: 3.7, c: 80 }, { g: 'B+', p: 3.3, c: 75 }, { g: 'B', p: 3, c: 70 }, { g: 'B-', p: 2.7, c: 65 }, { g: 'C+', p: 2.3, c: 60 }, { g: 'C', p: 2, c: 55 }, { g: 'D', p: 1, c: 50 }];
 const course = (code, cur, letter, comps, marks, extra = {}) => ({ code, current: cur, scale: SCALE, units: 3, gradedWeight: comps.filter((k) => k.pct != null).reduce((t, k) => t + k.weight, 0), letter: { grade: letter, points: 3.7 }, letter: { grade: letter }, note: 'Weighted on what is marked so far', needed: [{ grade: 'A', final: '84%' }, { grade: 'A-', final: '78%' }, { grade: 'B+', final: '70%' }], neededOn: 'the final', components: comps, marks: marks.map((p) => ({ p })), ...extra });
@@ -154,6 +154,10 @@ const state = {
         course('CHEM 103', 82.4, 'A-', [{ name: 'Labs', weight: 20, pct: 85, detail: 'Running average', manual: true }, { name: 'Final', weight: 60, pct: null, detail: 'Dec 19' }], []),
         course('PHYS 130', 87.0, 'A-', [{ name: 'Midterm', weight: 30, pct: 84, detail: 'Marked' }, { name: 'Final', weight: 50, pct: null, detail: 'Dec 22' }], [80, 84, 86, 88, 87]) ] },
     suggestions: { items: [] },
+    torque: { items: Q.has('voice') ? [
+      { id: 'v1', kind: 'find', from: '2000-01-01', to: '2099-01-01', tag: 'second look', text: 'When 1,561 students changed an exam answer, 51% went wrong to right and 25% right to wrong. Save ten minutes and trust the second look.', url: 'https://www.apa.org/monitor/apr05/instincts' },
+      { id: 'v2', kind: 'joke', from: '2000-01-01', to: '2099-01-02', tag: 'statics', text: 'Statics spent four months proving that nothing moves. Dynamics starts in January and everything moves. Nobody apologized.', url: '' },
+      { id: 'v3', kind: 'joke', from: '2000-01-01', to: '2099-01-03', tag: 'timetable', text: 'Class from 9:00 to 16:50 with one break. I balance on a single wheel for a living and I would not try that.', url: '' } ] : [] },
     alerts: { items: [
       { at: now - 20 * 60e3, tag: 'grade', title: 'New grade posted', body: 'MATH 100 Lab 11', detail: 'What was posted\n  MATH 100 Lab 11: 18 of 20 (90%)\n\nWhat it means for MATH 100\n  Course mark: 90.1% to 91.2% (A).\n  Against your usual: 90% here, 88% average on your earlier marks in this course.\n  Needed on the final: A 84%, A- 78%, B+ 70%.\n\nNext step\n  Nothing to fix. No action needed.\n\nProjected term GPA 3.72, target 3.6.' },
       { at: now - 3 * H, tag: 'morning', title: 'Today: 3 blocks, 2 h 30 min', body: 'MATH 100 review, ENGG 130 lab assignment', detail: '10:00  MATH 100 lecture\n12:30  MATH 100 review: chain rule\n      15 min warm-up first\n14:00  ENGG 130 lab assignment\n\nDue today:\n  CHEM 103 postlab 5' },
@@ -171,7 +175,7 @@ const saveRecall = (mode, km, boxes) => {
   if (typeof km === 'number' && km > stored) rec.best = { ...(rec.best || {}), [mode]: km };
   setTimeout(() => ui.render(), 0);
 };
-const hooks = Object.fromEntries(['act', 'logFocus', 'saveQuiz', 'saveDrop', 'saveAttend', 'saveTorque', 'savePerfect', 'focusNow', 'enableAlerts', 'signOut'].map((n) => [n, record(n)]));
+const hooks = Object.fromEntries(['act', 'logFocus', 'saveQuiz', 'saveDrop', 'saveAttend', 'saveTorque', 'saveVoice', 'savePerfect', 'focusNow', 'enableAlerts', 'signOut'].map((n) => [n, record(n)]));
 const ui = mount(state, { ...hooks, saveRecall });
 ui.render();
 window.__app = { state, ui, calls };

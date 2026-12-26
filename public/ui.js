@@ -4,7 +4,7 @@ import { playDrop } from './drop.js';
 import { playChest, preloadChest } from './chest.js';
 import { COLORS } from './courses.js';
 import { matchLight } from './day.js';
-import { TABS, renderTab, heroOf, isQuiet, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts, torqueState, torqueAction, torqueTalk, torqueSuggest, torqueFlags, perfectToday, personalBests } from './render.js';
+import { TABS, renderTab, heroOf, isQuiet, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts, torqueState, torqueVoice, voiceButtons, torqueTalk, torqueSuggest, torqueFlags, perfectToday, personalBests } from './render.js';
 import { scene, phaseOf } from './scene.js';
 import { holidayOn, holidayPref, setHolidayPref, countdownText, stringLights, holidaySnow, WINTER_CLIPS } from './holiday.js';
 import { fmtKm } from './ascent/core.js';
@@ -360,14 +360,23 @@ export function mount(state, hooks) {
   // A tap on him gets one suggested action; tapping again soon after gets an emote instead.
   const TQ_GAP = 20 * 60e3;
   function tqMemo(v) { try { if (v) localStorage.setItem('tq-said', JSON.stringify(v)); return JSON.parse(localStorage.getItem('tq-said') || '{}'); } catch { return v || {}; } }
-  function tqLines() { return torqueState(state, state.now || Date.now()).lines || []; }
-  function tqAct(text) { const ts = torqueState(state, state.now || Date.now()), i = (ts.lines || []).indexOf(text); return torqueAction(state, state.now || Date.now(), text, i >= (ts.ownCount || 0)); }
-  function tqHasNews() { const m = tqMemo(), l = tqLines(); return !!l.length && (l[0] !== m.text || Date.now() - (m.at || 0) > 3 * TQ_GAP); }
-  function tqSpeak() {
-    if (!tq) return;
-    const m = tqMemo(), l = tqLines(), text = l.find((x) => x !== m.text) || l[0];
-    if (!text) return;
-    tq.emote('nod'); tq.say(text, tqAct(text), 'info'); tqMemo({ ...m, text, at: Date.now() });
+  // Finds and jokes: a badge first; the line counts as said once he opens it, so one he never saw isn't lost.
+  const tqVoice = (asked) => torqueVoice(state, state.now || Date.now(), asked);
+  function tqHasNews() { const v = tqVoice(), m = tqMemo(); return !!v && (m.vid !== v.id || Date.now() - (m.vat || 0) > 3 * TQ_GAP); }
+  function tqSpeak(asked = false) {
+    const v = tq && tqVoice(asked);
+    if (!v) return false;
+    tq.emote(v.kind === 'joke' ? 'shrug' : 'nod');
+    tq.say(v.text, voiceButtons(v), 'info', asked, { long: true, onOpen: () => tqRate(v, 'seen') });
+    tqMemo({ ...tqMemo(), vid: v.id, vat: Date.now() });
+    return true;
+  }
+  let tqOpen = null;
+  function tqRate(v, how) {
+    tqOpen = v;
+    const rec = { at: state.now || Date.now(), v: how, tag: v.tag, kind: v.kind };
+    ((state.controls ||= {}).tqSaid ||= {})[v.id] = rec;
+    if (hooks.saveVoice) hooks.saveVoice(v.id, rec);
   }
   // Staying home: he comes out whenever a page has something new to say. With nothing to say he may stay in his room:
   // always when his charge is low, late at night, or the weather is nasty (heavy snow or rain, a storm, -25 or colder),
@@ -377,6 +386,7 @@ export function mount(state, hooks) {
     const now = state.now || Date.now(), m = tqMemo(), keys = m.keys || {};
     const talk = torqueTalk(state, now, tab, { gradeSeen: Number(store.get('tqGrade') || 0) });
     if (talk && !(keys[talk.key] > Date.now() - 3 * 3600e3)) return false;
+    if (tab === 'home' && tqHasNews()) return false;
     const w = skyNow || {}, nasty = w.thunder || ((w.k === 'snow' || w.k === 'rain') && (w.n || 0) >= 40) || (w.temp != null && w.temp <= -25);
     if (ts.mood === 'low' || ts.night || nasty) return true;
     const seed = Math.floor(now / (20 * 60e3)) * 7 + tab.length * 13;
@@ -387,6 +397,9 @@ export function mount(state, hooks) {
     const now = state.now || Date.now(), m = tqMemo(), keys = m.keys || {};
     const talk = torqueTalk(state, now, tab, { gradeSeen: Number(store.get('tqGrade') || 0) });
     if (tab === 'grades') { const g = (((state.data.alerts || {}).items) || []).filter((a) => a.tag === 'grade').reduce((t, a) => Math.max(t, a.at || 0), 0); if (g) store.set('tqGrade', g); }
+    // On Today a find or joke goes ahead of the next-up line; only something overdue or due soon comes first.
+    const urgent = talk && talk.emote === 'worried' && !(keys[talk.key] > Date.now() - 3 * 3600e3);
+    if (tab === 'home' && !urgent && tqHasNews()) { setTimeout(() => tqSpeak(), 600); return; }
     if (talk && !(keys[talk.key] > Date.now() - 3 * 3600e3)) {
       for (const k in keys) if (keys[k] < Date.now() - 86400e3) delete keys[k];
       keys[talk.key] = Date.now(); tqMemo({ ...m, keys, at: Date.now(), text: talk.text });
@@ -395,7 +408,6 @@ export function mount(state, hooks) {
       setTimeout(() => tq.say(talk.text, talk.act, kind), talk.emote === 'celebrate' ? 1300 : 700);
       return;
     }
-    if (tab === 'home' && tqHasNews()) setTimeout(() => tqSpeak(), 600);   // the voice task's line for this hour
   }
   let tqLastTap = 0;
   function tqTap() {
@@ -403,6 +415,7 @@ export function mount(state, hooks) {
     if (tq.pending) return tq.openSpeech();   // something waiting: a tap on him opens it
     const fz = store.get('focus');
     if (fz && $('focus').hidden) return openFocusScreen();   // the mini timer: a tap takes him back to the block
+    if (tqSpeak(true)) return;   // another find or joke, while today's allowance lasts
     if (Date.now() - tqLastTap < 25e3) {
       const mood = torqueState(state, state.now || Date.now()).mood;
       const set = mood === 'full' ? ['hop', 'dance', 'wave', 'spin', 'excited'] : mood === 'low' ? ['tap', 'shrug', 'nod', 'yawn'] : ['wave', 'nod', 'hop', 'shrug'];
@@ -988,6 +1001,8 @@ export function mount(state, hooks) {
     const t = e.target;
     const openPanel = (mode) => { panel = mode; lastNotes = ''; $('inbox').hidden = false; $('inbox').scrollTop = 0; document.body.classList.add('inbox'); render(); };
     if (t.closest('#bell')) { store.set('inboxSeen', Date.now()); return openPanel('notes'); }
+    const tv = t.closest('[data-tqv]');
+    if (tv) { if (tqOpen && tqOpen.id === tv.dataset.id) { tqRate(tqOpen, tv.dataset.tqv); if (tq) tq.emote(tv.dataset.tqv === 'good' ? 'hop' : 'shrug'); } return; }
     if (t.closest('[data-open="fmode"]')) return finalsMode();
     if (t.closest('[data-open="finals"]')) return openPanel('finals');
     if (t.closest('[data-open="stats"]')) return openPanel('stats');

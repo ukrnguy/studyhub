@@ -9,6 +9,8 @@ import { JWT } from 'google-auth-library';
 import { buildWeek, buildSuggestions, buildHealthCard, bedtimePlan, dayKey, localHour, topicKey } from './plan.mjs';
 import { personalInsights } from './insights.mjs';
 import { courseInfo, hasCheck, labIn, lectureIn, normCode, reviewCourse, slug, TERM } from '../public/courses.js';
+import { parseVoice } from '../public/voice.js';
+import { voiceFacts, factLines, voiceHistory, saidLines } from './voice.mjs';
 import { buildDeck, deckAlertOf } from './deck.mjs';
 import IcalExpander from 'ical-expander';
 import cronParser from 'cron-parser';
@@ -35,9 +37,9 @@ function torqueSays(a) {
     case 'torque': return b;
     case 'grade': return `New grade in: ${b}. Open it when you're ready, then we decide what it means.`;
     case 'check': return `${t}. ${b} Best done while it's fresh.`;
-    case 'morning': return `Morning. ${t}. ${b ? b + ' ' : ''}Let's get the first one done early.`;
-    case 'due': return `Due tomorrow: ${b}. Let's not leave it for 23:00.`;
-    case 'bedtime': return `${t}. ${b} Sleep is when today's studying sticks.`;
+    case 'morning': return `Morning. ${t}. ${b ? b + ' ' : ''}`;
+    case 'due': return `Due tomorrow: ${b}.`;
+    case 'bedtime': return `${t}. ${b}`;
     case 'train-warn': return `${t}. ${b}`;
     case 'timer': return `Still on it? ${b}`;
     case 'aurora': return `${t}! ${b}`;
@@ -48,6 +50,7 @@ const suggestionSources = JSON.parse(fs.readFileSync('config/suggestions.json', 
 const alerts = [];
 let checkAlertQueue = [];
 let planNote = '';
+let calendar = [], insightNow = null;   // kept from the week step for Torque's comparisons
 const internal = db.doc('internal/state');
 const prev = (await internal.get()).data() || {};
 const nextState = { ...prev };
@@ -402,6 +405,7 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
     ...events.map((e) => ({ start: e.startDate.toJSDate(), end: e.endDate.toJSDate(), title: e.summary, allDay: e.startDate.isDate, where: e.location || '' })),
     ...occurrences.map((o) => ({ start: o.startDate.toJSDate(), end: o.endDate.toJSDate(), title: o.item.summary, allDay: o.startDate.isDate, where: o.item.location || '' })),
   ];
+  calendar = allCal;
   // The plan reads from 12 h ago on; labs of the past 8 days are passed on their own, for their post-lab work.
   const calItems = allCal.filter((it) => it.end.getTime() >= now.getTime() - 12 * 3600e3);
   const pastLabs = allCal.filter((it) => it.end.getTime() < now.getTime() - 12 * 3600e3 && (courseInfo(labIn(it.title)) || {}).postlab);
@@ -487,6 +491,7 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
   await db.doc('hub/week').set({ updatedAt: stamp, ...week, pace, plannedByDay: planned, plannedMinByDay: plannedMin });
   // At-a-glance health for Today (owner-only like every hub doc).
   const insight = personalInsights(nextState.healthLog || {}, controls.focusLog || [], controls.quiz || {});
+  insightNow = insight;
   if (health) await db.doc('hub/health').set({ updatedAt: stamp, at: health.at, ...buildHealthCard(health, week.days[0].key, week.days[0].items, { exams, warnings: week.trainingWarnings || [], insight }) });
   console.log(`insights: ${insight.ready ? insight.lines.length + ' lines' : 'collecting'}; training warnings: ${(week.trainingWarnings || []).length}`);
   // Heads-up once per workout that lands badly before a final (within the next 3 days).
@@ -672,22 +677,21 @@ if (process.env.GARMIN_API_KEY && (!prev.health || now.getTime() - (prev.health.
 }
 await step('week', () => writeWeek(tdResult ? tdResult.tasks : [], tdResult ? tdResult.topics : [], tdResult ? tdResult.reviewed : null, tdResult ? tdResult.checks : [], tdResult ? tdResult.lectureMiss : {}, tdResult ? tdResult.practiced : {}));
 // Aurora: NOAA's planetary Kp forecast for tonight's dark hours in Edmonton. Kp 5 or more is worth looking up for.
-// Torque: read the lines his voice task wrote ("StudyHub Torque (do not complete)"), send his scheduled messages,
-// and write a short context note ("StudyHub Context (do not complete)") the voice task reads on its next run.
-// Line formats: `START | END | MOOD | TEXT` (Edmonton 'YYYY-MM-DD HH:MM'; MOOD full, steady, low or any)
-// and `NOTIFY | YYYY-MM-DD HH:MM | TEXT`.
+// Torque: read the finds and jokes his weekly writer left ("StudyHub Torque (do not complete)", format in public/voice.js),
+// send his scheduled messages (`NOTIFY | YYYY-MM-DD HH:MM | TEXT`), and write the context note ("StudyHub Context (do not
+// complete)") the writer reads: today, the comparisons that stand out (FACT) and every recent line with Vlad's verdict (SAID).
 await step('torque', async () => {
   const { tasks: all, home } = await termTasks();
   if (!home) return true;
   const ed = (txt) => { const m = String(txt || '').trim().match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})$/); return m ? Date.parse(`${m[1]}T${m[2]}:${m[3]}:00-06:00`) : NaN; };
   const tq = all.find((x) => x.content === 'StudyHub Torque (do not complete)');
-  const lines = [], notes = [];
+  const items = parseVoice(tq && tq.description), notes = [];
   for (const line of String((tq && tq.description) || '').split('\n').slice(1)) {
     const f = line.split('|').map((x) => x.trim());
     if (f[0] === 'NOTIFY' && f.length >= 3) { const at = ed(f[1]); if (at) notes.push({ at, text: f.slice(2).join(' | ') }); continue; }
-    if (f.length >= 4) { const sAt = ed(f[0]), eAt = ed(f[1]); if (sAt && eAt && /^(full|steady|low|any)$/.test(f[2])) lines.push({ s: sAt, e: eAt, mood: f[2], text: f.slice(3).join(' | ').slice(0, 240) }); }
   }
-  await db.doc('hub/torque').set({ updatedAt: stamp, lines: lines.filter((l) => l.e > now.getTime() - 3600e3).slice(0, 80) });
+  await db.doc('hub/torque').set({ updatedAt: stamp, items: items.slice(0, 60) });
+  nextState.voiceLog = voiceHistory(prev.voiceLog, items, now.getTime());
   const told = new Set(Array.isArray(prev.torqueTold) ? prev.torqueTold : []);
   for (const n of notes) {
     const id = `${n.at}:${n.text.slice(0, 24)}`;
@@ -708,10 +712,13 @@ await step('torque', async () => {
     const last = (health.nights || []).slice(-1)[0], bb = Object.entries(health.bbPeak || {}).sort().slice(-1)[0];
     out.push(`BODY | last night ${last ? Math.round(last.min / 6) / 10 + ' h sleep' : 'no sleep data'} | Body Battery peak ${bb ? bb[1] : '?'} | recent activities: ${(health.activities || []).slice(-3).map((a) => `${a.date || ''} ${a.name || a.type || ''}`).join('; ') || 'none'}`);
   }
-  const ctx = all.find((x) => x.content === 'StudyHub Context (do not complete)'), description = out.join('\n');
+  const [grades, patterns, sess] = await Promise.all(['grades', 'patterns', 'sessions'].map(async (d) => (await db.doc(`hub/${d}`).get()).data() || {}));
+  const facts = voiceFacts({ now: now.getTime(), sessions: sess.items, byCourse: patterns.byCourse, courses: grades.courses, calItems: calendar, focusLog: controls.focusLog, current: grades.winter, insight: insightNow });
+  out.push(...factLines(facts), ...saidLines(nextState.voiceLog, controls.tqSaid));
+  const ctx = all.find((x) => x.content === 'StudyHub Context (do not complete)'), description = out.join('\n').slice(0, 15000);
   if (!ctx) await td('/tasks', { method: 'POST', body: JSON.stringify({ content: 'StudyHub Context (do not complete)', description, project_id: home.id, priority: 1 }) });
   else if (ctx.description !== description) await td(`/tasks/${ctx.id}`, { method: 'POST', body: JSON.stringify({ description }) });
-  console.log(`torque: ${lines.length} lines, ${notes.length} scheduled messages`);
+  console.log(`torque: ${items.length} finds and jokes, ${facts.length} facts, ${notes.length} scheduled messages`);
   return true;
 });
 await step('aurora', async () => {
