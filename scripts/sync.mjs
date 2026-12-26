@@ -3,10 +3,12 @@
 // Logs print counts only, never marks.
 import fs from 'node:fs';
 import { initializeApp, cert } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 import { JWT } from 'google-auth-library';
 import { buildWeek, buildSuggestions, buildHealthCard, bedtimePlan, dayKey, localHour, topicKey } from './plan.mjs';
+import { addToBank, matchTopic, publishFor, readLectures } from './bank.mjs';
+import { dueTopics } from '../public/review.js';
 import { personalInsights } from './insights.mjs';
 import { courseInfo, hasCheck, labIn, lectureIn, normCode, reviewCourse, slug, TERM } from '../public/courses.js';
 import { buildDeck, deckAlertOf } from './deck.mjs';
@@ -242,7 +244,6 @@ async function syncTodoist(controls) {
     topics.push({ course: f[0], topic: f[1], taught: f[2], last: /^\d{4}-\d\d-\d\d$/.test(f[3]) ? f[3] : null, error: f[4] === '-' ? '' : f.slice(4).join(', ') });
   }
   // Warm-up questions: "COURSE | TOPIC | QUESTION | A | B | C | D | LETTER | EXPLANATION" per line. Only for topics already taught and reviewed.
-  const wordsOf = (x) => String(x).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 2);
   const quizTask = tasks.find((t) => t.content === 'StudyHub Quiz (do not complete)');
   const quiz = [];
   for (const line of String((quizTask && quizTask.description) || '').split('\n').slice(1)) {
@@ -250,63 +251,43 @@ async function syncTodoist(controls) {
     f[0] = normCode(f[0]) || f[0];
     const c = 'ABCD'.indexOf(String(f[7] || '').toUpperCase());
     if (f.length < 9 || c < 0 || !f[2]) continue;
-    const want = topicKey(f[0], f[1]);
-    let t = topics.find((x) => topicKey(x.course, x.topic) === want);
-    if (!t) { const sw = new Set(wordsOf(f[1])); t = topics.filter((x) => x.course === f[0]).find((x) => { const tw = wordsOf(x.topic); return tw.filter((w) => sw.has(w)).length / Math.max(1, Math.min(sw.size, tw.length)) >= 0.7; }); }
+    const t = matchTopic(topics, f[0], f[1]);
     const k = t ? topicKey(t.course, t.topic) : null;
     if (!t || !(t.last || t.error || (controls.reviewed || {})[k] > 0)) continue;
     let h = 0; for (const ch of f[2]) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     quiz.push({ id: `${k}-q${h.toString(36)}`, k, course: t.course, q: f[2], o: f.slice(3, 7), c, e: f.slice(8).join(', ') });
   }
-  // Lecture checks: "DATE | COURSE | TOPIC | QUESTION | A | B | C | D | LETTER | EXPLANATION" per line, written by the Canvas
-  // scan from that day's slides. Kept for the lecture day and the two after it, then dropped so nothing piles up.
+  // Lecture checks, written by the Canvas scan from that day's slides (line formats: scripts/bank.mjs). A check waits for the
+  // lecture day and the two after it, then goes; its questions stay in the bank, so the topic itself comes back.
   // A Todoist description holds about 16,000 characters, so checks spread over "StudyHub Lecture Check", "... 2", "... 3".
   const lecTasks = tasks.filter((t) => /^StudyHub Lecture Check( \d+)? \(do not complete\)$/.test(t.content));
   const dayOf = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
-  const todayK = dayOf(now.getTime()), oldest = dayOf(now.getTime() - 2 * 86400e3), checkMap = {};
-  // Extra line kinds, by the 4th field: "DATE | COURSE | TOPIC | PRACTICE | PROBLEM | ANSWER | SOLUTION" (one practice problem
-  // for the review step), "DATE | COURSE | TOPIC | SLIDES | URL", "DATE | COURSE | TOPIC | SOURCE | schedule" (questions written
-  // from the course schedule's topic because no slides were posted).
-  const extraOf = {};
-  for (const line of lecTasks.flatMap((t) => String(t.description || '').split('\n').slice(1))) {
-    const f = line.split('|').map((x) => x.trim());
-    f[1] = normCode(f[1]);
-    if (!/^\d{4}-\d\d-\d\d$/.test(f[0]) || !f[1] || f[0] < oldest || f[0] > todayK) continue;
-    const kind = String(f[3] || '').toUpperCase(), lc = `lc-${slug(f[1])}-${f[0]}`, x = (extraOf[lc] ||= { practice: [], ideas: {} });
-    if (kind === 'PRACTICE' && f[4] && f[5] && x.practice.length < 2) x.practice.push({ p: f[4].slice(0, 400), a: f[5].slice(0, 200), s: f.slice(6).join(', ').slice(0, 600) });
-    // Key-idea slide: "DATE | COURSE | TOPIC | IDEA | n | TITLE | BODY", n = which question it explains (1-3), 0 = the lecture in one slide.
-    else if (kind === 'IDEA' && /^[0-3]$/.test(f[4] || '') && f[5] && f[6]) x.ideas[f[4]] = { t: f[5].slice(0, 70), b: f.slice(6).join(', ').slice(0, 420) };
-    else if (kind === 'SLIDES' && /^https:\/\/canvas\.ualberta\.ca\//.test(f[4] || '')) x.slides = f[4];
-    else if (kind === 'SOURCE') x.source = /schedule/i.test(f[4] || '') ? 'schedule' : 'slides';
-  }
-  for (const line of lecTasks.flatMap((t) => String(t.description || '').split('\n').slice(1))) {
-    const f = line.split('|').map((x) => x.trim());
-    if (['PRACTICE', 'SLIDES', 'SOURCE', 'IDEA'].includes(String(f[3] || '').toUpperCase())) continue;
-    f[1] = normCode(f[1]);
-    const c = 'ABCD'.indexOf(String(f[8] || '').toUpperCase());
-    if (f.length < 10 || c < 0 || !f[3] || !/^\d{4}-\d\d-\d\d$/.test(f[0]) || !f[1] || (courseInfo(f[1]) && !hasCheck(f[1]))) continue;
-    if (f[0] < oldest || f[0] > todayK) continue;
-    const want = topicKey(f[1], f[2]);
-    let t = topics.find((x) => topicKey(x.course, x.topic) === want);
-    if (!t) { const sw = new Set(wordsOf(f[2])); t = topics.filter((x) => x.course === f[1]).find((x) => { const tw = wordsOf(x.topic); return tw.filter((w) => sw.has(w)).length / Math.max(1, Math.min(sw.size, tw.length)) >= 0.7; }); }
-    const lc = `lc-${slug(f[1])}-${f[0]}`;
-    let h = 0; for (const ch of f[3]) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-    const item = { id: `${lc}-q${h.toString(36)}`, k: t ? topicKey(t.course, t.topic) : null, lc, lec: f[0], course: f[1], topic: f[2].slice(0, 70), q: f[3], o: f.slice(4, 8), c, e: f.slice(9).join(', ') };
-    const ck = (checkMap[lc] ||= { id: lc, code: f[1], date: f[0], n: 0, ids: [] });
-    if (ck.n >= 4 || ck.ids.includes(item.id)) continue;
-    ck.n += 1; ck.ids.push(item.id); quiz.push(item);
-  }
-  // The review step after each check: practice problems, slide link and source, carried on the first question of the lecture.
-  for (const ck of Object.values(checkMap)) { const x = extraOf[ck.id]; const first = quiz.find((q) => q.lc === ck.id); if (x && first) { first.rv = { practice: x.practice, ideas: x.ideas, slides: x.slides || '', source: x.source || 'slides' }; ck.practice = x.practice.length; } }
+  const todayK = dayOf(now.getTime()), oldest = dayOf(now.getTime() - 2 * 86400e3);
+  const lecLines = lecTasks.flatMap((t) => String(t.description || '').split('\n').slice(1));
+  const lectures = readLectures(lecLines, topics, { from: TERM.start, to: todayK });
+  const recent = lectures.filter((L) => L.date >= oldest && L.qs.length && !L.skip);
+  const ownKinds = controls.kinds || {};
+  for (const L of recent) quiz.push(...L.qs.map((q, n) => ({ ...q, lc: L.id, lec: L.date, kinds: ownKinds[L.k] || L.kinds, ...(n ? {} : { rv: { practice: L.practice, ideas: L.ideas, slides: L.slides, source: L.source } }) })), ...L.extra.filter((q) => q.pv).map((q) => ({ ...q, lc: L.id, use: 'prove' })));
   const answered = controls.quiz || {}, doneAtNow = controls.doneAt || {};
-  const checks = Object.values(checkMap).map((ck) => ({ id: ck.id, code: ck.code, date: ck.date, n: ck.n, practice: ck.practice || 0, done: !!doneAtNow[ck.id] || ck.ids.every((id) => answered[id]) }));
+  const checks = recent.map((L) => ({ id: L.id, code: L.code, date: L.date, n: L.qs.length, practice: L.practice.length, kinds: ownKinds[L.k] || L.kinds, done: !!doneAtNow[L.id] || L.qs.every((q) => answered[q.id]) }));
+  // Every past question of the term is kept, and the topics due today are picked from it.
+  const bankRef = db.doc('hub/bank'), added = addToBank((await bankRef.get()).data(), lectures, now.getTime());
+  if (added.changed) await bankRef.set({ updatedAt: stamp, ...added.bank });
+  const solved = {};
+  for (const [k, at] of Object.entries(controls.reviewed || {})) if (at > 0) solved[k] = [at];
+  for (const [k, list] of Object.entries(controls.revLog || {})) solved[k] = [...new Set([...(solved[k] || []), ...(Array.isArray(list) ? list : [])])];
+  const kinds = { ...Object.fromEntries(Object.entries(added.bank.topics).map(([k, t]) => [k, t.kinds])), ...ownKinds };
+  const due = dueTopics({ bank: added.bank, quiz: answered, solved, kinds, now: now.getTime(), current: lectures.filter((L) => L.date >= dayOf(now.getTime() - 4 * 86400e3)).map((L) => L.k) });
+  const old = publishFor(added.bank, due.slice(0, 12), topics.map((t) => topicKey(t.course, t.topic)));
+  const have = new Set(quiz.map((q) => q.id)); quiz.push(...old.items.filter((q) => !have.has(q.id)));
+  const review = { due, kinds, quiz: answered, solved, banked: Object.fromEntries(Object.entries(added.bank.topics).map(([k, t]) => [k, t.at])), skip: lectures.filter((L) => L.skip).map((L) => L.id) };
   // One alert when a lecture's questions are ready. Checks can be written the day before from the posted topic,
   // so the alert waits for the lecture to end (decided in writeWeek, which has the calendar).
   const told = new Set(Array.isArray(prev.checksTold) ? prev.checksTold : []);
   checkAlertQueue = checks.filter((ck) => !ck.done && ck.date === todayK && !told.has(ck.id));
-  await db.doc('hub/quiz').set({ updatedAt: stamp, items: quiz });
+  await db.doc('hub/quiz').set({ updatedAt: stamp, items: quiz, papers: old.papers, ideas: old.ideas });
   console.log(`checks: ${checks.length} lecture checks, ${checks.filter((ck) => ck.done).length} answered`);
-  console.log(`quiz: ${quiz.length} questions`);
+  console.log(`quiz: ${quiz.length} questions; bank: ${Object.keys(added.bank.topics).length} topics, ${due.length} due`);
   // Ascent memory deck: bundled seed cards plus lines from the Todoist deck task. Failure here never stops the sync.
   try {
     const deckTask = tasks.find((t) => t.content === 'StudyHub Memory Deck (do not complete)');
@@ -354,11 +335,13 @@ async function syncTodoist(controls) {
     else if (se.unaided && !(reviewedNow[se.key] >= se.at)) { reviewedNow[se.key] = se.at; delete sessionErrors[se.key]; }
   }
   // A missed warm-up question flags its topic until the next review of it.
-  for (const r of Object.values(controls.quiz || {})) {
-    if (r && r.ok === false && r.k && !(reviewedNow[r.k] > r.at) && !sessionErrors[r.k]) sessionErrors[r.k] = { err: `${r.l ? 'Missed after the lecture' : 'Missed a warm-up question'}: ${String(r.q || '').slice(0, 90)}`, at: r.at, soft: true, lec: !!r.l };
+  // A right answer on a later day clears it: the daily reviews bring the topic back for that.
+  const answers = Object.values(controls.quiz || {}).filter((r) => r && r.k), fixedLater = (r) => answers.some((x) => x.k === r.k && x.ok && x.s !== 'ex' && dayOf(x.at) > dayOf(r.at));
+  for (const r of answers) {
+    if (r.ok === false && !fixedLater(r) && !(reviewedNow[r.k] > r.at) && !sessionErrors[r.k]) sessionErrors[r.k] = { err: `${r.l ? 'Missed after the lecture' : 'Missed a warm-up question'}: ${String(r.q || '').slice(0, 90)}`, at: r.at, soft: true, lec: !!r.l };
   }
   const addReviewed = Object.fromEntries(Object.entries(reviewedNow).filter(([k, v]) => (controls.reviewed || {})[k] !== v));
-  if (Object.keys(addReviewed).length) await db.doc('controls/state').set({ reviewed: addReviewed }, { merge: true });
+  if (Object.keys(addReviewed).length) await db.doc('controls/state').set({ reviewed: addReviewed, revLog: Object.fromEntries(Object.entries(addReviewed).map(([k, at]) => [k, FieldValue.arrayUnion(at)])) }, { merge: true });
   // "Not an issue": an error he dismissed in the app stays cleared for as long as its text does not change.
   const same = (x, y) => { const p = String(x).replace(/…$/, '').trim(), q = String(y).replace(/…$/, '').trim(); return p && q && (p.startsWith(q) || q.startsWith(p)); };
   const dismissedNow = (k, text) => { const d = (controls.dismissed || {})[k]; return d && same(d.err, text); };
@@ -371,7 +354,7 @@ async function syncTodoist(controls) {
   const practiced = {};
   for (const se of sessions) if (se.key && !se.err && (!se.unaided || se.mode === 'assignment') && !(reviewedNow[se.key] >= se.at)) practiced[se.key] = Math.max(practiced[se.key] || 0, se.at);
   const lectureMiss = Object.fromEntries(Object.entries(sessionErrors).filter(([, e]) => e.lec).map(([k, e]) => [k, e.at]));
-  return { tasks, runs, paused, topics, checks, lectureMiss, practiced, reviewed: Object.fromEntries(Object.entries(reviewedNow).filter(([k]) => !sessionErrors[k])) };
+  return { tasks, runs, paused, topics, checks, review, lectureMiss, practiced, reviewed: Object.fromEntries(Object.entries(reviewedNow).filter(([k]) => !sessionErrors[k])) };
 }
 
 // ---------- Agents ----------
@@ -393,7 +376,7 @@ async function writeAgents(runs, paused) {
 }
 
 // ---------- Calendar + week plan + suggestions ----------
-async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = {}, practiced = {}) {
+async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = {}, practiced = {}, review = {}) {
   const r = await fetch(process.env.CALENDAR_ICS_URL);
   if (!r.ok) throw new Error(`Calendar HTTP ${r.status}`);
   const expander = new IcalExpander({ ics: await r.text(), maxIterations: 5000 });
@@ -412,7 +395,7 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
   };
   const ready = checkAlertQueue.filter(lecEnded);
   if (ready.length) {
-    alerts.push({ tag: 'check', title: ready.length === 1 ? `Lecture check ready: ${ready[0].code}` : `${ready.length} lecture checks ready`, body: `${ready.reduce((n, ck) => n + ck.n, 0)} questions on today's lecture${ready.length === 1 ? '' : 's'}. About 10 minutes.`, detail: `Questions on today's ${ready.map((ck) => ck.code).join(' and ')} lecture${ready.length === 1 ? '' : 's'} are in the app, on today's plan.\n\nMultiple choice, the answer shows after each one, no retries. A miss puts that topic in a short review block tomorrow. Unanswered checks disappear after two days.` });
+    alerts.push({ tag: 'check', title: ready.length === 1 ? `Lecture check ready: ${ready[0].code}` : `${ready.length} lecture checks ready`, body: `${ready.reduce((n, ck) => n + ck.n, 0)} questions on today's lecture${ready.length === 1 ? '' : 's'}. All of a day's reviews stay within 20 minutes.`, detail: `Questions on today's ${ready.map((ck) => ck.code).join(' and ')} lecture${ready.length === 1 ? '' : 's'} are in the app, on today's plan.\n\nMultiple choice, the answer shows after each one, no retries. A miss puts that topic in a short review block tomorrow. Unanswered checks disappear after two days.` });
     nextState.checksTold = [...(Array.isArray(prev.checksTold) ? prev.checksTold : []), ...ready.map((ck) => ck.id)].slice(-60);
   }
   const grades = (await db.doc('hub/grades').get()).data() || { courses: [] };
@@ -453,10 +436,10 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
     return items;
   };
   const sunday = (start) => new Date(Date.parse(start + 'T12:00:00Z') + 6 * 86400e3).toISOString().slice(0, 10);
-  let week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health });
+  let week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health });
   if (!commit) { commit = { week: thisMon, end: sunday(thisMon), lockedAt: now.getTime(), items: lockFrom(week, week.days[0].key, sunday(thisMon)) }; }
   if (dow === 6 && local.getUTCHours() >= 20 && !nextCommit) nextCommit = { week: nextMon, end: sunday(nextMon), lockedAt: now.getTime(), items: lockFrom(week, nextMon, sunday(nextMon)) };
-  week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health });
+  week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health });
   // Done: a committed to-do no longer open in Todoist, or a committed review reviewed after the lock.
   const open = new Set(tasks.map((t) => t.id)), rv = reviewedNow || controls.reviewed || {};
   // Reviews are counted, not matched by topic: the planner may swap which topic a review block covers.
@@ -670,7 +653,7 @@ if (process.env.GARMIN_API_KEY && (!prev.health || now.getTime() - (prev.health.
     }
   }
 }
-await step('week', () => writeWeek(tdResult ? tdResult.tasks : [], tdResult ? tdResult.topics : [], tdResult ? tdResult.reviewed : null, tdResult ? tdResult.checks : [], tdResult ? tdResult.lectureMiss : {}, tdResult ? tdResult.practiced : {}));
+await step('week', () => writeWeek(tdResult ? tdResult.tasks : [], tdResult ? tdResult.topics : [], tdResult ? tdResult.reviewed : null, tdResult ? tdResult.checks : [], tdResult ? tdResult.lectureMiss : {}, tdResult ? tdResult.practiced : {}, tdResult ? tdResult.review : {}));
 // Aurora: NOAA's planetary Kp forecast for tonight's dark hours in Edmonton. Kp 5 or more is worth looking up for.
 // Torque: read the lines his voice task wrote ("StudyHub Torque (do not complete)"), send his scheduled messages,
 // and write a short context note ("StudyHub Context (do not complete)") the voice task reads on its next run.

@@ -146,7 +146,7 @@ async function act(b) {
 // only when no other part of it is still open in the plan.
 function doneUpdate(id) {
   const at = Date.now();
-  if (id.startsWith('rv-')) return { reviewed: { [id]: at }, doneAt: { [id]: at } };
+  if (id.startsWith('rv-')) return { reviewed: { [id]: at }, revLog: { [id]: arrayUnion(at) }, doneAt: { [id]: at } };
   if (!id.includes('~')) return { doneTasks: arrayUnion(id), doneAt: { [id]: at } };
   const base = id.split('~')[0], marked = (state.controls && state.controls.doneAt) || {};
   const open = ((state.data.week || {}).days || []).flatMap((d) => d.items || []).filter((i) => i.id && i.id !== id && i.id.split('~')[0] === base && i.id.includes('~') && !marked[i.id] && (i.end || 0) > at - 12 * 3600e3);
@@ -171,8 +171,11 @@ async function saveDrop(list) {
 }
 async function saveQuiz(res, checkId) {
   // A finished lecture check also counts as a finished block (streak), without closing anything in Todoist.
-  try { await setDoc(doc(db, 'controls', 'state'), checkId ? { quiz: res, doneAt: { [checkId]: Date.now() } } : { quiz: res }, { merge: true }); } catch (err) { banner('Could not save: ' + (err.code || 'error')); }
+  try { await setDoc(doc(db, 'controls', 'state'), checkId ? { quiz: res, doneAt: { [checkId]: Date.now() }, ...(checkId.startsWith('rv-') ? { reviewed: { [checkId]: Date.now() } } : {}) } : { quiz: res }, { merge: true }); } catch (err) { banner('Could not save: ' + (err.code || 'error')); }
 }
+
+// The type he gave a topic himself; it wins over the label its lecture came with.
+function saveKind(k, kind) { return setDoc(doc(db, 'controls', 'state'), { kinds: { [k]: [kind] } }, { merge: true }).catch((err) => banner('Could not save: ' + (err.code || 'error'))); }
 
 async function saveAttend(id, v) {
   try { await setDoc(doc(db, 'controls', 'state'), { attend: { [id]: { v, at: Date.now() } } }, { merge: true }); } catch (err) { banner('Could not save: ' + (err.code || 'error')); }
@@ -200,6 +203,6 @@ function saveFinals(patch, extra) {
 // The running timer is mirrored to the database so the sync can send a "still working?" alert when the app is closed.
 function focusNow(f) { setDoc(doc(db, 'controls', 'state'), { focusNow: f ? { start: f.start, planned: f.planned || 0, title: String(f.title || '').slice(0, 80), check: f.check || 0 } : null }, { merge: true }).catch(() => {}); }
 
-const ui = mount(state, { act, logFocus, saveQuiz, saveDrop, saveAttend, saveRecall, saveFinals, logTime, config: firebaseConfig, saveTorque, savePerfect, focusNow, enableAlerts, signOut: () => signOut(auth) });
+const ui = mount(state, { act, logFocus, saveQuiz, saveKind, saveDrop, saveAttend, saveRecall, saveFinals, logTime, config: firebaseConfig, saveTorque, savePerfect, focusNow, enableAlerts, signOut: () => signOut(auth) });
 function render() { ui.render(); }
 function banner(text) { ui.banner(text); }
