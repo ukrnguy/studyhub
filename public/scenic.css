@@ -185,10 +185,10 @@ html.lite #app nav { background: #24201d; -webkit-backdrop-filter: none; backdro
 
 /* ---------- Swiping between tabs: the pages move over the footage, 1:1 with the finger (pager.js) ---------- */
 #app { touch-action: pan-y pinch-zoom; }   /* sideways drags are ours; scrolling and zooming stay the browser's */
-body.paging #app :is(#hero, .sheet), #app .pg { will-change: translate; }
+body.paging #app :is(#hero, .sheet), #app .pg { will-change: translate; } body.paging #app #hero-body { will-change: translate, opacity; }
 body.paging #app #hero { transition: none; } body.paging:not(.paged-low) #app #hero::before { translate: var(--sx, 0px) var(--sy, 0px); }
 body.paging #app nav .nav-dot { transition: none; }
-#app .pg { position: fixed; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+#app .pg { position: fixed; inset: 0; z-index: 2; overflow: visible clip; pointer-events: none; }   /* open at the sides: the headline runs ahead of its panels */
 /* The neighbour is drawn while the body still carries the old tab's name, so it states its own sizes. Keep in step with the headline rules above. */
 #app .pg #hero { animation: none; } #app .pg[data-tab] #hero { min-height: 32svh; }
 #app .pg #hero::before { display: none; }

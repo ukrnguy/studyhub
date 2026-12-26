@@ -1020,15 +1020,16 @@ export function mount(state, hooks) {
   // ---------- tabs and controls ----------
   function go(tab) {
     if (!TABS[tab]) tab = 'home';
-    if (tab === state.tab) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
-    pages.stop();
+    if (tab === state.tab && !document.body.classList.contains('paging')) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (pages.glide(tab)) return;
+    if (tab === state.tab) return;
     document.documentElement.dataset.nav = tab === 'home' ? 'to-home' : state.tab === 'home' ? 'from-home' : 'between';
     if (roam) roam.leaving();
     const swap = () => { state.tab = tab; scrollTo(0, 0); render(); };
     if (document.startViewTransition && !calm) { const root = document.documentElement; root.classList.add('vt'); const vt = document.startViewTransition(swap); vt.finished.finally(() => root.classList.remove('vt')); if (roam) roam.transition = vt.finished; } else { if (roam) roam.transition = null; swap(); }
   }
   document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => go(b.dataset.tab)));
-  // Swiping: the pages move with the finger (pager.js). show() is the last frame of a swipe, so nothing animates in again.
+  // Swiping: the pages move with the finger (pager.js), and a tap on the bar makes the same move. show() is its last frame, so nothing animates in again.
   const pages = pager({
     tabs: Object.keys(TABS), calm, current: () => state.tab,
     page: (tab) => pageOf(tab),
