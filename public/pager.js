@@ -1,6 +1,7 @@
 // The four tabs as one row of pages. A sideways swipe moves the page with the finger, 1:1; letting go hands the finger's
 // speed to a spring that settles on this page or the next. The footage stays behind the pages and drifts a little, the
 // marker in the tab bar travels with the finger, and a page that is still moving can be caught and turned around.
+// A tap on the tab bar makes the same move by itself. Headlines travel slower than the panels and melt into each other.
 // Only text and panels move: nothing here reads or writes data.
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -24,7 +25,9 @@ export function spring(from, v, to, t, w = 0.0165) {
 
 const BUSY = ['ascent', 'fm', 'focus', 'quiz', 'inbox', 'intro', 'film', 'attend'];
 const BLOCKED = 'input,select,textarea,canvas,.tq-roam,.tq-home,[data-land],.chart,[contenteditable],#fm,#ascent,#inbox';
-const HANDOVER = 24;   // px from the end where the real page takes over, so it can be tapped while it finishes settling
+const NEAR = 40;      // px from the end where the page counts as arrived: a touch there lands it and is a normal touch
+const LAG = 0.3;      // how much of the way the headlines stay behind the panels
+const STEP = 50;      // ms: the longest step the spring takes, so one slow frame delays the page instead of making it jump
 
 // tabs: names in order. current(): the open tab. page(tab): { hero, view } markup. show(tab): open it for real, at once.
 // step(tab, dir): the simple change, used with reduced motion and on wide screens.
@@ -36,6 +39,8 @@ export function pager({ tabs, current, page, show, step, calm }) {
   const wide = window.matchMedia('(min-width: 900px) and (min-aspect-ratio: 1/1)');
   let x = 0, v = 0, dir = 0, ghost = null, atTop = true, raf = 0, moving = false, g = null, W = innerWidth;
   const at = () => tabs.indexOf(current());
+  const heading = () => (ghost ? ghost.dataset.tab : null);
+  let goal = 0;   // where the spring is taking x
 
   let spots = [], fall = 0;   // measured once, not on every frame: the tab buttons, and how far apart the two headlines end
   const measure = () => { spots = btns.map((b) => ({ x: b.offsetLeft, w: b.offsetWidth })); };
@@ -54,11 +59,16 @@ export function pager({ tabs, current, page, show, step, calm }) {
     hero.style.translate = sheet.style.translate = at0;
     // At the top of a page the date and the bell belong to the app, not the page: they hold still.
     hero.querySelector('.topline').style.translate = atTop ? `${-x}px 0` : '';
-    const k = Math.min(1, Math.abs(x) / W);
-    if (ghost) { ghost.style.translate = `${x + dir * W}px 0`; ghost.style.setProperty('--k', k.toFixed(3)); }
+    const k = Math.min(1, Math.abs(x) / W), old = $('hero-body').style;
+    if (ghost) {
+      ghost.style.translate = `${x + dir * W}px 0`; ghost.style.setProperty('--k', k.toFixed(3));
+      const next = ghost.querySelector('#hero-body').style;
+      next.translate = `${-(x + dir * W) * LAG}px 0`; next.opacity = clamp(k * 1.6 - 0.6, 0, 1).toFixed(3);
+      old.translate = `${-x * LAG}px 0`; old.opacity = clamp(1 - k * 1.6, 0, 1).toFixed(3);
+    } else old.translate = old.opacity = '';
     // The shade under the headline belongs to the picture: it holds still sideways and only follows the headline's height.
     if (atTop) { hero.style.setProperty('--sx', `${-x}px`); hero.style.setProperty('--sy', `${(ghost ? fall * k : 0).toFixed(1)}px`); }
-    marker(at() - x / W);
+    marker(ghost ? at() + (tabs.indexOf(heading()) - at()) * k : at() - x / W);
   }
   function begin() {
     if (moving) return;
@@ -66,7 +76,7 @@ export function pager({ tabs, current, page, show, step, calm }) {
     document.body.classList.toggle('paged-low', !atTop); document.body.classList.add('paging');
   }
   function end() {
-    cancelAnimationFrame(raf); raf = 0; drop(); x = v = 0; paint(); moving = false;
+    cancelAnimationFrame(raf); raf = 0; drop(); x = v = goal = 0; paint(); moving = false;
     [$('hero'), app.querySelector(':scope > .sheet'), $('hero').querySelector('.topline')].forEach((n) => { n.style.translate = ''; });
     void app.offsetWidth;   // the new page's height is final before transitions come back
     document.body.classList.remove('paging', 'paged-low'); ['--sx', '--sy'].forEach((n) => $('hero').style.removeProperty(n));
@@ -74,11 +84,11 @@ export function pager({ tabs, current, page, show, step, calm }) {
   }
   function drop() { if (ghost) ghost.remove(); ghost = null; dir = 0; }
 
-  // ---------- the page beside this one: same markup and styles, drawn once when the drag starts ----------
-  function neighbour(d) {
+  // ---------- the page beside this one: same markup and styles, drawn once when the move starts ----------
+  function neighbour(d, tab = tabs[at() + d]) {
     if (d === dir) return;
     drop();
-    const tab = tabs[at() + d]; if (!tab) return;
+    if (!tab) return;
     const m = page(tab);
     ghost = document.createElement('div'); ghost.className = 'pg'; ghost.dataset.tab = tab; ghost.setAttribute('aria-hidden', 'true'); ghost.inert = true;
     ghost.innerHTML = `<header id="hero"><div id="hero-body">${m.hero}</div></header><div class="sheet"><main id="view">${m.view}</main></div>`;
@@ -92,20 +102,35 @@ export function pager({ tabs, current, page, show, step, calm }) {
   // ---------- letting go ----------
   function settle(d) {
     g = null;
-    const tab = d ? tabs[at() + d] : null, from = x, v0 = clamp(v, -4, 4), t0 = performance.now();
+    const tab = d ? heading() : null;
+    v = clamp(v, -4, 4); goal = tab ? -d * W : 0;
     btns.forEach((b) => b.classList.toggle('on', b.dataset.tab === (tab || current())));   // the bar answers at once
-    let to = -d * W, base = from, vb = v0, t1 = t0;
     cancelAnimationFrame(raf);
+    let last = 0;
     const tick = (now) => {
-      [x, v] = spring(base, vb, to, Math.max(0, now - t1));
-      if (tab && to && Math.abs(x - to) < HANDOVER) {   // the real page takes the neighbour's place, mid-movement
-        base = x - to; vb = v; t1 = now; to = 0; x = base; atTop = true; document.body.classList.remove('paged-low');
-        show(tab); drop();
-      }
-      if (Math.abs(x - to) < 0.4 && Math.abs(v) < 0.02) { if (!to) return end(); }
+      [x, v] = spring(x, v, goal, last ? Math.min(STEP, now - last) : 8); last = now;
+      if (Math.abs(x - goal) < 0.5 && Math.abs(v) < 0.02) return land();
       paint(); raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
+  }
+  // The real page takes the neighbour's place once nothing moves: drawing it takes a few frames, and nobody sees them here.
+  function land() {
+    const tab = goal ? heading() : null;
+    if (tab) { atTop = true; x = 0; document.body.classList.remove('paged-low'); show(tab); }
+    end();
+  }
+  // The same move without a finger, to any tab. False: not here (wide screen, reduced motion, a screen on top), change it plainly.
+  function glide(tab) {
+    if (calm || wide.matches || BUSY.some(has) || has('peek')) { if (moving) { g = null; end(); } return false; }
+    if (moving && tab === (goal ? heading() : current())) return true;   // already on its way there
+    g = null;
+    if (moving && tab === current()) { settle(0); return true; }
+    if (moving) { if (ghost && !goal) { v = 0; end(); } else land(); }
+    if (tab === current()) return true;
+    const d = Math.sign(tabs.indexOf(tab) - at());
+    begin(); neighbour(d, tab); v = 0; paint(); settle(d);
+    return true;
   }
 
   // ---------- the finger ----------
@@ -115,8 +140,11 @@ export function pager({ tabs, current, page, show, step, calm }) {
   function start(e) {
     if (e.touches.length !== 1) { if (g && g.lock && moving) { v = 0; settle(0); } g = null; return; }
     if (BUSY.some(has)) return;
-    const t = e.touches[0], caught = !!ghost;
-    if (!caught && (e.target.closest(BLOCKED) || sideScroll(e.target))) return;
+    const t = e.touches[0];
+    if (moving && nav.contains(e.target)) return;   // another tab, picked before this one has arrived
+    if (moving && !g && Math.abs(x - goal) < NEAR) land();
+    const caught = !!ghost, under = e.target.isConnected ? e.target : document.elementFromPoint(t.clientX, t.clientY) || app;
+    if (!caught && (under.closest(BLOCKED) || sideScroll(under))) return;
     g = { x: t.clientX, y: t.clientY, t: e.timeStamp, x0: x, lock: caught, simple: calm || wide.matches || has('peek'), log: [[e.timeStamp, t.clientX]] };
     if (caught) { cancelAnimationFrame(raf); v = 0; }
     // On the element itself: if a sync redraws the page mid-swipe, a removed element still hears its own touch.
@@ -160,5 +188,5 @@ export function pager({ tabs, current, page, show, step, calm }) {
   new MutationObserver(rest).observe(nav, { attributes: true, subtree: true, attributeFilter: ['class'] });
   new ResizeObserver(() => { if (moving) end(); measure(); rest(); }).observe(nav);
   measure(); rest();
-  return { stop() { if (moving) { g = null; end(); } } };
+  return { glide };
 }
