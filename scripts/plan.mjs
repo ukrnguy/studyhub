@@ -7,6 +7,7 @@
 //  4. Blocks go in the afternoon focus window first, then the evening.
 
 import { TERM, codeIn, courseInfo, hasCheck, labIn, lectureIn, slug } from '../public/courses.js';
+import { addedBlocks, addedItem } from '../public/neglect.js';
 import { BUDGET, KINDS, firstPaper, fitDaily, fitDay, guessKinds, historyBy, nextStep } from '../public/review.js';
 
 // Alberta is on UTC-6 all year. A fixed offset avoids depending on each machine's timezone data.
@@ -102,7 +103,7 @@ export function estimateMinutes(title) {
 
 export const topicKey = (code, topic) => 'rv-' + `${code}-${topic}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams = [], topics = [], reviewed = {}, pace = {}, logged = {}, commit = null, opens = {}, checks = [], lectureMiss = {}, practiced = {}, doneIds = [], health = null, attend = {}, review = {} }) {
+export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams = [], topics = [], reviewed = {}, pace = {}, logged = {}, commit = null, opens = {}, checks = [], lectureMiss = {}, practiced = {}, doneIds = [], health = null, attend = {}, review = {}, neglect = {} }) {
   const doneSet = new Set(doneIds);
   // Plan to the end of term: every dated to-do up to the last final gets its time, not just the next 12 days.
   const lastExam = exams.map((e) => e.date).sort().pop();
@@ -210,6 +211,19 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
 
   const today = days[0].key;
   const unplaced = [];
+  // Blocks he added from Torque's neglected-course warning keep the time they were given. One that was missed, or that a
+  // class has since landed on, moves to the next free slot; two days after its day it is let go.
+  for (const a of addedBlocks(neglect)) {
+    const key = dayKey(new Date(a.at));
+    if (doneSet.has(a.id) || daysTo(key) < -2) continue;
+    let day = byKey[key], slot = [new Date(a.at), new Date(a.end)];
+    const len = Math.round((a.end - a.at) / 60e3);
+    if (day && a.end > now.getTime() && !day.busy.some(([s, e]) => a.at < e && a.end > s)) { day.busy.push([a.at - 15 * 60e3, a.end + 15 * 60e3]); day.planned += len; }
+    else { slot = null; for (day of days.slice(0, 3)) { slot = allocate(day, 13 * 60, 18 * 60, len, 0, 60, true) || allocate(day, 9 * 60, 21 * 60, len, 0, 60, true); if (slot) break; } }
+    if (!slot) continue;
+    const { at, ...row } = addedItem(a.code, { ...a, at: slot[0].getTime(), end: slot[1].getTime() });
+    day.items.push({ ...row, sort: at, dayLabel: day.label });
+  }
   // Meals first, so nothing is ever planned over lunch or dinner.
   for (const d of days) {
     for (const m of MEALS) {

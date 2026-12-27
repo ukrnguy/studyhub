@@ -6,7 +6,7 @@
 <title>Torque on the page (preview)</title>
 <!-- Dev harness, not deployed: the real app markup and ui.js with fake data (no Firebase), for Torque's roaming,
      opening, talk and mini timer. Serve the repo root (python3 -m http.server 8765) and run tools/torque-check.mjs.
-     ?tab=week opens another tab; ?hour=23 fakes the clock; ?stay=1 makes him stay home (default: he always comes out); ?voice=1 gives him a find and two jokes. -->
+     ?tab=week opens another tab; ?hour=23 fakes the clock; ?stay=1 makes him stay home (default: he always comes out); ?voice=1 gives him a find and two jokes; ?neglect=1 a neglected course. -->
 <link rel="stylesheet" href="../public/styles.css"><link rel="stylesheet" href="../public/premium.css"><link rel="stylesheet" href="../public/v2.css"><link rel="stylesheet" href="../public/scenic.css">
 </head>
 <body>
@@ -161,6 +161,13 @@ const state = {
       { at: now - 30 * H, tag: 'agent-canvas-sync', title: 'An agent run failed', body: 'canvas-sync: Canvas returned 401', detail: 'STUDYHUB|canvas-sync|2026-12-07T10:00:00Z|failed\nCanvas returned 401 for the grades request. The token has probably expired. Create a new token in Canvas settings and replace CANVAS_TOKEN in GitHub. The next scheduled run will pick it up. Nothing was lost.' } ] }, status: { updatedAt: new Date(now).toISOString() },
   },
 };
+if (Q.has('neglect')) {
+  // Any day of the year: a CHEM 103 midterm two weeks out, 3 h planned a week ago, 40 min done.
+  state.data.week.watch = { from: key(now - 7 * 24 * H), items: [{ id: 'c1', c: 'CHEM 103', m: 180 }], ahead: { 'CHEM 103': { name: 'midterm', date: key(now + 14 * 24 * H), test: true } } };
+  state.data.week.todos.push({ id: 'c1', title: 'CHEM 103 homework', est: 180 }); state.data.week.updatedAt = new Date(now - H).toISOString();
+  state.data.week.days.forEach((d) => { d.items = d.items.filter((i) => i.kind !== 'task'); }); state.data.week.finals = [];
+  state.controls.focusLog = [{ s: now - 3 * 24 * H, m: 40, p: 45, c: 'CHEM 103', t: 'CHEM 103 homework', i: 'c1', f: 0 }];
+}
 const calls = [];
 const record = (name) => (...args) => { calls.push([name, JSON.parse(JSON.stringify(args))]); };
 // saveRecall also mimics Firestore's local write landing in the controls snapshot (merge), like app.js would see.
@@ -171,7 +178,7 @@ const saveRecall = (mode, km, boxes) => {
   if (typeof km === 'number' && km > stored) rec.best = { ...(rec.best || {}), [mode]: km };
   setTimeout(() => ui.render(), 0);
 };
-const hooks = Object.fromEntries(['act', 'logFocus', 'saveQuiz', 'saveDrop', 'saveAttend', 'saveTorque', 'saveVoice', 'savePerfect', 'focusNow', 'enableAlerts', 'signOut'].map((n) => [n, record(n)]));
+const hooks = Object.fromEntries(['act', 'logFocus', 'saveQuiz', 'saveDrop', 'saveAttend', 'saveTorque', 'saveVoice', 'saveNeglect', 'savePerfect', 'focusNow', 'enableAlerts', 'signOut'].map((n) => [n, record(n)]));
 const ui = mount(state, { ...hooks, saveRecall });
 ui.render();
 window.__app = { state, ui, calls };

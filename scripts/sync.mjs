@@ -12,6 +12,7 @@ import { dueTopics } from '../public/review.js';
 import { personalInsights } from './insights.mjs';
 import { courseInfo, hasCheck, labIn, lectureIn, normCode, reviewCourse, slug, TERM } from '../public/courses.js';
 import { parseVoice } from '../public/voice.js';
+import { comingUp, keepSnapshots, watchOf } from '../public/neglect.js';
 import { voiceFacts, factLines, voiceHistory, saidLines } from './voice.mjs';
 import { buildDeck, deckAlertOf } from './deck.mjs';
 import IcalExpander from 'ical-expander';
@@ -432,7 +433,7 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
   const lockFrom = (plan, from, to) => {
     const items = [], seen = new Set();
     for (const d of plan.days.filter((x) => x.key >= from && x.key <= to)) for (const i of d.items) {
-      if (!i.id || i.recap || !(i.kind === 'block' || i.kind === 'review')) continue;
+      if (!i.id || i.recap || /^nb-/.test(i.id) || !(i.kind === 'block' || i.kind === 'review')) continue;
       const kind = i.kind === 'review' ? 'review' : 'task', id = i.id;
       if (seen.has(id)) continue; seen.add(id);
       items.push({ id, kind, title: i.kind === 'review' ? `Review block: ${reviewCourse(i.title) || 'mixed'}` : String(i.title).replace(/ \(part \d+ of \d+\)$/, '') });
@@ -440,10 +441,10 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
     return items;
   };
   const sunday = (start) => new Date(Date.parse(start + 'T12:00:00Z') + 6 * 86400e3).toISOString().slice(0, 10);
-  let week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health });
+  let week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health, neglect: controls.neglect || {} });
   if (!commit) { commit = { week: thisMon, end: sunday(thisMon), lockedAt: now.getTime(), items: lockFrom(week, week.days[0].key, sunday(thisMon)) }; }
   if (dow === 6 && local.getUTCHours() >= 20 && !nextCommit) nextCommit = { week: nextMon, end: sunday(nextMon), lockedAt: now.getTime(), items: lockFrom(week, nextMon, sunday(nextMon)) };
-  week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health });
+  week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health, neglect: controls.neglect || {} });
   // Done: a committed to-do no longer open in Todoist, or a committed review reviewed after the lock.
   const open = new Set(tasks.map((t) => t.id)), rv = reviewedNow || controls.reviewed || {};
   // Reviews are counted, not matched by topic: the planner may swap which topic a review block covers.
@@ -471,6 +472,9 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
   if (todayKey) plannedMin[todayKey] = Math.max(plannedMin[todayKey] || 0, week.days[0].plannedMin || 0);
   for (const k of Object.keys(plannedMin).sort().slice(0, -60)) delete plannedMin[k];
   nextState.plannedMin = plannedMin;
+  // For Torque's neglected-course warning: each day's plan is remembered, and the one from a week ago goes to the app.
+  nextState.planSnaps = keepSnapshots(prev.planSnaps || {}, week.days);
+  week.watch = watchOf(nextState.planSnaps, comingUp({ now: now.getTime(), tasks, calItems, exams }), now.getTime());
   await db.doc('hub/week').set({ updatedAt: stamp, ...week, pace, plannedByDay: planned, plannedMinByDay: plannedMin });
   // At-a-glance health for Today (owner-only like every hub doc).
   const insight = personalInsights(nextState.healthLog || {}, controls.focusLog || [], controls.quiz || {});
