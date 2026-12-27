@@ -11,6 +11,7 @@ import { fmtKm } from './ascent/core.js';
 import { idleGuard, stillCard, LIMITS, clock as hhmm } from './idle.js';
 import { pager } from './pager.js';
 import { KINDS, WHY, dailySteps, lectureSteps, setupOf, stepLines } from './review.js';
+import { nextScene, waiting, preload, playScene } from './story.js';
 import './v2.js';
 
 const $ = (id) => document.getElementById(id);
@@ -932,6 +933,39 @@ export function mount(state, hooks) {
     const m = minutes || Math.min(LIMITS.cap / 60e3, Math.max(1, Math.ceil(elapsed(f) / 60000)));
     hooks.logFocus({ s: f.start, m, p: f.planned || 0, c: f.course || '', t: String(f.title || '').slice(0, 60), i: String(f.id || '').split('~')[0], f: finished ? 1 : 0 }, finished ? f.id : null);
     if (finished && navigator.vibrate) navigator.vibrate(14);
+    if (finished) storyEarned();
+  }
+
+  // ---------- The semester story: a finished session can earn the next scene. It waits until he opens it. ----------
+  const storyRec = () => (state.controls || {}).story || {};
+  let storyOn = false, storyWarm = null, storyT = 0;
+  function storyKeep(patch) { // shown at once, saved in the background
+    const old = storyRec(); state.controls = { ...(state.controls || {}), story: { ...old, ...patch, at: { ...(old.at || {}), ...(patch.at || {}) } } }; hooks.saveStory(patch);
+  }
+  function storyEarned() {
+    if (!hooks.saveStory || !state.gotControls || state.denied) return;
+    const now = Date.now(), i = nextScene(storyRec(), now); if (i === null) return;
+    if (waiting(storyRec(), now) === null) storyKeep({ ready: now });
+    storyAhead(); clearTimeout(storyT); storyT = setTimeout(storyInvite, 2600);
+  }
+  function storyAhead() { const i = nextScene(storyRec(), Date.now()); if (i !== null && i !== storyWarm && !saver) { storyWarm = i; preload(i); } }
+  function storyInvite() {
+    if (storyOn || waiting(storyRec(), Date.now()) === null || document.querySelector('.story-in')) return;
+    if (['intro', 'quiz', 'focus', 'film', 'ascent', 'fm', 'drop'].some((c) => document.body.classList.contains(c))) { storyT = setTimeout(storyInvite, 4000); return; }
+    const box = document.createElement('div'); box.className = 'story-in'; box.setAttribute('role', 'status');
+    box.innerHTML = '<p>There\u2019s something for you.</p><button class="primary" data-story="open">Open</button><button class="glass" data-story="later">Later</button>';
+    $('app').append(box); requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('on')));
+  }
+  function storyAway() { const b = document.querySelector('.story-in'); if (b) { b.classList.remove('on'); setTimeout(() => b.remove(), 400); } }
+  async function storyOpen(notes) {
+    storyAway(); if (storyOn) return;
+    const i = notes ? 'notes' : waiting(storyRec(), Date.now()); if (i === null) return;
+    storyOn = true; document.body.classList.add('story'); film.pause();
+    try { if (await playScene(i, storyRec(), storyKeep, calm) && !notes) storyKeep({ at: { [i]: Date.now() } }); }
+    catch (err) { console.error(err); banner('Could not open it. Check the connection and try again.'); }
+    storyOn = false; document.body.classList.remove('story');
+    if (film.getAttribute('src') && !document.hidden) film.play().catch(() => {});
+    render();
   }
   // Leaving the app while the timer runs (phone, other apps, screen off): on return, ask whether that time was study.
   document.addEventListener('visibilitychange', () => {
@@ -1077,6 +1111,7 @@ export function mount(state, hooks) {
     }
     const replay = t.closest('[data-stage]');
     if (replay) return stageShow(Number(replay.dataset.stage));
+    const st = t.closest('[data-story]'); if (st) { if (st.dataset.story !== 'later') return storyOpen(st.dataset.story === 'notes'); storyAway(); return render(); }
     if (t.closest('[data-drop]')) return openDrop();
     if (t.closest('[data-coll]')) { state.collAll = true; return render(); }
     if (t.closest('[data-todos]')) { state.todoAll = true; return render(); }
@@ -1220,7 +1255,8 @@ export function mount(state, hooks) {
     animateReadiness();
     mountTorque();
     checkWeek();
-    checkAttend();
+    if (!storyOn) checkAttend();
+    if (!storyWarm && state.gotControls && hooks.saveStory) { storyWarm = -1; setTimeout(storyAhead, 9000); }
     if (document.querySelector('[data-drop]') && !calm && !saver) preloadChest();
     if (!pendingFilm && state.gotControls) weekClose(Date.now());
     if (pendingFilm && state.data.week && state.gotControls && !inMode()) {

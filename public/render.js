@@ -16,6 +16,7 @@ import { pickVoice, voiceDay } from './voice.js';
 import { missionOf, collection, premiere, mastery, DROP_CAP, CLIP_TIERS, tierOf } from './rewards.js';
 import { fmtKm } from './ascent/core.js';
 import { holidayLine } from './holiday.js';
+import { waiting, watched } from './story.js';
 import { niceName, dayAhead, dayFit, dueNext, isLight, isWork } from './day.js';
 import { COLORS, TERM, codeFromSlug, codeIn as courseOf, reviewCourse, slug } from './courses.js';
 
@@ -661,7 +662,9 @@ const views = {
       if (due.length) html += `<div class="dues n${due.length}">${due.map((x) => { const t = x.items[0]; return `<button data-go="week" style="--c:${COLORS[courseOf(t.title)] || 'var(--muted)'}"><b>${x.days === 0 ? 'Due today' : x.days === 1 ? 'Tomorrow' : esc(shortDay(x.key, x.days < 7))}</b><span>${esc(t.title)}${x.items.length > 1 ? `, ${x.items.length - 1} more` : ''}</span></button>`; }).join('')}</div>`;
 
       // Everything that can wait is one line each.
-      let more = healthCard(state.data.health, now);
+      let more = '';
+      if (waiting((state.controls || {}).story, now) !== null) more += '<button class="fr go ready" data-story="open"><span>There\u2019s something for you</span><em>Open</em></button>';
+      more += healthCard(state.data.health, now);
       const id = ideaOfDay(state);
       if (id && !id.gone) more += foldRow('idea', "Today's idea", '', `<h2>${esc(id.s.action)}</h2><p class="muted">${esc(id.s.data)}</p>
         <details class="mini" data-k="ideasrc"><summary>${esc(id.s.evidence)} evidence, source</summary><p class="muted">${esc(id.s.evidenceNote || '')}</p><a href="${esc(id.s.sourceUrl)}" target="_blank" rel="noopener">${esc(id.s.sourceTitle || 'Source')}</a></details>
@@ -890,7 +893,8 @@ const views = {
       <li><b>Week</b><span class="sub">Saturday to Friday. Friday 20:00 locks the coming week. Every item done earns a new clip. The week film plays Friday at 20:00 when 5 of 7 days counted.</span></li>
       <li><b>Mastery</b><span class="sub">Bronze: reviewed. Silver: one clean check. Gold: two, on different days. Red: an open error.</span></li>
     </ul></div></details>`;
-    return ['streak', 'ready', 'stats', 'lectures', 'bests', 'torque', 'collection'].map((k) => part[k] || '').join('') + pat + part.how;
+    if (watched((state.controls || {}).story) > 1) part.notes = '<section class="sec"><button class="fr go" data-story="notes"><span>Build notes</span><em>The engineering behind each part</em></button></section>';
+    return ['streak', 'ready', 'stats', 'lectures', 'notes', 'bests', 'torque', 'collection'].map((k) => part[k] || '').join('') + pat + part.how;
   },
 };
 
