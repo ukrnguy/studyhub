@@ -28,6 +28,13 @@ export function zoned(key, minutes) {
   return new Date(guess.getTime() - (shown - guess.getTime()));
 }
 
+// A time from the calendar feed -> Date. The feed still carries Alberta's old rule (clocks back in November),
+// which put every repeating event an hour late in winter, so Edmonton times are read off the wall clock.
+export function calDate(t) {
+  if (t.isDate || !t.zone || t.zone.tzid !== 'America/Edmonton') return t.toJSDate();
+  return new Date(Date.UTC(t.year, t.month - 1, t.day, t.hour + 6, t.minute, t.second));
+}
+
 // Research-backed rules. Each number below is used by the planner; the text is shown in the app.
 export const RULES = [
   { id: 'ahead', rule: 'Work due Monday to Friday is placed on the weekend before, and nothing is planned for its own due day.', why: 'Your own Canvas data: late and last-hour hand-ins cluster on due days.', evidence: 'Your data', sourceTitle: 'Hand-in timing in the Week tab', sourceUrl: '' },

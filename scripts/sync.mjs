@@ -6,7 +6,7 @@ import { initializeApp, cert } from 'firebase-admin/app';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 import { JWT } from 'google-auth-library';
-import { buildWeek, buildSuggestions, buildHealthCard, bedtimePlan, dayKey, localHour, topicKey } from './plan.mjs';
+import { buildWeek, buildSuggestions, buildHealthCard, bedtimePlan, calDate, dayKey, localHour, topicKey } from './plan.mjs';
 import { addToBank, matchTopic, publishFor, readLectures } from './bank.mjs';
 import { dueTopics } from '../public/review.js';
 import { personalInsights } from './insights.mjs';
@@ -385,8 +385,8 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
   const expander = new IcalExpander({ ics: await r.text(), maxIterations: 5000 });
   const { events, occurrences } = expander.between(new Date(now.getTime() - 8 * 86400e3), new Date(now.getTime() + 46 * 86400e3));
   const allCal = [
-    ...events.map((e) => ({ start: e.startDate.toJSDate(), end: e.endDate.toJSDate(), title: e.summary, allDay: e.startDate.isDate, where: e.location || '' })),
-    ...occurrences.map((o) => ({ start: o.startDate.toJSDate(), end: o.endDate.toJSDate(), title: o.item.summary, allDay: o.startDate.isDate, where: o.item.location || '' })),
+    ...events.map((e) => ({ start: calDate(e.startDate), end: calDate(e.endDate), title: e.summary, allDay: e.startDate.isDate, where: e.location || '' })),
+    ...occurrences.map((o) => ({ start: calDate(o.startDate), end: calDate(o.endDate), title: o.item.summary, allDay: o.startDate.isDate, where: o.item.location || '' })),
   ];
   calendar = allCal;
   // The plan reads from 12 h ago on; labs of the past 8 days are passed on their own, for their post-lab work.
