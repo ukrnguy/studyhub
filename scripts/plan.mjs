@@ -70,11 +70,12 @@ const firstWeek = (key) => { const n = (Date.parse(key) - Date.parse(TERM.start)
 // If Canvas already lists that course's lab work due around then, that task is planned instead and this one is skipped.
 // Meals: protected windows. Normal 35 minutes; 20 when the day is tight (he eats faster between labs).
 const MEALS = [{ n: 'Lunch', from: 11 * 60, to: 14 * 60 + 30, aim: 12 * 60 + 15 }, { n: 'Dinner', from: 17 * 60, to: 19 * 60 + 45, aim: 18 * 60 }];
-const TRAINING = /(train|run\b|ride|bike|cycling|gym|swim|workout|practice)/i;
+export const TRAINING = /(train|run\b|ride|bike|cycling|gym|swim|workout|practice)/i;
 const HARD = /\b(interval|intervals|tempo|threshold|race|hard|vo2|hills?|sprints?|fartlek|ftp|max)\b/i;
 // Health (Garmin Personal API): sleep-debt trim and low-recovery reordering.
-const SHORT_NIGHT = 360, SHORT_NIGHTS = 3, NIGHT_WINDOW = 5, TRIM = 0.75, LOW_BB = 40;
-const GARMIN_LABEL = { running: 'Run', trail_running: 'Trail run', treadmill_running: 'Treadmill run', cycling: 'Ride', road_biking: 'Ride', mountain_biking: 'MTB ride', gravel_cycling: 'Gravel ride', indoor_cycling: 'Indoor ride', virtual_ride: 'Indoor ride', strength_training: 'Strength', lap_swimming: 'Swim', walking: 'Walk', hiking: 'Hike' };
+export const SHORT_NIGHT = 360, NIGHT_WINDOW = 5;
+const SHORT_NIGHTS = 3, TRIM = 0.75, LOW_BB = 40;
+export const GARMIN_LABEL = { running: 'Run', trail_running: 'Trail run', treadmill_running: 'Treadmill run', cycling: 'Ride', road_biking: 'Ride', mountain_biking: 'MTB ride', gravel_cycling: 'Gravel ride', indoor_cycling: 'Indoor ride', virtual_ride: 'Indoor ride', strength_training: 'Strength', lap_swimming: 'Swim', walking: 'Walk', hiking: 'Hike' };
 
 // health = { nights: [{ date, min }], bbPeak: { [date]: n }, hrv: { [date]: status }, activities: [{ start, end, type }] }
 export function healthFlags(health, todayKey) {
@@ -594,67 +595,4 @@ export function buildSuggestions({ grades, patterns, week, sources }) {
       `${patterns.lateNight} of your Canvas submissions this term went in between midnight and 5 am, most often ${patterns.lateNightTop || 'weekly quizzes'}.`);
   }
   return out;
-}
-
-// At-a-glance health for the Today tab, plus one suggestion. Each suggestion names its source.
-const HEALTH_TIPS = {
-  bedtime: { evidence: 'Strong', sourceTitle: 'Van Dongen et al. 2003, Sleep', sourceUrl: 'https://doi.org/10.1093/sleep/26.2.117', evidenceNote: 'Two weeks of 6 hours a night caused thinking deficits like up to 2 nights without sleep, and people did not notice them. 7 to 9 hours is the recommended range for ages 18 to 25 (Hirshkowitz et al. 2015).' },
-  caffeine: { evidence: 'Moderate', sourceTitle: 'Drake et al. 2013, J Clin Sleep Med', sourceUrl: 'https://doi.org/10.5664/jcsm.3170', evidenceNote: 'In 12 healthy sleepers, 400 mg of caffeine (2 to 3 coffees) taken 6 hours before bed still cut measured sleep by about an hour, and they did not notice. Small sample; a large dose.' },
-  easy: { evidence: 'Weak', sourceTitle: 'Manresa-Rocamora et al. 2021, IJERPH (meta-analysis)', sourceUrl: 'https://doi.org/10.3390/ijerph181910299', evidenceNote: 'Endurance athletes who eased off when morning HRV was low did slightly better than those on a fixed plan, with fewer bad responses; the fitness gain was small and not statistically significant.' },
-  finals: { evidence: 'Weak', sourceTitle: 'Stutz et al. 2019, Sports Medicine (meta-analysis)', sourceUrl: 'https://doi.org/10.1007/s40279-018-1015-0', evidenceNote: '23 studies: evening exercise did not hurt sleep, except vigorous exercise ending 1 hour or less before bed, which may delay sleep and cut sleep time. The day-before-a-final rule for long or hard sessions is a judgment call about fatigue, not a tested finding.' },
-  steady: { evidence: 'Moderate', sourceTitle: 'Hirshkowitz et al. 2015, Sleep Health', sourceUrl: 'https://doi.org/10.1016/j.sleh.2014.12.010', evidenceNote: 'An expert panel reviewing 300+ studies recommends 7 to 9 hours for ages 18 to 25. Sleep across the weeks before a test tracks grades (Okano et al. 2019).' },
-};
-const clockStr = (m) => { const x = ((Math.round(m / 5) * 5) % 1440 + 1440) % 1440; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
-const median = (xs) => { const a = [...xs].sort((p, q) => p - q); return a.length ? a[Math.floor((a.length - 1) / 2)] : null; };
-const hmin = (m) => `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`;
-// Tonight's bedtime: 8 h before the wake-up you need. Only when it matters: 3 of 5 short nights, or a final tomorrow.
-export function bedtimePlan(health, todayKey, exams = []) {
-  const tomorrow = new Date(Date.parse(todayKey + 'T12:00:00Z') + 86400e3).toISOString().slice(0, 10);
-  const fin = exams.find((e) => e.date === tomorrow);
-  const flags = healthFlags(health, todayKey);
-  if (!fin && !flags.debt) return null;
-  const recent = ((health && health.nights) || []).filter((n) => n.date <= todayKey).sort((a, b) => b.date.localeCompare(a.date)).slice(0, NIGHT_WINDOW);
-  let wake = median(recent.map((n) => n.wake).filter((x) => x != null));
-  if (fin) { const [h, m] = fin.start.split(':').map(Number); const need = h * 60 + m - 90; wake = wake == null ? need : Math.min(wake, need); }
-  if (wake == null) return null;
-  const avg = recent.length ? Math.round(recent.reduce((n, x) => n + x.min, 0) / recent.length) : null;
-  return { by: clockStr(wake - 480), wake: clockStr(wake), fin, debt: flags.debt, short: flags.short, measured: flags.measured, avg };
-}
-export function buildHealthCard(health, todayKey, todayItems = [], { exams = [], warnings = [], insight = null } = {}) {
-  if (!health) return null;
-  const nights = (health.nights || []).filter((n) => n.date <= todayKey).sort((a, b) => b.date.localeCompare(a.date));
-  const recent = nights.slice(0, NIGHT_WINDOW), last = nights[0] && nights[0].date === todayKey ? nights[0] : null;
-  const avg = recent.length ? Math.round(recent.reduce((n, x) => n + x.min, 0) / recent.length) : null;
-  const flags = healthFlags(health, todayKey);
-  const wake = median(recent.map((n) => n.wake).filter((x) => x != null));
-  const bed = median(recent.map((n) => n.bed).filter((x) => x != null).map((x) => (x < 12 * 60 ? x + 1440 : x)));
-  const acts = (health.activities || []).filter((a) => a.end > a.start).sort((a, b) => b.start - a.start);
-  const lastAct = acts[0] ? { label: GARMIN_LABEL[acts[0].type] || 'Workout', start: acts[0].start, min: Math.round((acts[0].end - acts[0].start) / 60000), km: acts[0].km || 0 } : null;
-  const week7 = acts.filter((a) => a.start > Date.parse(todayKey + 'T06:00:00Z') - 6 * 86400e3).length;
-  const training = todayItems.find((i) => i.kind === 'event' && !i.garmin && !i.done && TRAINING.test(i.title));
-  let tip = null;
-  const bt = bedtimePlan(health, todayKey, exams);
-  const soon = warnings.filter((w) => w.day >= todayKey).slice(0, 2);
-  if (soon[0]) {
-    tip = { id: 'finals', action: `${soon[0].day === todayKey ? 'Today' : soon[0].label.split(',')[0]}: ${soon[0].title}, think twice.`, data: soon[0].text };
-  } else if (bt) {
-    tip = { id: 'bedtime', action: `In bed by ${bt.by} tonight.`, data: bt.fin
-      ? `${bt.fin.code} final tomorrow at ${bt.fin.start}. Up by ${bt.wake} leaves time to eat and walk over; ${bt.by} gives 8 h. The weeks of sleep before a test matter most, so this is the last step, not the main one.`
-      : `${bt.short} of your last ${bt.measured} nights were under 6 h (average ${hmin(bt.avg)}). You usually wake around ${bt.wake}, so ${bt.by} gives 8 h.` };
-  } else if (flags.low && training) {
-    tip = { id: 'easy', action: `Keep today's ${training.title.split(/\s+[·-]\s+/)[0].toLowerCase()} easy, or make it a rest day.`, data: `${flags.lowBB ? `Body Battery peaked at ${flags.bb} this morning` : 'HRV status is low this morning'}, and you have ${training.title} at ${String(training.time).split('–')[0]}.` };
-  } else if (last && last.min < 7 * 60 && bed != null) {
-    tip = { id: 'caffeine', action: `No coffee or energy drinks after ${clockStr(bed - 6 * 60)} today.`, data: `Last night was ${hmin(last.min)}. You usually fall asleep around ${clockStr(bed)}; caffeine 6 h before that still costs sleep.` };
-  } else if (avg != null && recent.length >= 3 && avg >= 7 * 60) {
-    tip = { id: 'steady', action: 'Sleep is on track. Keep the 22:00 stop.', data: `${hmin(avg)} a night on average over your last ${recent.length} nights, inside the 7 to 9 h range for your age.` };
-  }
-  return {
-    sleep: { last: last ? last.min : null, avg, short: flags.short, measured: flags.measured },
-    bb: typeof flags.bb === 'number' ? flags.bb : null,
-    hrv: flags.hrv ? flags.hrv.charAt(0) + flags.hrv.slice(1).toLowerCase() : '',
-    lastAct, week7,
-    tip: tip ? { ...tip, ...HEALTH_TIPS[tip.id] } : null,
-    heads: soon.length > 1 ? soon.slice(1).map((w) => `${w.label.split(',')[0]} ${w.time.split('–')[0]}: ${w.title}`) : [],
-    insight: insight ? { headline: insight.headline, lines: insight.lines, ready: insight.ready } : null,
-  };
 }
