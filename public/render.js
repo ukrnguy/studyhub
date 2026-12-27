@@ -13,7 +13,7 @@ export const TABS = { home: 'Today', week: 'Plan', grades: 'Grades', progress: '
 
 // The month's build film: four stages, each a quarter of the month's blocks.
 import { pickVoice, voiceDay } from './voice.js';
-import { neglected } from './neglect.js';
+import { freeSlot, neglected, span as tqSpan } from './neglect.js';
 import { missionOf, collection, premiere, mastery, DROP_CAP, CLIP_TIERS, tierOf } from './rewards.js';
 import { fmtKm } from './ascent/core.js';
 import { holidayLine } from './holiday.js';
@@ -1053,7 +1053,14 @@ function examToday(state) {
 // The neglected-course warning (neglect.js), or null. Never on an exam day.
 export function torqueNeglect(state, now, again = false) {
   const n = state.gotControls && state.data.week && !examToday(state) ? neglected(state, studyLog(state), now, again) : null;
-  return n && { key: `neglect:${n.code}`, code: n.code, text: n.text, act: `<button class="act start" data-tqn="add" data-course="${esc(n.code)}">Add a study block</button>`, emote: 'worried' };
+  if (!n) return null;
+  const days = state.data.week.days || [], slot = freeSlot(days, now), day = slot ? days.findIndex((d) => d.key === voiceDay(slot.at)) : -1;
+  const when = day === 0 ? 'today' : day === 1 ? 'tomorrow' : day > 1 ? String(days[day].label || '').split(',')[0] : '';
+  const most = Math.max(n.min, n.than ? n.than.min : 0, 1), bar = (name, m, c, me) => `<span class="tqn-row${me ? ' me' : ''}"><em>${esc(name)}</em><i style="--w:${Math.max(2, Math.round((m / most) * 100))}%;--c:${c}"></i><b>${tqSpan(m)}</b></span>`;
+  const card = `<span class="tqn"><strong>${n.min ? tqSpan(n.min) : 'Nothing.'}</strong><span class="tqn-on">on ${esc(n.code)} in ${n.days} days</span>
+    ${n.than ? bar(n.code, n.min, COLORS[n.code] || '#cf9f50', true) + bar(n.than.code || 'Your plan', n.than.min, COLORS[n.than.code] || '#a89a88') : ''}
+    <span class="tqn-next">${esc(n.next)}${n.punch ? ` <b>${esc(n.punch)}</b>` : ''}</span></span>`;
+  return { key: `neglect:${n.code}`, code: n.code, text: n.text, card, act: `<button class="act start" data-tqn="add" data-course="${esc(n.code)}">${slot ? `Book 45 min ${esc(when)} at ${tqClock(slot.at)}` : 'Add a study block'}</button>`, emote: 'worried' };
 }
 // The find or joke he has ready (voice.js), or null. No jokes on an exam day or the day a mark under 70% lands.
 export function torqueVoice(state, now, asked = false) {

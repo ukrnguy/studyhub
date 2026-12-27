@@ -439,7 +439,7 @@ export function mount(state, hooks) {
       keys[talk.key] = Date.now(); tqMemo({ ...m, keys, at: Date.now(), text: talk.text });
       if (talk.emote === 'celebrate') tqCelebrate(); else if (talk.emote) tq.emote(talk.emote);
       const kind = talk.emote === 'worried' ? 'alert' : talk.emote === 'celebrate' || talk.emote === 'excited' ? 'cheer' : talk.act ? 'go' : 'info';
-      setTimeout(() => tq.say(talk.text, talk.act, kind, false, talk.code ? { long: true, onOpen: () => tqNeglect(talk.code) } : {}), talk.emote === 'celebrate' ? 1300 : 700);
+      setTimeout(() => tq.say(talk.text, talk.act, kind, false, talk.code ? { long: true, card: talk.card, onOpen: () => tqNeglect(talk.code) } : {}), talk.emote === 'celebrate' ? 1300 : 700);
       return;
     }
   }
@@ -457,7 +457,7 @@ export function mount(state, hooks) {
     }
     tqLastTap = Date.now();
     const sg = torqueSuggest(state, state.now || Date.now());
-    tq.emote('nod'); tq.say(sg.text, sg.act, 'go', true, sg.code ? { long: true, onOpen: () => tqNeglect(sg.code) } : {});   // he was asked: open at once
+    tq.emote('nod'); tq.say(sg.text, sg.act, 'go', true, sg.code ? { long: true, card: sg.card, onOpen: () => tqNeglect(sg.code) } : {});   // he was asked: open at once
   }
 
   // A full week: every committed item done earns one new clip, guaranteed, once per week.

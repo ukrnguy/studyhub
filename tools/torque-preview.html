@@ -166,7 +166,7 @@ if (Q.has('neglect')) {
   state.data.week.watch = { from: key(now - 7 * 24 * H), items: [{ id: 'c1', c: 'CHEM 103', m: 180 }], ahead: { 'CHEM 103': { name: 'midterm', date: key(now + 14 * 24 * H), test: true } } };
   state.data.week.todos.push({ id: 'c1', title: 'CHEM 103 homework', est: 180 }); state.data.week.updatedAt = new Date(now - H).toISOString();
   state.data.week.days.forEach((d) => { d.items = d.items.filter((i) => i.kind !== 'task'); }); state.data.week.finals = [];
-  state.controls.focusLog = [{ s: now - 3 * 24 * H, m: 40, p: 45, c: 'CHEM 103', t: 'CHEM 103 homework', i: 'c1', f: 0 }];
+  state.controls.focusLog = [{ s: now - 3 * 24 * H, m: 40, p: 45, c: 'CHEM 103', t: 'CHEM 103 homework', i: 'c1', f: 0 }, { s: now - 2 * 24 * H, m: 170, p: 180, c: 'MATH 100', t: 'MATH 100 review', f: 1 }, { s: now - 4 * 24 * H, m: 130, p: 120, c: 'MATH 100', t: 'MATH 100 lab', f: 1 }];
 }
 const calls = [];
 const record = (name) => (...args) => { calls.push([name, JSON.parse(JSON.stringify(args))]); };

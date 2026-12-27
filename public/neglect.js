@@ -83,7 +83,7 @@ function doneSince(state, log, watch) {
   for (const id of new Set([...Object.keys(c.doneAt || {}), ...Object.keys(c.reviewed || {})])) if (!planned.has(id) && ticked(id) && !timed[id]) add(codeOfId(id), UNTIMED);
   return out;
 }
-const span = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
+export const span = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
 const whenIn = (d) => (d === 1 ? 'tomorrow' : d >= 13 && d <= 15 ? 'in 2 weeks' : d >= 20 ? 'in 3 weeks' : `in ${d} days`);
 
 // The course to warn about, or null. log: the app's study log. again: he tapped, so today's warning may be repeated.
@@ -98,18 +98,25 @@ export function neglected(state, log, now, again = false) {
   for (const [code, a] of Object.entries(watch.ahead || {})) {
     const left = daysBetween(today, a.date), goal = Math.max(plan[code] || 0, a.test ? TEST_LEAST : 0), min = Math.round(done[code] || 0);
     if (left < 1 || goal < LEAST || min >= goal * UNDER || quiet(code)) continue;
-    found.push({ code, min, days, left, test: !!a.test, share: min / goal,
-      text: `${code} has had ${min ? span(min) : 'no study time'} in ${days} days, and ${a.test ? `the ${a.name} is` : `${a.name} is due`} ${whenIn(left)}.` });
+    // What makes it land: his own minutes next to where the time did go (or the plan), then where this pace leads.
+    const [top, most] = Object.entries(done).filter(([c]) => c !== code).sort((x, y) => y[1] - x[1])[0] || ['', 0];
+    const than = most >= 60 && most >= 2 * min ? { code: top, min: Math.round(most) } : { code: '', min: Math.round(goal) };
+    const pace = Math.round((min / days) * left / 5) * 5;
+    const next = a.test ? `The ${a.name} is ${whenIn(left)}.` : `${a.name} is due ${whenIn(left)}.`;
+    const punch = a.test ? `At this pace you walk in with ${pace ? span(pace) : 'nothing'} more.` : '';
+    const versus = than.code ? `${than.code} got ${span(than.min)}.` : plan[code] >= LEAST ? `Your plan had ${span(than.min)}.` : '';
+    found.push({ code, min, days, left, test: !!a.test, share: min / goal, than: versus ? than : null, next, punch,
+      text: [`${min ? span(min) : 'Nothing'} on ${code} in ${days} days.`, versus, next, punch].filter(Boolean).join(' ') });
   }
   return found.sort((a, b) => b.test - a.test || a.left - b.left || a.share - b.share)[0] || null;
 }
 
 // The first free 45 minutes today or in the next three days: the afternoon first, then the rest of the day until 21:00.
 export function freeSlot(days, now) {
-  const len = BLOCK_MIN * MIN, step = 15 * MIN, endOf = (i) => i.end || i.endMs;   // calendar events carry endMs
+  const len = BLOCK_MIN * MIN, step = 15 * MIN;
   for (const d of (days || []).slice(0, 4)) {
     const day = midnight(d.key);
-    const busy = (d.items || []).filter((i) => i.at && endOf(i) && i.kind !== 'task').map((i) => { const pad = i.kind === 'meal' ? 0 : 15 * MIN; return [i.at - pad, endOf(i) + pad]; });
+    const busy = (d.items || []).filter((i) => i.at && i.end && i.kind !== 'task').map((i) => { const pad = i.kind === 'meal' ? 0 : 15 * MIN; return [i.at - pad, i.end + pad]; });
     for (const [a, b] of [[13, 18], [9, 21]]) {
       for (let t = Math.max(day + a * H, Math.ceil((now + 10 * MIN) / step) * step); t + len <= day + b * H; t += step) {
         if (!busy.some(([s, e]) => t < e && t + len > s)) return { at: t, end: t + len };

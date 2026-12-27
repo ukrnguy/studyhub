@@ -575,9 +575,10 @@ function make() {
   }
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   let speechAct = '';
-  function fill(text, act) {
+  function fill(text, act, card) {
     const words = String(text).split(/\s+/).filter(Boolean);
-    balloon.querySelector('.tq-t').innerHTML = words.map((w, i) => `<span style="--i:${i}">${esc(w)}</span>`).join(' ');
+    balloon.querySelector('.tq-t').innerHTML = card || words.map((w, i) => `<span style="--i:${i}">${esc(w)}</span>`).join(' ');
+    balloon.classList.toggle('tqn-card', !!card);
     const acts = balloon.querySelector('.tq-acts'); acts.innerHTML = act || ''; acts.style.setProperty('--d', `${Math.min(1.4, words.length * 0.035 + 0.15)}s`);
     balloon.classList.toggle('has-act', !!act);
   }
@@ -585,13 +586,14 @@ function make() {
     if (!host || !text) return;
     const secs = opt.long ? 14 + text.split(/\s+/).length * 0.45 : act ? 16 : Math.max(4.5, Math.min(12, 2.4 + text.split(/\s+/).length * 0.38));
     pend = null; badge.classList.add('off'); setTimeout(() => { if (!pend) badge.hidden = true; }, 220);
-    speech = text; speechAct = act; fill(text, act); bubbleUntil = now() + secs;
+    speech = text; speechAct = act; fill(text, act, opt.card); bubbleUntil = now() + secs;
     balloon.classList.remove('bye', 'pop', 'open'); balloon.hidden = false; void balloon.offsetWidth; balloon.classList.add('pop'); if (opt.long) balloon.classList.add('open');
     if (opt.onOpen) opt.onOpen();
     S.talkUntil = now() + Math.min(secs, 2.6);
     placeBubble();
   }
   // say(): quiet by default (badge + the caller's emote); open = true shows the words at once (he was asked, or it's a question)
+  // opt.card: ready-made markup shown in place of the plain words (the neglected-course warning).
   // opt.long: show every word from the start and stay longer. opt.onOpen: runs when the words are actually on screen.
   function say(text, act = '', kind = 'info', open = false, opt = {}) {
     if (!host || !text) return;

@@ -135,7 +135,7 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     const label = GARMIN_LABEL[a.type] || 'Workout', mins = Math.round((a.end - a.start) / 60000);
     const twin = day.items.find((i) => i.kind === 'event' && TRAINING.test(i.title) && !i.garmin && i.sort < a.end + 90 * 60e3 && i.sort > a.start - 3 * 3600e3);
     if (twin) { twin.done = true; twin.sub = `Done on Garmin · ${label}, ${mins} min`; }
-    else day.items.push({ kind: 'event', garmin: true, done: true, sort: a.start, time: `${hm(new Date(a.start))}–${hm(new Date(a.end))}`, title: `${label} · ${mins} min`, sub: 'Recorded on Garmin', where: '' });
+    else day.items.push({ kind: 'event', garmin: true, done: true, sort: a.start, endMs: a.end, time: `${hm(new Date(a.start))}–${hm(new Date(a.end))}`, title: `${label} · ${mins} min`, sub: 'Recorded on Garmin', where: '' });
     if (a.end > now.getTime() - 86400e3) day.busy.push([a.start, a.end + 30 * 60e3]);
     if (label !== 'Walk') day.trainingEnd = Math.max(day.trainingEnd, a.end);
   }
@@ -172,7 +172,7 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     const end = new Date(start.getTime() + e.hours * 3600e3);
     day.busy.push([start.getTime() - 60 * 60e3, end.getTime() + 30 * 60e3]);
     if (!day.items.some((i) => i.kind === 'event' && /final/i.test(i.title) && i.title.includes(e.code.split(' ')[0])))
-      day.items.push({ kind: 'exam', sort: start.getTime(), time: `${hm(start)}–${hm(end)}`, title: `${e.code} final exam`, where: e.place });
+      day.items.push({ kind: 'exam', sort: start.getTime(), endMs: end.getTime(), time: `${hm(start)}–${hm(end)}`, title: `${e.code} final exam`, where: e.place });
   }
 
   const allocate = (day, fromMin, toMin, dur, notBefore = 0, extraCap = 0, firm = false) => {
@@ -522,7 +522,7 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     .sort((a, b) => a.due.localeCompare(b.due));
 
   return {
-    days: days.map((d) => ({ key: d.key, label: d.label, weekend: d.dow === 'Sat' || d.dow === 'Sun', freeAfter: d.lastEnd ? hm(new Date(d.lastEnd)) : '', plannedMin: d.planned, health: d.health || '', trimmed: !!d.trim, items: d.items.sort((a, b) => a.sort - b.sort).map(({ sort, ...rest }) => ({ ...rest, at: sort })) })),
+    days: days.map((d) => ({ key: d.key, label: d.label, weekend: d.dow === 'Sat' || d.dow === 'Sun', freeAfter: d.lastEnd ? hm(new Date(d.lastEnd)) : '', plannedMin: d.planned, health: d.health || '', trimmed: !!d.trim, items: d.items.sort((a, b) => a.sort - b.sort).map(({ sort, endMs, ...rest }) => ({ ...rest, at: sort, ...(endMs ? { end: endMs } : {}) })) })),
     overdue, unplaced, extras, trainingWarnings: warnings,
     // Every open to-do with its estimate and logged minutes, for the All to-dos list.
     todos: tasks.filter((t) => !EXAM.test(t.content) && !NOT_WORK.test(t.content)).map((t) => {

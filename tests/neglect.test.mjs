@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { keepSnapshots, comingUp, watchOf, neglected as find, freeSlot, withAdded } from '../public/neglect.js';
 import { studyLog, torqueNeglect, torqueSuggest } from '../public/render.js';
 import { buildWeek } from '../scripts/plan.mjs';
+import { dayAhead, dayFit } from '../public/day.js';
 import { winterCalendar, at } from './fixtures/winter-week.mjs';
 
 const H = 3600e3, DAY = 24 * H, NOW = at('2027-01-20', '12:00').getTime();   // a Wednesday
@@ -13,13 +14,34 @@ const neglected = (s, now) => find(s, studyLog(s), now);
 const run = (c, m, d = 2, extra = {}) => ({ s: NOW - d * DAY, m, c, ...extra });
 
 test('a course under half its planned week with a midterm ahead is named, with its minutes and the date', () => {
-  const n = neglected(state({ controls: { focusLog: [run('CHEM 105', 40), run('MATH 101', 200)] } }), NOW);
+  const n = neglected(state({ controls: { focusLog: [run('CHEM 105', 40), run('MATH 101', 180)] } }), NOW);
   assert.equal(n.code, 'CHEM 105'); assert.equal(n.min, 40); assert.equal(n.days, 8);
-  assert.equal(n.text, 'CHEM 105 has had 40 min in 8 days, and the midterm is in 2 weeks.');
+  assert.equal(n.text, '40 min on CHEM 105 in 8 days. MATH 101 got 3 h. The midterm is in 2 weeks. At this pace you walk in with 1 h 10 min more.');
 });
 test('no time at all reads as such, and homework is named with its day', () => {
   const n = neglected(state({ watch: { ahead: { 'CHEM 105': { name: 'Homework 2', date: '2027-01-22', test: false } } } }), NOW);
-  assert.equal(n.text, 'CHEM 105 has had no study time in 8 days, and Homework 2 is due in 2 days.');
+  assert.equal(n.text, 'Nothing on CHEM 105 in 8 days. Your plan had 2 h. Homework 2 is due in 2 days.');
+});
+test('no time and a test ahead: he says what that leads to', () => {
+  assert.match(neglected(state(), NOW).text, /The midterm is in 2 weeks\. At this pace you walk in with nothing more\.$/);
+});
+test('every winter course can trigger it, ENGL and ENGG included', () => {
+  for (const code of ['EN PH 131', 'MATH 101', 'MATH 102', 'CHEM 105', 'ENGL 199', 'ENGG 160']) {
+    const days = [13, 14, 15, 16, 17, 18, 19].map((n) => ({ key: `2027-01-${n}`, items: n === 14 ? [{ kind: 'block', id: 'w1', title: `${code} Assignment 1`, at: 1, end: 1 + 90 * 60e3 }] : [] }));
+    for (const content of [`${code} Midterm`, `${code} Assignment 1`]) {
+      const tasks = [{ id: 'w1', content, due: { date: '2027-01-26' } }], watch = watchOf(keepSnapshots({}, days), comingUp({ now: NOW, tasks }), NOW);
+      const s = state({ watch, week: { todos: [{ id: 'w1' }] } }), n = neglected(s, NOW);
+      assert.equal(n && n.code, code, content); assert.ok(n.text.includes(code));
+    }
+  }
+});
+test('another course is only held up against it when it got at least twice the time', () => {
+  const n = neglected(state({ controls: { focusLog: [run('CHEM 105', 40), run('MATH 101', 60)] } }), NOW);
+  assert.match(n.text, /in 8 days\. Your plan had 2 h\./);
+});
+test('names from Todoist cannot put markup in his card, and the button names the slot', () => {
+  const w = plan(), t = torqueNeglect(state({ week: { days: w.days }, watch: { ahead: { 'CHEM 105': { name: '<img src=x>', date: '2027-01-22' } } } }), NOW);
+  assert.ok(!t.card.includes('<img')); assert.match(t.act, /Book 45 min (today|tomorrow) at \d\d:\d\d/);
 });
 test('a quiet course never triggers it', () => {
   assert.equal(neglected(state({ watch: { ahead: {} } }), NOW), null);
@@ -84,7 +106,7 @@ test('what is coming up: tests three weeks out from the to-dos or the calendar, 
 });
 
 const plan = (extra = {}, now = NOW) => buildWeek({ now: new Date(now), calItems: winterCalendar(4).filter((i) => i.end >= now - 12 * H), tasks: [], grades: { courses: [], winter: [] }, ...extra });
-const clash = (days, s) => days.flatMap((d) => d.items).filter((i) => i.id !== s.id && i.at && i.at < s.end && (i.end || i.endMs || 0) > s.at && i.kind !== 'task');
+const clash = (days, s) => days.flatMap((d) => d.items).filter((i) => i.id !== s.id && i.at && i.at < s.end && (i.end || 0) > s.at && i.kind !== 'task');
 test('a free slot is 45 minutes clear of classes, meals and blocks, never late', () => {
   const w = plan(), s = freeSlot(w.days, NOW);
   assert.equal(s.end - s.at, 45 * 60e3); assert.ok(s.at > NOW); assert.deepEqual(clash(w.days, s), []);
@@ -97,6 +119,12 @@ test('an added block shows in the plan at once, once, and not after the planner 
   const has = (x) => x.days.flatMap((d) => d.items).filter((i) => i.id === add.id);
   const one = withAdded(w, c); assert.equal(has(one).length, 1); assert.equal(has(one)[0].title, 'CHEM 105 study block'); assert.equal(has(withAdded(one, c)).length, 1); assert.equal(has(w).length, 0);
   assert.equal(has(withAdded({ ...w, updatedAt: new Date(NOW + H).toISOString() }, c)).length, 0);
+});
+test('a class or exam counts for its whole length: on Today while it runs, and never as free time', () => {
+  const w = plan({ exams: [{ code: 'CHEM 105', date: '2027-01-21', start: '13:00', hours: 3, place: '' }] }, at('2027-01-20', '07:00').getTime()), none = () => false;
+  assert.equal(dayAhead(w.days[0].items, at('2027-01-20', '14:30').getTime(), none).event.title, 'EN PH 131 LAB');
+  const wed = dayFit(w.days[0], at('2027-01-20', '07:00').getTime(), none, true); assert.ok(wed.free < 840 - 50 * 4 - 170, `${wed.free} min free`);
+  const thu = dayFit(w.days[1], NOW, none, false); assert.ok(!thu.segs.some((s) => s.gap && s.start < at('2027-01-21', '16:00') && s.end > at('2027-01-21', '13:00')));
 });
 test('the planner keeps the added block at its time, plans around it, moves a missed one and then lets it go', () => {
   const s = freeSlot(plan().days, NOW), neglect = { 'CHEM 105': { at: NOW, add: { ...s, id: 'nb-chem105-2027-01-20', made: NOW } } };
