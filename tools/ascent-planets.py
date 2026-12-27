@@ -3,7 +3,8 @@
     python3 tools/ascent-planets.py STELLARIUM_TEXTURES EARTH_MAP CLOUD_MAP
 
 STELLARIUM_TEXTURES: /usr/share/stellarium/textures from the Ubuntu package stellarium-data
-    (moon_4k.jpg, moon_normals.png: USGS / Clementine; mars.png: NASA/JPL). All public domain.
+    (moon_4k.jpg, moon_normals.png: USGS / Clementine; mars.png, neptune.png: NASA/JPL; all public domain.
+    jupiter.png: James Hastings-Trew from Cassini pictures; saturn.png and its rings: Bjorn Jonsson; both free to use).
 EARTH_MAP, CLOUD_MAP: equirectangular 4096x2048 (NASA Blue Marble; clouds from NASA imagery). npm package
     three-globe carries both, as example/img/earth-blue-marble.jpg and example/clouds/clouds.png.
 Every sprite is an orthographic view of a sphere, lit from the upper left like the rest of the scene.
@@ -83,6 +84,38 @@ def mars(n=900):
     save('mars.webp', c, edge(r, 2 / n))
 
 
+def giant(name, tex, lon, tilt, n=900, gain=1.2):
+    x, y, z, r = disc(n)
+    c = sample(load(os.path.join(TEX, tex)), x, y, z, 6, lon, tilt) * lambert(x, y, z, .1)[..., None] ** .85 * gain
+    save(name, c * (1 - np.clip(r, 0, 1) ** 10 * .35)[..., None], edge(r, 2 / n))
+
+
+def saturn(n=1300, box=2.35, open_=.3, roll=-14):
+    """Globe and rings, the globe's shadow on the rings and the rings passing in front of and behind it."""
+    y, x = np.mgrid[box:-box:n * 1j, -box:box:n * 1j].astype(np.float32)
+    a = np.radians(roll)
+    x, y = x * np.cos(a) - y * np.sin(a), x * np.sin(a) + y * np.cos(a)
+    y0 = y / .92                                                        # Saturn is visibly flattened
+    r = np.hypot(x, y0)
+    z = np.sqrt(np.clip(1 - r * r, 0, 1))
+    globe = sample(load(os.path.join(TEX, 'saturn.png')), x, y0, z, 17, 0) * lambert(x, y0, z, .1)[..., None] ** .85 * 1.3
+    ga = edge(r, 2 * box / n)
+    ring = load(os.path.join(TEX, 'saturn_rings_radial.png'), 'RGBA')[0]
+    d = np.hypot(x, y / open_)
+    t = np.clip((d - 1.24) / (2.27 - 1.24), 0, 1) * (len(ring) - 1)
+    rc = np.stack([np.interp(t, np.arange(len(ring)), ring[:, k]) for k in range(4)], -1)
+    ra = rc[..., 3] * ((d > 1.24) & (d < 2.27))
+    rgb = rc[..., :3] * 1.25
+    dark = (np.hypot(x - 1.0, (y / open_ - .5) * .9) < .95) & (y > 0) & (x > .2)
+    rgb = rgb * (1 - gaussian_filter(dark.astype(np.float32), 5) * .85)[..., None]
+    front = y < 0
+    under = ra * (~front) * (1 - ga)
+    over = ra * front
+    alpha = np.maximum(ga, np.maximum(under, over))
+    col = globe * (ga * (1 - over))[..., None] + rgb * (over + under)[..., None]
+    save('saturn.webp', col / np.maximum(alpha, 1e-3)[..., None], alpha)
+
+
 def earth(name, n, box, lat, lon, roll=0, m=None, q=80, feather=0):
     x, y, z, r = disc(n, *box, m=m)
     land = sample(load(EARTH), x, y, z, lat, lon, roll)
@@ -108,6 +141,9 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     moon()
     mars()
+    giant('jupiter.webp', 'jupiter.png', 60, 4)
+    giant('neptune.webp', 'neptune.png', 0, 24, 700, 1.35)
+    saturn()
     # low orbit gets its own sharper patch of the globe's top, turned so the horizon shows sea and coast, not Arctic ice
     earth('earth.webp', 900, (-1, 1, 1, -1), *VIEW)
     earth('earth-limb.webp', 1500, (-.62, .62, 1.0, .30), *LOW, m=int(1500 * .7 / 1.24), q=78, feather=.08)

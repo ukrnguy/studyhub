@@ -30,6 +30,9 @@ test('altKm', () => {
 test('fmtKm rounds over the edge cleanly', () => {
   assert.equal(fmtKm(99.97), '100 km');
   assert.equal(fmtKm(999999.7), '1.0 million km');
+  assert.equal(fmtKm(4.5e9), '4.5 billion km');
+  assert.equal(fmtKm(4.24 * 9.4607e12), '4.2 light-years');
+  assert.equal(fmtKm(2.5e6 * 9.4607e12), '2.5 million light-years');
 });
 test('fmtKm', () => {
   assert.equal(fmtKm(8.4), '8.4 km');
@@ -105,10 +108,44 @@ test('crossing a milestone', () => {
   assert.deepEqual(answer(r.run, true, 1, 0).crossed, []);
 });
 
-test('p is clamped to 1', () => {
+test('the climb goes on past Mars', () => {
   const r = answer({ ...newRun(), p: 0.99, ms: 5, combo: 10 }, true, 0, 0);
-  assert.equal(r.run.p, 1);
+  assert.ok(r.run.p > 1);
   assert.deepEqual(r.crossed, [6]);
+});
+test('worlds: evenly spaced, always farther, no end', () => {
+  let km = 0;
+  for (let i = 1; i < 300; i++) {
+    const w = worldAt(i, 9);
+    assert.ok(w.km > km && Number.isFinite(w.km), `${i} ${w.n}`); km = w.km;
+    assert.equal(worldIndex(w.p), i); assert.equal(worldIndex(w.p - 1e-6), i - 1);
+    assert.ok(w.n && w.f && (i <= 6 || w.kind));
+    near(altKm(w.p) / w.km, 1);
+  }
+  assert.equal(worldAt(7).n, 'Jupiter'); assert.equal(worldAt(17, 9).n, 'Uncharted 1');
+});
+test('uncharted worlds: the same for one flight, different for the next, rare ones about one in six', () => {
+  const kinds = s => Array.from({ length: 40 }, (_, i) => worldAt(40 + i, s).kind).join();
+  assert.equal(kinds(1), kinds(1)); assert.notEqual(kinds(1), kinds(2));
+  let rare = 0; for (let s = 1; s <= 200; s++) for (let i = 40; i < 60; i++) if (worldAt(i, s).rare) rare++;
+  assert.ok(rare > 4000 * .13 && rare < 4000 * .19, String(rare));
+});
+test('surge: about three in ten, small ones most often, and the climb follows', () => {
+  let x = 1; const rnd = () => (x = x * 16807 % 2147483647) / 2147483647, n = {};
+  for (let i = 0; i < 20000; i++) { const k = surge(rnd); n[k] = (n[k] || 0) + 1; }
+  assert.ok(Math.abs((20000 - n[0]) / 20000 - SURGE_ODDS) < .02);
+  assert.ok(n[2] > n[3] && n[3] > n[5] && n[5] > n.warp && n.warp > 0);
+  const plain = answer({ ...newRun(), p: 1.21, ms: 7 }, true, 2, 0), five = answer({ ...newRun(), p: 1.21, ms: 7 }, true, 2, 0, 6, 5);
+  near(five.run.p - 1.21, (plain.run.p - 1.21) * 5);
+  const warp = answer({ ...newRun(), p: 1.21, ms: 7 }, true, 2, 0, 6, 'warp');
+  assert.deepEqual([warp.run.ms, warp.crossed], [9, [8, 9]]);
+});
+test('bet: every third world from the Moon; right jumps ahead, wrong falls one world back', () => {
+  assert.deepEqual([4, 5, 6, 7, 8, 11].filter(offersBet), [5, 8, 11]);
+  const run = { ...newRun(), p: 1.45, ms: 8, combo: 4 };
+  const won = betResult(run, true), lost = betResult(run, false);
+  assert.deepEqual([won.run.ms, won.run.combo, won.crash], [9, 5, false]); near(won.run.p, 1.6);
+  assert.deepEqual([lost.run.ms, lost.run.combo, lost.crash], [7, 0, true]); near(lost.run.p, 1.2);
 });
 
 const mk = id => ({ id, course: 'c', set: 's', front: 'f' + id, answer: 'a', wrong: ['x', 'y', 'z'], why: 'w' });
@@ -209,7 +246,7 @@ test('shuffleOptions', () => {
 });
 
 // ---- difficulty and timing ----
-import { isDue, deckStats, dueCount, modeCards, cardSeconds, tierOf, maxTier, promptOf } from '../public/ascent/core.js';
+import { worldAt, worldIndex, surge, SURGE_ODDS, offersBet, betResult, isDue, deckStats, dueCount, modeCards, cardSeconds, tierOf, maxTier, promptOf } from '../public/ascent/core.js';
 import { readFileSync } from 'node:fs';
 const seed = JSON.parse(readFileSync(new URL('../config/deck-seed.json', import.meta.url), 'utf8'));
 

@@ -2,7 +2,7 @@
 // The scene pack (e.g. rocket.js) supplies the look; core.js supplies the rules. This module never
 // writes to Firestore: results leave only through onSave / onExit.
 import { setTex, texReady, visLen } from './tex.js';
-import { MILESTONES, altKm, fmtKm, newRun, answer, pickNext, grade, shuffleOptions, cardSeconds, maxTier, promptOf, deckStats } from './core.js';
+import { worldAt, worldIndex, LEG, distParts, bigNumber, surge, offersBet, betResult, isDue, altKm, fmtKm, newRun, answer, pickNext, grade, shuffleOptions, cardSeconds, maxTier, promptOf, deckStats } from './core.js';
 
 const TAU = Math.PI * 2, CAP = 250, SMOKE_CAP = 96, LIFT_MS = 2400, LIFT_P = .035;
 const FONT = '"Barlow Condensed", "Arial Narrow", sans-serif';
@@ -13,9 +13,10 @@ const inOut = k => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
 const outCubic = k => 1 - (1 - k) ** 3;
 const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
 const VEL = [[0, 0], [.035, .4], [.1, 1.7], [.26, 3.6], [.4, 7.66], [.6, 10.2], [.8, 1.1], [.9, 3.4], [1, 5.6]];
-const velAt = q => { for (let i = 1; i < VEL.length; i++) if (q <= VEL[i][0]) return lerp(VEL[i - 1][1], VEL[i][1], ss(VEL[i - 1][0], VEL[i][0], q)); return 5.6; };
+const velAt = q => { for (let i = 1; i < VEL.length; i++) if (q <= VEL[i][0]) return lerp(VEL[i - 1][1], VEL[i][1], ss(VEL[i - 1][0], VEL[i][0], q)); return lerp(5.6, 17, ss(1, 1.6, q)); };
+const FTL = 1.62, lightAt = q => 10 ** ((q - FTL) * 3); // past Neptune only a story can fly this fast, so it reads in multiples of light speed
 const lowerName = n => n.split(' ').map(s => /^[A-Z]{2,}$/.test(s) ? s : s.toLowerCase()).join(' ');
-const compact = km => km >= 1e6 ? [(km / 1e6).toFixed(1), 'MILLION KM'] : [fmtKm(km).replace(/ km$/, ''), 'KM'];
+const compact = distParts;
 
 function seeded(s) { return () => (s = s * 16807 % 2147483647) / 2147483647; }
 function spriteCanvas(size, dpr, paint) {
@@ -27,7 +28,7 @@ function radial(x, px, py, r, stops) {
   x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, TAU); x.fill();
 }
 
-export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, mars = 0, reduced = false,
+export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduced = false,
   onSave = () => {}, onExit = () => {}, debug = null, rnd = Math.random }) {
   const el = document.createElement('div');
   el.className = 'asc' + (reduced ? ' asc-reduced' : '');
@@ -37,8 +38,10 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, mars 
 <div class="asc-msgs" aria-live="polite"><p class="asc-warn">Engine stall. One more miss and you crash.</p><p class="asc-toast"></p></div>
 <div class="asc-padui"><p class="asc-kicker">Ascent · <span></span></p><p class="asc-best"></p>
 <p class="asc-hint">Right answers climb, fast ones climb higher. Two misses in a row and you crash.</p>
-<button type="button" class="asc-go">Begin ascent</button><p class="asc-credit">Planet maps: NASA, JPL, USGS</p></div>
-<section class="asc-report off" aria-labelledby="asc-rh" inert><p class="asc-kicker">Flight report</p><h2 id="asc-rh"></h2><p class="asc-rsub"></p>
+<button type="button" class="asc-go">Begin ascent</button><p class="asc-credit">Planet maps: NASA, JPL, USGS, B. Jónsson, J. Hastings-Trew</p></div>
+<section class="asc-report asc-bet off" aria-labelledby="asc-bh" inert><p class="asc-kicker">The bet</p><h2 id="asc-bh"></h2><p class="asc-rsub"></p>
+<div class="asc-ract"><button type="button" class="asc-go asc-take">Take the bet</button><button type="button" class="asc-pass">Play safe</button></div></section>
+<section class="asc-report asc-flight off" aria-labelledby="asc-rh" inert><p class="asc-kicker">Flight report</p><h2 id="asc-rh"></h2><p class="asc-rsub"></p>
 <div class="asc-miss"><p>Worth another look</p><ul></ul></div>
 <div class="asc-ract"><button type="button" class="asc-go asc-again">Fly again</button><button type="button" class="asc-done">Done</button></div></section>
 <section class="asc-card off" aria-label="Question" inert><div class="asc-bar"><i></i></div>
@@ -48,7 +51,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, mars 
   const landBtn = $('.asc-land'), warnEl = $('.asc-warn'), toastEl = $('.asc-toast'), padUI = $('.asc-padui');
   const goBtn = $('.asc-go'), cardEl = $('.asc-card'), barEl = $('.asc-bar i'), setEl = $('.asc-set'), askEl = $('.asc-ask');
   const qEl = $('.asc-q'), optsEl = $('.asc-opts'), whyEl = $('.asc-why'), nextEl = $('.asc-next');
-  const repEl = $('.asc-report');
+  const repEl = $('.asc-flight'), betEl = $('.asc-bet');
   $('.asc-kicker span').textContent = pack.title || '';
   root.append(el);
 
@@ -60,7 +63,9 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, mars 
   let msShown = 0, toastUntil = 0, whyUntil = 0, starShift = 0, flyY = 0, shift = 0, panelH = 250, padH = 170;
   let emitAcc = 0, spr = null, comboC = null, rx = 0, ry = 0, rh = 120;
   let fade = { a: 0, from: 0, to: 0, t0: 0, dur: 1 };
-  let flown = 0, right = 0, up = 0, missed = new Map(), newMars = false, startBest = best; // this flight, for the report
+  let flown = 0, right = 0, up = 0, missed = new Map(), startBest = best;
+  let seed = 1, reel = null, betting = false, betFor = 0, betsMade = new Set(), rare = 0, top = 0;
+  const world = i => worldAt(i, seed); // this flight, for the report
   const timers = [], parts = [], rings = [], floats = [], vr = seeded(4242);
   const canPlay = !!pickNext(cards, boxes, [], () => 0);
   const stars = [[120, .35, 1, .22], [55, .7, 1.5, .55], [18, 1.2, 2.3, 1]].flatMap(([n, a, b, sp], li) =>
@@ -105,7 +110,8 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, mars 
   function wait(minMs, creep) { waiting = true; readyAt = gt + minMs; creepOn = creep; creepLeft = CREEP_MAX; nextEl.classList.add('on'); }
   function proceed() {
     if (!waiting || gt < readyAt || phase !== 'fly' || landing || dead) return;
-    waiting = false; creepOn = false; nextEl.classList.remove('on'); ask();
+    waiting = false; creepOn = false; nextEl.classList.remove('on');
+    if (betFor) offer(); else ask();
   }
   const climbTo = (p, dur, ease = inOut) => { tw = { from: q, to: p, t0: gt, dur, ease }; };
   const fadeTo = (to, dur) => { fade = { a: fade.a, from: fade.a, to, t0: gt, dur }; };
@@ -129,9 +135,9 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, mars 
   function showCard(on) { cardEl.classList.toggle('off', !on); cardEl.inert = !on; }
   function padView() {
     padUI.classList.remove('off'); padUI.inert = false;
-    $('.asc-best').textContent = mars > 0 ? `Mars in ${mars} cards` : best > 0 ? `Best ${fmtKm(best)}` : 'No best yet';
-    const st = deckStats(cards, boxes, Date.now()), goal = mars > 0 ? `Reach it in ${mars - 1} to beat that.` : 'Fast right answers climb higher. Two misses in a row and you crash.';
-    $('.asc-hint').textContent = !canPlay ? 'No cards yet for this mode' : st.due ? `${goal} ${st.due === 1 ? '1 card is' : `${st.due} cards are`} due for another look.` : goal;
+    $('.asc-best').textContent = best > 0 ? `Best ${fmtKm(best)}` : 'No best yet';
+    const st = deckStats(cards, boxes, Date.now()), goal = 'Fast right answers climb higher. Two misses in a row and you crash.';
+    $('.asc-hint').textContent = !canPlay ? 'No cards yet for this mode' : st.due ? `${goal} ${st.due === 1 ? '1 card is' : `${st.due} cards are`} due, and those can set off a surge.` : goal;
     goBtn.disabled = !canPlay;
     if (W) pack.prewarm?.({ W, H, dpr });
   }
@@ -144,6 +150,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, mars 
   // ---------- flow ----------
   function begin() {
     if (phase !== 'pad' || !canPlay) return;
+    seed = Math.floor(rnd() * 2147483647) + 1; pack.newFlight?.(seed);
     phase = 'lift'; liftT0 = gt; padUI.classList.add('off'); padUI.inert = true;
     el.style.setProperty('--asc-low', `${panelH + 20}px`);
     after(LIFT_MS * .36, () => climbTo(LIFT_P, LIFT_MS * .64));
@@ -151,10 +158,9 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, mars 
   }
   function ask() {
     if (dead || phase !== 'fly' || landing) return;
-    if (run.p >= 1) { land(); return; } // Mars: the flight is complete
     const c = forced || pickNext(cards, boxes, recent, rnd, maxTier(run.ms)); forced = null;
     if (!c) { land(); return; }
-    card = c; setEl.textContent = c.set || ''; { const pr = promptOf(c); askEl.textContent = pr.ask; askEl.hidden = !pr.ask; setTex(qEl, pr.expr); qEl.classList.toggle('long', visLen(pr.expr) > 30); }
+    card = c; setEl.textContent = betting ? `The bet: ${world(run.ms + 1).hidden ? 'an unknown world' : world(run.ms + 1).n}` : c.set || ''; cardEl.classList.toggle('bet', betting); { const pr = promptOf(c); askEl.textContent = pr.ask; askEl.hidden = !pr.ask; setTex(qEl, pr.expr); qEl.classList.toggle('long', visLen(pr.expr) > 30); }
     limit = cardSeconds(run.ms); whyEl.textContent = ''; whyEl.classList.remove('on');
     const choices = shuffleOptions(c, rnd);
     optsEl.classList.toggle('wide', choices.some(o => visLen(o) > 14));
@@ -167,28 +173,36 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, mars 
   }
   function resolve(btn, ok) {
     if (locked || !card) return; locked = true;
-    const res = answer(run, ok, Math.min(limit, (gt - cardT0) / 1000), gt, limit);
-    const was = (boxes[card.id] || { b: 1 }).b;
+    const box = boxes[card.id], was = (box || { b: 1 }).b, wager = betting; betting = false;
+    const luck = ok && !wager && (!box || !box.seen || isDue(box, Date.now())) ? surge(rnd) : 0; // only cards worth asking can set one off
+    const res = wager ? betResult(run, ok) : answer(run, ok, Math.min(limit, (gt - cardT0) / 1000), gt, limit, luck || 1);
     run = res.run; boxes = grade(boxes, card.id, ok); flown++;
     if (ok) { right++; if (boxes[card.id].b > was) up++; } else missed.set(card.id, card);
-    if (run.p >= 1 && (!mars || flown < mars)) { mars = flown; newMars = true; }
     recent = [card.id, ...recent].slice(0, 10);
     optsEl.classList.add('done'); for (const b of optsEl.children) { b.setAttribute('aria-disabled', 'true'); b.tabIndex = -1; if (b.dataset.v === card.answer) b.classList.add('ok'); }
     if (btn && !ok) btn.classList.add('no');
     if (ok) {
       try { navigator.vibrate?.(15); } catch { /* not supported */ }
       scored = true; peakKm = Math.max(peakKm, altKm(run.p)); // the run's peak survives a later crash
-      correctFx(res.gainKm); climbTo(run.p, 1050);
+      const far = worldIndex(run.p); if (far > top) { for (let i = top + 1; i <= far; i++) if (world(i).rare) rare++; top = far; }
+      for (const i of res.crossed) if (offersBet(i) && !betsMade.has(i)) betFor = i;
+      const go = () => { correctFx(res.gainKm); climbTo(run.p, luck === 'warp' || wager ? 2300 : luck ? 1500 : 1050); };
+      if (luck) { // the reel spins first, and the climb follows what it lands on
+        const spin = reduced ? 0 : 900; reel = { t0: gt, spin, x: luck };
+        after(spin, () => { go(); burst(luck === 'warp' ? 60 : 30, 1.4); if (!reduced) { flash = luck === 'warp' ? .8 : .3; shakeA = luck === 'warp' ? 11 : 7; } try { navigator.vibrate?.(luck === 'warp' ? [30, 40, 30, 40, 90] : [20, 40, 45]); } catch { /* not supported */ } });
+        whyEl.textContent = 'Why: ' + card.why; whyEl.classList.add('on'); wait(spin + 700, false); return;
+      }
+      go();
       whyEl.textContent = 'Why: ' + card.why; whyEl.classList.add('on'); wait(450, true); return;
     }
     whyEl.textContent = 'Why: ' + card.why; whyEl.classList.add('on'); whyUntil = 0; // stays until you tap
-    if (res.crash) { crash(); return; }
+    if (res.crash) { betFor = 0; crash(wager); return; }
     if (!reduced) shakeA = 3;
     wait(Math.max(600, run.stallUntil - gt), false);
   }
-  function crash() {
-    const back = MILESTONES[run.ms];
-    hide = true; explode(rx, ry); toast(`Crashed. Back to ${lowerName(back.n)}.`, 2800);
+  function crash(lost) {
+    const back = world(run.ms);
+    hide = true; explode(rx, ry); toast(`${lost ? 'Bet lost' : 'Crashed'}. Back to ${run.ms < 6 ? lowerName(back.n) : back.n}.`, 2800);
     after(1260, () => fadeTo(.85, 240));
     after(1520, () => { q = run.p; tw = null; vel = 0; msShown = run.ms; for (let i = parts.length - 1; i >= 0; i--) if (parts[i].w) parts.splice(i, 1); fadeTo(0, 420); });
     after(1600, () => { hide = false; rings.push({ r: rh * .2, v: 160, l: 1, d: 1.6, c: '143,211,255', w: 2 }); });
@@ -196,28 +210,29 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, mars 
   }
   function saveBest() { // best = the run's peak, counted only once a card has been answered right
     if (scored) best = Math.max(best, peakKm);
-    try { onSave(best, boxes, mars); } catch (e) { console.error(e); }
+    try { onSave(best, boxes); } catch (e) { console.error(e); }
   }
   function land() {
     if (phase !== 'fly' || landing) return;
-    const rep = flown ? { peakKm, flown, right, up, missed: [...missed.values()], newMars, there: run.p >= 1, record: peakKm > startBest } : null;
+    const rep = flown ? { peakKm, flown, right, up, missed: [...missed.values()], rare, place: world(top), record: peakKm > startBest } : null;
     landing = true; locked = true; waiting = false; creepOn = false; saveBest();
     showCard(false); landBtn.hidden = true; timers.length = 0; fadeTo(1, 420);
     after(460, () => {
       phase = 'pad'; run = newRun(); q = 0; tw = null; vel = 0; arms = 0; msShown = 0; card = null; hide = false; hudA = 0; peakKm = 0; scored = false;
       parts.length = rings.length = floats.length = 0; landing = false;
-      flown = right = up = 0; missed = new Map(); newMars = false; startBest = best;
+      flown = right = up = 0; missed = new Map(); startBest = best; reel = null; betting = false; betFor = 0; betsMade = new Set(); rare = 0; top = 0; closeBet();
       padView(); if (rep) report(rep); fadeTo(0, 520);
       el.style.setProperty('--asc-low', `${padH + 38}px`);
     });
   }
   function report(r) {
     padUI.classList.add('off'); padUI.inert = true; toastEl.classList.remove('on'); toastUntil = 0;
-    repEl.querySelector('.asc-kicker').textContent = r.newMars || (r.record && !r.there) ? 'New best' : 'Flight report';
-    $('#asc-rh').textContent = r.there ? `Mars in ${r.flown} cards` : fmtKm(r.peakKm);
-    const bits = [`${r.right} of ${r.flown} right`];
+    repEl.querySelector('.asc-kicker').textContent = r.record ? 'New best' : 'Flight report';
+    $('#asc-rh').textContent = r.place.hidden || r.place.f ? r.place.n : fmtKm(r.peakKm);
+    const bits = [...(r.place.f ? [fmtKm(r.peakKm)] : []), `${r.right} of ${r.flown} right`];
+    if (r.rare) bits.push(`${r.rare} rare ${r.rare === 1 ? 'find' : 'finds'}`);
     if (r.up) bits.push(`${r.up} ${r.up === 1 ? 'card' : 'cards'} moved up`);
-    $('.asc-rsub').textContent = bits.join(' · ');
+    repEl.querySelector('.asc-rsub').textContent = bits.join(' · ');
     $('.asc-miss').hidden = !r.missed.length;
     $('.asc-miss ul').replaceChildren(...r.missed.slice(-4).map(c => { // what he got wrong, with the right answer
       const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('b'), pr = promptOf(c);
@@ -226,9 +241,18 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, mars 
     repEl.classList.remove('off'); repEl.inert = false; $('.asc-again').focus({ preventScroll: true });
   }
   const closeReport = () => { repEl.classList.add('off'); repEl.inert = true; };
+  function offer() { // a pause with a choice: nothing is at stake until he takes it
+    const i = betFor, next = world(i + 1), back = world(i - 1); betFor = 0; betsMade.add(i);
+    if (run.ms !== i) { ask(); return; }
+    showCard(false); $('#asc-bh').textContent = next.hidden ? 'One card for an unknown world?' : `One card for ${next.n}?`;
+    betEl.querySelector('.asc-rsub').textContent = `Right: you jump straight there. Wrong: you fall back to ${i - 1 < 6 ? lowerName(back.n) : back.n}.`;
+    betEl.classList.remove('off'); betEl.inert = false; betEl.querySelector('.asc-take').focus({ preventScroll: true });
+  }
+  const closeBet = () => { betEl.classList.add('off'); betEl.inert = true; };
+  const choose = take => { if (betEl.inert || landing) return; closeBet(); betting = take; ask(); };
   function milestone(i) {
-    const m = MILESTONES[i]; if (!m.f) return;
-    toast([m.n, m.f], 3000);
+    const m = world(i); if (!m.f) return;
+    toast([m.n, m.f], m.rare ? 4500 : 3000); if (m.rare) burst(40, 1.6);
     if (!reduced) flash = .55;
     rings.push({ r: 10, v: 560, l: 1, d: .9, c: '255,250,240', w: 4 });
     burst(26, 1.3);
@@ -307,25 +331,26 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, mars 
     y += 24 * s; txt('ALTITUDE', x0, y, 11 * s, 500, 'left', dim, 1.6);
     y += 28 * s; const aw = txt(an, x0, y, 31 * s, 700, 'left', '#ffffff'); txt(au, x0 + aw + 4, y, (au === 'KM' ? 13 : 11) * s, 500, 'left', dim, 1);
     y += 22 * s; txt('VELOCITY', x0, y, 11 * s, 500, 'left', dim, 1.6);
-    y += 24 * s; const vw = txt((velAt(q) + Math.max(0, vel) * 6).toFixed(1), x0, y, 23 * s, 700, 'left', '#ffffff'); txt('KM/S', x0 + vw + 4, y, 12 * s, 500, 'left', dim, 1);
-    const nx = MILESTONES[Math.min(msShown + 1, MILESTONES.length - 1)];
+    const [vn, vu] = q < FTL ? [(velAt(q) + Math.max(0, Math.min(vel, 1)) * 6).toFixed(1), ''] : bigNumber(lightAt(q));
+    y += 24 * s; const vw = txt(vn, x0, y, 23 * s, 700, 'left', '#ffffff'); txt(q < FTL ? 'KM/S' : `${vu ? vu.toUpperCase() + ' ' : ''}× LIGHT`, x0 + vw + 4, y, 12 * s, 500, 'left', dim, 1);
+    const nx = world(msShown + 1);
     const room = viewBottom - y > 60 * s; // a tall card on a short phone leaves no space for the rest
     if (room) { y += 22 * s; txt('NEXT', x0, y, 11 * s, 500, 'left', dim, 1.6);
-    y += 19 * s; txt(nx.n, x0, y, 16 * s, 500, 'left', '#ffd08a');
+    y += 19 * s; txt(nx.hidden ? 'Unknown' : nx.n, x0, y, 16 * s, 500, 'left', '#ffd08a');
     if (nx.km > km) { const [dn, du] = compact(nx.km - km); y += 16 * s; txt(`${dn} ${du.toLowerCase()} to go`, x0, y, 13 * s, 500, 'left', dim); } }
     y += 16 * s;
-    if (room && viewBottom - y > 70 * s) { // trajectory arc, Earth to Mars
-      y += 14 * s; txt('TRAJECTORY', x0, y, 11 * s, 500, 'left', dim, 1.6);
+    if (room && viewBottom - y > 70 * s) { // trajectory arc: Earth to Mars, then one leg at a time
+      y += 14 * s; const li = worldIndex(q), far = q >= 1, along = far ? (q - world(li).p) / LEG : q; txt(far ? 'THIS LEG' : 'TRAJECTORY', x0, y, 11 * s, 500, 'left', dim, 1.6);
       const ax = x0 + 6 * s, ay = y + 52 * s, bx = x0 + 102 * s, by = y + 12 * s, cx = x0 + 18 * s, cy = y + 6 * s;
       const P = u => [(1 - u) ** 2 * ax + 2 * (1 - u) * u * cx + u * u * bx, (1 - u) ** 2 * ay + 2 * (1 - u) * u * cy + u * u * by];
       ctx.setLineDash([2, 3]); ctx.strokeStyle = 'rgba(196,214,238,.35)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(cx, cy, bx, by); ctx.stroke(); ctx.setLineDash([]);
       ctx.strokeStyle = '#8fd3ff'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(ax, ay);
-      for (let i = 1; i <= 24; i++) { const [px, py] = P(q * i / 24); ctx.lineTo(px, py); } ctx.stroke();
-      for (const m of MILESTONES.slice(1, -1)) { const [px, py] = P(m.p); ctx.fillStyle = m.p <= q ? '#8fd3ff' : 'rgba(196,214,238,.45)'; ctx.fillRect(px - 1.5, py - 1.5, 3, 3); }
-      radial(ctx, ax, ay, 6 * s, [[0, '#7fc0ff'], [.7, '#2a6fc0'], [1, 'rgba(42,111,192,0)']]);
-      radial(ctx, bx, by, 5 * s, [[0, '#f0a070'], [.7, '#b2502c'], [1, 'rgba(178,80,44,0)']]);
-      const [px, py] = P(q), pr = 3.5 * s + (reduced ? 0 : Math.sin(t * 4) * .8);
+      for (let i = 1; i <= 24; i++) { const [px, py] = P(along * i / 24); ctx.lineTo(px, py); } ctx.stroke();
+      if (!far) for (let i = 1; i < 6; i++) { const m = world(i); const [px, py] = P(m.p); ctx.fillStyle = m.p <= q ? '#8fd3ff' : 'rgba(196,214,238,.45)'; ctx.fillRect(px - 1.5, py - 1.5, 3, 3); }
+      radial(ctx, ax, ay, 6 * s, far ? [[0, '#f4f7ff'], [.6, 'rgba(190,210,245,.7)'], [1, 'rgba(160,190,240,0)']] : [[0, '#7fc0ff'], [.7, '#2a6fc0'], [1, 'rgba(42,111,192,0)']]);
+      radial(ctx, bx, by, 5 * s, far ? [[0, '#ffe2b0'], [.6, 'rgba(255,190,110,.7)'], [1, 'rgba(255,170,90,0)']] : [[0, '#f0a070'], [.7, '#b2502c'], [1, 'rgba(178,80,44,0)']]);
+      const [px, py] = P(along), pr = 3.5 * s + (reduced ? 0 : Math.sin(t * 4) * .8);
       ctx.fillStyle = 'rgba(255,122,47,.25)'; ctx.beginPath(); ctx.arc(px, py, pr * 2.2, 0, TAU); ctx.fill();
       ctx.fillStyle = '#ff7a2f'; ctx.beginPath(); ctx.arc(px, py, pr, 0, TAU); ctx.fill();
     }
@@ -338,14 +363,14 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, mars 
       ctx.moveTo(tx, yy); ctx.lineTo(tx - (i % 4 ? 5 : 11) * s, yy);
     }
     ctx.stroke();
-    for (const m of MILESTONES) {
-      const yy = cy - (m.p - q) * k; if (yy < top - 10 || yy > bot + 10) continue;
+    for (let i = Math.max(0, worldIndex(q) - 1), e = i + 3; i < e; i++) {
+      const m = world(i), yy = cy - (m.p - q) * k; if (yy < top - 10 || yy > bot + 10) continue;
       ctx.globalAlpha = hudA * cl(Math.min(yy - top, bot - yy) / 30, 0, 1);
       ctx.fillStyle = '#ff9a4a'; ctx.fillRect(tx - 16 * s, yy - 1, 16 * s, 2);
-      if (Math.abs(yy - cy) > 22 * s) txt(m.n.toUpperCase(), tx - 20 * s, yy + 4 * s, 11 * s, 500, 'right', 'rgba(255,196,140,.9)', 1);
+      if (Math.abs(yy - cy) > 22 * s) txt((m.hidden && m.p > q ? 'Unknown' : m.n).toUpperCase(), tx - 20 * s, yy + 4 * s, 11 * s, 500, 'right', 'rgba(255,196,140,.9)', 1);
     }
     ctx.globalAlpha = hudA; ctx.restore();
-    const unit = au === 'KM' ? 'KM' : 'MILLION KM';
+    const unit = au;
     ctx.font = `500 ${9 * s}px ${FONT}`; ctx.letterSpacing = '1px'; const uw = ctx.measureText(unit).width; ctx.letterSpacing = '0px';
     ctx.font = `700 ${18 * s}px ${FONT}`; const aw2 = ctx.measureText(an).width, bw = Math.max(64 * s, aw2 + 34 * s, aw2 + uw + 26 * s), bx0 = tx - 12 * s - bw;
     ctx.fillStyle = 'rgba(5,9,20,.86)'; ctx.strokeStyle = '#8fd3ff'; ctx.lineWidth = 1;
@@ -355,7 +380,24 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, mars 
     txt(unit, bx0 + 6 * s, cy + 4 * s, 9 * s, 500, 'left', 'rgba(143,211,255,.7)', 1);
     ctx.globalAlpha = 1;
     // combo (C): popping counter with its climb multiplier
-    if (run.combo >= 2 && phase === 'fly') {
+    if (reel) { // the surge reel: multipliers run past, slow down, and one stays
+      const k = reel.spin ? Math.min(1, (gt - reel.t0) / reel.spin) : 1, hold = gt - reel.t0 - reel.spin, cyR = viewTop + 34 * s, rowH = 40 * s;
+      if (hold > 1500 || waiting === false && hold > 300) reel = null;
+      else {
+        const names = ['×2', '×3', '×2', '×5', '×2', '×3', 'WARP'], end = reel.x === 'warp' ? 'WARP' : `×${reel.x}`, total = 17, pos = outCubic(k) * total, a = hold > 1100 ? 1 - (hold - 1100) / 400 : 1;
+        ctx.save(); ctx.globalAlpha = hudA * a; ctx.beginPath(); ctx.rect(W / 2 - 90 * s, cyR - rowH * .78, 180 * s, rowH * 1.56); ctx.clip();
+        const pop = hold > 0 && !reduced ? 1 + .35 * Math.exp(-hold / 130) : 1;
+        for (let i = Math.floor(pos) - 1; i <= pos + 1; i++) {
+          if (i < 0 || i > total) continue; const off = (i - pos) * rowH, near = 1 - Math.min(1, Math.abs(off) / rowH), done = i === total && k >= 1;
+          if (k >= 1 && !done) continue;
+          ctx.globalAlpha = hudA * a * (.15 + .85 * near); txt(i === total ? end : names[i % names.length], W / 2, cyR + off + 13 * s, (done ? 46 * pop : 34) * s, 700, 'center', done ? '#ffd08a' : '#eef2f8', 1);
+        }
+        ctx.restore(); ctx.globalAlpha = hudA * a;
+        txt(k < 1 ? 'SURGE' : reel.x === 'warp' ? 'TWO WORLDS AHEAD' : 'SURGE', W / 2, cyR + rowH * .95, 12 * s, 700, 'center', '#ffd08a', 3);
+        ctx.globalAlpha = 1;
+      }
+    }
+    if (run.combo >= 2 && phase === 'fly' && !reel) {
       const c = comboSprite(run.combo), kk = (gt - popT) / 1000;
       const sc = reduced ? 1 + .12 * Math.max(0, 1 - kk * 3) : 1 + .55 * Math.exp(-kk * 7) * Math.cos(kk * 16);
       const cy2 = viewTop + 30 * s;
@@ -383,12 +425,12 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, mars 
     if (dead) return;
     if (tw) { const k = Math.min(1, (gt - tw.t0) / tw.dur), nq = lerp(tw.from, tw.to, tw.ease(k)); vel = (nq - q) / Math.max(dt, 1e-3); q = nq; if (k >= 1) tw = null; }
     else if (creepOn && waiting && phase === 'fly' && !hide && !landing && creepLeft > 0) {
-      const dp = Math.min(CREEP_RATE * dt, creepLeft, 1 - run.p); creepLeft -= dp;
+      const dp = Math.min(CREEP_RATE * dt, creepLeft); creepLeft -= dp;
       run = { ...run, p: run.p + dp }; q = run.p; vel = CREEP_RATE;
-      while (run.ms + 1 < MILESTONES.length && run.p >= MILESTONES[run.ms + 1].p) run = { ...run, ms: run.ms + 1 };
+      if (worldIndex(run.p) > run.ms) { run = { ...run, ms: run.ms + 1 }; if (offersBet(run.ms) && !betsMade.has(run.ms)) betFor = run.ms; if (run.ms > top) { top = run.ms; if (world(top).rare) rare++; } }
       if (scored) peakKm = Math.max(peakKm, altKm(run.p));
     } else vel *= Math.exp(-dt * 6);
-    while (msShown + 1 < MILESTONES.length && q >= MILESTONES[msShown + 1].p - 1e-9) milestone(++msShown);
+    while (q >= world(msShown + 1).p - 1e-9) milestone(++msShown);
     if (card && !locked) {
       if (hold) cardT0 += dtMs;
       const rem = limit * 1000 - (gt - cardT0);
@@ -424,8 +466,8 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, mars 
     if (stalled) { th = vr() < .3 ? .12 + .3 * vr() : .04; tilt = Math.sin(t * 9) * (reduced ? .015 : .045); }
     if (hide) th = 0;
     const vw = Math.max(0, vel) * H * 7 + 8; starShift += vw * dt;
-    const starA = ss(.07, .22, q);
-    const v = { W, H, dpr, q, t, vel, viewTop, viewBottom, padY, rx, ry, h, shift, arms, starA, starShift, reduced, sy: a => padY + shift - Yw(a) };
+    const starA = ss(.07, .22, q), nearStars = starA * (1 - .7 * ss(2.12, 2.4, q)); // few stars of its own outside the galaxy
+    const v = { W, H, dpr, q, t, vel, viewTop, viewBottom, padY, rx, ry, h, shift, arms, starA, starShift, reduced, seed, sy: a => padY + shift - Yw(a) };
 
     ctx.save();
     if (shakeA > .05) ctx.translate(shakeA * (Math.sin(t * 91) * .6 + Math.sin(t * 137) * .4), shakeA * (Math.sin(t * 103 + 1) * .6 + Math.sin(t * 151) * .4));
@@ -434,7 +476,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, mars 
     if (starA > .01) for (const s of stars) { // three parallax layers; streaks with speed
       const spd = vw * s.sp; s.y = (s.y + spd * dt / H) % 1;
       const L = reduced ? 0 : Math.min(70, spd * .045), px = s.x * W, py = s.y * H;
-      ctx.globalAlpha = starA * (.35 + .5 * s.s / 2.3) * (s.li ? 1 : .7 + .3 * Math.sin(t * 2 + s.ph)); ctx.fillStyle = s.c;
+      ctx.globalAlpha = nearStars * (.35 + .5 * s.s / 2.3) * (s.li ? 1 : .7 + .3 * Math.sin(t * 2 + s.ph)); ctx.fillStyle = s.c;
       if (L > 2) ctx.fillRect(px - s.s * .4, py - L, s.s * .8, L);
       else if (s.s > 1.4) { ctx.beginPath(); ctx.arc(px, py, s.s / 2, 0, TAU); ctx.fill(); }
       else ctx.fillRect(px - s.s / 2, py - s.s / 2, s.s, s.s);
@@ -492,6 +534,8 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, mars 
   el.addEventListener('click', e => { if (!e.target.closest('button')) proceed(); });
   goBtn.addEventListener('click', begin);
   $('.asc-again').addEventListener('click', () => { closeReport(); begin(); });
+  $('.asc-take').addEventListener('click', () => choose(true));
+  $('.asc-pass').addEventListener('click', () => choose(false));
   $('.asc-done').addEventListener('click', () => onExit(boxes));
   landBtn.addEventListener('click', land);
   $('.asc-close').addEventListener('click', () => { if (phase !== 'pad' && !landing) saveBest(); onExit(boxes); }); // in flight: save, then leave
@@ -501,10 +545,11 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, mars 
     answer(ok) { if (locked || !card) return false; resolve([...optsEl.children].find(b => (b.dataset.v === card.answer) === !!ok), !!ok); return true; },
     next() { proceed(); return !waiting; },
     setCombo(n) { run = { ...run, combo: n }; },
-    jumpTo(p) { let ms = 0; while (ms + 1 < MILESTONES.length && p >= MILESTONES[ms + 1].p) ms++; run = { ...run, p, ms }; q = p; tw = null; msShown = ms; },
+    jumpTo(p) { const ms = worldIndex(p); run = { ...run, p, ms }; q = p; tw = null; msShown = ms; },
     showCard(match) { const c = cards.find(c => c.id === match || c.answer === match || c.front === match); if (c && phase === 'fly') { forced = c; ask(); } return !!c; },
     hold(on) { hold = !!on; },
-    state: () => ({ phase, q, p: run.p, peakKm, scored, combo: run.combo, wrongRun: run.wrongRun, card: card && card.id, locked, waiting, readyIn: Math.max(0, readyAt - gt), parts: parts.length,
+    world: i => world(i), betAt(i) { betFor = i; },
+    state: () => ({ phase, ms: run.ms, bet: !betEl.inert, betting, q, p: run.p, peakKm, scored, combo: run.combo, wrongRun: run.wrongRun, card: card && card.id, locked, waiting, readyIn: Math.max(0, readyAt - gt), parts: parts.length,
       remaining: card ? limit * 1000 - (gt - cardT0) : null, gt }),
   });
   function stop() {

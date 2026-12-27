@@ -26,7 +26,7 @@ const log = [];
 const game = playAscent({
   root: document.getElementById('root'), pack: rocket, cards, boxes: {}, best: Number(qs.get('best') || 0),
   reduced: qs.has('reduced'), rnd, debug,
-  onSave: (best, boxes, mars) => log.push(['save', best, Object.keys(boxes).length, mars]),
+  onSave: (best, boxes) => log.push(['save', best, Object.keys(boxes).length]),
   onExit: () => log.push(['exit']),
 });
 window.__ascent = { ...debug, stop: game.stop, log, cards };

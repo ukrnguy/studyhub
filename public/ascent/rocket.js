@@ -1,7 +1,8 @@
 // Ascent scene pack "rocket" (MATH 100): sky palette, drawn scenery and the vehicle.
 // game.js is the engine; this file is the look. Costly art (vehicle, pad, clouds, Moon, Mars,
 // Milky Way, Earth texture) is pre-rendered once per size, so a frame is mostly drawImage calls.
-import { MILESTONES } from './core.js';
+import { MILESTONES, LEG, worldAt, worldIndex } from './core.js';
+import { build } from './deepsky.js';
 
 const TAU = Math.PI * 2;
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -195,7 +196,7 @@ export function drawVehicle(ctx, x, y, h, thrust, tilt = 0, env = {}) {
 const LIMB = { w: 1.24, h: .7 }; // the sharp patch covers this much of the globe's top, in globe radii
 const pics = {};
 export function loadPictures() {
-  for (const k of ['moon', 'mars', 'earth', 'earth-limb']) {
+  for (const k of ['moon', 'mars', 'earth', 'earth-limb', 'jupiter', 'saturn', 'neptune']) {
     if (pics[k]) continue;
     const im = pics[k] = new Image(); im.decoding = 'async';
     im.onerror = () => { delete pics[k]; }; // tried again at the next launch
@@ -376,9 +377,9 @@ const CLOUDS = (() => {
 })();
 const EARTH = [ // q, top (× view span from viewTop), radius (× B, log), centre x (× W), sunrise glint
   [.15, 1.3, 3.4, .5, 0], [.2, .98, 3.2, .5, .6], [.28, .8, 2.4, .5, 1], [.4, .72, 1.5, .5, .8], [.5, .68, .8, .5, .4],
-  [.6, .64, .34, .5, .1], [.7, .7, .17, .42, 0], [.8, .8, .075, .34, 0], [.9, .86, .04, .3, 0], [1, .9, .028, .28, 0]];
+  [.6, .64, .34, .5, .1], [.7, .7, .17, .42, 0], [.8, .8, .075, .34, 0], [.9, .86, .04, .3, 0], [1, .9, .028, .28, 0], [1.14, 1.1, .008, .26, 0]];
 const MOON = [[.5, .14, .012, .62, 0], [.6, .16, .035, .62, 1], [.7, .2, .1, .6, 1], [.78, .24, .24, .58, 1], [.8, .26, .3, .58, 1], [.86, .62, .46, .62, 1], [.93, 1.5, .55, .66, 1]];
-const MARS = [[.84, .2, .012, .36, 0], [.88, .21, .03, .36, 1], [.95, .24, .12, .38, 1], [1, .27, .24, .4, 1]];
+const MARS = [[.84, .2, .012, .36, 0], [.88, .21, .03, .36, 1], [.95, .24, .12, .38, 1], [1, .27, .24, .4, 1], [1.07, .62, .38, .42, 1], [1.15, 1.6, .5, .45, 1]];
 
 function cloudsDraw(ctx, v, front) {
   const U = Math.min(v.W, 560) / 360;
@@ -415,7 +416,7 @@ function drawnEarth(ctx, v, cx, cy, R) {
 }
 
 function drawEarth(ctx, v) {
-  if (v.q < .15) return;
+  if (v.q < .15 || v.q > 1.14) return;
   const { W, H } = v, B = Math.min(Math.max(W, H * .62), H * .95), span = v.viewBottom - v.viewTop;
   const [top, rk, cxk, glint] = keyed(EARTH, v.q, [1]);
   const R = rk * B, cx = W * cxk, cy = v.viewTop + top * span + R;
@@ -460,11 +461,66 @@ function drawBody(ctx, v, rows, sprite) {
   ctx.globalAlpha = 1;
 }
 
+// ---------- past Mars ----------
+// Each world comes up small, is reached large in the upper half, then falls away behind: [leg, y (× view), size, alpha].
+const PASS = [[-1, .17, .012, 0], [-.85, .18, .02, 1], [-.4, .21, .13, 1], [0, .29, 1, 1], [.32, .62, 1.5, 1], [.72, 1.75, 1.9, 1]];
+const SIZE = { jupiter: .25, saturn: .46, neptune: .22, star: .13, nebula: .62, hole: .56, edge: .5, elliptical: .5, quasar: .52 }; // the rest: .5
+const PIC = { jupiter: 1, saturn: 1, neptune: 1 };
+let flight = 1;
+const deep = new Map(); // world number -> { c: picture once finished, at, stop }
+export function newFlight(seed) { flight = seed; clearDeep(); }
+function clearDeep() { for (const d of deep.values()) d.stop?.(); deep.clear(); }
+function deepPic(i, w, v) {
+  let d = deep.get(i);
+  if (!d) {
+    if (deep.size > 5) for (const [k, o] of deep) if (k < i - 2) { o.stop?.(); deep.delete(k); }
+    d = { c: null, at: 0 }; deep.set(i, d);
+    d.stop = build(w.kind, w.seed || 1, v.W >= 720 ? 640 : 480, c => { d.c = c; d.at = -1; });
+  }
+  if (d.c && d.at < 0) d.at = v.t;
+  return d;
+}
+function drawWorld(ctx, v, i) {
+  const w = worldAt(i, flight), u = (v.q - w.p) / LEG; if (u <= -1 || u >= .72) return;
+  const [yk, rk, a] = keyed(PASS, u, [1]), B = Math.min(Math.max(v.W, v.H * .62), v.H * .95), span = v.viewBottom - v.viewTop;
+  const R = rk * (SIZE[w.kind] || .5) * B, x = v.W * (i % 2 ? .6 : .52) , y = v.viewTop + yk * span; if (y - R > v.H) return;
+  if (w.kind === 'star') { // a red dwarf: small, dim and restless
+    const f = 1 + (v.reduced ? 0 : .03 * Math.sin(v.t * 2.3) + .02 * Math.sin(v.t * 5.1)); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'lighter';
+    blob(ctx, x, y, R * 5 * f, R * 5 * f, [[0, 'rgba(255,120,60,.55)'], [.3, 'rgba(255,80,36,.2)'], [1, 'rgba(255,60,30,0)']]);
+    ctx.globalCompositeOperation = 'source-over';
+    blob(ctx, x, y, R, R, [[0, '#fff0d8'], [.55, '#ffbf86'], [.86, '#ff7a3c'], [.97, 'rgba(230,70,30,.9)'], [1, 'rgba(200,50,20,0)']]); ctx.globalAlpha = 1; return;
+  }
+  let im, fade = 1;
+  if (PIC[w.kind]) im = pic(w.kind); else { const d = deepPic(i, w, v); im = d.c; fade = im ? ss(0, .6, v.t - d.at) : 0; }
+  if (!im) { blob(ctx, x, y, Math.max(3, R * .5), Math.max(3, R * .5), [[0, `rgba(220,230,255,${.5 * a})`], [1, 'rgba(200,215,255,0)']]); return; } // still being drawn: a far glow
+  ctx.save(); ctx.globalAlpha = a * fade; ctx.translate(x, y);
+  if (!PIC[w.kind] && w.kind !== 'hole') { ctx.globalCompositeOperation = 'lighter'; if (!v.reduced) ctx.rotate(v.t * .008); }
+  ctx.drawImage(im, -R, -R, R * 2, R * 2); ctx.restore();
+}
+// Outside our galaxy the background is not stars but other galaxies, far off.
+function buildField(W, H, dpr) {
+  const { c, x } = mk(W, H, dpr), r = prng(61);
+  for (let i = 0; i < W * H / 5200; i++) {
+    const s = 1.2 + r() ** 3 * 7, t = r(), col = t < .45 ? '255,226,190' : t < .85 ? '190,212,255' : '255,190,170', px = r() * W, py = r() * H, a = .25 + r() * .5;
+    blob(x, px, py, s, s * (.25 + r() * .7), [[0, `rgba(${col},${a})`], [.35, `rgba(${col},${a * .4})`], [1, `rgba(${col},0)`]], r() * 3);
+  }
+  return { c };
+}
+function drawFar(ctx, v) {
+  const i = worldIndex(v.q);
+  if (v.q > .9) { const n = worldAt(i + 2, flight); if (n.kind && !PIC[n.kind] && n.kind !== 'star') deepPic(i + 2, n, v); } // have the next picture ready in time
+  if (v.q <= 1) return;
+  drawWorld(ctx, v, i + 1); if (i > 6) drawWorld(ctx, v, i);
+}
+
 export function drawBack(ctx, v) {
   const { W, H, q } = v;
   if (v.starA > .01) { // Milky Way band, drifting with the far stars
     const mw = memo(`mw${W}x${H}@${v.dpr}`, () => buildMilkyWay(W, H, v.dpr)), oy = ((v.starShift * .3) % H + H) % H;
-    ctx.globalAlpha = v.starA; ctx.drawImage(mw.c, 0, oy - H, W, H); ctx.drawImage(mw.c, 0, oy, W, H); ctx.globalAlpha = 1;
+    const out = ss(2.12, 2.4, q); // leaving the Milky Way
+    ctx.globalAlpha = v.starA * (1 - out); if (out < 1) { ctx.drawImage(mw.c, 0, oy - H, W, H); ctx.drawImage(mw.c, 0, oy, W, H); }
+    if (out > 0) { const fl = memo(`gf${W}x${H}@${v.dpr}`, () => buildField(W, H, v.dpr)), fy = ((v.starShift * .12) % H + H) % H; ctx.globalAlpha = out; ctx.drawImage(fl.c, 0, fy - H, W, H); ctx.drawImage(fl.c, 0, fy, W, H); }
+    ctx.globalAlpha = 1;
   }
   const dawn = 1 - ss(.02, .12, q);
   if (dawn > 0) { // low sun on the left horizon
@@ -475,7 +531,8 @@ export function drawBack(ctx, v) {
   if (q > .25) blob(ctx, -W * .05, v.viewTop, W * .7, W * .7, [[0, `rgba(255,236,210,${.1 * ss(.25, .4, q)})`], [1, 'rgba(255,236,210,0)']]);
   const haze = ss(.05, .1, q) * (1 - ss(.18, .26, q));
   if (haze > 0) { const g = ctx.createLinearGradient(0, H * .5, 0, H); g.addColorStop(0, 'rgba(110,170,240,0)'); g.addColorStop(1, `rgba(130,190,255,${.4 * haze})`); ctx.fillStyle = g; ctx.fillRect(0, H * .5, W, H * .5); }
-  if (q > .84) drawBody(ctx, v, MARS, 'mars');
+  if (q > .84) drawFar(ctx, v);
+  if (q > .84 && q < 1.15) drawBody(ctx, v, MARS, 'mars');
   if (q > .5 && q < .95) drawBody(ctx, v, MOON, 'moon');
   drawEarth(ctx, v);
   if (q < .16) cloudsDraw(ctx, v, false);
@@ -513,11 +570,11 @@ export function prewarm({ W, H, dpr }) {
   };
   idle(step);
 }
-export const cool = () => { warmTok++; }; // the game closed: drop whatever has not been built yet
+export const cool = () => { warmTok++; clearDeep(); }; // the game closed: drop whatever has not been built yet
 export function fontsReady() { fontsOk = true; for (const k of [...cache.keys()]) if (k[0] === 'v') cache.delete(k); }
 
 export const rocket = {
   id: 'rocket', title: 'Math', layers: [], milestones: MILESTONES,
-  sky, drawVehicle, drawBack, drawPad, drawFront, fontsReady, prewarm, cool,
+  sky, drawVehicle, drawBack, drawPad, drawFront, fontsReady, prewarm, cool, newFlight,
 };
 export default rocket;

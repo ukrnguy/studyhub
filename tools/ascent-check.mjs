@@ -42,7 +42,7 @@ const spill = (page) => page.evaluate(() => {
   }
   return out;
 });
-const ready = (page) => page.waitForFunction(() => { const a = window.__ascent; if (a.state().waiting) a.next(); const s = a.state(); return s.phase === 'fly' && s.card && !s.locked && !s.waiting; }, null, { timeout: 9000 });
+const ready = (page) => page.waitForFunction(() => { const a = window.__ascent; if (a.state().waiting) a.next(); if (a.state().bet) document.querySelector('.asc-pass').click(); const s = a.state(); return s.phase === 'fly' && s.card && !s.locked && !s.waiting; }, null, { timeout: 9000 });
 const answer = async (page, ok = true) => { await ready(page); await page.evaluate((v) => window.__ascent.answer(v), ok); };
 
 async function game(label, w, h, scale) {
@@ -51,8 +51,8 @@ async function game(label, w, h, scale) {
   await shot('1-pad'); check(!(await spill(page)).length, `${label}: pad fits`);
   await page.click('.asc-go >> nth=0'); await page.waitForTimeout(100);
   await ready(page); await page.evaluate(() => window.__ascent.hold(true));
-  for (const [n, p] of [['karman', .3], ['iss', .42], ['geo', .6], ['moon', .8], ['mars', .97]]) {
-    await page.evaluate((v) => window.__ascent.jumpTo(v), p); await page.waitForTimeout(700); await shot(`2-${n}`);
+  for (const [n, p] of [['karman', .3], ['iss', .42], ['geo', .6], ['moon', .8], ['mars', .97], ['jupiter', 1.2], ['saturn', 1.4], ['star', 1.8], ['nebula', 2], ['hole', 2.2], ['milkyway', 2.4], ['andromeda', 2.6], ['wild-a', 3.2], ['wild-b', 3.55], ['wild-c', 6.2]]) {
+    await page.evaluate((v) => window.__ascent.jumpTo(v), p); await page.waitForTimeout(p > 1.9 ? 2200 : 700); await shot(`2-${n}`);
   }
   // every card of the deck fits its panel
   const wide = await page.evaluate(async () => {
@@ -70,18 +70,28 @@ async function game(label, w, h, scale) {
   await page.waitForTimeout(500); await shot('3-tall-card');
   await page.evaluate(() => { window.__ascent.jumpTo(0.05); window.__ascent.hold(false); });
   await answer(page, false); await page.waitForTimeout(400); await shot('4-miss');
-  let n = 1;
-  while ((await page.evaluate(() => window.__ascent.state().p)) < 1 && n < 60) { await answer(page); n++; }
-  await page.waitForTimeout(1300); await shot('5-mars-reached');
-  await page.evaluate(() => { window.__ascent.next(); }); await page.waitForTimeout(1500);
+  // on past Mars: surges and worlds go by, and the flight never ends by itself
+  let n = 1, reels = 0;
+  while ((await page.evaluate(() => window.__ascent.state().p)) < 1.3 && n < 60) {
+    await answer(page); n++; await page.waitForTimeout(60);
+    if ((await page.locator('.asc-next.on').count()) && await page.evaluate(() => window.__ascent.state().readyIn > 900) && !reels++) { await page.waitForTimeout(1050); await shot('5-surge'); }
+  }
+  check(reels > 0, `${label}: a surge came up in ${n} cards`);
+  await ready(page); await page.evaluate(() => { const a = window.__ascent; a.jumpTo(1.41); a.betAt(8); a.answer(true); });
+  await page.waitForFunction(() => { window.__ascent.next(); return window.__ascent.state().bet; }); await page.waitForTimeout(500); await shot('5-bet');
+  check(!(await spill(page)).length, `${label}: bet fits`);
+  await page.click('.asc-take'); await page.waitForTimeout(500); await shot('5-bet-card');
+  await page.evaluate(() => window.__ascent.answer(true)); n += 2;
+  check((await page.evaluate(() => window.__ascent.state().ms)) === 9, `${label}: a won bet jumps to the next world`);
+  await ready(page); await page.click('.asc-land'); await page.waitForTimeout(1500);
   await shot('6-report'); check(!(await spill(page)).length, `${label}: report fits`);
-  const rep = await page.evaluate(() => ({ h: document.querySelector('#asc-rh').textContent, sub: document.querySelector('.asc-rsub').textContent, miss: document.querySelectorAll('.asc-miss li').length, off: document.querySelector('.asc-report').classList.contains('off'), save: window.__ascent.log.filter((l) => l[0] === 'save').pop() }));
-  check(!rep.off && rep.h === `Mars in ${n} cards` && rep.sub.includes(`${n - 1} of ${n} right`) && rep.miss === 1, `${label}: Mars ends the flight with a report (${JSON.stringify(rep)})`);
-  check(rep.save[3] === n && rep.save[1] === 225e6, `${label}: height and cards to Mars are saved`);
+  const rep = await page.evaluate(() => ({ h: document.querySelector('#asc-rh').textContent, sub: document.querySelector('.asc-flight .asc-rsub').textContent, miss: document.querySelectorAll('.asc-miss li').length, off: document.querySelector('.asc-flight').classList.contains('off'), save: window.__ascent.log.filter((l) => l[0] === 'save').pop() }));
+  check(!rep.off && rep.h === 'Neptune' && rep.sub.includes(`${n - 1} of ${n} right`) && rep.miss === 1, `${label}: landing gives a report (${JSON.stringify(rep)})`);
+  check(rep.save[1] >= 4.5e9 && rep.save[1] < 1e13, `${label}: the farthest point is saved`);
   await page.click('.asc-again'); await answer(page); await page.waitForTimeout(500);
   await page.click('.asc-land'); await page.waitForTimeout(1200);
-  const second = await page.evaluate(() => document.querySelector('.asc-rsub').textContent);
-  check(second.startsWith('1 of 1 right'), `${label}: Fly again starts a fresh flight (${second})`);
+  const second = await page.evaluate(() => document.querySelector('.asc-flight .asc-rsub').textContent);
+  check(second.includes('1 of 1 right'), `${label}: Fly again starts a fresh flight (${second})`);
   await page.click('.asc-done'); check((await page.evaluate(() => window.__ascent.log.pop()[0])) === 'exit', `${label}: Done leaves`);
   await page.evaluate(() => window.__ascent.stop());
   check(!(await page.$('.asc')), `${label}: nothing left behind`);
@@ -98,6 +108,9 @@ async function clock() { // the card clock stands still in the background; two m
   check(Math.abs(a - b) < 60, `rules: clock pauses in the background (${a} -> ${b})`);
   await page.evaluate(() => window.__ascent.jumpTo(.3)); await answer(page, false); await answer(page, false);
   check((await page.evaluate(() => window.__ascent.state().p)) === .26, 'rules: two misses fall back to the Karman line');
+  await ready(page); await page.evaluate(() => { const a = window.__ascent; a.jumpTo(1.41); a.betAt(8); a.answer(true); });
+  await page.waitForFunction(() => { window.__ascent.next(); return window.__ascent.state().bet; }); await page.click('.asc-take'); await page.evaluate(() => window.__ascent.answer(false));
+  check((await page.evaluate(() => window.__ascent.state().ms)) === 7, 'rules: a lost bet falls one world back');
   await end();
 }
 

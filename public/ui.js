@@ -1003,9 +1003,9 @@ export function mount(state, hooks) {
     const rec = (state.controls || {}).recall || {}, last = ASC_MODES[rec.last] ? rec.last : 'math100';
     const deck = ((state.data.deck || {}).cards) || [];
     ascPickEl.querySelector('.ap-modes').innerHTML = Object.entries(ASC_MODES).map(([id, m]) => {
-      const cards = modeCards(id, deck), n = cards.length, best = (rec.best || {})[id], mars = (rec.mars || {})[id], due = deckStats(cards, rec.boxes, Date.now()).due;
+      const cards = modeCards(id, deck), n = cards.length, best = (rec.best || {})[id], due = deckStats(cards, rec.boxes, Date.now()).due;
       if (!n && id === 'phys') return ''; // appears with its first card
-      return `<button class="ap-mode${id === last ? ' on' : ''}" data-mode="${id}"><b>${m.label}</b><span>${n ? `${n} cards${due ? `, ${due} due` : ''}` : 'No cards yet'}</span>${mars > 0 ? `<span>Mars in ${mars} cards</span>` : best > 0 ? `<span>Best ${esc(fmtKm(best))}</span>` : ''}</button>`;
+      return `<button class="ap-mode${id === last ? ' on' : ''}" data-mode="${id}"><b>${m.label}</b><span>${n ? `${n} cards${due ? `, ${due} due` : ''}` : 'No cards yet'}</span>${best > 0 ? `<span>Best ${esc(fmtKm(best))}</span>` : ''}</button>`;
     }).join('');
     document.body.classList.remove('inbox', 'peek');
     document.body.classList.add('ascent'); scrollTo(0, 0);
@@ -1027,7 +1027,7 @@ export function mount(state, hooks) {
     ascPickEl.classList.remove('on'); setTimeout(() => { if (!ascPickEl.classList.contains('on')) ascPickEl.hidden = true; }, 350);
     asc.root = root;
     asc.game = lib.playAscent({
-      root, pack: { ...lib.rocket, title: m.label }, cards, boxes: rec.boxes || {}, best: (rec.best || {})[mode] || 0, mars: (rec.mars || {})[mode] || 0, reduced: calm,
+      root, pack: { ...lib.rocket, title: m.label }, cards, boxes: rec.boxes || {}, best: (rec.best || {})[mode] || 0, reduced: calm,
       onSave: save,
       onExit: (boxes) => { hooks.saveRecall(mode, null, boxes); ascentClose(); },
     });

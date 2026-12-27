@@ -50,41 +50,101 @@ export function deckStats(cards, boxes, nowMs) {
 // Cards due over every deck on offer: the count on Today.
 export const dueCount = (cards, boxes, nowMs) => Object.keys(MODES).reduce((n, id) => n + deckStats(modeCards(id, cards), boxes, nowMs).due, 0);
 
-// Linear from 0 to the first milestone, then log-interpolated between milestones.
+// ---------- the road past Mars: real places first, then galaxies nobody has named, without end ----------
+const LY = 9.4607e12; // km in a light-year
+export const LEG = .2; // progress between two worlds from the Moon on
+const FAR = [
+  { km: 778e6, n: 'Jupiter', f: 'More than 1,300 Earths would fit inside.', kind: 'jupiter' },
+  { km: 1.43e9, n: 'Saturn', f: 'The only planet here less dense than water.', kind: 'saturn' },
+  { km: 4.5e9, n: 'Neptune', f: 'Winds here blow faster than sound does on Earth.', kind: 'neptune' },
+  { km: 4.24 * LY, n: 'Proxima Centauri', f: 'The nearest star to the Sun.', kind: 'star' },
+  { km: 1344 * LY, n: 'Orion Nebula', f: 'New stars are forming in this cloud.', kind: 'nebula', seed: 42 },
+  { km: 26700 * LY, n: 'Sagittarius A*', f: 'The black hole at the centre of our galaxy, as heavy as 4 million Suns.', kind: 'hole', seed: 1000 },
+  { km: 1e5 * LY, n: 'The Milky Way', f: 'Everyone you know is somewhere in this picture.', kind: 'barred', seed: 1154 },
+  { km: 2.5e6 * LY, n: 'Andromeda', f: 'The light you see left it 2.5 million years ago.', kind: 'spiral', seed: 1000 },
+  { km: 31e6 * LY, n: 'Sombrero Galaxy', f: 'Seen almost from the side, with a dark ring of dust.', kind: 'edge', seed: 1077 },
+  { km: 53.5e6 * LY, n: 'Messier 87', f: 'Home of the first black hole ever photographed.', kind: 'elliptical', seed: 1077 },
+];
+const LAST = MILESTONES.length - 1, KNOWN = LAST + FAR.length;
+FAR.forEach((w, i) => { w.p = 1 + (i + 1) * LEG; });
+// What an uncharted world can be: share of the draw, and the line it is announced with. The last four are the rare finds.
+const WILD = [
+  ['spiral', 34, 'A spiral no one has named.'], ['barred', 18, 'A spiral with a bar of stars through its core.'], ['edge', 11, 'A spiral seen from the side.'],
+  ['elliptical', 9, 'An old galaxy with no arms left.'], ['irregular', 4, 'A galaxy pulled out of shape.'], ['nebula', 8, 'A cloud where stars are being made.'],
+  ['pair', 6, 'Rare find: two galaxies colliding.', 1], ['ring', 4, 'Rare find: a ring, left by a galaxy that flew straight through.', 1],
+  ['hole', 3, 'Rare find: a black hole.', 1], ['quasar', 3, 'Rare find: a quasar, brighter than its whole galaxy.', 1],
+];
+const EDGE = 17; // the uncharted world that sits at the edge of the observable universe
+const mixSeed = (a, b) => { let t = Math.imul(a ^ b * 0x9E3779B1, 0x85EBCA6B); t = Math.imul(t ^ t >>> 13, 0xC2B2AE35); return (t ^ t >>> 16) >>> 0; };
+
+// World number i on the way out. The seed is the flight's: every flight meets different uncharted worlds.
+export function worldAt(i, seed = 0) {
+  if (i <= LAST) return MILESTONES[i];
+  if (i <= KNOWN) return FAR[i - LAST - 1];
+  const n = i - KNOWN, p = 1 + (i - LAST) * LEG, s = mixSeed(seed, i);
+  if (n === EDGE) return { p, km: 46.5e9 * LY, n: 'Cosmic horizon', f: 'Light from beyond here has not had time to reach us.', kind: 'quasar', seed: s };
+  const km = (n < EDGE ? 53.5e6 * 1.48 ** n : 46.5e9 * 1.5 ** (n - EDGE)) * LY;
+  let r = s / 4294967296 * WILD.reduce((t, w) => t + w[1], 0), w = WILD[0];
+  for (const x of WILD) { w = x; r -= x[1]; if (r < 0) break; }
+  return { p, km, n: `Uncharted ${n}`, f: w[2], kind: w[0], seed: mixSeed(s, 7), rare: !!w[3], hidden: true };
+}
+// Index of the last world reached at progress p.
+export function worldIndex(p) {
+  if (p >= 1) return LAST + Math.floor((p - 1) / LEG + 1e-9);
+  let i = 0; while (p >= MILESTONES[i + 1].p) i++; return i;
+}
+
+// Linear from 0 to the first world, then log-interpolated between worlds.
 export function altKm(p) {
-  p = clamp(p, 0, 1);
-  for (let i = 1; i < MILESTONES.length; i++) {
-    const a = MILESTONES[i - 1], b = MILESTONES[i];
-    if (p <= b.p) {
-      if (p === b.p) return b.km;
-      const t = (p - a.p) / (b.p - a.p);
-      if (i === 1) return a.km + t * (b.km - a.km);
-      return Math.exp(Math.log(a.km) + t * (Math.log(b.km) - Math.log(a.km)));
-    }
-  }
-  return MILESTONES[MILESTONES.length - 1].km;
+  p = Math.max(0, p);
+  const i = worldIndex(p), a = worldAt(i), b = worldAt(i + 1), t = (p - a.p) / (b.p - a.p);
+  if (t <= 0) return a.km;
+  return i === 0 ? t * b.km : Math.exp(Math.log(a.km) + t * (Math.log(b.km) - Math.log(a.km)));
 }
 
 function commas(n) {
   return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
+const SCALE = ['', 'million', 'billion', 'trillion', 'quadrillion', 'quintillion'];
+export function bigNumber(n) { // [number, scale word]
+  if (n < 999999.5) return [n < 99.95 ? n.toFixed(1) : commas(n), ''];
+  let k = 1; n /= 1e6; while (n >= 999.95 && k < SCALE.length - 1) { n /= 1e3; k++; }
+  return [n < 999.95 ? n.toFixed(1) : commas(n), SCALE[k]];
+}
+// [number, short unit for the readouts, unit in words]
+export function distParts(km) {
+  const far = km >= LY / 10, [n, w] = bigNumber(far ? km / LY : km);
+  return [n, `${w ? w + ' ' : ''}${far ? 'ly' : 'km'}`.toUpperCase(), `${w ? w + ' ' : ''}${far ? 'light-years' : 'km'}`];
+}
+export const fmtKm = km => { const [n, , u] = distParts(km); return `${n} ${u}`; };
 
-export function fmtKm(km) {
-  if (km < 99.95) return km.toFixed(1) + ' km';
-  if (km < 999999.5) return commas(km) + ' km';
-  return (km / 1e6).toFixed(1) + ' million km';
+// ---------- chance ----------
+// About three in ten right answers on a card that is due or new set off a surge; what it multiplies is chance too.
+// Resting cards never do, so the excitement stays where the learning is.
+export const SURGE_ODDS = .3;
+const SURGES = [[2, .58], [3, .28], [5, .11], ['warp', .03]];
+export function surge(rnd) {
+  if (rnd() >= SURGE_ODDS) return 0;
+  let r = rnd(); for (const [x, share] of SURGES) { r -= share; if (r < 0) return x; }
+  return 2;
+}
+// The bet, offered at every third world from the Moon on: right goes straight to the next world, wrong back to the one before.
+export const offersBet = i => i >= 5 && i % 3 === 2;
+export function betResult(run, ok) {
+  const i = worldIndex(run.p), to = ok ? i + 1 : Math.max(0, i - 1), p = worldAt(to).p;
+  return { run: { ...run, p, ms: to, combo: ok ? run.combo + 1 : 0, wrongRun: 0, crashed: !ok }, gainKm: ok ? altKm(p) - altKm(run.p) : 0, crossed: ok ? [to] : [], crash: !ok };
 }
 
 export function newRun() {
   return { p: 0, combo: 0, wrongRun: 0, ms: 0, stallUntil: 0, crashed: false };
 }
 
-export function answer(run, ok, dtSec, nowMs, limitSec = CARD_SECONDS) {
+export function answer(run, ok, dtSec, nowMs, limitSec = CARD_SECONDS, boost = 1) {
   if (!ok) {
     const wrongRun = run.wrongRun + 1;
     if (wrongRun >= 2) {
       return {
-        run: { ...run, p: MILESTONES[run.ms].p, combo: 0, wrongRun: 0, crashed: true },
+        run: { ...run, p: worldAt(run.ms).p, combo: 0, wrongRun: 0, crashed: true },
         gainKm: 0, crossed: [], crash: true,
       };
     }
@@ -95,13 +155,9 @@ export function answer(run, ok, dtSec, nowMs, limitSec = CARD_SECONDS) {
   }
   const sf = clamp(1.6 - 1.5 * (dtSec / limitSec), 0.5, 1.6); // bonus is relative to this card's own limit
   const gain = 0.032 * sf * (1 + Math.min(run.combo, 10) * 0.08);
-  const p = Math.min(1, run.p + gain);
-  let ms = run.ms;
-  const crossed = [];
-  while (ms + 1 < MILESTONES.length && p >= MILESTONES[ms + 1].p) {
-    ms++;
-    crossed.push(ms);
-  }
+  const p = boost === 'warp' ? worldAt(run.ms + 2).p : run.p + gain * boost;
+  const crossed = [], ms = Math.max(run.ms, worldIndex(p));
+  for (let i = run.ms + 1; i <= ms; i++) crossed.push(i);
   return {
     run: { ...run, p, combo: run.combo + 1, wrongRun: 0, ms, crashed: false },
     gainKm: altKm(p) - altKm(run.p),

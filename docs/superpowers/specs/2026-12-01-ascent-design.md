@@ -56,7 +56,10 @@ One game engine plus swappable scene packs. Rules, scoring, effects and cards ar
 
 ## Finished, 2026-12-27
 - Why it went quiet (read from the rules, Vlad has not said): a clean run reached Mars in about 15 to 25 cards, and height stops there, so the best could never move again. A flight ended with nothing to show for it, and cards had no memory of days.
-- Mars now ends the flight. The record after that is the fewest cards to Mars (`controls/state.recall.mars`, only ever lowered). Every flight ends in a report with the missed cards and their answers.
+- The flight has no end (Vlad, Dec 27: "the game should go forever: different galaxies and stuff"). `worldAt(i, seed)` in core.js: the drawn worlds to Mars, ten real places on to Messier 87, then uncharted worlds made from the flight's seed. deepsky.js computes their pictures on the phone (spirals, rings, collisions, quasars, black holes, nebulae); about one in six is a rare find. The record is distance.
+- Chance (Vlad, same message: as addictive as possible, casino effect; this replaces the old "never luck" anti-goal). A surge follows about 3 in 10 right answers, only on due or new cards, and multiplies the climb by 2, 3, 5 or warps two worlds ahead. At every third world from the Moon he can bet the next card: right jumps to the next world, wrong falls back one.
+- Left out on purpose: faked near misses, daily-streak pressure, and surges on resting cards. The reel only spins when it pays.
+- Every flight ends in a report with the missed cards and their answers.
 - Boxes carry a time: rest is about 1, 3 and 10 days (box 2, 3, 4), and a right answer moves a card up only after its rest. Picks: 62% due, 33% new, 5% resting. Today and the picker show how many are due.
 - One mode per subject (`MODES` in core.js), this term's courses first, last term's kept as review. Mode ids are save keys: don't rename them.
 - 22 basic integrals (MATH 101; taught in MATH 100), each checked by differentiating with sympy.
