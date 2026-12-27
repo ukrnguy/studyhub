@@ -581,28 +581,30 @@ function make() {
     const acts = balloon.querySelector('.tq-acts'); acts.innerHTML = act || ''; acts.style.setProperty('--d', `${Math.min(1.4, words.length * 0.035 + 0.15)}s`);
     balloon.classList.toggle('has-act', !!act);
   }
-  function showBalloon(text, act = '') {
+  function showBalloon(text, act = '', opt = {}) {
     if (!host || !text) return;
-    const secs = act ? 16 : Math.max(4.5, Math.min(12, 2.4 + text.split(/\s+/).length * 0.38));
+    const secs = opt.long ? 14 + text.split(/\s+/).length * 0.45 : act ? 16 : Math.max(4.5, Math.min(12, 2.4 + text.split(/\s+/).length * 0.38));
     pend = null; badge.classList.add('off'); setTimeout(() => { if (!pend) badge.hidden = true; }, 220);
     speech = text; speechAct = act; fill(text, act); bubbleUntil = now() + secs;
-    balloon.classList.remove('bye', 'pop', 'open'); balloon.hidden = false; void balloon.offsetWidth; balloon.classList.add('pop');
+    balloon.classList.remove('bye', 'pop', 'open'); balloon.hidden = false; void balloon.offsetWidth; balloon.classList.add('pop'); if (opt.long) balloon.classList.add('open');
+    if (opt.onOpen) opt.onOpen();
     S.talkUntil = now() + Math.min(secs, 2.6);
     placeBubble();
   }
   // say(): quiet by default (badge + the caller's emote); open = true shows the words at once (he was asked, or it's a question)
-  function say(text, act = '', kind = 'info', open = false) {
+  // opt.long: show every word from the start and stay longer. opt.onOpen: runs when the words are actually on screen.
+  function say(text, act = '', kind = 'info', open = false, opt = {}) {
     if (!host || !text) return;
-    if (open) return showBalloon(text, act);
-    pend = { text, act }; pendUntil = now() + 120; badge.textContent = GLYPH[kind] || 'i'; badge.dataset.k = kind;
+    if (open) return showBalloon(text, act, opt);
+    pend = { text, act, opt }; pendUntil = now() + 120; badge.textContent = GLYPH[kind] || 'i'; badge.dataset.k = kind;
     badge.hidden = false; badge.classList.remove('off', 'pop'); void badge.offsetWidth; badge.classList.add('pop'); placeBadge();
   }
-  function openSpeech() { if (pend) { const p = pend; showBalloon(p.text, p.act); return true; } return false; }
+  function openSpeech() { if (pend) { const p = pend; showBalloon(p.text, p.act, p.opt); return true; } return false; }
   badge.addEventListener('click', (e) => { e.stopPropagation(); openSpeech(); });
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.tq-say2 button')) bubbleUntil = 0; }, true);
   // tap the balloon: read all of it (it stays a little longer); tap again: put it away
   balloon.addEventListener('click', (e) => {
-    if (e.target.closest('button')) return;
+    if (e.target.closest('button, a')) return;
     if (balloon.classList.contains('open')) { bubbleUntil = 0; return; }
     balloon.classList.add('open'); bubbleUntil = Math.max(bubbleUntil, now() + 7);
   });
