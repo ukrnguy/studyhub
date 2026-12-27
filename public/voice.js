@@ -11,6 +11,12 @@ export const voiceDay = (ms) => new Date(ms - 6 * H).toISOString().slice(0, 10);
 const tagOf = (t) => String(t || '').trim().toLowerCase().slice(0, 40);
 const idOf = (text) => { let h = 0; for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return `v${h.toString(36)}`; };
 
+// Todoist rewrites a bare address as [page title](address), and a title may hold a bar of its own.
+function urlOf(field) {
+  const url = (field.match(/\]\((https:\/\/[^\s]+)\)$/) || [, field])[1];
+  return /^https:\/\/[^\s"'<>]+$/.test(url) ? url : '';
+}
+
 export function parseVoice(description) {
   const out = [], seen = new Set();
   for (const line of String(description || '').split('\n')) {
@@ -21,7 +27,7 @@ export function parseVoice(description) {
     const id = idOf(text);
     if (seen.has(id)) continue;
     seen.add(id);
-    out.push({ id, kind, from, to, tag: tagOf(tag), text, url: /^https:\/\/[^\s"'<>]+$/.test(f[5] || '') ? f[5] : '' });
+    out.push({ id, kind, from, to, tag: tagOf(tag), text, url: urlOf(f.slice(5).join('|')) });
   }
   return out;
 }
