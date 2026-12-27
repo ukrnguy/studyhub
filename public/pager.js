@@ -1,4 +1,4 @@
-// The four tabs as one row of pages. A sideways swipe moves the page with the finger, 1:1; letting go hands the finger's
+// The tabs as one row of pages. A sideways swipe moves the page with the finger, 1:1; letting go hands the finger's
 // speed to a spring that settles on this page or the next. The footage stays behind the pages and drifts a little, the
 // marker in the tab bar travels with the finger, and a page that is still moving can be caught and turned around.
 // A tap on the tab bar makes the same move by itself. Headlines travel slower than the panels and melt into each other.
