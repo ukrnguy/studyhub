@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { TABS, heroOf, renderTab } from '../public/render.js';
 import { bedtimeAlert, brainHours, buildHealthCard, heartOf, nightsOf, pickTips, sleepPlan, spreadOf } from '../scripts/body.mjs';
 import { personalInsights } from '../scripts/insights.mjs';
 import { pullHealth } from '../scripts/garmin.mjs';
@@ -112,4 +114,16 @@ test('a Garmin answer is read into nights without undefined values', async () =>
   const h = await pullHealth(g, today); const n = h.nights[0];
   assert.deepEqual([n.bed, n.wake, n.deep, n.hr, n.score, n.need, n.winFrom], [1410, 450, 60, 51, 82, 490, -30]); assert.deepEqual(h.hrvMs[today], { ms: 60, lo: 50, hi: 70 });
   assert.ok(!Object.values(h.nights[1]).includes(undefined));
+});
+
+test('Body is a tab of its own, and Today keeps one line that opens it', () => {
+  assert.deepEqual(Object.keys(TABS), ['home', 'week', 'grades', 'progress', 'body']);
+  const shell = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+  for (const t of Object.keys(TABS)) assert.ok(shell.includes(`data-tab="${t}"`), t);
+  const now = at(0, 21), { card } = buildHealthCard({ nights: nights(14), bbPeak: {}, hrv: {}, activities: [] }, { days: days(), now, todayKey: today });
+  const state = { now, controls: {}, data: { health: card, week: { days: days().map((d) => ({ ...d, plannedMin: 0 })) } } };
+  assert.match(renderTab('home', state), /data-go="body"><span>Body<\/span><em>Lights out 23:30/); assert.doesNotMatch(renderTab('home', state), /hstats/);
+  assert.match(heroOf('body', state), /23:30/); assert.match(renderTab('body', state), /Last 14 nights/);
+  assert.doesNotMatch(heroOf('body', { ...state, now: at(1, 9) }), /Lights out/);   // yesterday's card
+  assert.match(renderTab('body', { ...state, data: {} }), /No health data yet/);
 });
