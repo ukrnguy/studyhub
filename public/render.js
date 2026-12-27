@@ -593,28 +593,67 @@ export function isQuiet(state) {
   return !!(w && Array.isArray(w.days) && w.days.length) && isLight(dayOf(state, state.now || Date.now()).d);
 }
 
-// At a glance: last night, Body Battery, HRV, last workout, and one suggestion with its source.
+// Tonight's bedtime, today's sharp and slow hours, what changed, and the numbers behind it (worked out in scripts/body.mjs).
+const hmn = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`);
+const hhmm = (m) => { const x = ((Math.round(m) % 1440) + 1440) % 1440; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
+const srcList = (label, list) => ((list || []).length ? `<details class="mini"><summary>${label}</summary><ul class="hsrc">${list.map((x) => `<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a></li>`).join('')}</ul></details>` : '');
+
+// The waking day as one strip: the brighter the stretch, the sharper the hours. A line marks now.
+function hoursStrip(b, now) {
+  const len = b.end - b.from, at = Math.floor((((now - 6 * 3600e3) % 86400e3) / 60e3)), t = at < b.from - 60 ? at + 1440 : at;
+  const cur = b.spans.find((s) => t >= s.from && t < s.to);
+  const next = !cur ? '' : cur.id === 'best' || cur.id === 'sharp' ? `Until ${hhmm(cur.to)}` : cur.id === 'dip' || cur.id === 'slow' || cur.id === 'good' ? `${cur.id === 'dip' ? 'Sharpest' : 'Sharp'} from ${hhmm((b.spans.find((s) => s.from >= cur.to && (s.id === 'sharp' || s.id === 'best')) || cur).from)}` : '';
+  return `<div class="hday"><h4>${cur ? `Now: ${esc(cur.name.toLowerCase())}` : 'Your sharp hours today'}${next ? `<em>${next}</em>` : ''}</h4>
+    <div class="hstrip" role="img" aria-label="${esc(b.spans.map((s) => `${s.name} ${hhmm(s.from)} to ${hhmm(s.to)}`).join(', '))}">${b.spans.map((s) => `<i class="${s.id}" style="flex:${s.to - s.from}" title="${esc(`${s.name}, ${hhmm(s.from)} to ${hhmm(s.to)}`)}"></i>`).join('')}${t >= b.from && t <= b.end ? `<u style="left:${(((t - b.from) / len) * 100).toFixed(1)}%"></u>` : ''}</div>
+    <ul class="hkey">${b.spans.filter((s) => ['sharp', 'dip', 'best'].includes(s.id)).map((s) => `<li><i class="${s.id}"></i><b>${esc(s.name)}</b> ${hhmm(s.from)} to ${hhmm(s.to)}</li>`).join('')}</ul>
+    <p class="muted">${b.own ? esc(b.own) : `The usual pattern, counted from ${b.measured ? 'when you woke' : 'your usual wake-up'}. Your own best hours replace this line once there are enough answers and timed blocks.`}</p></div>`;
+}
+
+// 14 nights as bars from falling asleep to waking up; a night under 6 hours is hatched as well as gold.
+function nightsChart(h) {
+  const list = h.nights || [], got = list.filter((n) => n.min);
+  if (got.length < 3) return '';
+  const bed = h.tonight ? h.tonight.bedMin - 1440 : null;
+  const lo = Math.floor((Math.min(...got.map((n) => n.bed), bed ?? 0) - 15) / 60) * 60, hi = Math.ceil((Math.max(...got.map((n) => n.wake)) + 15) / 60) * 60, y = (m) => (((m - lo) / (hi - lo)) * 100).toFixed(1);
+  const step = hi - lo > 720 ? 240 : 180, ticks = []; for (let m = Math.ceil(lo / step) * step; m <= hi; m += step) ticks.push(m);
+  const day = (k) => new Date(k + 'T12:00:00Z').toLocaleDateString('en-CA', { weekday: 'short', timeZone: 'UTC' });
+  const row = (n) => `${day(n.date)}, ${hmn(n.min)}, ${hhmm(n.bed)} to ${hhmm(n.wake)}`;
+  return `<div class="hnights"><h4>Last 14 nights${h.spread != null ? `<em>wake-ups within ${hmn(h.spread)} this week</em>` : ''}</h4>
+    <div class="hplot" role="img" aria-label="${esc(`Bed and wake times for ${got.length} nights. The table below lists them.`)}">${ticks.map((m) => `<span class="hg" style="top:${y(m)}%"><b>${hhmm(m)}</b></span>`).join('')}${bed != null && bed >= lo && bed <= hi ? `<span class="hg on" style="top:${y(bed)}%"></span>` : ''}
+      <div class="hcols">${list.map((n) => `<div${n.min ? ` title="${esc(row(n))}"` : ''}>${n.min ? `<i class="${n.min < 360 ? 'short' : ''}" style="top:${y(n.bed)}%;height:${(y(n.wake) - y(n.bed)).toFixed(1)}%"></i>` : ''}<s>${day(n.date).charAt(0)}</s></div>`).join('')}</div></div>
+    ${got.some((n) => n.min < 360) || (bed != null && bed >= lo && bed <= hi) ? `<ul class="hkey">${got.some((n) => n.min < 360) ? '<li><i class="short"></i>Under 6 hours asleep</li>' : ''}${bed != null && bed >= lo && bed <= hi ? '<li><i class="line"></i>Bedtime for tonight</li>' : ''}</ul>` : ''}
+    <details class="mini"><summary>All nights</summary><table class="htab"><tr><th>Night</th><th>Asleep</th><th>Bed</th><th>Up</th></tr>${[...got].reverse().map((n) => `<tr><td>${esc(shortDay(n.date))}</td><td>${hmn(n.min)}</td><td>${hhmm(n.bed)}</td><td>${hhmm(n.wake)}</td></tr>`).join('')}</table></details></div>`;
+}
+
 function healthCard(h, now) {
   if (!h || !h.sleep) return '';
-  const hmn = (m) => `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}`;
-  const dayOf = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10), today = dayOf(now);
+  const dayOf = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10), today = dayOf(now), hour = new Date(now - 6 * 3600e3).getUTCHours();
   const when = (ms) => { const d = Math.round((Date.parse(today) - Date.parse(dayOf(ms))) / 86400e3); return d <= 0 ? `today ${clock(ms)}` : d === 1 ? 'yesterday' : new Intl.DateTimeFormat('en-CA', { timeZone: 'Etc/GMT+6', weekday: 'long' }).format(new Date(ms)); };
   const ago = Math.round((now - (h.at || 0)) / 3600e3);
-  const s = h.sleep, a = h.lastAct, t = h.tip;
+  // Yesterday's card says nothing about tonight.
+  const fresh = !h.day || h.day === today || hour < 4;
+  const s = h.sleep, a = h.lastAct, n = fresh ? h.tonight : null, tips = fresh ? (h.tips || (h.tip ? [h.tip] : [])) : [], hv = h.hrvMs, hr = h.heart;
   const cell = (v, k, sub, warn) => `<div class="hs${warn ? ' warn' : ''}"><b>${esc(v)}</b><span>${esc(k)}</span>${sub ? `<em>${esc(sub)}</em>` : ''}</div>`;
+  const lowHrv = /^(low|poor)$/i.test(h.hrv || '');
   const cells = [
-    cell(s.last != null ? hmn(s.last) : '–', 'Sleep last night', s.avg != null ? `${hmn(s.avg)} average · ${s.measured} nights` : 'not synced yet', s.last != null && s.last < 360),
+    cell(s.last != null ? hmn(s.last) : '–', 'Asleep last night', s.avg != null ? `${hmn(s.avg)} average · ${s.measured} nights` : 'not synced yet', s.last != null && s.last < 360),
+    s.score ? cell(String(s.score), 'Sleep score', s.deep != null && s.rem != null ? `deep ${hmn(s.deep)} · REM ${hmn(s.rem)}` : '', s.score < 60) : '',
     cell(h.bb != null ? String(h.bb) : '–', 'Body Battery peak', h.bb == null ? 'not synced yet' : h.bb < 40 ? 'low' : '', h.bb != null && h.bb < 40),
-    cell(h.hrv || '–', 'HRV status', '', /^(low|poor)$/i.test(h.hrv || '')),
-    cell(a ? `${a.label} ${a.min} min` : '–', 'Last workout', a ? [when(a.start), a.km ? `${a.km} km` : '', h.week7 ? `${h.week7} this week` : ''].filter(Boolean).join(' · ') : 'none in 2 weeks', false),
+    cell(hv ? `${hv.ms} ms` : h.hrv || '–', hv ? 'HRV overnight' : 'HRV status', hv ? [h.hrv.toLowerCase(), hv.lo && hv.hi ? `your range ${hv.lo}–${hv.hi}` : ''].filter(Boolean).join(' · ') : '', lowHrv),
+    hr ? cell(`${hr.hr} bpm`, 'Heart rate asleep', Math.abs(hr.up) < 2 ? 'normal for you' : `${Math.abs(hr.up)} ${hr.up > 0 ? 'above' : 'below'} your normal`, hr.up >= 4) : '',
+    cell(a ? `${a.label} ${a.min} min` : '–', 'Last workout', a ? [when(a.start), a.km ? `${a.km} km` : '', h.week7 ? `${h.week7} this week${h.week7min ? `, ${hmn(h.week7min)}` : ''}` : ''].filter(Boolean).join(' · ') : 'none in 2 weeks', false),
   ].join('');
-  const off = (s.last != null && s.last < 360) || (h.bb != null && h.bb < 40) || /^(low|poor)$/i.test(h.hrv || '');
-  return foldRow('body', 'Body', off ? (s.last != null && s.last < 360 ? `Short sleep, ${hmn(s.last)}` : h.bb != null && h.bb < 40 ? `Body Battery ${h.bb}` : 'HRV low') : s.last != null ? `Slept ${hmn(s.last)}` : 'No sleep data yet', `<p class="muted">Garmin${ago >= 3 ? `, ${ago} h ago` : ''}</p>
+  const off = (s.last != null && s.last < 360) || (h.bb != null && h.bb < 40) || lowHrv;
+  const line = n && (hour >= 18 || hour < 4) ? `Lights out ${n.bed}` : off ? (s.last != null && s.last < 360 ? `Short sleep, ${hmn(s.last)}` : h.bb != null && h.bb < 40 ? `Body Battery ${h.bb}` : 'HRV low') : s.last != null ? `Slept ${hmn(s.last)}` : 'No sleep data yet';
+  return foldRow('body', 'Body', line, `${n ? `<div class="hnight"><p class="muted">Tonight</p><h2>Lights out at ${esc(n.bed)}, up at ${esc(n.wake)}</h2><p>${esc((n.why || []).join(' '))}</p>
+      <p class="muted">Dim the lights and screens from ${esc(n.dim)}.</p>${srcList('Sources', n.sources)}</div>` : ''}
+    ${fresh && h.hours ? hoursStrip(h.hours, now) + srcList('Sources', h.hours.sources) : ''}
+    ${tips.map((t) => `<div class="htip"><h2>${esc(t.action)}</h2><p class="muted">${esc(t.data)}</p>
+      <details class="mini"><summary>${esc(t.evidence)} evidence, source</summary><p class="muted">${esc(t.evidenceNote || '')}</p><a href="${esc(t.sourceUrl)}" target="_blank" rel="noopener">${esc(t.sourceTitle)}</a></details></div>`).join('')}
     <div class="hstats">${cells}</div>
-    ${h.insight ? `<details class="mini hyou"><summary><b>Your data</b> · ${esc(h.insight.headline)}</summary>${h.insight.ready ? `<ul>${h.insight.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul><p class="muted">Your own numbers, compared day by day. It shows what goes together, not what causes what.</p>` : '<p class="muted">Every timed block and quiz answer is matched with that morning\'s sleep and Body Battery. Results show here once both sides have enough days.</p>'}</details>` : ''}
-    ${t ? `<div class="htip"><h2>${esc(t.action)}</h2><p class="muted">${esc(t.data)}</p>
-      <details class="mini"><summary>${esc(t.evidence)} evidence · source</summary><p class="muted">${esc(t.evidenceNote || '')}</p><a href="${esc(t.sourceUrl)}" target="_blank" rel="noopener">${esc(t.sourceTitle)}</a></details></div>` : ''}
-    ${(h.heads || []).length ? `<p class="muted hheads">Also before finals: ${esc(h.heads.join('; '))}</p>` : ''}`, off);
+    ${nightsChart(h)}
+    ${h.insight ? `<details class="mini hyou"><summary><span><b>Your data</b> · ${esc(h.insight.headline)}</span></summary>${h.insight.ready ? `<ul>${h.insight.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul><p class="muted">Your own numbers, compared day by day. It shows what goes together, not what causes what.</p>` : '<p class="muted">Every timed block and quiz answer is matched with that morning\'s sleep and Body Battery. Results show here once both sides have enough days.</p>'}</details>` : ''}
+    <p class="muted hago">From your Garmin${ago >= 3 ? `, ${ago} h ago` : ''}</p>`, off);
 }
 
 const shortDay = (k, weekday = false) => new Date(k.slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-CA', weekday ? { weekday: 'long', timeZone: 'UTC' } : { month: 'short', day: 'numeric', timeZone: 'UTC' });

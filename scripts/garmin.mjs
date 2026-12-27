@@ -23,8 +23,14 @@ export async function garminClient(key = process.env.GARMIN_API_KEY) {
   return { get, raw: async (path) => fetch(BASE + path, { headers: { Accept: 'application/json', Authorization: `Bearer ${token}` } }) };
 }
 
-// What the planner needs, nothing more: minutes slept per night, the day's Body Battery peak,
-// HRV status, and workout start/end times with their type. Raw answers are not stored.
+const num = (x, any) => (typeof x === 'number' && Number.isFinite(x) && (any || x > 0) ? Math.round(x) : null);
+const mins = (s) => (typeof s === 'number' && s >= 0 ? Math.round(s / 60) : null);
+// Firestore refuses undefined, and empty fields only take room.
+const clean = (o) => Object.fromEntries(Object.entries(o).filter(([k, v]) => v != null || k === 'bed' || k === 'wake'));
+
+// What the planner and the Body card need, nothing more: each night (length, bed and wake times, stages, score, heart
+// rate), Garmin's sleep need and sleep window, the day's Body Battery peak, HRV, and workout start/end times with their
+// type. Raw answers are not stored, and nothing here is ever logged: this repository's run logs are public.
 export async function pullHealth(g, todayKey, days = 6) {
   const back = (n) => new Date(Date.parse(todayKey + 'T12:00:00Z') - n * 86400e3).toISOString().slice(0, 10);
   const s = back(days), e = todayKey;
@@ -38,15 +44,25 @@ export async function pullHealth(g, todayKey, days = 6) {
   const clock = (ms) => (typeof ms === 'number' && ms > 0 ? Math.round((ms % 86400000) / 60000) : null);
   const nights = (Array.isArray(sleep) ? sleep : [])
     .filter((n) => n && n.calendarDate && n.sleepTimeSeconds > 0)
-    .map((n) => ({ date: n.calendarDate, min: Math.round(n.sleepTimeSeconds / 60), bed: clock(n.sleepStartTimestampLocal), wake: clock(n.sleepEndTimestampLocal) }));
+    .map((n) => clean({
+      date: n.calendarDate, min: Math.round(n.sleepTimeSeconds / 60), bed: clock(n.sleepStartTimestampLocal), wake: clock(n.sleepEndTimestampLocal),
+      deep: mins(n.deepSleepSeconds), rem: mins(n.remSleepSeconds), awake: mins(n.awakeSleepSeconds), nap: mins(n.napTimeSeconds) || null,
+      hr: num(n.avgHeartRate), score: num(((n.sleepScores || {}).overall || {}).value),
+      // Garmin's estimates: how much sleep the coming night needs, and when the body clock is ready for it.
+      need: num((n.nextSleepNeed || {}).actual), needNow: num((n.sleepNeed || {}).actual),
+      winFrom: num((n.sleepAlignment || {}).optimalSleepWindowStartMins, true), winTo: num((n.sleepAlignment || {}).optimalSleepWindowEndMins, true),
+    }));
   const bbPeak = {};
   for (const d of ((daily && daily.data) || [])) if (d && d.calendarDate && d.bodyBattery && d.bodyBattery.maxValue > 0) bbPeak[d.calendarDate] = d.bodyBattery.maxValue;
   const hrvStatus = {};
   for (const h of ((hrv && hrv.hrvSummaries) || [])) if (h && h.calendarDate && h.status) hrvStatus[h.calendarDate] = h.status;
+  // Last night's HRV in milliseconds against Garmin's own balanced range for him.
+  const hrvMs = {};
+  for (const h of ((hrv && hrv.hrvSummaries) || [])) if (h && h.calendarDate && h.lastNightAvg > 0) hrvMs[h.calendarDate] = clean({ ms: h.lastNightAvg, lo: num((h.baseline || {}).balancedLow), hi: num((h.baseline || {}).balancedUpper) });
   const gmt = (x) => Date.parse(String(x).replace(' ', 'T') + 'Z');
   const activities = (Array.isArray(acts) ? acts : [])
     .filter((a) => a && a.startTimeGMT && a.duration > 0)
     .map((a) => { const start = gmt(a.startTimeGMT); return { start, end: start + Math.round((a.elapsedDuration || a.duration) * 1000), type: (a.activityType && a.activityType.typeKey) || '', km: a.distance > 0 ? Math.round(a.distance / 100) / 10 : 0 }; })
     .filter((a) => a.start > 0);
-  return { nights, bbPeak, hrv: hrvStatus, activities };
+  return { nights, bbPeak, hrv: hrvStatus, hrvMs, activities };
 }
