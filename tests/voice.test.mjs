@@ -94,3 +94,12 @@ test('the writer is told what became of each line', () => {
   assert.equal(log.length, 3); assert.equal(log[0].at, 1);
   const l = saidLines(log, seen(items[0], 5, 'good')); assert.match(l[0], /^SAID \| good \| find \| homework timing/); assert.match(l[1], /not shown/);
 });
+
+test('a source keeps its address when Todoist turns it into a titled link', () => {
+  const url = (field) => parseVoice(`FIND | 2027-01-01 | 2027-01-02 | tag | Text. | ${field}`)[0].url;
+  assert.equal(url('https://example.com/a'), 'https://example.com/a');
+  assert.equal(url('[A page - Example](https://example.com/a)'), 'https://example.com/a');
+  assert.equal(url('[A page | Example](https://example.com/a_(b))'), 'https://example.com/a_(b)');
+  assert.equal(url('-'), '');
+  assert.equal(url('[x](javascript:alert(1))'), '');
+});
