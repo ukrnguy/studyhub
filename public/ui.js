@@ -67,7 +67,7 @@ const inMode = () => document.body.classList.contains('ascent') || document.body
 export function mount(state, hooks) {
   state.ideaDay = store.get('ideaDay');
   // The page shell and the scripts must be the same version. If the shell is older, fetch it again once.
-  if (!$('bell') || !$('inbox') || !$('focus') || !$('quiz') || !$('focus-check') || !document.querySelector('nav [data-tab="progress"]') || !$('focus-pause') || !$('attend')) { try { if (!sessionStorage.getItem('reshell9')) { sessionStorage.setItem('reshell9', '1'); location.reload(); } } catch { /* carry on */ } }
+  if (!$('bell') || !$('inbox') || !$('focus') || !$('quiz') || !$('focus-check') || !document.querySelector('nav [data-tab="body"]') || !$('focus-pause') || !$('attend')) { try { if (!sessionStorage.getItem('reshell10')) { sessionStorage.setItem('reshell10', '1'); location.reload(); } } catch { /* carry on */ } }
 
   let weather = store.get('wx');
   let clips = [];

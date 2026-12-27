@@ -46,12 +46,41 @@ export function personalInsights(log = {}, focusLog = [], quiz = {}) {
       : `Quiz answers: ${q.low}% right after ${g.a}, ${q.high}% after ${g.b} (${q.n[0]} and ${q.n[1]} answers).`);
     out.push({ id: g.id, pace: p, quiz: q, lines, progress: { lowDays: lo.days, highDays: hi.days, need: MIN_DAYS } });
   }
-  const lines = out.flatMap((x) => x.lines);
+  const more = [bedtimeLine(log, pace, answers), hoursLine(log, focusLog, quiz)];
+  const lines = [...out.flatMap((x) => x.lines), ...more.filter(Boolean)];
   const sleep = out[0].progress;
   return {
     lines,
     headline: lines[0] || `Collecting: ${Math.min(sleep.lowDays, MIN_DAYS)} of ${MIN_DAYS} short-sleep days and ${Math.min(sleep.highDays, MIN_DAYS)} of ${MIN_DAYS} full-sleep days with timed blocks so far.`,
     ready: lines.length > 0,
     groups: out,
+    hours: more[1],
   };
+}
+
+// Going to bed late against going to bed on time: his own median splits the nights.
+function bedtimeLine(log, pace, answers) {
+  const bed = (d) => (d && d.bed != null ? (d.bed < 720 ? d.bed + 1440 : d.bed) : null);
+  const mid = med(Object.values(log).map(bed).filter((x) => x != null));
+  if (mid == null) return '';
+  const late = [], early = [];
+  for (const [day, d] of Object.entries(log)) { const b = bed(d); if (b == null || !answers[day] || Math.abs(b - mid) < 15) continue; (b > mid ? late : early).push(...answers[day]); }
+  if (late.length < MIN_ANSWERS || early.length < MIN_ANSWERS) return '';
+  const p = (xs) => Math.round((xs.reduce((x, y) => x + y, 0) / xs.length) * 100), a = p(late), b = p(early);
+  return Math.abs(a - b) < 8 ? '' : `Quiz answers: ${a}% right after your later bedtimes, ${b}% after your earlier ones (${late.length} and ${early.length} answers).`;
+}
+
+// His own best hours, counted from the time he woke: quiz answers first, pace of timed blocks as the fallback.
+const PARTS = [['the first 4 hours after waking', 0, 4], ['4 to 7 hours after waking', 4, 7], ['7 to 9 hours after waking', 7, 9], ['9 hours or more after waking', 9, 17]];
+function hoursLine(log, focusLog, quiz) {
+  const part = (ms) => { const d = log[dayOf(ms)]; if (!d || d.wake == null) return -1; const h = ((ms - TZ_OFF) % 86400e3) / 3600e3 - d.wake / 60; return PARTS.findIndex(([, lo, hi]) => h >= lo && h < hi); };
+  const right = PARTS.map(() => []), slow = PARTS.map(() => []);
+  for (const r of Object.values(quiz || {})) { if (!r || !r.at || typeof r.ok !== 'boolean') continue; const k = part(r.at); if (k >= 0) right[k].push(r.ok ? 1 : 0); }
+  for (const e of focusLog || []) { if (!e || !e.f || !(e.p >= 15) || !(e.m > 0) || !e.s) continue; const k = part(e.s); if (k >= 0) slow[k].push(Math.min(3, e.m / e.p)); }
+  const rank = (sets, min, score, better) => { const r = sets.map((xs, k) => ({ k, n: xs.length, v: xs.length >= min ? score(xs) : null })).filter((x) => x.v != null).sort((a, b) => better * (b.v - a.v)); return r.length > 1 ? [r[0], r[r.length - 1]] : null; };
+  const q = rank(right, 15, (xs) => Math.round((xs.reduce((x, y) => x + y, 0) / xs.length) * 100), 1);
+  if (q && q[0].v - q[1].v >= 10) return `You answer best in ${PARTS[q[0].k][0]} (${q[0].v}% right, ${q[0].n} answers) and worst in ${PARTS[q[1].k][0]} (${q[1].v}%, ${q[1].n}).`;
+  const p = rank(slow, 8, (xs) => Math.round(med(xs) * 100) / 100, -1);
+  if (p && p[1].v / p[0].v >= 1.15) return `Your blocks run closest to plan in ${PARTS[p[0].k][0]} (${p[0].v}x, ${p[0].n} blocks) and longest in ${PARTS[p[1].k][0]} (${p[1].v}x, ${p[1].n}).`;
+  return '';
 }
