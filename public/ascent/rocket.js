@@ -190,6 +190,20 @@ export function drawVehicle(ctx, x, y, h, thrust, tilt = 0, env = {}) {
   ctx.restore();
 }
 
+// ---------- planet pictures: rendered from public NASA and USGS maps by tools/ascent-planets.py ----------
+// Until one has loaded (or if it never does), the drawn version below stands in.
+const LIMB = { w: 1.24, h: .7 }; // the sharp patch covers this much of the globe's top, in globe radii
+const pics = {};
+export function loadPictures() {
+  for (const k of ['moon', 'mars', 'earth', 'earth-limb']) {
+    if (pics[k]) continue;
+    const im = pics[k] = new Image(); im.decoding = 'async';
+    im.onerror = () => { delete pics[k]; }; // tried again at the next launch
+    im.src = `/media/ascent/${k}.webp`;
+  }
+}
+const pic = k => { const im = pics[k]; return im && im.complete && im.naturalWidth ? im : null; };
+
 // ---------- sprites: clouds, Moon, Mars, Earth texture, Milky Way, pad ----------
 function buildCloud(kind, dpr) {
   const r = prng(100 + kind);
@@ -380,18 +394,10 @@ function cloudsDraw(ctx, v, front) {
   ctx.globalAlpha = 1;
 }
 
-function drawEarth(ctx, v) {
-  if (v.q < .15) return;
-  const { W, H } = v, B = Math.min(Math.max(W, H * .62), H * .95), span = v.viewBottom - v.viewTop;
-  const [top, rk, cxk, glint] = keyed(EARTH, v.q, [1]);
-  const R = rk * B, cx = W * cxk, cy = v.viewTop + top * span + R;
-  if (cy - R > H + 30) return;
-  const th = cl(R * .035, 7, 30);
-  let g = ctx.createRadialGradient(cx, cy, R * .985, cx, cy, R + th);
-  g.addColorStop(0, 'rgba(130,195,255,.6)'); g.addColorStop(.35, 'rgba(80,150,255,.25)'); g.addColorStop(1, 'rgba(40,90,220,0)');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R + th, 0, TAU); ctx.fill();
+function drawnEarth(ctx, v, cx, cy, R) {
+  const { W, H } = v;
   ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.clip();
-  g = ctx.createRadialGradient(cx - R * .4, cy - R * .5, 0, cx, cy, R);
+  let g = ctx.createRadialGradient(cx - R * .4, cy - R * .5, 0, cx, cy, R);
   g.addColorStop(0, '#24609f'); g.addColorStop(.6, '#123f7a'); g.addColorStop(1, '#0a2a58');
   ctx.fillStyle = g; ctx.fillRect(Math.max(-10, cx - R), cy - R, Math.min(W + 20, 2 * R), 2 * R);
   const tex = memo('etex', buildEarthTex), thh = Math.min(2 * R, H - (cy - R) + 4), tw = Math.max(thh * 2, Math.min(2 * R, W * 1.4));
@@ -406,6 +412,29 @@ function drawEarth(ctx, v) {
   g = ctx.createLinearGradient(cx - R * .2, 0, cx + R, 0); g.addColorStop(0, 'rgba(0,2,10,0)'); g.addColorStop(1, `rgba(0,2,10,${R > W ? .35 : .8})`);
   ctx.fillStyle = g; ctx.fillRect(cx - R * .2, cy - R, R * 1.2, 2 * R);
   ctx.restore();
+}
+
+function drawEarth(ctx, v) {
+  if (v.q < .15) return;
+  const { W, H } = v, B = Math.min(Math.max(W, H * .62), H * .95), span = v.viewBottom - v.viewTop;
+  const [top, rk, cxk, glint] = keyed(EARTH, v.q, [1]);
+  const R = rk * B, cx = W * cxk, cy = v.viewTop + top * span + R;
+  if (cy - R > H + 30) return;
+  const th = cl(R * .035, 7, 30);
+  let g = ctx.createRadialGradient(cx, cy, R * .985, cx, cy, R + th);
+  g.addColorStop(0, 'rgba(130,195,255,.6)'); g.addColorStop(.35, 'rgba(80,150,255,.25)'); g.addColorStop(1, 'rgba(40,90,220,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R + th, 0, TAU); ctx.fill();
+  const real = pic('earth');
+  if (real) {
+    ctx.save(); ctx.translate(cx, cy); if (!v.reduced) ctx.rotate(Math.sin(v.t * .02) * .03);
+    ctx.drawImage(real, -R, -R, R * 2, R * 2);
+    const top = pic('earth-limb'), near = ss(.6, 1, R / B); // from high up the whole globe takes over
+    if (top && near > 0) { ctx.globalAlpha = near; ctx.drawImage(top, -R * LIMB.w / 2, -R, R * LIMB.w, R * LIMB.h); ctx.globalAlpha = 1; }
+    ctx.restore();
+    g = ctx.createRadialGradient(cx, cy, R - Math.min(R * .06, 34), cx, cy, R);
+    g.addColorStop(0, 'rgba(120,190,255,0)'); g.addColorStop(1, 'rgba(190,225,255,.5)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+  } else drawnEarth(ctx, v, cx, cy, R);
   if (glint > .01) { // orbital sunrise on the limb
     const gx = W * .16, dx = gx - cx, gy = Math.abs(dx) < R ? cy - Math.sqrt(R * R - dx * dx) : cy;
     ctx.globalCompositeOperation = 'lighter';
@@ -415,13 +444,18 @@ function drawEarth(ctx, v) {
   }
 }
 
-function drawBody(ctx, v, rows, sprite, alphaFn) {
+function drawBody(ctx, v, rows, sprite) {
   const [yk, rk, xk, a] = keyed(rows, v.q, [1]);
-  const s = memo(sprite + v.dpr, () => (sprite === 'moon' ? buildMoon : buildMars)(v.dpr));
+  const real = pic(sprite), s = real ? { c: real, R: 1 } : memo(sprite + v.dpr, () => (sprite === 'moon' ? buildMoon : buildMars)(v.dpr));
   const B = Math.min(Math.max(v.W, v.H * .62), v.H * .95), R = rk * B, span = v.viewBottom - v.viewTop;
   const x = v.W * xk, y = v.viewTop + yk * span, k = R / (s.body || s.R);
   if (y - s.R * k > v.H) return;
-  ctx.globalAlpha = a * alphaFn;
+  ctx.globalAlpha = a;
+  if (real && sprite === 'mars') { // thin dusty air on the lit side
+    const g = ctx.createRadialGradient(x, y, R * .97, x, y, R * 1.06);
+    g.addColorStop(0, 'rgba(255,170,130,.3)'); g.addColorStop(1, 'rgba(255,140,100,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R * 1.06, 0, TAU); ctx.fill();
+  }
   ctx.drawImage(s.c, x - s.R * k, y - s.R * k, s.R * 2 * k, s.R * 2 * k);
   ctx.globalAlpha = 1;
 }
@@ -441,8 +475,8 @@ export function drawBack(ctx, v) {
   if (q > .25) blob(ctx, -W * .05, v.viewTop, W * .7, W * .7, [[0, `rgba(255,236,210,${.1 * ss(.25, .4, q)})`], [1, 'rgba(255,236,210,0)']]);
   const haze = ss(.05, .1, q) * (1 - ss(.18, .26, q));
   if (haze > 0) { const g = ctx.createLinearGradient(0, H * .5, 0, H); g.addColorStop(0, 'rgba(110,170,240,0)'); g.addColorStop(1, `rgba(130,190,255,${.4 * haze})`); ctx.fillStyle = g; ctx.fillRect(0, H * .5, W, H * .5); }
-  if (q > .84) drawBody(ctx, v, MARS, 'mars', 1);
-  if (q > .5 && q < .95) drawBody(ctx, v, MOON, 'moon', 1);
+  if (q > .84) drawBody(ctx, v, MARS, 'mars');
+  if (q > .5 && q < .95) drawBody(ctx, v, MOON, 'moon');
   drawEarth(ctx, v);
   if (q < .16) cloudsDraw(ctx, v, false);
 }
@@ -468,7 +502,8 @@ export function drawFront(ctx, v) { if (v.q < .16) cloudsDraw(ctx, v, true); }
 let warmTok = 0;
 export function prewarm({ W, H, dpr }) {
   const tok = ++warmTok;
-  const jobs = [[`moon${dpr}`, () => buildMoon(dpr)], [`mars${dpr}`, () => buildMars(dpr)], ['etex', buildEarthTex], [`mw${W}x${H}@${dpr}`, () => buildMilkyWay(W, H, dpr)]];
+  loadPictures();
+  const jobs = [[`mw${W}x${H}@${dpr}`, () => buildMilkyWay(W, H, dpr)]];
   const idle = fn => typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 50);
   const step = () => {
     if (tok !== warmTok) return;
@@ -478,10 +513,11 @@ export function prewarm({ W, H, dpr }) {
   };
   idle(step);
 }
+export const cool = () => { warmTok++; }; // the game closed: drop whatever has not been built yet
 export function fontsReady() { fontsOk = true; for (const k of [...cache.keys()]) if (k[0] === 'v') cache.delete(k); }
 
 export const rocket = {
   id: 'rocket', title: 'Math', layers: [], milestones: MILESTONES,
-  sky, drawVehicle, drawBack, drawPad, drawFront, fontsReady, prewarm,
+  sky, drawVehicle, drawBack, drawPad, drawFront, fontsReady, prewarm, cool,
 };
 export default rocket;

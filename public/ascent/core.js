@@ -10,6 +10,19 @@ export const MILESTONES = [
   { p: 1.0,  km: 225e6, n: 'Mars',                  f: 'Radio takes about 12.5 minutes on average.' },
 ];
 
+// One button in the picker per subject. The ids are the keys his bests are saved under, so they keep their first names.
+// now: this term's courses, whose new cards come up first. before: finished courses it builds on, kept fresh.
+export const MODES = {
+  math100: { label: 'Math', now: ['MATH 101', 'MATH 102'], before: ['MATH 100'] },
+  chem103: { label: 'Chem', now: ['CHEM 105'], before: ['CHEM 103'] },
+  phys: { label: 'Physics', now: ['EN PH 131'], before: ['PHYS 130'] },
+};
+export function modeCards(mode, cards) {
+  const m = MODES[mode]; if (!m) return [];
+  return (cards || []).filter(c => m.now.includes(c.course) || m.before.includes(c.course))
+    .map(c => (m.now.includes(c.course) ? { ...c, now: true } : c));
+}
+
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 
 export const CARD_SECONDS = 6; // default limit and the speed-bonus scale used when none is given
@@ -19,6 +32,23 @@ const SECONDS_BY_MS = [15, 12, 10, 9, 8, 7, 7];
 export const cardSeconds = ms => SECONDS_BY_MS[clamp(ms | 0, 0, SECONDS_BY_MS.length - 1)];
 const STALL_MS = 1400;
 const BOX_WEIGHT = { 1: 8, 2: 4, 3: 2, 4: 1 };
+
+// Days a card rests after a right answer, by box. A little under whole days, so an evening game counts the next afternoon.
+const REST_DAYS = { 1: 0, 2: .8, 3: 2.8, 4: 9.8 };
+export const TOP_BOX = 4;
+export const isDue = (box, nowMs) => !!box && box.seen > 0 && nowMs - (box.t || 0) >= (REST_DAYS[box.b] ?? 0) * 864e5;
+
+// due: seen before and rested long enough. solid: in the top box, so right on several different days.
+export function deckStats(cards, boxes, nowMs) {
+  const out = { total: cards.length, seen: 0, due: 0, solid: 0 };
+  for (const c of cards) {
+    const x = (boxes || {})[c.id]; if (!x || !x.seen) continue;
+    out.seen++; if (isDue(x, nowMs)) out.due++; if (x.b >= TOP_BOX) out.solid++;
+  }
+  return out;
+}
+// Cards due over every deck on offer: the count on Today.
+export const dueCount = (cards, boxes, nowMs) => Object.keys(MODES).reduce((n, id) => n + deckStats(modeCards(id, cards), boxes, nowMs).due, 0);
 
 // Linear from 0 to the first milestone, then log-interpolated between milestones.
 export function altKm(p) {
@@ -40,8 +70,8 @@ function commas(n) {
 }
 
 export function fmtKm(km) {
-  if (km < 100) return km.toFixed(1) + ' km';
-  if (km < 1e6) return commas(km) + ' km';
+  if (km < 99.95) return km.toFixed(1) + ' km';
+  if (km < 999999.5) return commas(km) + ' km';
   return (km / 1e6).toFixed(1) + ' million km';
 }
 
@@ -94,10 +124,12 @@ export function promptOf(card) {
   return { ask: '', expr: f };
 }
 
-export function pickNext(cards, boxes, recent, rnd = Math.random, tierCap = 3) {
+// Share of picks from each group while it has cards: due for another look, never seen, and resting until a later day.
+const SHARE = { due: .62, fresh: .33, rest: .05 };
+export function pickNext(cards, boxes, recent, rnd = Math.random, tierCap = 3, nowMs = Date.now()) {
   if (cards.length < 4) return null;
   const info = c => boxes[c.id] || { b: 1, seen: 0 };
-  let pool = cards.filter(c => c.id !== recent[0] && tierOf(c) <= tierCap);
+  let pool = cards.filter(c => c.id !== recent[0] && (tierOf(c) <= tierCap || isDue(boxes[c.id], nowMs)));
   if (pool.length < 3) pool = cards.filter(c => c.id !== recent[0]); // too few easy cards in this mode: open the whole deck
 
   // Overdue: missed (box 1, seen before) and 3+ cards shown since; most-stale first.
@@ -109,7 +141,11 @@ export function pickNext(cards, boxes, recent, rnd = Math.random, tierCap = 3) {
   }
   if (overdue) return overdue;
 
-  const weights = pool.map(c => BOX_WEIGHT[info(c).b] ?? 1);
+  const groupOf = c => (!info(c).seen ? 'fresh' : isDue(boxes[c.id], nowMs) ? 'due' : 'rest');
+  const base = c => (BOX_WEIGHT[info(c).b] ?? 1) * (c.now && !info(c).seen ? 4 : 1);
+  const sums = { due: 0, fresh: 0, rest: 0 };
+  for (const c of pool) sums[groupOf(c)] += base(c);
+  const weights = pool.map(c => base(c) / sums[groupOf(c)] * SHARE[groupOf(c)]);
   const total = weights.reduce((s, w) => s + w, 0);
   let r = rnd() * total;
   for (let i = 0; i < pool.length; i++) {
@@ -119,9 +155,12 @@ export function pickNext(cards, boxes, recent, rnd = Math.random, tierCap = 3) {
   return pool[pool.length - 1];
 }
 
-export function grade(boxes, id, ok) {
-  const cur = boxes[id] || { b: 1, seen: 0 };
-  return { ...boxes, [id]: { b: ok ? Math.min(4, cur.b + 1) : 1, seen: cur.seen + 1 } };
+// A right answer moves a card up only once it has rested, so repeating it within one evening doesn't make it "solid".
+export function grade(boxes, id, ok, nowMs = Date.now()) {
+  const cur = boxes[id] || { b: 1, seen: 0 }, seen = cur.seen + 1;
+  if (!ok) return { ...boxes, [id]: { b: 1, seen, t: nowMs } };
+  if (cur.seen && !isDue(cur, nowMs)) return { ...boxes, [id]: { ...cur, seen } };
+  return { ...boxes, [id]: { b: Math.min(TOP_BOX, cur.b + 1), seen, t: nowMs } };
 }
 
 export function shuffleOptions(card, rnd = Math.random) {

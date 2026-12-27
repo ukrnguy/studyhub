@@ -7,7 +7,7 @@ import { matchLight } from './day.js';
 import { TABS, proveFor, renderTab, heroOf, isQuiet, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts, torqueState, torqueVoice, voiceButtons, torqueTalk, torqueSuggest, torqueFlags, perfectToday, personalBests } from './render.js';
 import { scene, phaseOf } from './scene.js';
 import { holidayOn, holidayPref, setHolidayPref, countdownText, stringLights, holidaySnow, WINTER_CLIPS } from './holiday.js';
-import { fmtKm } from './ascent/core.js';
+import { fmtKm, MODES as ASC_MODES, modeCards, deckStats } from './ascent/core.js';
 import { idleGuard, stillCard, LIMITS, clock as hhmm } from './idle.js';
 import { pager } from './pager.js';
 import { KINDS, WHY, dailySteps, lectureSteps, setupOf, stepLines } from './review.js';
@@ -977,7 +977,6 @@ export function mount(state, hooks) {
 
   // ---------- Ascent: the memory game. Loaded on the first tap; the day's footage dissolves into the launch pad ----------
   // body.ascent keeps roll call, the week film, stage shows and drops away while the picker or the game is open.
-  const ASC_MODES = { math100: { label: 'Math', course: 'MATH 100' }, chem103: { label: 'Chem', course: 'CHEM 103', note: 'Chem scene coming' } };
   const ASC_FADE = calm ? 300 : 800;
   let asc = null, ascLib = null, ascPickEl = null;
   function ascOn() { return document.body.classList.contains('ascent-on'); }
@@ -1004,8 +1003,9 @@ export function mount(state, hooks) {
     const rec = (state.controls || {}).recall || {}, last = ASC_MODES[rec.last] ? rec.last : 'math100';
     const deck = ((state.data.deck || {}).cards) || [];
     ascPickEl.querySelector('.ap-modes').innerHTML = Object.entries(ASC_MODES).map(([id, m]) => {
-      const n = deck.filter((c) => c.course === m.course).length, best = (rec.best || {})[id];
-      return `<button class="ap-mode${id === last ? ' on' : ''}" data-mode="${id}"><b>${m.label}</b><span>${n ? `${n} cards` : 'No cards yet'}</span>${best > 0 ? `<span>Best ${esc(fmtKm(best))}</span>` : ''}${m.note ? `<em>${m.note}</em>` : ''}</button>`;
+      const cards = modeCards(id, deck), n = cards.length, best = (rec.best || {})[id], mars = (rec.mars || {})[id], due = deckStats(cards, rec.boxes, Date.now()).due;
+      if (!n && id === 'phys') return ''; // appears with its first card
+      return `<button class="ap-mode${id === last ? ' on' : ''}" data-mode="${id}"><b>${m.label}</b><span>${n ? `${n} cards${due ? `, ${due} due` : ''}` : 'No cards yet'}</span>${mars > 0 ? `<span>Mars in ${mars} cards</span>` : best > 0 ? `<span>Best ${esc(fmtKm(best))}</span>` : ''}</button>`;
     }).join('');
     document.body.classList.remove('inbox', 'peek');
     document.body.classList.add('ascent'); scrollTo(0, 0);
@@ -1019,14 +1019,16 @@ export function mount(state, hooks) {
     try { lib = await ascLoad(); } catch { ascentClose(); return banner('Could not load Ascent. Check the connection and try again.'); }
     if (!asc || asc.mode !== mode) return;
     const m = ASC_MODES[mode], rec = (state.controls || {}).recall || {};
-    const cards = (((state.data.deck || {}).cards) || []).filter((c) => c.course === m.course);
+    const cards = modeCards(mode, (state.data.deck || {}).cards);
+    // The app's own banner sits under the game, so a failed save is said in the game.
+    const save = (...a) => Promise.resolve(hooks.saveRecall(mode, ...a)).then((ok) => { if (ok === false && asc && asc.root === root && asc.game) asc.game.notice('Could not save. Check the connection.'); });
     const root = document.createElement('div'); root.id = 'ascent';
     document.body.appendChild(root);
     ascPickEl.classList.remove('on'); setTimeout(() => { if (!ascPickEl.classList.contains('on')) ascPickEl.hidden = true; }, 350);
     asc.root = root;
     asc.game = lib.playAscent({
-      root, pack: { ...lib.rocket, title: m.label }, cards, boxes: rec.boxes || {}, best: (rec.best || {})[mode] || 0, reduced: calm,
-      onSave: (best, boxes) => hooks.saveRecall(mode, best, boxes),
+      root, pack: { ...lib.rocket, title: m.label }, cards, boxes: rec.boxes || {}, best: (rec.best || {})[mode] || 0, mars: (rec.mars || {})[mode] || 0, reduced: calm,
+      onSave: save,
       onExit: (boxes) => { hooks.saveRecall(mode, null, boxes); ascentClose(); },
     });
     void root.offsetWidth; document.body.classList.add('ascent-on');

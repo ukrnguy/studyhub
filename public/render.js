@@ -14,7 +14,7 @@ export const TABS = { home: 'Today', week: 'Plan', grades: 'Grades', progress: '
 // The month's build film: four stages, each a quarter of the month's blocks.
 import { pickVoice, voiceDay } from './voice.js';
 import { missionOf, collection, premiere, mastery, DROP_CAP, CLIP_TIERS, tierOf } from './rewards.js';
-import { fmtKm } from './ascent/core.js';
+import { fmtKm, dueCount } from './ascent/core.js';
 import { holidayLine } from './holiday.js';
 import { waiting, watched } from './story.js';
 import { niceName, dayAhead, dayFit, dueNext, isLight, isWork } from './day.js';
@@ -678,8 +678,8 @@ const views = {
           : foldRow('drop', 'Next supply drop', col.today >= DROP_CAP ? 'Tomorrow' : '', `<p class="muted">${col.today >= DROP_CAP ? `All ${DROP_CAP} earned today. More tomorrow.` : 'Finish a timed block of 25+ min (half its plan or more), time 45+ min in one go, or ace a warm-up.'}</p>`);
       }
       // Ascent, the memory game: hold the line, or hold the footage above.
-      const rec = (state.controls || {}).recall || {}, best = (rec.best || {})[rec.last || 'math100'];
-      more += `<button class="fr go sky-mark" data-act="ascent" aria-label="Ascent, the memory game."><span>Ascent</span><em>${best > 0 ? `${esc(fmtKm(best))}` : 'Memory game'}</em></button>`;
+      const rec = (state.controls || {}).recall || {}, best = (rec.best || {})[rec.last || 'math100'], ascDue = dueCount((state.data.deck || {}).cards, rec.boxes, now);
+      more += `<button class="fr go sky-mark" data-act="ascent" aria-label="Ascent, the memory game."><span>Ascent</span><em>${ascDue ? `${ascDue > 20 ? "20+" : ascDue} due` : best > 0 ? `${esc(fmtKm(best))}` : 'Memory game'}</em></button>`;
       html += `<section class="sec extras">${more}</section>`;
     }
 

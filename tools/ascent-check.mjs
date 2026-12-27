@@ -1,0 +1,131 @@
+// Plays Ascent in a real browser, alone and inside the app, and takes screenshots. No Firebase, no network.
+//   node tools/ascent-check.mjs [out folder] [part]      (needs Playwright; exits 1 when a check fails)
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), OUT = process.argv[2] || '/tmp/ascent-check';
+fs.mkdirSync(OUT, { recursive: true });
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.png': 'image/png' };
+// The repo root for the harness pages, public/ for everything the app asks for by its live address.
+const server = http.createServer((req, res) => {
+  const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  const file = path.join(REPO, /^\/(tools|public|config|scripts)\//.test(p) ? '' : 'public', path.normalize(p));
+  if (!file.startsWith(REPO) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404).end(); return; }
+  res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
+}).listen(0);
+await new Promise((ok) => server.once('listening', ok));
+const BASE = `http://localhost:${server.address().port}`;
+
+let bad = 0;
+const check = (ok, msg) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); };
+const browser = await chromium.launch();
+async function open(label, w, h, url, scale = 1, opts = {}) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, ...opts });
+  await ctx.route((u) => u.origin !== BASE, (r) => r.abort());
+  const page = await ctx.newPage(), errors = [];
+  page.on('console', (m) => { if (m.type === 'error' && !/ERR_FAILED/.test(m.text())) errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(BASE + url);
+  return { page, shot: (n) => page.screenshot({ path: `${OUT}/${label}-${n}.png` }), end: async () => { check(!errors.length, `${label}: no console errors ${errors.join(' / ')}`); await ctx.close(); } };
+}
+// Text that leaves its box, or a panel that leaves the screen.
+const spill = (page) => page.evaluate(() => {
+  const out = [];
+  for (const e of document.querySelectorAll('.asc-opt, .asc-q, .asc-why, .asc-best, .asc-hint, .asc-go, .asc-done, .asc-report h2, .asc-miss li > *')) {
+    const r = e.getBoundingClientRect(); if (!r.width || getComputedStyle(e).visibility === 'hidden') continue;
+    if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') out.push(e.textContent);
+    if (r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.push('off screen: ' + e.className);
+  }
+  return out;
+});
+const ready = (page) => page.waitForFunction(() => { const a = window.__ascent; if (a.state().waiting) a.next(); const s = a.state(); return s.phase === 'fly' && s.card && !s.locked && !s.waiting; }, null, { timeout: 9000 });
+const answer = async (page, ok = true) => { await ready(page); await page.evaluate((v) => window.__ascent.answer(v), ok); };
+
+async function game(label, w, h, scale) {
+  const { page, shot, end } = await open(label, w, h, '/tools/ascent-preview.html?best=4200', scale);
+  await page.waitForFunction(() => window.__ascent); await page.waitForTimeout(900);
+  await shot('1-pad'); check(!(await spill(page)).length, `${label}: pad fits`);
+  await page.click('.asc-go >> nth=0'); await page.waitForTimeout(100);
+  await ready(page); await page.evaluate(() => window.__ascent.hold(true));
+  for (const [n, p] of [['karman', .3], ['iss', .42], ['geo', .6], ['moon', .8], ['mars', .97]]) {
+    await page.evaluate((v) => window.__ascent.jumpTo(v), p); await page.waitForTimeout(700); await shot(`2-${n}`);
+  }
+  // every card of the deck fits its panel
+  const wide = await page.evaluate(async () => {
+    const out = [];
+    for (const c of window.__ascent.cards) {
+      window.__ascent.showCard(c.id);
+      const top = document.querySelector('.asc-card').getBoundingClientRect().top;
+      for (const e of document.querySelectorAll('.asc-opt, .asc-q')) if (e.scrollWidth > e.clientWidth + 1) out.push(c.front);
+      if (top < innerHeight * .3) out.push(`tall (${Math.round(top)}): ${c.front}`);
+    }
+    return out;
+  });
+  check(!wide.length, `${label}: all cards fit ${wide.slice(0, 4).join(' ; ')}`);
+  await page.evaluate(() => { const a = window.__ascent, c = a.cards.find((x) => x.answer.length > 40) || a.cards[0]; a.showCard(c.id); a.jumpTo(.2); });
+  await page.waitForTimeout(500); await shot('3-tall-card');
+  await page.evaluate(() => { window.__ascent.jumpTo(0.05); window.__ascent.hold(false); });
+  await answer(page, false); await page.waitForTimeout(400); await shot('4-miss');
+  let n = 1;
+  while ((await page.evaluate(() => window.__ascent.state().p)) < 1 && n < 60) { await answer(page); n++; }
+  await page.waitForTimeout(1300); await shot('5-mars-reached');
+  await page.evaluate(() => { window.__ascent.next(); }); await page.waitForTimeout(1500);
+  await shot('6-report'); check(!(await spill(page)).length, `${label}: report fits`);
+  const rep = await page.evaluate(() => ({ h: document.querySelector('#asc-rh').textContent, sub: document.querySelector('.asc-rsub').textContent, miss: document.querySelectorAll('.asc-miss li').length, off: document.querySelector('.asc-report').classList.contains('off'), save: window.__ascent.log.filter((l) => l[0] === 'save').pop() }));
+  check(!rep.off && rep.h === `Mars in ${n} cards` && rep.sub.includes(`${n - 1} of ${n} right`) && rep.miss === 1, `${label}: Mars ends the flight with a report (${JSON.stringify(rep)})`);
+  check(rep.save[3] === n && rep.save[1] === 225e6, `${label}: height and cards to Mars are saved`);
+  await page.click('.asc-again'); await answer(page); await page.waitForTimeout(500);
+  await page.click('.asc-land'); await page.waitForTimeout(1200);
+  const second = await page.evaluate(() => document.querySelector('.asc-rsub').textContent);
+  check(second.startsWith('1 of 1 right'), `${label}: Fly again starts a fresh flight (${second})`);
+  await page.click('.asc-done'); check((await page.evaluate(() => window.__ascent.log.pop()[0])) === 'exit', `${label}: Done leaves`);
+  await page.evaluate(() => window.__ascent.stop());
+  check(!(await page.$('.asc')), `${label}: nothing left behind`);
+  await end();
+}
+
+async function clock() { // the card clock stands still in the background; two misses crash to the last milestone
+  const { page, end } = await open('rules', 360, 740, '/tools/ascent-preview.html');
+  await page.waitForFunction(() => window.__ascent); await page.waitForTimeout(300); await page.click('.asc-go >> nth=0'); await ready(page);
+  const left = () => page.evaluate(() => window.__ascent.state().remaining);
+  await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+  const a = await left(); await page.waitForTimeout(900); const b = await left();
+  await page.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); });
+  check(Math.abs(a - b) < 60, `rules: clock pauses in the background (${a} -> ${b})`);
+  await page.evaluate(() => window.__ascent.jumpTo(.3)); await answer(page, false); await answer(page, false);
+  check((await page.evaluate(() => window.__ascent.state().p)) === .26, 'rules: two misses fall back to the Karman line');
+  await end();
+}
+
+async function app(label, w, h, scale) {
+  const { page, shot, end } = await open(label, w, h, '/tools/ascent-app-preview.html', scale);
+  await page.waitForFunction(() => window.__app && document.querySelector('[data-act="ascent"]')); await page.waitForTimeout(900);
+  const row = page.locator('[data-act="ascent"]').first(); await row.scrollIntoViewIfNeeded(); await shot('1-today');
+  check(/3 due/.test(await row.innerText()), `${label}: Today shows the due count (${(await row.innerText()).replace(/\n/g, ' ')})`);
+  await row.click(); await page.waitForSelector('#asc-pick.on'); await page.waitForTimeout(500); await shot('2-picker');
+  const modes = await page.locator('.ap-mode').allInnerTexts();
+  check(modes.length === 2 && /3 due/.test(modes[0]) && !/coming/.test(modes.join()), `${label}: picker (${modes.map((m) => m.replace(/\n/g, ' / ')).join(' | ')})`);
+  await page.click('[data-mode="math100"]'); await page.waitForSelector('#ascent .asc'); await page.waitForTimeout(1100);
+  await page.click('.asc-go >> nth=0'); await page.waitForSelector('.asc-card:not(.off) .asc-opt'); await page.waitForTimeout(300);
+  await page.click('.asc-opt >> nth=0'); await page.waitForTimeout(200);
+  await page.click('.asc-land'); await page.waitForTimeout(1300); await shot('3-report');
+  const s = await page.evaluate(() => window.__app.calls.filter((c) => c[0] === 'saveRecall').pop()[1]);
+  check(s[0] === 'math100' && Object.keys(s[2]).length >= 3, `${label}: the flight is saved`);
+  await page.evaluate(() => { window.__app.failSaves = true; }); await page.click('.asc-again'); await page.waitForSelector('.asc-card:not(.off) .asc-opt'); await page.waitForTimeout(300);
+  await page.click('.asc-opt >> nth=0'); await page.waitForTimeout(150); await page.click('.asc-land'); await page.waitForTimeout(500);
+  check(/Could not save/.test(await page.locator('.asc-toast').innerText()), `${label}: a failed save is said in the game`);
+  await page.waitForTimeout(900); await page.click('.asc-done'); await page.waitForTimeout(1100);
+  check(!(await page.$('#ascent')) && !(await page.evaluate(() => document.body.classList.contains('ascent'))), `${label}: back on Today`);
+  await end();
+}
+
+// A second argument runs only the parts whose name contains it, e.g. "short".
+const parts = [['phone', () => game('phone', 360, 740, 2)], ['rules', clock], ['app-phone', () => app('app-phone', 390, 844, 2)],
+  ['short', () => game('short', 360, 640, 1)], ['wide', () => game('wide', 1280, 800, 1)], ['app-wide', () => app('app-wide', 1280, 800, 1)]];
+await Promise.all(parts.filter(([n]) => n.includes(process.argv[3] || '')).map(([, run]) => run()));
+await browser.close(); server.close();
+console.log(bad ? `\n${bad} failed` : '\nAll checks passed'); process.exit(bad ? 1 : 0);

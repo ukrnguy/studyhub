@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ascent preview</title>
-<!-- Dev harness, not deployed. Serve the repo root: python3 -m http.server, then open /tools/ascent-preview.html
-     Query: ?course=CHEM%20103  ?best=4200  ?reduced  ?seed=7 -->
+<!-- Dev harness, not deployed. Opened by tools/ascent-check.mjs, which also serves it.
+     Query: ?mode=chem103  ?best=4200  ?reduced  ?seed=7 -->
 <link rel="stylesheet" href="../public/ascent/ascent.css">
 <style>html, body { margin: 0; height: 100%; background: #000; } #root { position: fixed; inset: 0; }</style>
 </head>
@@ -14,11 +14,11 @@
 <script type="module">
 import { playAscent } from '../public/ascent/game.js';
 import rocket from '../public/ascent/rocket.js';
+import { modeCards } from '../public/ascent/core.js';
 
 const qs = new URLSearchParams(location.search);
-const course = qs.get('course') || 'MATH 100';
 const seed = await (await fetch('../config/deck-seed.json')).json();
-const cards = seed.map((c, i) => ({ ...c, id: `seed-${i}` })).filter(c => c.course === course);
+const cards = modeCards(qs.get('mode') || 'math100', seed.map((c, i) => ({ ...c, id: `seed-${i}` })));
 let s = Number(qs.get('seed') || 7);
 const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
 const debug = {};
@@ -26,7 +26,7 @@ const log = [];
 const game = playAscent({
   root: document.getElementById('root'), pack: rocket, cards, boxes: {}, best: Number(qs.get('best') || 0),
   reduced: qs.has('reduced'), rnd, debug,
-  onSave: (best, boxes) => log.push(['save', best, Object.keys(boxes).length]),
+  onSave: (best, boxes, mars) => log.push(['save', best, Object.keys(boxes).length, mars]),
   onExit: () => log.push(['exit']),
 });
 window.__ascent = { ...debug, stop: game.stop, log, cards };

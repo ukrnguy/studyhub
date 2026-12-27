@@ -53,3 +53,13 @@ One game engine plus swappable scene packs. Rules, scoring, effects and cards ar
 
 ## Constraints
 - Never touches graded work. Runs inside the existing PWA, phone first, PC layout too. Free tier; small images. Deadline Dec 9 morning.
+
+## Finished, 2026-12-27
+- Why it went quiet (read from the rules, Vlad has not said): a clean run reached Mars in about 15 to 25 cards, and height stops there, so the best could never move again. A flight ended with nothing to show for it, and cards had no memory of days.
+- Mars now ends the flight. The record after that is the fewest cards to Mars (`controls/state.recall.mars`, only ever lowered). Every flight ends in a report with the missed cards and their answers.
+- Boxes carry a time: rest is about 1, 3 and 10 days (box 2, 3, 4), and a right answer moves a card up only after its rest. Picks: 62% due, 33% new, 5% resting. Today and the picker show how many are due.
+- One mode per subject (`MODES` in core.js), this term's courses first, last term's kept as review. Mode ids are save keys: don't rename them.
+- 22 basic integrals (MATH 101; taught in MATH 100), each checked by differentiating with sympy.
+- Moon, Mars and Earth are pictures rendered from public maps by tools/ascent-planets.py; the drawn ones remain as fallback. This replaces the planned backdrop photos.
+- Checks: `npm test`, `node tools/ascent-check.mjs`.
+- Not built: a Chem scene of its own, and the weekly refresh task.

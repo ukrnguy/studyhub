@@ -27,6 +27,10 @@ test('altKm', () => {
   assert.ok(mid > 100 && mid < 408);
 });
 
+test('fmtKm rounds over the edge cleanly', () => {
+  assert.equal(fmtKm(99.97), '100 km');
+  assert.equal(fmtKm(999999.7), '1.0 million km');
+});
 test('fmtKm', () => {
   assert.equal(fmtKm(8.4), '8.4 km');
   assert.equal(fmtKm(35786), '35,786 km');
@@ -150,14 +154,49 @@ test('pickNext weights favour low boxes', () => {
   assert.equal(pickNext(cards, boxes, ['a'], () => 0).id, 'b');
 });
 
-test('grade', () => {
-  const boxes = { x: { b: 3, seen: 2 } };
-  const up = grade(boxes, 'x', true);
-  assert.deepEqual(up.x, { b: 4, seen: 3 });
-  assert.equal(grade(up, 'x', true).x.b, 4);
-  assert.deepEqual(grade(boxes, 'x', false).x, { b: 1, seen: 3 });
+const DAY = 864e5, NOW = 1.8e12;
+test('grade: a rested card moves up, a miss drops it, and the time is kept', () => {
+  const boxes = { x: { b: 3, seen: 2 } }; // saved before times were kept: counts as rested
+  const up = grade(boxes, 'x', true, NOW);
+  assert.deepEqual(up.x, { b: 4, seen: 3, t: NOW });
+  assert.equal(grade(up, 'x', true, NOW + 30 * DAY).x.b, 4);
+  assert.deepEqual(grade(boxes, 'x', false, NOW).x, { b: 1, seen: 3, t: NOW });
   assert.deepEqual(boxes.x, { b: 3, seen: 2 }); // not mutated
-  assert.deepEqual(grade({}, 'n', true).n, { b: 2, seen: 1 });
+  assert.deepEqual(grade({}, 'n', true, NOW).n, { b: 2, seen: 1, t: NOW });
+});
+test('grade: right answers in one evening do not add up', () => {
+  let b = grade({}, 'n', true, NOW);
+  for (let i = 1; i < 6; i++) b = grade(b, 'n', true, NOW + i * 60e3);
+  assert.deepEqual(b.n, { b: 2, seen: 6, t: NOW });
+  assert.equal(grade(b, 'n', true, NOW + DAY).n.b, 3);
+});
+test('isDue: rest grows with the box; unseen cards are never due', () => {
+  assert.equal(isDue(undefined, NOW), false);
+  assert.equal(isDue({ b: 1, seen: 1, t: NOW }, NOW), true);
+  for (const [b, d] of [[2, 1], [3, 3], [4, 10]]) {
+    assert.equal(isDue({ b, seen: 1, t: NOW }, NOW + (d - .5) * DAY), false);
+    assert.equal(isDue({ b, seen: 1, t: NOW }, NOW + d * DAY), true);
+  }
+});
+test('deckStats and dueCount', () => {
+  const deck = [{ id: 'a', course: 'MATH 100' }, { id: 'b', course: 'MATH 101' }, { id: 'c', course: 'CHEM 103' }, { id: 'd', course: 'ENGG 130' }];
+  const boxes = { a: { b: 4, seen: 6, t: NOW }, b: { b: 1, seen: 1, t: NOW }, c: { b: 2, seen: 1, t: NOW - 2 * DAY }, d: { b: 1, seen: 1 } };
+  assert.deepEqual(deckStats(deck, boxes, NOW), { total: 4, seen: 4, due: 3, solid: 1 });
+  assert.equal(dueCount(deck, boxes, NOW), 2); // ENGG 130 has no deck in the picker
+  assert.equal(dueCount(undefined, undefined, NOW), 0);
+});
+test('modeCards: this term first, the finished course it builds on after', () => {
+  const deck = [{ id: 'a', course: 'MATH 100' }, { id: 'b', course: 'MATH 101' }, { id: 'c', course: 'CHEM 103' }];
+  assert.deepEqual(modeCards('math100', deck).map(c => [c.id, !!c.now]), [['a', false], ['b', true]]);
+  assert.deepEqual(modeCards('nope', deck), []);
+});
+test('pickNext: due cards lead, new ones follow, resting ones are rare', () => {
+  const deck = 'abcdefghijkl'.split('').map(mk), boxes = {};
+  for (const id of 'abcd') boxes[id] = { b: 3, seen: 2, t: NOW - 9 * DAY };
+  for (const id of 'efgh') boxes[id] = { b: 3, seen: 2, t: NOW };
+  const n = { due: 0, fresh: 0, rest: 0 };
+  for (let i = 0; i < 1000; i++) { const id = pickNext(deck, boxes, [], () => (i + .5) / 1000, 3, NOW).id; n['abcd'.includes(id) ? 'due' : 'efgh'.includes(id) ? 'rest' : 'fresh']++; }
+  assert.deepEqual(n, { due: 620, fresh: 330, rest: 50 });
 });
 
 test('shuffleOptions', () => {
@@ -170,7 +209,7 @@ test('shuffleOptions', () => {
 });
 
 // ---- difficulty and timing ----
-import { cardSeconds, tierOf, maxTier, promptOf } from '../public/ascent/core.js';
+import { isDue, deckStats, dueCount, modeCards, cardSeconds, tierOf, maxTier, promptOf } from '../public/ascent/core.js';
 import { readFileSync } from 'node:fs';
 const seed = JSON.parse(readFileSync(new URL('../config/deck-seed.json', import.meta.url), 'utf8'));
 

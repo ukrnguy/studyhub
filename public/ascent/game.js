@@ -2,7 +2,7 @@
 // The scene pack (e.g. rocket.js) supplies the look; core.js supplies the rules. This module never
 // writes to Firestore: results leave only through onSave / onExit.
 import { setTex, texReady, visLen } from './tex.js';
-import { MILESTONES, altKm, fmtKm, newRun, answer, pickNext, grade, shuffleOptions, cardSeconds, maxTier, promptOf } from './core.js';
+import { MILESTONES, altKm, fmtKm, newRun, answer, pickNext, grade, shuffleOptions, cardSeconds, maxTier, promptOf, deckStats } from './core.js';
 
 const TAU = Math.PI * 2, CAP = 250, SMOKE_CAP = 96, LIFT_MS = 2400, LIFT_P = .035;
 const FONT = '"Barlow Condensed", "Arial Narrow", sans-serif';
@@ -27,7 +27,7 @@ function radial(x, px, py, r, stops) {
   x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, TAU); x.fill();
 }
 
-export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduced = false,
+export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, mars = 0, reduced = false,
   onSave = () => {}, onExit = () => {}, debug = null, rnd = Math.random }) {
   const el = document.createElement('div');
   el.className = 'asc' + (reduced ? ' asc-reduced' : '');
@@ -37,7 +37,10 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
 <div class="asc-msgs" aria-live="polite"><p class="asc-warn">Engine stall. One more miss and you crash.</p><p class="asc-toast"></p></div>
 <div class="asc-padui"><p class="asc-kicker">Ascent · <span></span></p><p class="asc-best"></p>
 <p class="asc-hint">Right answers climb, fast ones climb higher. Two misses in a row and you crash.</p>
-<button type="button" class="asc-go">Begin ascent</button></div>
+<button type="button" class="asc-go">Begin ascent</button><p class="asc-credit">Planet maps: NASA, JPL, USGS</p></div>
+<section class="asc-report off" aria-labelledby="asc-rh" inert><p class="asc-kicker">Flight report</p><h2 id="asc-rh"></h2><p class="asc-rsub"></p>
+<div class="asc-miss"><p>Worth another look</p><ul></ul></div>
+<div class="asc-ract"><button type="button" class="asc-go asc-again">Fly again</button><button type="button" class="asc-done">Done</button></div></section>
 <section class="asc-card off" aria-label="Question" inert><div class="asc-bar"><i></i></div>
 <p class="asc-set"></p><p class="asc-ask"></p><p class="asc-q"></p><div class="asc-opts"></div><p class="asc-why"></p><p class="asc-next">Tap anywhere to continue</p></section>`;
   const $ = s => el.querySelector(s);
@@ -45,6 +48,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   const landBtn = $('.asc-land'), warnEl = $('.asc-warn'), toastEl = $('.asc-toast'), padUI = $('.asc-padui');
   const goBtn = $('.asc-go'), cardEl = $('.asc-card'), barEl = $('.asc-bar i'), setEl = $('.asc-set'), askEl = $('.asc-ask');
   const qEl = $('.asc-q'), optsEl = $('.asc-opts'), whyEl = $('.asc-why'), nextEl = $('.asc-next');
+  const repEl = $('.asc-report');
   $('.asc-kicker span').textContent = pack.title || '';
   root.append(el);
 
@@ -56,6 +60,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   let msShown = 0, toastUntil = 0, whyUntil = 0, starShift = 0, flyY = 0, shift = 0, panelH = 250, padH = 170;
   let emitAcc = 0, spr = null, comboC = null, rx = 0, ry = 0, rh = 120;
   let fade = { a: 0, from: 0, to: 0, t0: 0, dur: 1 };
+  let flown = 0, right = 0, up = 0, missed = new Map(), newMars = false, startBest = best; // this flight, for the report
   const timers = [], parts = [], rings = [], floats = [], vr = seeded(4242);
   const canPlay = !!pickNext(cards, boxes, [], () => 0);
   const stars = [[120, .35, 1, .22], [55, .7, 1.5, .55], [18, 1.2, 2.3, 1]].flatMap(([n, a, b, sp], li) =>
@@ -124,8 +129,9 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   function showCard(on) { cardEl.classList.toggle('off', !on); cardEl.inert = !on; }
   function padView() {
     padUI.classList.remove('off'); padUI.inert = false;
-    $('.asc-best').textContent = best > 0 ? `Best ${fmtKm(best)}` : 'No best yet';
-    if (!canPlay) $('.asc-hint').textContent = 'No cards yet for this mode';
+    $('.asc-best').textContent = mars > 0 ? `Mars in ${mars} cards` : best > 0 ? `Best ${fmtKm(best)}` : 'No best yet';
+    const st = deckStats(cards, boxes, Date.now()), goal = mars > 0 ? `Reach it in ${mars - 1} to beat that.` : 'Fast right answers climb higher. Two misses in a row and you crash.';
+    $('.asc-hint').textContent = !canPlay ? 'No cards yet for this mode' : st.due ? `${goal} ${st.due === 1 ? '1 card is' : `${st.due} cards are`} due for another look.` : goal;
     goBtn.disabled = !canPlay;
     if (W) pack.prewarm?.({ W, H, dpr });
   }
@@ -145,6 +151,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   }
   function ask() {
     if (dead || phase !== 'fly' || landing) return;
+    if (run.p >= 1) { land(); return; } // Mars: the flight is complete
     const c = forced || pickNext(cards, boxes, recent, rnd, maxTier(run.ms)); forced = null;
     if (!c) { land(); return; }
     card = c; setEl.textContent = c.set || ''; { const pr = promptOf(c); askEl.textContent = pr.ask; askEl.hidden = !pr.ask; setTex(qEl, pr.expr); qEl.classList.toggle('long', visLen(pr.expr) > 30); }
@@ -161,7 +168,11 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   function resolve(btn, ok) {
     if (locked || !card) return; locked = true;
     const res = answer(run, ok, Math.min(limit, (gt - cardT0) / 1000), gt, limit);
-    run = res.run; boxes = grade(boxes, card.id, ok); recent = [card.id, ...recent].slice(0, 10);
+    const was = (boxes[card.id] || { b: 1 }).b;
+    run = res.run; boxes = grade(boxes, card.id, ok); flown++;
+    if (ok) { right++; if (boxes[card.id].b > was) up++; } else missed.set(card.id, card);
+    if (run.p >= 1 && (!mars || flown < mars)) { mars = flown; newMars = true; }
+    recent = [card.id, ...recent].slice(0, 10);
     optsEl.classList.add('done'); for (const b of optsEl.children) { b.setAttribute('aria-disabled', 'true'); b.tabIndex = -1; if (b.dataset.v === card.answer) b.classList.add('ok'); }
     if (btn && !ok) btn.classList.add('no');
     if (ok) {
@@ -185,18 +196,36 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   }
   function saveBest() { // best = the run's peak, counted only once a card has been answered right
     if (scored) best = Math.max(best, peakKm);
-    try { onSave(best, boxes); } catch (e) { console.error(e); }
+    try { onSave(best, boxes, mars); } catch (e) { console.error(e); }
   }
   function land() {
     if (phase !== 'fly' || landing) return;
+    const rep = flown ? { peakKm, flown, right, up, missed: [...missed.values()], newMars, there: run.p >= 1, record: peakKm > startBest } : null;
     landing = true; locked = true; waiting = false; creepOn = false; saveBest();
     showCard(false); landBtn.hidden = true; timers.length = 0; fadeTo(1, 420);
     after(460, () => {
       phase = 'pad'; run = newRun(); q = 0; tw = null; vel = 0; arms = 0; msShown = 0; card = null; hide = false; hudA = 0; peakKm = 0; scored = false;
-      parts.length = rings.length = floats.length = 0; landing = false; padView(); fadeTo(0, 520);
+      parts.length = rings.length = floats.length = 0; landing = false;
+      flown = right = up = 0; missed = new Map(); newMars = false; startBest = best;
+      padView(); if (rep) report(rep); fadeTo(0, 520);
       el.style.setProperty('--asc-low', `${padH + 38}px`);
     });
   }
+  function report(r) {
+    padUI.classList.add('off'); padUI.inert = true; toastEl.classList.remove('on'); toastUntil = 0;
+    repEl.querySelector('.asc-kicker').textContent = r.newMars || (r.record && !r.there) ? 'New best' : 'Flight report';
+    $('#asc-rh').textContent = r.there ? `Mars in ${r.flown} cards` : fmtKm(r.peakKm);
+    const bits = [`${r.right} of ${r.flown} right`];
+    if (r.up) bits.push(`${r.up} ${r.up === 1 ? 'card' : 'cards'} moved up`);
+    $('.asc-rsub').textContent = bits.join(' · ');
+    $('.asc-miss').hidden = !r.missed.length;
+    $('.asc-miss ul').replaceChildren(...r.missed.slice(-4).map(c => { // what he got wrong, with the right answer
+      const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('b'), pr = promptOf(c);
+      setTex(a, pr.expr); setTex(b, c.answer); li.append(a, b); li.classList.toggle('tall', visLen(pr.expr) + visLen(c.answer) > 26); return li;
+    }));
+    repEl.classList.remove('off'); repEl.inert = false; $('.asc-again').focus({ preventScroll: true });
+  }
+  const closeReport = () => { repEl.classList.add('off'); repEl.inert = true; };
   function milestone(i) {
     const m = MILESTONES[i]; if (!m.f) return;
     toast([m.n, m.f], 3000);
@@ -259,6 +288,9 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   }
   function hud(t, viewTop, viewBottom) {
     const s = hs, x0 = sal + 18 * s, dim = 'rgba(196,214,238,.62)';
+    const shade = hudA * ss(.62, .78, q); // the Moon and Mars pass behind the readouts
+    if (shade > .01) { const g = ctx.createLinearGradient(0, 0, 170 * s, 0); g.addColorStop(0, 'rgba(2,4,11,.82)'); g.addColorStop(.55, 'rgba(2,4,11,.6)'); g.addColorStop(1, 'rgba(2,4,11,0)');
+      ctx.globalAlpha = shade; ctx.fillStyle = g; ctx.fillRect(0, 0, 170 * s, H); }
     ctx.globalAlpha = hudA;
     ctx.strokeStyle = 'rgba(143,211,255,.05)'; ctx.lineWidth = 1; ctx.beginPath(); // faint grid, scrolling with altitude
     for (let i = 1; i < 6; i++) { const gx = Math.round(W * i / 6) + .5; ctx.moveTo(gx, viewTop); ctx.lineTo(gx, viewBottom); }
@@ -277,11 +309,12 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     y += 22 * s; txt('VELOCITY', x0, y, 11 * s, 500, 'left', dim, 1.6);
     y += 24 * s; const vw = txt((velAt(q) + Math.max(0, vel) * 6).toFixed(1), x0, y, 23 * s, 700, 'left', '#ffffff'); txt('KM/S', x0 + vw + 4, y, 12 * s, 500, 'left', dim, 1);
     const nx = MILESTONES[Math.min(msShown + 1, MILESTONES.length - 1)];
-    y += 22 * s; txt('NEXT', x0, y, 11 * s, 500, 'left', dim, 1.6);
+    const room = viewBottom - y > 60 * s; // a tall card on a short phone leaves no space for the rest
+    if (room) { y += 22 * s; txt('NEXT', x0, y, 11 * s, 500, 'left', dim, 1.6);
     y += 19 * s; txt(nx.n, x0, y, 16 * s, 500, 'left', '#ffd08a');
-    if (nx.km > km) { const [dn, du] = compact(nx.km - km); y += 16 * s; txt(`${dn} ${du.toLowerCase()} to go`, x0, y, 13 * s, 500, 'left', dim); }
+    if (nx.km > km) { const [dn, du] = compact(nx.km - km); y += 16 * s; txt(`${dn} ${du.toLowerCase()} to go`, x0, y, 13 * s, 500, 'left', dim); } }
     y += 16 * s;
-    if (viewBottom - y > 70 * s) { // trajectory arc, Earth to Mars
+    if (room && viewBottom - y > 70 * s) { // trajectory arc, Earth to Mars
       y += 14 * s; txt('TRAJECTORY', x0, y, 11 * s, 500, 'left', dim, 1.6);
       const ax = x0 + 6 * s, ay = y + 52 * s, bx = x0 + 102 * s, by = y + 12 * s, cx = x0 + 18 * s, cy = y + 6 * s;
       const P = u => [(1 - u) ** 2 * ax + 2 * (1 - u) * u * cx + u * u * bx, (1 - u) ** 2 * ay + 2 * (1 - u) * u * cy + u * u * by];
@@ -458,6 +491,8 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   // ---------- wiring ----------
   el.addEventListener('click', e => { if (!e.target.closest('button')) proceed(); });
   goBtn.addEventListener('click', begin);
+  $('.asc-again').addEventListener('click', () => { closeReport(); begin(); });
+  $('.asc-done').addEventListener('click', () => onExit(boxes));
   landBtn.addEventListener('click', land);
   $('.asc-close').addEventListener('click', () => { if (phase !== 'pad' && !landing) saveBest(); onExit(boxes); }); // in flight: save, then leave
   fit(); padView(); raf = requestAnimationFrame(frame);
@@ -476,7 +511,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     if (dead) return; dead = true;
     cancelAnimationFrame(raf); clearTimeout(fontTimer); ro.disconnect();
     document.removeEventListener('visibilitychange', onVis); window.removeEventListener('keydown', onKey);
-    timers.length = parts.length = 0; el.remove();
+    timers.length = parts.length = 0; pack.cool?.(); el.remove();
   }
-  return { stop };
+  return { stop, notice: msg => { if (!dead) toast(msg, 4000); } };
 }

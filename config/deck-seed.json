@@ -1677,6 +1677,292 @@
   "why": "The hypotenuse is the longest side, squared"
  },
  {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 1,
+  "front": "Integral: $\\int x^n\\,dx$",
+  "answer": "$\\frac{x^{n+1}}{n+1}+C$",
+  "wrong": [
+   "$n\\,x^{n-1}+C$",
+   "$\\frac{x^{n+1}}{n}+C$",
+   "$(n+1)\\,x^{n+1}+C$"
+  ],
+  "why": "power rule backwards: raise the power, divide by the new one (n is not −1)"
+ },
+ {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 1,
+  "front": "Integral: $\\int \\frac{1}{x}\\,dx$",
+  "answer": "$\\ln\\lvert x\\rvert+C$",
+  "wrong": [
+   "$-\\frac{1}{x^2}+C$",
+   "$\\frac{x^0}{0}+C$",
+   "$\\frac{1}{\\ln x}+C$"
+  ],
+  "why": "the one power the power rule cannot do"
+ },
+ {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 1,
+  "front": "Integral: $\\int e^x\\,dx$",
+  "answer": "$e^x+C$",
+  "wrong": [
+   "$x\\,e^{x-1}+C$",
+   "$\\frac{e^{x+1}}{x+1}+C$",
+   "$x\\,e^x+C$"
+  ],
+  "why": "e to the x is its own derivative, so its own integral too"
+ },
+ {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 1,
+  "front": "Integral: $\\int \\cos x\\,dx$",
+  "answer": "$\\sin x+C$",
+  "wrong": [
+   "$-\\sin x+C$",
+   "$-\\cos x+C$",
+   "$\\cos x+C$"
+  ],
+  "why": "the derivative of sin x is cos x"
+ },
+ {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 1,
+  "front": "Integral: $\\int \\sin x\\,dx$",
+  "answer": "$-\\cos x+C$",
+  "wrong": [
+   "$\\cos x+C$",
+   "$-\\sin x+C$",
+   "$\\sin x+C$"
+  ],
+  "why": "the minus sign belongs to the integral of sin, not of cos"
+ },
+ {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 1,
+  "front": "Integral: $\\int \\sec^2 x\\,dx$",
+  "answer": "$\\tan x+C$",
+  "wrong": [
+   "$\\sec x\\tan x+C$",
+   "$\\frac{\\sec^3 x}{3}+C$",
+   "$-\\cot x+C$"
+  ],
+  "why": "the derivative of tan x is sec squared"
+ },
+ {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 1,
+  "front": "Integral: $\\int \\sqrt{x}\\,dx$",
+  "answer": "$\\frac{2}{3}x^{3/2}+C$",
+  "wrong": [
+   "$\\frac{3}{2}x^{3/2}+C$",
+   "$\\frac{1}{2\\sqrt{x}}+C$",
+   "$2\\sqrt{x}+C$"
+  ],
+  "why": "power one half becomes three halves; divide by three halves"
+ },
+ {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 1,
+  "front": "Integral: $\\int \\frac{1}{x^2}\\,dx$",
+  "answer": "$-\\frac{1}{x}+C$",
+  "wrong": [
+   "$\\frac{1}{x}+C$",
+   "$\\ln x^2+C$",
+   "$-\\frac{2}{x^3}+C$"
+  ],
+  "why": "power −2 becomes −1; divide by −1"
+ },
+ {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 2,
+  "front": "Integral: $\\int \\frac{1}{\\sqrt{x}}\\,dx$",
+  "answer": "$2\\sqrt{x}+C$",
+  "wrong": [
+   "$\\frac{1}{2}\\sqrt{x}+C$",
+   "$\\ln\\sqrt{x}+C$",
+   "$-\\frac{1}{2x^{3/2}}+C$"
+  ],
+  "why": "power −1/2 becomes 1/2; divide by 1/2"
+ },
+ {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 2,
+  "front": "Integral: $\\int a^x\\,dx$",
+  "answer": "$\\frac{a^x}{\\ln a}+C$",
+  "wrong": [
+   "$a^x\\ln a+C$",
+   "$\\frac{a^{x+1}}{x+1}+C$",
+   "$a^x+C$"
+  ],
+  "why": "the derivative multiplies by ln a, so the integral divides by it"
+ },
+ {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 2,
+  "front": "Integral: $\\int e^{ax}\\,dx$",
+  "answer": "$\\frac{1}{a}e^{ax}+C$",
+  "wrong": [
+   "$a\\,e^{ax}+C$",
+   "$e^{ax}+C$",
+   "$\\frac{e^{ax+1}}{ax+1}+C$"
+  ],
+  "why": "chain rule backwards: divide by the inside derivative"
+ },
+ {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 2,
+  "front": "Integral: $\\int \\cos(ax)\\,dx$",
+  "answer": "$\\frac{1}{a}\\sin(ax)+C$",
+  "wrong": [
+   "$a\\sin(ax)+C$",
+   "$-\\frac{1}{a}\\sin(ax)+C$",
+   "$\\sin(ax)+C$"
+  ],
+  "why": "chain rule backwards: divide by a"
+ },
+ {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 2,
+  "front": "Integral: $\\int \\sin(ax)\\,dx$",
+  "answer": "$-\\frac{1}{a}\\cos(ax)+C$",
+  "wrong": [
+   "$\\frac{1}{a}\\cos(ax)+C$",
+   "$-a\\cos(ax)+C$",
+   "$-\\cos(ax)+C$"
+  ],
+  "why": "minus from sin, and divide by a"
+ },
+ {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 2,
+  "front": "Integral: $\\int \\sec x\\tan x\\,dx$",
+  "answer": "$\\sec x+C$",
+  "wrong": [
+   "$\\tan x+C$",
+   "$\\sec^2 x+C$",
+   "$\\frac{\\tan^2 x}{2}+C$"
+  ],
+  "why": "the derivative of sec x is sec x tan x"
+ },
+ {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 2,
+  "front": "Integral: $\\int \\csc^2 x\\,dx$",
+  "answer": "$-\\cot x+C$",
+  "wrong": [
+   "$\\cot x+C$",
+   "$-\\csc x+C$",
+   "$\\tan x+C$"
+  ],
+  "why": "co-functions carry a minus"
+ },
+ {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 2,
+  "front": "Integral: $\\int \\csc x\\cot x\\,dx$",
+  "answer": "$-\\csc x+C$",
+  "wrong": [
+   "$\\csc x+C$",
+   "$-\\cot x+C$",
+   "$\\sec x+C$"
+  ],
+  "why": "co-functions carry a minus"
+ },
+ {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 2,
+  "front": "Integral: $\\int \\frac{1}{1+x^2}\\,dx$",
+  "answer": "$\\arctan x+C$",
+  "wrong": [
+   "$\\ln(1+x^2)+C$",
+   "$\\arcsin x+C$",
+   "$-\\frac{1}{1+x}+C$"
+  ],
+  "why": "the derivative of arctan x"
+ },
+ {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 2,
+  "front": "Integral: $\\int \\frac{1}{\\sqrt{1-x^2}}\\,dx$",
+  "answer": "$\\arcsin x+C$",
+  "wrong": [
+   "$\\arctan x+C$",
+   "$2\\sqrt{1-x^2}+C$",
+   "$\\ln\\sqrt{1-x^2}+C$"
+  ],
+  "why": "the derivative of arcsin x"
+ },
+ {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 3,
+  "front": "Integral: $\\int \\tan x\\,dx$",
+  "answer": "$\\ln\\lvert\\sec x\\rvert+C$",
+  "wrong": [
+   "$\\sec^2 x+C$",
+   "$\\ln\\lvert\\cos x\\rvert+C$",
+   "$\\ln\\lvert\\sin x\\rvert+C$"
+  ],
+  "why": "sin over cos: u = cos x gives −ln of cos, which is ln of sec"
+ },
+ {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 3,
+  "front": "Integral: $\\int \\cot x\\,dx$",
+  "answer": "$\\ln\\lvert\\sin x\\rvert+C$",
+  "wrong": [
+   "$-\\csc^2 x+C$",
+   "$\\ln\\lvert\\cos x\\rvert+C$",
+   "$-\\ln\\lvert\\sin x\\rvert+C$"
+  ],
+  "why": "cos over sin: u = sin x"
+ },
+ {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 3,
+  "front": "Integral: $\\int \\frac{1}{a^2+x^2}\\,dx$",
+  "answer": "$\\frac{1}{a}\\arctan\\frac{x}{a}+C$",
+  "wrong": [
+   "$\\arctan\\frac{x}{a}+C$",
+   "$a\\arctan\\frac{x}{a}+C$",
+   "$\\ln(a^2+x^2)+C$"
+  ],
+  "why": "pull out a squared, then u = x/a leaves one 1/a"
+ },
+ {
+  "course": "MATH 101",
+  "set": "basic integrals",
+  "tier": 3,
+  "front": "Integral: $\\int \\ln x\\,dx$",
+  "answer": "$x\\ln x-x+C$",
+  "wrong": [
+   "$\\frac{1}{x}+C$",
+   "$x\\ln x+C$",
+   "$\\frac{(\\ln x)^2}{2}+C$"
+  ],
+  "why": "differentiate x ln x − x: ln x + 1 − 1"
+ },
+ {
   "course": "CHEM 103",
   "set": "ions",
   "tier": 1,

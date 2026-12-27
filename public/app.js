@@ -189,12 +189,14 @@ function saveVoice(id, rec) { setDoc(doc(db, 'controls', 'state'), { tqSaid: { [
 function saveStory(patch) { return setDoc(doc(db, 'controls', 'state'), { story: patch }, { merge: true }).catch((err) => banner('Could not save: ' + (err.code || 'error'))); }
 function saveTorque(t) { setDoc(doc(db, 'controls', 'state'), { tq: { ...t, at: Date.now() } }, { merge: true }).catch(() => {}); }
 
-// Ascent: best height per mode (only ever raised), the card boxes and the last mode played. Nothing else.
-async function saveRecall(mode, km, boxes) {
+// Ascent: best height per mode (only ever raised), the fewest cards to Mars (only ever lowered), the card boxes and the last mode played. Nothing else.
+async function saveRecall(mode, km, boxes, mars) {
   const stored = ((((state.controls || {}).recall) || {}).best || {})[mode] || 0;
   const recall = { boxes: boxes || {}, last: mode };
   if (typeof km === 'number' && km > stored) recall.best = { [mode]: km };
-  try { await setDoc(doc(db, 'controls', 'state'), { recall }, { merge: true }); } catch (err) { banner('Could not save: ' + (err.code || 'error')); }
+  const fewest = ((((state.controls || {}).recall) || {}).mars || {})[mode] || 0;
+  if (mars > 0 && (!fewest || mars < fewest)) recall.mars = { [mode]: mars };
+  try { await setDoc(doc(db, 'controls', 'state'), { recall }, { merge: true }); return true; } catch (err) { banner('Could not save: ' + (err.code || 'error')); return false; }
 }
 
 // Finals Mode: question verdicts, the running timed exam and filed reports. A filed report also counts as a timed past exam.
