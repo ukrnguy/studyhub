@@ -87,7 +87,7 @@ html.lite body[data-tab] #app :is(.sec, .card, .course2, .fm-door, .banner, .due
 
 /* ---------- One thing to do, then the day as lines ---------- */
 #app .now1 { display: grid; grid-template-columns: 1fr auto; gap: .2rem .8rem; align-items: center; padding: .1rem 0 .8rem; border-bottom: var(--hair); }
-#app .now1:has(+ .tally), #app .now1:last-child { border-bottom: 0; }
+#app .now1:last-child { border-bottom: 0; }
 #app .rb { text-align: left; padding: 0; min-height: 44px; min-width: 0; color: #fff; }
 #app .now1 .rb b { display: block; font: 600 1.1rem/1.25 var(--display); letter-spacing: -.015em; } #app .now1 .rb span { display: block; font-size: .88rem; color: var(--muted); margin-top: .1rem; }
 #app .now1 .more { grid-column: 1 / -1; }
@@ -105,7 +105,17 @@ html.lite body[data-tab] #app :is(.sec, .card, .course2, .fm-door, .banner, .due
 #app .row .more, #app .now1 .more { grid-column: 1 / -1; padding: .1rem 0 .8rem; } #app .row .more { padding-left: 1.75rem; } #app .row:has(> .t) .more { padding-left: 4.95rem; }
 #app .more p { color: var(--muted); font-size: .9rem; line-height: 1.45; margin: 0 0 .6rem; }
 #app .note1 { font-size: .92rem; line-height: 1.4; padding: .7rem 0; border-bottom: var(--hair); }
-#app .tally { display: flex; justify-content: space-between; gap: 1rem; font-size: .86rem; color: var(--muted); padding-top: .65rem; border-top: var(--hair); font-variant-numeric: tabular-nums; }
+/* The study clock: the day's number first, then the plan. */
+#app .clk { display: grid; grid-template-columns: 1fr auto; gap: .8rem; align-items: center; padding: .1rem 0 .85rem; margin-bottom: .75rem; border-bottom: var(--hair); }
+#app .clk .rb b { display: block; font: 500 1rem/1.1 var(--display); color: var(--muted); } #app .clk em { font: 600 1.75rem/1.1 var(--display); letter-spacing: -.03em; color: #fff; font-variant-numeric: tabular-nums; }
+#app .clk .rb span { display: block; font-size: .88rem; line-height: 1.35; color: var(--muted); margin-top: .15rem; font-variant-numeric: tabular-nums; }
+#app .clk .act { min-height: 44px; min-width: 88px; }
+#app #focus-total { font-size: 1rem; font-variant-numeric: tabular-nums; margin: .1rem 0 .7rem; }
+#app .focus-tools { display: flex; gap: .6rem; margin-bottom: .6rem; } @media (min-width: 900px) and (min-aspect-ratio: 1/1) { #app .focus-tools { max-width: 460px; } }
+@media (max-height: 740px) { #app #focus-ring { display: none; } #app #focus:has(#focus-away:not([hidden])) #focus-courses { display: none; } #app #focus-time { font-size: clamp(4rem, 19vw, 7rem); } } #app .focus-tools button { flex: 1; min-height: 44px; }
+#app #focus-courses { margin: 0 0 .9rem; } #app #focus-courses p { font-weight: 600; margin: 0 0 .5rem; } #app #focus-courses .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+#app #focus-courses .chip { min-height: 44px; } #app #focus-courses .chip::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-right: .45rem; }
+#app :is(#focus-done, #focus-float, #focus-courses)[hidden] { display: none; }
 
 #app .dues { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin: 0 0 .7rem; } #app .dues.n2 { grid-template-columns: 1fr 1fr; } #app .dues.n1 { grid-template-columns: 1fr; }
 body[data-tab] #app .dues > button { text-align: left; border-radius: 20px; padding: .65rem .75rem; margin: 0; display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; }
