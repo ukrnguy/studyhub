@@ -2,7 +2,7 @@
 // The scene pack (e.g. rocket.js) supplies the look; core.js supplies the rules. This module never
 // writes to Firestore: results leave only through onSave / onExit.
 import { setTex, texReady, visLen } from './tex.js';
-import { worldAt, worldIndex, LEG, distParts, bigNumber, surge, offersBet, betResult, isDue, altKm, fmtKm, newRun, answer, pickNext, grade, shuffleOptions, cardSeconds, maxTier, promptOf, deckStats, recallSeconds, flashSeconds, thrustFor, FALL } from './core.js';
+import { worldAt, worldIndex, distParts, surge, offersBet, betResult, isDue, altKm, fmtKm, newRun, answer, pickNext, grade, shuffleOptions, cardSeconds, maxTier, promptOf, deckStats, recallSeconds, flashSeconds, thrustFor, FALL } from './core.js';
 import { makeSound } from './sound.js';
 
 const TAU = Math.PI * 2, CAP = 250, SMOKE_CAP = 96, LIFT_MS = 2400, LIFT_P = .035;
@@ -13,9 +13,6 @@ const ss = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * 
 const inOut = k => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
 const outCubic = k => 1 - (1 - k) ** 3;
 const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
-const VEL = [[0, 0], [.035, .4], [.1, 1.7], [.26, 3.6], [.4, 7.66], [.6, 10.2], [.8, 1.1], [.9, 3.4], [1, 5.6]];
-const velAt = q => { for (let i = 1; i < VEL.length; i++) if (q <= VEL[i][0]) return lerp(VEL[i - 1][1], VEL[i][1], ss(VEL[i - 1][0], VEL[i][0], q)); return lerp(5.6, 17, ss(1, 1.6, q)); };
-const FTL = 1.62, lightAt = q => 10 ** ((q - FTL) * 3); // past Neptune only a story can fly this fast, so it reads in multiples of light speed
 const lowerName = n => n.split(' ').map(s => /^[A-Z]{2,}$/.test(s) ? s : s.toLowerCase()).join(' ');
 const compact = distParts;
 
@@ -36,7 +33,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   el.innerHTML = `<canvas class="asc-cv" aria-hidden="true"></canvas><div class="asc-safe" aria-hidden="true"></div>
 <button type="button" class="asc-close" aria-label="Close"><span aria-hidden="true">×</span></button>
 <button type="button" class="asc-snd"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
-<button type="button" class="asc-land" hidden>Save best &amp; land</button>
+<button type="button" class="asc-land" hidden>Land and save</button>
 <div class="asc-msgs" aria-live="polite"><p class="asc-warn">Engine stall. One more miss and you crash.</p><p class="asc-toast"></p></div>
 <div class="asc-padui"><p class="asc-kicker">Ascent · <span></span></p><p class="asc-best"></p>
 <p class="asc-hint"></p>
@@ -46,12 +43,12 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
 <section class="asc-report asc-flight off" aria-labelledby="asc-rh" inert><p class="asc-kicker">Flight report</p><h2 id="asc-rh"></h2><p class="asc-rsub"></p>
 <div class="asc-miss"><p>Worth another look</p><ul></ul></div>
 <div class="asc-ract"><button type="button" class="asc-go asc-again">Fly again</button><button type="button" class="asc-done">Done</button></div></section>
-<section class="asc-card off" aria-label="Question" inert><div class="asc-bar"><i></i></div>
+<section class="asc-card off" aria-label="Question" inert><div class="asc-lit"></div><div class="asc-bar"><i></i></div>
 <p class="asc-set"></p><p class="asc-ask"></p><p class="asc-q"></p><div class="asc-stage"><div class="asc-opts"></div><div class="asc-recall"><button type="button" class="asc-go asc-ign">Ignite</button><button type="button" class="asc-show">Show options</button></div></div><p class="asc-why"></p><p class="asc-next">Tap anywhere to continue</p></section>`;
   const $ = s => el.querySelector(s);
   const cv = $('.asc-cv'), ctx = cv.getContext('2d'), safeEl = $('.asc-safe');
   const landBtn = $('.asc-land'), warnEl = $('.asc-warn'), toastEl = $('.asc-toast'), padUI = $('.asc-padui');
-  const goBtn = $('.asc-go'), cardEl = $('.asc-card'), barEl = $('.asc-bar i'), setEl = $('.asc-set'), askEl = $('.asc-ask');
+  const goBtn = $('.asc-go'), litEl = $('.asc-lit'), cardEl = $('.asc-card'), barEl = $('.asc-bar i'), setEl = $('.asc-set'), askEl = $('.asc-ask');
   const qEl = $('.asc-q'), optsEl = $('.asc-opts'), whyEl = $('.asc-why'), nextEl = $('.asc-next');
   const recEl = $('.asc-recall'), ignBtn = $('.asc-ign'), showBtn = $('.asc-show'), sndBtn = $('.asc-snd'), snd = makeSound();
   const repEl = $('.asc-flight'), betEl = $('.asc-bet');
@@ -67,7 +64,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   let emitAcc = 0, spr = null, comboC = null, rx = 0, ry = 0, rh = 120;
   let fade = { a: 0, from: 0, to: 0, t0: 0, dur: 1 };
   let thrust = 1, flown = 0, right = 0, up = 0, missed = new Map(), startBest = best;
-  let pace = 16, lite = false, askedAt = 0, stage = 'recall', lit = false, fresh = false, burn = 0, heat = 0, roll = .5, spin = 0, kick = 0, kickV = 0, punch = 0, charge = 0; // Ignite, and how the rocket moves with it
+  let pace = 16, lite = false, askedAt = 0, tn = [190, 206, 232], tnShown = '', stage = 'recall', lit = false, fresh = false, burn = 0, heat = 0, roll = .5, spin = 0, kick = 0, kickV = 0, punch = 0, charge = 0; // Ignite, and how the rocket moves with it
   let seed = 1, reel = null, betting = false, betFor = 0, betsMade = new Set(), rare = 0, top = 0;
   const world = i => worldAt(i, seed); // this flight, for the report
   const timers = [], parts = [], rings = [], floats = [], vr = seeded(4242);
@@ -341,74 +338,34 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     x.shadowBlur = 0; x.fillText(s, w / 2, h / 2);
     return (comboC = { n, c, w, h });
   }
-  function hud(t, viewTop, viewBottom) {
-    const s = hs, x0 = sal + 18 * s, dim = 'rgba(196,214,238,.62)';
-    const shade = hudA * ss(.62, .78, q); // the Moon and Mars pass behind the readouts
-    if (shade > .01) { const g = ctx.createLinearGradient(0, 0, 170 * s, 0); g.addColorStop(0, 'rgba(2,4,11,.82)'); g.addColorStop(.55, 'rgba(2,4,11,.6)'); g.addColorStop(1, 'rgba(2,4,11,0)');
-      ctx.globalAlpha = shade; ctx.fillStyle = g; ctx.fillRect(0, 0, 170 * s, H); }
-    ctx.globalAlpha = hudA;
-    ctx.strokeStyle = 'rgba(143,211,255,.05)'; ctx.lineWidth = 1; ctx.beginPath(); // faint grid, scrolling with altitude
-    for (let i = 1; i < 6; i++) { const gx = Math.round(W * i / 6) + .5; ctx.moveTo(gx, viewTop); ctx.lineTo(gx, viewBottom); }
-    const off = (starShift * .6) % 64;
-    for (let gy = viewTop + off; gy < viewBottom; gy += 64) { ctx.moveTo(0, Math.round(gy) + .5); ctx.lineTo(W, Math.round(gy) + .5); }
-    ctx.stroke();
-    // left column: status, altitude, velocity, next milestone, trajectory
-    let y = viewTop + 12 * s;
-    const stalled = gt < run.stallUntil, st = hide ? ['ANOMALY', '#ff7b6b'] : stalled ? ['ENGINE STALL', '#ff7b6b']
-      : phase === 'lift' ? ((gt - liftT0) / LIFT_MS < .36 ? ['IGNITION', '#ffc078'] : ['LIFTOFF', '#8fd3ff']) : ['NOMINAL', '#9fe3c0'];
-    ctx.fillStyle = st[1]; ctx.beginPath(); ctx.arc(x0 + 3 * s, y - 4 * s, 3 * s, 0, TAU); ctx.fill();
-    txt(st[0], x0 + 11 * s, y, 12 * s, 500, 'left', st[1], 1.6);
-    const km = altKm(q), [an, au] = compact(km);
-    y += 24 * s; txt('ALTITUDE', x0, y, 11 * s, 500, 'left', dim, 1.6);
-    y += 28 * s; const aw = txt(an, x0, y, 31 * s, 700, 'left', '#ffffff'); txt(au, x0 + aw + 4, y, (au === 'KM' ? 13 : 11) * s, 500, 'left', dim, 1);
-    y += 22 * s; txt('VELOCITY', x0, y, 11 * s, 500, 'left', dim, 1.6);
-    const [vn, vu] = q < FTL ? [(velAt(q) + Math.max(0, Math.min(vel, 1)) * 6).toFixed(1), ''] : bigNumber(lightAt(q));
-    y += 24 * s; const vw = txt(vn, x0, y, 23 * s, 700, 'left', '#ffffff'); txt(q < FTL ? 'KM/S' : `${vu ? vu.toUpperCase() + ' ' : ''}× LIGHT`, x0 + vw + 4, y, 12 * s, 500, 'left', dim, 1);
-    const nx = world(msShown + 1);
-    const room = viewBottom - y > 60 * s; // a tall card on a short phone leaves no space for the rest
-    if (room) { y += 22 * s; txt('NEXT', x0, y, 11 * s, 500, 'left', dim, 1.6);
-    y += 19 * s; txt(nx.hidden ? 'Unknown' : nx.n, x0, y, 16 * s, 500, 'left', '#ffd08a');
-    if (nx.km > km) { const [dn, du] = compact(nx.km - km); y += 16 * s; txt(`${dn} ${du.toLowerCase()} to go`, x0, y, 13 * s, 500, 'left', dim); } }
-    y += 16 * s;
-    if (room && viewBottom - y > 70 * s) { // trajectory arc: Earth to Mars, then one leg at a time
-      y += 14 * s; const li = worldIndex(q), far = q >= 1, along = far ? (q - world(li).p) / LEG : q; txt(far ? 'THIS LEG' : 'TRAJECTORY', x0, y, 11 * s, 500, 'left', dim, 1.6);
-      const ax = x0 + 6 * s, ay = y + 52 * s, bx = x0 + 102 * s, by = y + 12 * s, cx = x0 + 18 * s, cy = y + 6 * s;
-      const P = u => [(1 - u) ** 2 * ax + 2 * (1 - u) * u * cx + u * u * bx, (1 - u) ** 2 * ay + 2 * (1 - u) * u * cy + u * u * by];
-      ctx.setLineDash([2, 3]); ctx.strokeStyle = 'rgba(196,214,238,.35)'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(cx, cy, bx, by); ctx.stroke(); ctx.setLineDash([]);
-      ctx.strokeStyle = '#8fd3ff'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(ax, ay);
-      for (let i = 1; i <= 24; i++) { const [px, py] = P(along * i / 24); ctx.lineTo(px, py); } ctx.stroke();
-      if (!far) for (let i = 1; i < 6; i++) { const m = world(i); const [px, py] = P(m.p); ctx.fillStyle = m.p <= q ? '#8fd3ff' : 'rgba(196,214,238,.45)'; ctx.fillRect(px - 1.5, py - 1.5, 3, 3); }
-      radial(ctx, ax, ay, 6 * s, far ? [[0, '#f4f7ff'], [.6, 'rgba(190,210,245,.7)'], [1, 'rgba(160,190,240,0)']] : [[0, '#7fc0ff'], [.7, '#2a6fc0'], [1, 'rgba(42,111,192,0)']]);
-      radial(ctx, bx, by, 5 * s, far ? [[0, '#ffe2b0'], [.6, 'rgba(255,190,110,.7)'], [1, 'rgba(255,170,90,0)']] : [[0, '#f0a070'], [.7, '#b2502c'], [1, 'rgba(178,80,44,0)']]);
-      const [px, py] = P(along), pr = 3.5 * s + (reduced ? 0 : Math.sin(t * 4) * .8);
-      ctx.fillStyle = 'rgba(255,122,47,.25)'; ctx.beginPath(); ctx.arc(px, py, pr * 2.2, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#ff7a2f'; ctx.beginPath(); ctx.arc(px, py, pr, 0, TAU); ctx.fill();
+  const unitName = u => (u.length > 3 ? u.toLowerCase() : u === 'KM' ? 'km' : u === 'LY' ? 'ly' : u);
+  function hud(viewTop, viewBottom) { // height and what comes next on the left, the scale on the right; nothing is said twice
+    const s = hs, x0 = sal + 18 * s, dim = 'rgba(226,226,224,.7)', ink = '#eeece7', lamp = rgb(tn.map(c => lerp(c, 255, .25) | 0));
+    ctx.shadowColor = 'rgba(4,6,12,.8)'; ctx.shadowBlur = 8 * dpr; ctx.globalAlpha = hudA; // readable over a bright world without a panel behind it
+    let y = viewTop + 28 * s;
+    const stalled = gt < run.stallUntil, km = altKm(q), [an, au] = compact(km), nx = world(msShown + 1);
+    const aw = txt(an, x0, y, 34 * s, 700, 'left', ink); txt(unitName(au), x0 + aw + 5, y, 15 * s, 500, 'left', dim, .3);
+    y += 23 * s;
+    if (hide || stalled) txt(hide ? 'Vehicle lost' : 'Engine stall', x0, y, 17 * s, 700, 'left', '#ff8f7a', .3);
+    else {
+      txt(nx.hidden ? 'Unknown world' : nx.n, x0, y, 17 * s, 500, 'left', lamp, .3);
+      if (nx.km > km) { const [dn, du] = compact(nx.km - km); y += 17 * s; txt(`in ${dn} ${unitName(du)}`, x0, y, 14.5 * s, 500, 'left', dim, .2); }
     }
-    // altitude tape, right edge, centred on the vehicle
-    const tx = W - sar - 14 * s, top = viewTop + 4, bot = viewBottom - 6, cy = cl(ry, top + 40, bot - 40), k = 2600 * s;
-    ctx.save(); ctx.beginPath(); ctx.rect(tx - 150 * s, top, 160 * s, bot - top); ctx.clip();
-    ctx.strokeStyle = 'rgba(220,232,250,.28)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tx + .5, top); ctx.lineTo(tx + .5, bot);
-    for (let i = Math.floor((q - (bot - cy) / k) / .005); i <= Math.ceil((q + (cy - top) / k) / .005); i++) {
-      if (i < 0) continue; const yy = Math.round(cy - (i * .005 - q) * k) + .5;
-      ctx.moveTo(tx, yy); ctx.lineTo(tx - (i % 4 ? 5 : 11) * s, yy);
+    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+    // the scale, right edge, centred on the rocket
+    const tx = W - sar - 12 * s, top = viewTop + 12, bot = viewBottom - 14, cy = cl(ry, top + 40, bot - 40), k = 2600 * s;
+    const fadeAt = yy => cl(Math.min(yy - top, bot - yy) / (70 * s), 0, 1);
+    ctx.fillStyle = lamp;
+    for (let i = Math.max(0, Math.floor((q - (bot - cy) / k) / .005)); i <= Math.ceil((q + (cy - top) / k) / .005); i++) {
+      const yy = Math.round(cy - (i * .005 - q) * k), f = fadeAt(yy), len = (i % 4 ? 5 : 11) * s; if (f <= 0) continue;
+      ctx.globalAlpha = hudA * f * (i % 4 ? .28 : .55); ctx.fillRect(tx - len, yy, len, 1);
     }
-    ctx.stroke();
     for (let i = Math.max(0, worldIndex(q) - 1), e = i + 3; i < e; i++) {
-      const m = world(i), yy = cy - (m.p - q) * k; if (yy < top - 10 || yy > bot + 10) continue;
-      ctx.globalAlpha = hudA * cl(Math.min(yy - top, bot - yy) / 30, 0, 1);
-      ctx.fillStyle = '#ff9a4a'; ctx.fillRect(tx - 16 * s, yy - 1, 16 * s, 2);
-      if (Math.abs(yy - cy) > 22 * s) txt((m.hidden && m.p > q ? 'Unknown' : m.n).toUpperCase(), tx - 20 * s, yy + 4 * s, 11 * s, 500, 'right', 'rgba(255,196,140,.9)', 1);
+      const m = world(i), yy = cy - (m.p - q) * k, f = fadeAt(yy); if (f <= 0) continue;
+      ctx.globalAlpha = hudA * f; ctx.fillStyle = '#f3cfa0'; ctx.fillRect(tx - 18 * s, yy - 1, 18 * s, 2);
+      if (Math.abs(yy - cy) > 14 * s) txt(m.hidden && m.p > q ? 'Unknown' : m.n, tx - 23 * s, yy + 4.5 * s, 13.5 * s, 500, 'right', '#f3cfa0', .3);
     }
-    ctx.globalAlpha = hudA; ctx.restore();
-    const unit = au;
-    ctx.font = `500 ${9 * s}px ${FONT}`; ctx.letterSpacing = '1px'; const uw = ctx.measureText(unit).width; ctx.letterSpacing = '0px';
-    ctx.font = `700 ${18 * s}px ${FONT}`; const aw2 = ctx.measureText(an).width, bw = Math.max(64 * s, aw2 + 34 * s, aw2 + uw + 26 * s), bx0 = tx - 12 * s - bw;
-    ctx.fillStyle = 'rgba(5,9,20,.86)'; ctx.strokeStyle = '#8fd3ff'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx0, cy - 15 * s, bw, 30 * s, 6) : ctx.rect(bx0, cy - 15 * s, bw, 30 * s); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#8fd3ff'; ctx.beginPath(); ctx.moveTo(tx - 12 * s, cy - 5 * s); ctx.lineTo(tx - 4 * s, cy); ctx.lineTo(tx - 12 * s, cy + 5 * s); ctx.fill();
-    txt(an, tx - 18 * s, cy + 6.5 * s, 18 * s, 700, 'right', '#8fd3ff');
-    txt(unit, bx0 + 6 * s, cy + 4 * s, 9 * s, 500, 'left', 'rgba(143,211,255,.7)', 1);
+    ctx.globalAlpha = hudA; ctx.fillStyle = lamp; ctx.beginPath(); ctx.moveTo(tx - 26 * s, cy - 5 * s); ctx.lineTo(tx - 16 * s, cy); ctx.lineTo(tx - 26 * s, cy + 5 * s); ctx.fill();
     ctx.globalAlpha = 1;
     // combo (C): popping counter with its climb multiplier
     if (reel) { // the surge reel: multipliers run past, slow down, and one stays
@@ -424,7 +381,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
           ctx.globalAlpha = hudA * a * (.15 + .85 * near); txt(i === total ? end : names[i % names.length], W / 2, cyR + off + 13 * s, (done ? 46 * pop : 34) * s, 700, 'center', done ? '#ffd08a' : '#eef2f8', 1);
         }
         ctx.restore(); ctx.globalAlpha = hudA * a;
-        txt(k < 1 ? 'SURGE' : reel.x === 'warp' ? 'TWO WORLDS AHEAD' : 'SURGE', W / 2, cyR + rowH * .95, 12 * s, 700, 'center', '#ffd08a', 3);
+        txt(k >= 1 && reel.x === 'warp' ? 'Two worlds ahead' : 'Surge', W / 2, cyR + rowH * .97, 17 * s, 700, 'center', '#f3cfa0', .6);
         ctx.globalAlpha = 1;
       }
     }
@@ -433,15 +390,12 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
       const sc = reduced ? 1 + .12 * Math.max(0, 1 - kk * 3) : 1 + .55 * Math.exp(-kk * 7) * Math.cos(kk * 16);
       const cy2 = viewTop + 30 * s;
       ctx.save(); ctx.translate(W / 2, cy2); ctx.scale(sc, sc); ctx.drawImage(c.c, -c.w / 2, -c.h / 2, c.w, c.h); ctx.restore();
-      const lbl = run.combo >= 8 ? 'ON FIRE' : run.combo >= 4 ? 'COMBO' : '';
-      let ly = cy2 + 34 * s;
-      if (lbl) { txt(lbl, W / 2, ly, 13 * s, 700, 'center', '#ffd08a', 3); ly += 15 * s; }
-      txt(`CLIMB ×${(1 + Math.min(run.combo, 10) * .08).toFixed(2)}`, W / 2, ly, 11 * s, 500, 'center', dim, 1.4);
+      if (run.combo >= 8) txt('On fire', W / 2, cy2 + 37 * s, 17 * s, 700, 'center', '#f3cfa0', .6);
     }
     for (let i = floats.length - 1; i >= 0; i--) { // floating "+N km"
       const f = floats[i], kk = (gt - f.t0) / 1150; if (kk >= 1) { floats.splice(i, 1); continue; }
       ctx.globalAlpha = 1 - kk * kk;
-      txt(f.s, rx + rh * .13 + 12 * s, ry - rh * .1 - outCubic(kk) * 46 * s, 19 * s, 700, 'left', f.bad ? '#ff8d7d' : '#8fd3ff');
+      txt(f.s, rx + rh * .13 + 12 * s, ry - rh * .1 - outCubic(kk) * 46 * s, 19 * s, 700, 'left', f.bad ? '#ff8f7a' : lamp);
     }
     ctx.globalAlpha = 1;
   }
@@ -466,7 +420,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     if (card && !locked) {
       if (hold || fresh && !lit) cardT0 += dtMs; // no clock on a card he has never seen
       const rem = limit * 1000 - (gt - cardT0);
-      barEl.style.transform = `scaleX(${cl(rem / (limit * 1000), 0, 1)})`;
+      if (stage === 'pick') barEl.style.transform = `scaleX(${cl(rem / (limit * 1000), 0, 1)})`; else ignBtn.style.setProperty('--fuel', cl(rem / (limit * 1000), 0, 1).toFixed(3)); // the ignition key is the fuel gauge
       barEl.parentNode.classList.toggle('low', rem < 2000);
       charge = stage === 'recall' && !fresh ? 1 - cl(rem / (limit * 1000), 0, 1) : 0;
       if (rem <= 0) { if (stage === 'recall') show(); else resolve(null, false); }
@@ -485,10 +439,35 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     draw(dt, t);
   }
 
+  // One camera for the rendered rocket, the planet pictures and the drawn sky: bright parts bleed, the dark is never quite
+  // black, one colour lies over everything, and the same grain runs through it.
+  let bloom = null, grain = null;
+  function lens(t) {
+    const bw = Math.ceil(W / 5), bh = Math.ceil(H / 5);
+    if (!lite) {
+      if (!bloom || bloom.canvas.width !== bw || bloom.canvas.height !== bh) { const c = document.createElement('canvas'); c.width = bw; c.height = bh; bloom = c.getContext('2d'); bloom.imageSmoothingQuality = 'high'; }
+      bloom.globalCompositeOperation = 'copy'; bloom.drawImage(cv, 0, 0, bw, bh);
+      bloom.globalCompositeOperation = 'multiply'; bloom.drawImage(bloom.canvas, 0, 0); // only what is bright is left
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .07; for (const [x, y] of [[-6, 0], [6, 0], [0, -6], [0, 6]]) ctx.drawImage(bloom.canvas, x, y, W, H);
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = `rgba(${tn.map(c => c * .82 | 0)},.3)`; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgb(${tn.map(c => c * .034 | 0)})`; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'source-over';
+    const g = ctx.createRadialGradient(W / 2, H * .36, Math.min(W, H) * .3, W / 2, H * .42, Math.hypot(W, H) * .62); g.addColorStop(0, 'rgba(3,4,8,0)'); g.addColorStop(1, 'rgba(3,4,8,.5)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (lite) return;
+    if (!grain) grain = [1, 2, 3].map(() => {
+      const c = document.createElement('canvas'); c.width = c.height = 192; const x = c.getContext('2d'), im = x.createImageData(192, 192);
+      for (let i = 0; i < im.data.length; i += 4) { const n = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 120; im.data[i] = im.data[i + 1] = im.data[i + 2] = n; im.data[i + 3] = 255; }
+      x.putImageData(im, 0, 0); return ctx.createPattern(c, 'repeat');
+    });
+    const f = reduced ? 0 : Math.floor(t * 18), ox = f * 71 % 192, oy = f * 113 % 192; // 18 new grains a second, like film
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, -ox, -oy); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .13; ctx.fillStyle = grain[f % 3]; ctx.fillRect(0, 0, cv.width + 192, cv.height + 192); ctx.restore();
+  }
+
   function draw(dt, t) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const h = rh, padY = Math.min(H * .79, H - sab - padH - 50), padRY = padY - h * .07 - h * .553, viewTop = sat + 56 * hs;
-    const viewBottom = phase === 'pad' ? H : H - sab - 18 - panelH;
+    const viewBottom = phase === 'pad' ? H : H - 8 - panelH;
     const flyT = Math.min(viewTop + (viewBottom - viewTop) * .56, Math.max(viewTop + (viewBottom - viewTop) * .4, viewTop + 90 * hs + h * .5)); // nose clears the combo
     flyY = lerp(flyY, flyT, Math.min(1, dt * 3));
     const D = Math.max(40, padRY - flyY), e = ss(0, LIFT_P, q);
@@ -504,6 +483,9 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     else if (phase === 'fly' && !reduced) tilt = Math.sin(t * .9) * .022 + Math.sin(t * 2.3 + 1) * .009 + (charge > .5 ? Math.sin(t * 44) * .004 * charge : 0);
     if (hide) th = 0;
     snd.engine(phase === 'pad' ? 0 : th, burn, q);
+    if (pack.tone) tn = pack.tone(q);
+    const tk = tn.map(c => Math.round(c / 6) * 6).join(','); if (tk !== tnShown) { tnShown = tk; el.style.setProperty('--tone', tk); } // the console's lamps follow the world outside
+    litEl.style.opacity = Math.min(1, th * (.8 + .5 * burn) * (reduced ? 1 : .94 + .06 * Math.sin(t * 37))).toFixed(2); el.classList.toggle('hot', heat > .5);
     const vw = Math.max(0, vel) * H * 7 + 8; starShift += vw * dt;
     const starA = ss(.07, .22, q), nearStars = starA * (1 - .7 * ss(2.12, 2.4, q)); // few stars of its own outside the galaxy
     const v = { W, H, dpr, q, t, vel, viewTop, viewBottom, padY, rx, ry, h, shift, arms, starA, starShift, reduced, seed, sy: a => padY + shift - Yw(a) };
@@ -530,7 +512,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
       ctx.globalAlpha = a; ctx.drawImage(L.im, (W - iw) / 2, (H - ih) / 2, iw, ih); ctx.globalAlpha = 1;
     }
     pack.drawPad?.(ctx, v);
-    if (!hide) pack.drawVehicle(ctx, rx, ry, h, th, tilt, { p: q, t, burn, heat, roll, calm: reduced, lite });
+    if (!hide) pack.drawVehicle(ctx, rx, ry, h, th, tilt, { p: q, t, tone: tn, burn, heat, roll, calm: reduced, lite });
     emit(dt, ry + h * .56, padY + shift, th, stalled);
     for (let i = parts.length - 1; i >= 0; i--) {
       const p = parts[i], f = Math.exp(-dt * (p.dr || 0));
@@ -562,11 +544,12 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.restore();
+    lens(t);
     if (stalled) { const g = ctx.createRadialGradient(W / 2, H * .45, Math.min(W, H) * .35, W / 2, H * .45, Math.max(W, H) * .75); g.addColorStop(0, 'rgba(255,40,30,0)'); g.addColorStop(1, `rgba(255,40,30,${reduced ? .12 : .12 + .06 * Math.sin(t * 8)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
     if (flash > .01) { ctx.fillStyle = `rgba(255,244,228,${flash * .6})`; ctx.fillRect(0, 0, W, H); }
     const vg = ctx.createLinearGradient(0, 0, 0, viewTop + 120); vg.addColorStop(0, 'rgba(0,3,10,.42)'); vg.addColorStop(1, 'rgba(0,3,10,0)');
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, viewTop + 120);
-    if (hudA > .01) hud(t, viewTop, viewBottom);
+    if (hudA > .01) hud(viewTop, viewBottom);
     if (fade.a > .005) { ctx.fillStyle = `rgba(1,2,6,${fade.a})`; ctx.fillRect(0, 0, W, H); }
   }
 

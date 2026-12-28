@@ -293,17 +293,19 @@ function drawEarth(ctx, v) {
   if (cy - R > H + 30) return;
   const th = cl(R * .035, 7, 30);
   let g = ctx.createRadialGradient(cx, cy, R * .985, cx, cy, R + th);
-  g.addColorStop(0, 'rgba(130,195,255,.6)'); g.addColorStop(.35, 'rgba(80,150,255,.25)'); g.addColorStop(1, 'rgba(40,90,220,0)');
+  const near = ss(.3, 1, R / B); g.addColorStop(0, `rgba(150,196,246,${.24 + .3 * near})`); g.addColorStop(.35, `rgba(100,156,236,${.1 + .13 * near})`); g.addColorStop(1, 'rgba(40,90,220,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R + th, 0, TAU); ctx.fill();
   const real = pic('earth');
   if (real) {
     ctx.save(); ctx.translate(cx, cy); if (!v.reduced) ctx.rotate(Math.sin(v.t * .02) * .03);
-    ctx.drawImage(real, -R, -R, R * 2, R * 2);
-    const top = pic('earth-limb'), near = ss(.6, 1, R / B); // from high up the whole globe takes over
+    if (near < 1) ctx.drawImage(graded('earth', real, 1, EARTH_TONE), -R, -R, R * 2, R * 2); // small and far, it is graded like the others
+    if (near > 0) { ctx.globalAlpha = near; ctx.drawImage(real, -R, -R, R * 2, R * 2); ctx.globalAlpha = 1; }
+    const top = pic('earth-limb'); // from high up the whole globe takes over
     if (top && near > 0) { ctx.globalAlpha = near; ctx.drawImage(top, -R * LIMB.w / 2, -R, R * LIMB.w, R * LIMB.h); ctx.globalAlpha = 1; }
+    if (near > 0) { ctx.fillStyle = `rgba(118,132,150,${.2 * near})`; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill(); } // the air between takes some of the colour out
     ctx.restore();
-    g = ctx.createRadialGradient(cx, cy, R - Math.min(R * .06, 34), cx, cy, R);
-    g.addColorStop(0, 'rgba(120,190,255,0)'); g.addColorStop(1, 'rgba(190,225,255,.5)');
+    g = ctx.createRadialGradient(cx, cy, R - Math.min(R * .16, 70), cx, cy, R);
+    g.addColorStop(0, 'rgba(140,186,236,0)'); g.addColorStop(.6, `rgba(150,192,238,${.2 * near})`); g.addColorStop(1, `rgba(200,224,250,${.12 + .5 * near})`);
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
   } else drawnEarth(ctx, v, cx, cy, R);
   if (glint > .01) { // orbital sunrise on the limb
@@ -315,27 +317,52 @@ function drawEarth(ctx, v) {
   }
 }
 
+// ---------- one light for everything ----------
+// The colour each place throws on the scene: the haze round its world, the grade over the whole picture, and the lamps
+// and edges of the console all come from here, so they change together as the flight goes on.
+const TONES = [[0, 255, 186, 134], [.05, 214, 186, 186], [.12, 142, 186, 238], [.45, 138, 184, 240], [.62, 166, 188, 226], [.8, 196, 200, 208], [.88, 218, 178, 154], [1, 236, 150, 108]];
+const WORLD_TONE = { jupiter: [234, 190, 152], saturn: [232, 208, 160], neptune: [124, 162, 246], star: [255, 142, 98], nebula: [216, 192, 214], hole: [244, 178, 132], barred: [198, 196, 236], spiral: [170, 192, 246], edge: [234, 204, 170], elliptical: [244, 214, 176], ring: [160, 196, 250], irregular: [206, 176, 226], pair: [190, 184, 240], quasar: [170, 206, 255] };
+const toneOf = i => WORLD_TONE[worldAt(i, flight).kind] || [236, 150, 108];
+export function tone(q) {
+  if (q <= 1) return keyed(TONES, q);
+  const i = worldIndex(q), k = ss(.35, .85, (q - worldAt(i, flight).p) / LEG), a = toneOf(i), b = toneOf(i + 1); return a.map((v, n) => lerp(v, b[n], k));
+}
+const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+// A planet picture as this camera would see it: a little soft, its shadows sunk into the dark of the scene, the air
+// or dust in front of it washing the lit edge. The bare picture is sharper and more even than anything near it.
+function graded(name, im, disc, col) {
+  return memo(`g-${name}`, () => {
+    const N = 420, small = mk(N * .62, N * .62), { c, x } = mk(N, N), R = N / 2, d = R * disc;
+    small.x.imageSmoothingQuality = x.imageSmoothingQuality = 'high'; small.x.drawImage(im, 0, 0, N * .62, N * .62);
+    x.drawImage(small.c, 0, 0, N, N); x.globalCompositeOperation = 'source-atop';
+    x.fillStyle = rgba(col.map(v => v * .5), .2); x.fillRect(0, 0, N, N);
+    let g = x.createRadialGradient(R - d * .6, R - d * .5, d * .3, R - d * .6, R - d * .5, d * (disc === 1 ? 1.85 : 4.2)); // the one sun, upper left
+    g.addColorStop(0, 'rgba(8,11,19,0)'); g.addColorStop(.42, 'rgba(8,11,19,.12)'); g.addColorStop(.74, 'rgba(8,11,19,.72)'); g.addColorStop(1, 'rgba(8,11,19,.94)'); x.fillStyle = g; x.fillRect(0, 0, N, N);
+    if (disc === 1) { g = x.createRadialGradient(R + d * .2, R + d * .16, d * .8, R + d * .2, R + d * .16, d * 1.27); g.addColorStop(0, rgba(col, 0)); g.addColorStop(1, rgba(col, .62)); x.fillStyle = g; x.fillRect(0, 0, N, N); }
+    return { c };
+  }).c;
+}
+function haze(ctx, x, y, R, col, a) { // light scattered round it, strongest on the side of the sun
+  ctx.globalCompositeOperation = 'lighter';
+  blob(ctx, x - R * .22, y - R * .18, R * 2.3, R * 2.3, [[0, rgba(col, .3 * a)], [.36, rgba(col, .2 * a)], [.62, rgba(col, .06 * a)], [1, rgba(col, 0)]]);
+  ctx.globalCompositeOperation = 'source-over';
+}
+const EARTH_TONE = [150, 188, 236], MOON_TONE = [188, 194, 206], MARS_TONE = [236, 150, 108];
 function drawBody(ctx, v, rows, sprite) {
-  const [yk, rk, xk, a] = keyed(rows, v.q, [1]);
-  const real = pic(sprite), s = real ? { c: real, R: 1 } : memo(sprite + v.dpr, () => (sprite === 'moon' ? buildMoon : buildMars)(v.dpr));
+  const [yk, rk, xk, a] = keyed(rows, v.q, [1]), col = sprite === 'mars' ? MARS_TONE : MOON_TONE;
+  const real = pic(sprite), s = real ? { c: graded(sprite, real, 1, col), R: 1 } : memo(sprite + v.dpr, () => (sprite === 'moon' ? buildMoon : buildMars)(v.dpr));
   const B = Math.min(Math.max(v.W, v.H * .62), v.H * .95), R = rk * B, span = v.viewBottom - v.viewTop;
   const x = v.W * xk, y = v.viewTop + yk * span, k = R / (s.body || s.R);
   if (y - s.R * k > v.H) return;
-  ctx.globalAlpha = a;
-  if (real && sprite === 'mars') { // thin dusty air on the lit side
-    const g = ctx.createRadialGradient(x, y, R * .97, x, y, R * 1.06);
-    g.addColorStop(0, 'rgba(255,170,130,.3)'); g.addColorStop(1, 'rgba(255,140,100,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R * 1.06, 0, TAU); ctx.fill();
-  }
-  ctx.drawImage(s.c, x - s.R * k, y - s.R * k, s.R * 2 * k, s.R * 2 * k);
-  ctx.globalAlpha = 1;
+  haze(ctx, x, y, R, col, a * (sprite === 'mars' ? 1 : .6));
+  ctx.globalAlpha = a; ctx.drawImage(s.c, x - s.R * k, y - s.R * k, s.R * 2 * k, s.R * 2 * k); ctx.globalAlpha = 1;
 }
 
 // ---------- past Mars ----------
 // Each world comes up small, is reached large in the upper half, then falls away behind: [leg, y (× view), size, alpha].
 const PASS = [[-1, .17, .012, 0], [-.85, .18, .02, 1], [-.4, .21, .13, 1], [0, .29, 1, 1], [.32, .62, 1.5, 1], [.72, 1.75, 1.9, 1]];
 const SIZE = { jupiter: .25, saturn: .46, neptune: .22, star: .13, nebula: .62, hole: .56, edge: .5, elliptical: .5, quasar: .52 }; // the rest: .5
-const PIC = { jupiter: 1, saturn: 1, neptune: 1 };
+const PIC = { jupiter: 1, saturn: .44, neptune: 1 }; // drawn from a picture; the share of it the globe itself takes
 let flight = 1;
 const deep = new Map(); // world number -> { c: picture once finished, at, stop }
 export function newFlight(seed) { flight = seed; clearDeep(); }
@@ -361,9 +388,10 @@ function drawWorld(ctx, v, i) {
     blob(ctx, x, y, R, R, [[0, '#fff0d8'], [.55, '#ffbf86'], [.86, '#ff7a3c'], [.97, 'rgba(230,70,30,.9)'], [1, 'rgba(200,50,20,0)']]); ctx.globalAlpha = 1; return;
   }
   let im, fade = 1;
-  if (PIC[w.kind]) im = pic(w.kind); else { const d = deepPic(i, w, v); im = d.c; fade = im ? ss(0, .6, v.t - d.at) : 0; }
+  if (PIC[w.kind]) { im = pic(w.kind); if (im) im = graded(w.kind, im, PIC[w.kind], toneOf(i)); } else { const d = deepPic(i, w, v); im = d.c; fade = im ? ss(0, .6, v.t - d.at) : 0; }
   if (!im) { blob(ctx, x, y, Math.max(3, R * .5), Math.max(3, R * .5), [[0, `rgba(220,230,255,${.5 * a})`], [1, 'rgba(200,215,255,0)']]); return; } // still being drawn: a far glow
-  ctx.save(); ctx.globalAlpha = a * fade; ctx.translate(x, y);
+  haze(ctx, x, y, R * (PIC[w.kind] || .62), toneOf(i), a * fade * (PIC[w.kind] ? .9 : .6));
+  ctx.save(); ctx.globalAlpha = a * fade * (PIC[w.kind] || w.kind === 'hole' ? 1 : .82); ctx.translate(x, y);
   if (!PIC[w.kind] && w.kind !== 'hole') { ctx.globalCompositeOperation = 'lighter'; if (!v.reduced) ctx.rotate(v.t * .008); }
   ctx.drawImage(im, -R, -R, R * 2, R * 2); ctx.restore();
 }
@@ -445,6 +473,6 @@ export const fontsReady = useFont;
 
 export const rocket = {
   id: 'rocket', title: 'Math', layers: [], milestones: MILESTONES,
-  sky, drawVehicle, drawBack, drawPad, drawFront, fontsReady, prewarm, cool, newFlight,
+  sky, tone, drawVehicle, drawBack, drawPad, drawFront, fontsReady, prewarm, cool, newFlight,
 };
 export default rocket;

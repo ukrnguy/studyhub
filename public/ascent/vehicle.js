@@ -204,13 +204,16 @@ export function loadRocket() {
 }
 const loaded = () => ['sun', 'sky', 'glow'].every(k => sheets[k]?.complete && sheets[k].naturalWidth);
 let body = null, light = null;
-function mixBody(roll, air, glow, tint) {
+function mixBody(roll, air, glow, tint, tone) {
   const [W, H] = CELL; if (!body) { body = canvas(W, H).getContext('2d'); light = canvas(W, H).getContext('2d'); }
   const at = ((roll / Math.PI % 1 + 1) % 1) * FRAMES, a = Math.floor(at) % FRAMES, b = (a + 1) % FRAMES, f = at - Math.floor(at);
   const put = (x, k, n, al, op = 'source-over') => { x.globalCompositeOperation = op; x.globalAlpha = al; x.drawImage(sheets[k], n % COLS * W, Math.floor(n / COLS) * H, W, H, 0, 0, W, H); };
   const wash = (x, c) => { x.globalCompositeOperation = 'multiply'; x.globalAlpha = 1; x.fillStyle = `rgb(${c.map(v => cl(v, 0, 255) | 0)})`; x.fillRect(0, 0, W, H); };
   put(body, 'sun', a, 1); put(body, 'sun', b, f);
   wash(body, mix([240, 237, 234], [206, 164, 132], air)); if (air > .01) put(body, 'sky', a, .34 * air, 'lighter'); // a low, warm sun on the pad
+  if (air < .99 && tone) { // and what the world outside throws back at it
+    put(light, 'sky', a, 1); wash(light, tone); body.globalCompositeOperation = 'lighter'; body.globalAlpha = .2 * (1 - air); body.drawImage(light.canvas, 0, 0);
+  }
   if (glow > .01) { // the engines light it from below, in the colour of the flame
     light.globalCompositeOperation = 'source-over'; light.globalAlpha = 1; light.fillStyle = '#000'; light.fillRect(0, 0, W, H); put(light, 'glow', a, 1); put(light, 'glow', b, f); wash(light, tint);
     body.globalCompositeOperation = 'lighter'; for (let g = glow; g > .01; g--) { body.globalAlpha = Math.min(1, g); body.drawImage(light.canvas, 0, 0); }
@@ -224,7 +227,7 @@ export function drawVehicle(ctx, x, y, h, thrust, tilt = 0, env = {}) {
   ctx.save(); ctx.translate(x, y); if (tilt) ctx.rotate(tilt);
   if (thrust > .02) fire(ctx, h, thrust, p, t, burn, heat, env.calm, env.lite);
   if (loaded()) {
-    const c = mixBody(roll, air, glow * .68, mix([255, 158, 84], [140, 178, 255], heat)), k = h / TALL;
+    const c = mixBody(roll, air, glow * .68, mix([255, 158, 84], [140, 178, 255], heat), env.tone), k = h / TALL;
     ctx.imageSmoothingQuality = 'high'; ctx.drawImage(c, -CELL[0] / 2 * k, -ROW * k, CELL[0] * k, CELL[1] * k);
   } else drawnBody(ctx, h, roll, air, glow, heat);
   if (thrust > .02) { const s = h * VW * (.62 + .5 * burn); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = cl(.6 * thrust, 0, 1); ctx.drawImage(puff(heat > .5 ? 'blue' : 'hot', heat > .5 ? BLUE : HOT), -s, h * (NOZ + .012) - s * .5, s * 2, s); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }

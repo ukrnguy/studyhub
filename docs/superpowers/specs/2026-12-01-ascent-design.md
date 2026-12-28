@@ -76,3 +76,13 @@ Vlad asked for the best balance of addictive, fun and effective, and approved th
 - A card never seen before has no clock until he ignites. Bet cards can only be ignited or waited out.
 - Next, once he likes the feel: mastered cards answered by building the formula from tiles.
 - The rocket is a Blender model (`tools/ascent-rocket.py`), path-traced in 32 turn steps and three lights that `vehicle.js` mixes by height and thrust; until the sheets load, `vehicle.js` lights a simpler hull itself. The streak turns the flame blue. `sound.js` makes the engine and cues on the device; a button mutes it and the choice is kept. A phone that drops under about 43 frames a second gets a simpler flame.
+
+## One look, 2026-12-27
+
+Vlad: the planets were so realistic they looked fake, and the buttons did not seem to belong to the game.
+
+- `tone(q)` in `rocket.js` gives each place one colour. It drives the haze round the world, the grade over the picture, the light on the rocket and `--tone` on the console, so they change together.
+- Planet pictures go through `graded()`: a little soft, dark side sunk into the scene, haze on the lit edge.
+- `lens()` in `game.js` is the one camera: bloom, colour, lifted blacks, vignette and grain over sky, rocket and flame alike. Slow phones skip the bloom and the grain.
+- The interface is the rocket's console: metal keys, one typeface, `.asc-lit` for the flame's light on its top edge. The Ignite key is the fuel gauge.
+- The readouts say each thing once: height and next world on the left, the scale on the right. Speed, status, the small map and the second height are gone.

@@ -151,6 +151,8 @@ async function app(label, w, h, scale) {
 // A second argument runs only the parts whose name contains it, e.g. "short".
 const parts = [['phone', () => game('phone', 360, 740, 2)], ['rules', clock], ['app-phone', () => app('app-phone', 390, 844, 2)],
   ['short', () => game('short', 360, 640, 1)], ['wide', () => game('wide', 1280, 800, 1)], ['app-wide', () => app('app-wide', 1280, 800, 1)]];
-await Promise.all(parts.filter(([n]) => n.includes(process.argv[3] || '')).map(([, run]) => run()));
+const want = parts.filter(([n]) => n.includes(process.argv[3] || ''));
+await Promise.all(want.filter(([n]) => !n.startsWith('app')).map(([, run]) => run()));
+for (const [n, run] of want) if (n.startsWith('app')) await run(); // alone: the whole app, Torque included, is too heavy to share a machine without a graphics card
 await browser.close(); server.close();
 console.log(bad ? `\n${bad} failed` : '\nAll checks passed'); process.exit(bad ? 1 : 0);
