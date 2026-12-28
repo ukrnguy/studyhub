@@ -1,5 +1,5 @@
 // The one list of courses: codes, colours, and what the planner does for each. Used by the app and the sync job.
-// A new term means editing this file (and TERM below), nothing else. Past courses stay so old study time keeps its name.
+// A new term means editing this file (and TERM below), nothing else. Past courses (past: true) stay so old study time keeps its name.
 //   check: its lectures get a same-day check (or recap). Roll call covers every course either way.
 //   lab:   prep before each lab. "study" = up to `min` minutes split over two days, "prelab" = one block the day before.
 //   postlab: a report or assignment due a week after the lab.
@@ -13,14 +13,15 @@ export const COURSES = [
   { code: 'ENGL 199', color: '#cc8d72', check: false },
   { code: 'ENGG 160', color: '#a89a88', check: false },
   // Fall 2026
-  { code: 'ENGG 130', color: '#7e9db1', check: true, lab: { min: 120, kind: 'study' } },
-  { code: 'MATH 100', color: '#c8a85e', check: true, lab: { min: 120, kind: 'study' } },
-  { code: 'PHYS 130', color: '#a48fb0', check: true, lab: { min: 30, kind: 'prelab' }, postlab: { min: 90, name: 'lab report' } },
-  { code: 'CHEM 103', color: '#84a889', check: true, lab: { min: 30, kind: 'prelab' }, postlab: { min: 60, name: 'postlab assignment' } },
-  { code: 'ENCMP 100', color: '#cc8d72', check: true },
-  { code: 'ENGG 100', color: '#a89a88', check: false },
+  { past: true, code: 'ENGG 130', color: '#7e9db1', check: true, lab: { min: 120, kind: 'study' } },
+  { past: true, code: 'MATH 100', color: '#c8a85e', check: true, lab: { min: 120, kind: 'study' } },
+  { past: true, code: 'PHYS 130', color: '#a48fb0', check: true, lab: { min: 30, kind: 'prelab' }, postlab: { min: 90, name: 'lab report' } },
+  { past: true, code: 'CHEM 103', color: '#84a889', check: true, lab: { min: 30, kind: 'prelab' }, postlab: { min: 60, name: 'postlab assignment' } },
+  { past: true, code: 'ENCMP 100', color: '#cc8d72', check: true },
+  { past: true, code: 'ENGG 100', color: '#a89a88', check: false },
 ];
 
+export const CURRENT = COURSES.filter((c) => !c.past);
 export const COLORS = Object.fromEntries(COURSES.map((c) => [c.code, c.color]));
 export const courseInfo = (code) => COURSES.find((c) => c.code === code) || null;
 export const hasCheck = (code) => !!(courseInfo(code) || {}).check;
