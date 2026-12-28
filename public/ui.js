@@ -316,7 +316,7 @@ export function mount(state, hooks) {
   // He lives on the page (roam.js): he rolls to a free spot on whichever tab is open, goes into his room when his room on
   // Progress is in view, and sits on the focus screen during a timed block. If the block is minimised he rides along
   // on the page with a small timer.
-  var tq, roam, tqClose, tqScene, tqLoading, tqDone, tqWoke, skyNow, tqTrophy, tqCheer;   // var without values: render() can run before this line on start-up
+  var tq, roam, tqClose, tqScene, tqLoading, tqDone, tqWoke, skyNow, tqTrophy, tqCheer, tqTraces, tqMonths, tqRoom;   // var without values: render() can run before this line on start-up
   const tqBusy = () => ['intro', 'quiz', 'inbox', 'attend', 'film', 'ascent', 'fm', 'tqclose'].some((c) => document.body.classList.contains(c)) || !!document.querySelector('#stageshow:not([hidden])');
   function mountTorque() {
     // keep the sync's copy of his charge current: write when the % moves by 5+, the mood changes, or the month item flips
@@ -331,6 +331,12 @@ export function mount(state, hooks) {
       const now = state.now || Date.now(), ts = torqueState(state, now);
       tq.light(film.poster); tq.set({ wear: state.debug && state.debug.wear != null ? state.debug.wear : torqueWear(state, now), charge: ts.charge, night: ts.night, exam: ts.exam, month: ts.month, unlocked: ts.unlocked, phase: document.documentElement.dataset.phase, sky: skyNow, work: fz ? { start: Date.now() - elapsed(fz), planned: fz.planned } : null });
       tq.flags(torqueFlags(state, now));
+      const won = (m) => ((((state.controls || {}).tq || {}).won) || {})[m];
+      tqRoom = tqTraces.torqueTraces(state, now, tqMonths); tq.traces(tqRoom);
+      const el = document.querySelector('[data-torque="room"]'); if (el) el.setAttribute('aria-label', tqTraces.tracesLabel(tqRoom));
+      // an earned hat is written down once, so it stays on its hook even if the study record behind it changes
+      const fresh = state.gotControls && hooks.saveTorque ? [...tqRoom.hats, ...(ts.unlocked ? [ts.month] : [])].filter((m) => !won(m)) : [];
+      if (fresh.length) { const add = Object.fromEntries(fresh.map((m) => [m, true])), c = (state.controls ||= {}); c.tq = { ...c.tq, won: { ...(c.tq || {}).won, ...add } }; hooks.saveTorque({ won: add }); }
       if (full) { roam.hide(); tq.attach($('focus-tq'), 'focus'); return; }
       tq.onTap(tqTap);
       if (document.body.classList.contains('intro')) { setTimeout(mountTorque, 400); return; }   // after the arrival screen
@@ -343,15 +349,16 @@ export function mount(state, hooks) {
       tqDone = n;
     };
     if (tq) return go();
+    document.documentElement.classList.toggle('no-tq', calm);   // no Torque: no empty room either
     if (tqLoading || calm) return;
     tqLoading = true;
-    Promise.all([import('./torque.js'), import('./roam.js'), import('./torque-close.js')]).then(([m, r, c]) => {
-      tq = m.torque(); if (!tq) return;
-      tqClose = c.closeUp; tqSentences = m.sentences;
+    Promise.all([import('./torque.js'), import('./roam.js'), import('./torque-close.js'), import('./torque-traces.js')]).then(([m, r, c, t]) => {
+      tq = m.torque(); if (!tq) { document.documentElement.classList.add('no-tq'); return; }
+      tqTraces = t; tqMonths = Object.keys(m.ITEMS); tq.onThing((kind, x) => t.traceLine(kind, tqRoom, x)); tqClose = c.closeUp; tqSentences = m.sentences;
       tq.holiday(!!state.holiday);
       roam = r.roamer(tq, { onTap: () => tqTap(), onArrive: tqArrive });
       go();
-    }).catch((e) => console.error(e));
+    }).catch((e) => { tqLoading = false; console.error(e); });   // offline or a slow start: the next draw tries again
   }
   function tqCelebrate() {
     if (!tq) { tqCheer = true; return; }
@@ -459,7 +466,7 @@ export function mount(state, hooks) {
       if (talk.emote === 'celebrate') tqCelebrate(); else if (talk.emote) tq.emote(talk.emote);
       const kind = talk.emote === 'worried' ? 'alert' : talk.emote === 'celebrate' || talk.emote === 'excited' ? 'cheer' : talk.act ? 'go' : 'info';
       // The course warning is the one thing he doesn't wait to be asked about: he comes to you.
-      setTimeout(() => (talk.code && !tqBusy() && state.tab === 'home' ? tqWarn(talk) : tq.say(talk.text, talk.act, kind, false, talk.code ? { close: () => tqWarn(talk) } : {})), talk.emote === 'celebrate' ? 1300 : talk.code ? 1100 : 700);
+      setTimeout(() => (state.tab !== tab ? null : talk.code && !tqBusy() ? tqWarn(talk) : tq.say(talk.text, talk.act, kind, false, talk.code ? { close: () => tqWarn(talk) } : {})), talk.emote === 'celebrate' ? 1300 : talk.code ? 1100 : 700);
       return;
     }
   }
@@ -1136,6 +1143,7 @@ export function mount(state, hooks) {
   const pages = pager({
     tabs: Object.keys(TABS), calm, current: () => state.tab,
     page: (tab) => pageOf(tab),
+    drawn: (el) => { if (tq && tq.built) tq.still(el.querySelector('[data-torque="room"]')); },   // his workshop, so it isn't an empty hole while it slides in
     show: (tab) => { if (roam) { roam.leaving(); roam.transition = null; } state.tab = tab; slid = true; scrollTo(0, 0); render(); slid = false; },
     step: (tab, dir) => { go(tab); document.documentElement.dataset.nav = dir > 0 ? 'swipe-next' : 'swipe-prev'; },
   });

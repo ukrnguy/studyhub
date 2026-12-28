@@ -75,6 +75,16 @@ await pg.waitForTimeout(3000); await pg.screenshot({ path: `${OUT}/night-perched
 log('night', JSON.stringify(await pg.evaluate(OVERLAP)));
 pg = await page(b, 390, 844, 'tab=week&stay=1');
 await pg.waitForTimeout(2500); log('stay home on Plan:', await pg.evaluate(() => document.querySelector('.tq-roam').hidden ? 'stayed home' : 'came out'));
+// his workshop: he rolls in, and each thing says what it is when tapped (x, y as shares of the room)
+pg = await page(b, 390, 844, 'tab=progress&on=2027-04-20&room=1&wear=1');
+await pg.waitForTimeout(1500); log('workshop, before he is in: picture', await pg.evaluate(() => !!document.querySelector('.tq-still')));
+await pg.evaluate(() => document.querySelector('[data-torque="room"]').scrollIntoView({ block: 'center' })); await pg.waitForTimeout(5500);
+await pg.screenshot({ path: `${OUT}/workshop.png` }); log('in the workshop:', await pg.evaluate(() => !!document.querySelector('[data-torque="room"] .tq-canvas')), await pg.getAttribute('[data-torque="room"]', 'aria-label'));
+for (const [x, y] of [[0.2, 0.56], [0.47, 0.24], [0.2, 0.83], [0.25, 0.35], [0.7, 0.74], [0.7, 0.31], [0.85, 0.6], [0.925, 0.6], [0.63, 0.57], [0.9, 0.44]]) {
+  const r = await pg.evaluate(() => { const q = document.querySelector('[data-torque="room"]').getBoundingClientRect(); return [q.left, q.top, q.width, q.height]; });
+  await pg.evaluate(() => { document.querySelector('.tq-say2').style.pointerEvents = 'none'; }); await pg.mouse.click(r[0] + r[2] * x, r[1] + r[3] * y); await pg.waitForTimeout(250); log(`  tap ${x}, ${y}:`, await pg.evaluate(() => document.querySelector('.tq-say2').innerText));
+}
+await pg.close();
 pg = await page(b, 1280, 800, 'tab=grades');
 await pg.waitForTimeout(3000); await pg.screenshot({ path: `${OUT}/wide-grades.png` });
 log('wide grades', JSON.stringify(await pg.evaluate(OVERLAP)));

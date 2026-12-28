@@ -907,10 +907,10 @@ const views = {
     const at = attendStats(state);
     if (at.total) part.lectures = `<section class="sec attend"><div class="head"><h3>Lectures</h3><span>${at.week.n} of ${at.week.of} this week · best run ${at.best}</span></div>
       <div class="arow"><b class="big">${at.streak}</b><span>in a row</span><div class="adots">${at.recent.map((x) => `<i class="${x.v === 'n' ? 'no' : x.v === 'r' ? 'rec' : 'ok'}"></i>`).join('')}</div></div></section>`;
-    const tq = torqueState(state, now), item = TQ_ITEMS[tq.month] || TQ_ITEMS['2026-11'];
+    const tq = torqueState(state, now), item = tqItem(tq.month);
     const moodWord = { full: 'fully charged', steady: 'steady', low: 'low on charge' }[tq.mood];
     part.torque = `<section class="sec tq-room"><div class="head"><h3>Torque</h3><span>${tq.pct}% · ${moodWord}</span></div>
-      <div class="tq-host room" data-torque="room"></div>
+      <div class="tq-host room" data-torque="room" role="img" aria-label="Torque's workshop"></div>
       <div class="tq-bat ${tq.mood}"><i style="width:${tq.pct}%"></i></div>
       <p class="tq-item">${tq.unlocked ? `<b>${esc(item)}</b> earned. He wears it until the month ends.` : `This month: <b>${esc(item)}</b> at ${esc(tq.total)} h of study. ${esc(tq.done)} h so far.`}</p></section>`;
     if (state.clips) {
@@ -1007,6 +1007,8 @@ export function intelFacts(state, now) {
 // ---------------------------------------------------------------- Torque: charge, mood, monthly item, what he says
 // Charge: study over the last 3 full days plus today so far, against the plan for those days. Rest days (nothing
 // planned) don't count against him. Full 70%+, steady 35-70%, low under 35%.
+// A month without an item of its own keeps the newest one, the same rule as itemOf in torque.js.
+const tqItem = (month) => TQ_ITEMS[Object.keys(TQ_ITEMS).filter((k) => k <= month).sort().pop() || '2026-11'];
 const TQ_ITEMS = { '2026-11': 'Climber\'s polka-dot cap', '2026-12': 'Wool toque with a pom-pom', '2027-01': 'Aviator goggles' };
 // Perfect day: every block, review and check planned for today is done. Today's status comes from the plan; past days
 // from controls.perfect, which the app stamps the moment a day becomes perfect. Rest days are skipped, never break it.
@@ -1103,7 +1105,7 @@ export function torqueState(state, now) {
   const examRe = /\b(quiz|exam|midterm|final|test)\b/i;
   const exam = [...(today.items || []), ...(next.items || [])].find((i) => examRe.test(i.title || '') && !(i.done));
   const month = key(now).slice(0, 7), bp = buildProgress(state, now);
-  return { item: TQ_ITEMS[month] || TQ_ITEMS['2026-11'], charge, pct: Math.round(charge * 100), mood, night: hour >= 23 || hour < 7, exam: !!exam, month, unlocked: bp.p >= 1, done: bp.done, total: bp.total, p: bp.p };
+  return { item: tqItem(month), charge, pct: Math.round(charge * 100), mood, night: hour >= 23 || hour < 7, exam: !!exam, month, unlocked: bp.p >= 1 || !!((((state.controls || {}).tq || {}).won) || {})[month], done: bp.done, total: bp.total, p: bp.p };
 }
 function examToday(state) {
   const today = ((state.data.week || {}).days || [])[0] || {}, finals = (state.data.week || {}).finals || [];
@@ -1199,7 +1201,7 @@ export function torqueTalk(state, now, tab, mem = {}) {
   }
   if (tab === 'grades') {
     const g = (((state.data.alerts || {}).items) || []).filter((a) => a.tag === 'grade' && a.at > (mem.gradeSeen || 0)).sort((a, b) => b.at - a.at)[0];
-    if (g) return { key: `grade:${g.at}`, text: `New mark in: ${tqShort(g.body, 60)}.`, act: '', emote: 'celebrate' };
+    if (g) return { key: `grade:${g.at}`, text: `New mark in: ${tqShort(g.body, 60)}.`, act: '', emote: /Below 70%/.test(g.detail || '') ? 'nod' : 'celebrate' };   // no confetti for a bad mark
     const close = (((state.data.grades || {}).courses) || []).map((c) => {
       const cut = [...(c.scale || [])].filter((s) => c.current != null && s.c <= c.current).sort((a, b) => b.c - a.c)[0];
       return cut ? { code: c.code, g: cut.g, m: c.current - cut.c, open: (c.components || []).some((k) => k.pct == null) } : null;

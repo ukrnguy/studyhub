@@ -33,5 +33,5 @@ test('wear is paced over the whole term, and study can only shape it', () => {
 });
 test('every Torque file is in the offline shell', () => {
   const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
-  for (const f of ['torque', 'torque-body', 'torque-close', 'roam']) assert.ok(sw.includes(`'/${f}.js'`), f);
+  for (const f of ['torque', 'torque-body', 'torque-close', 'torque-room', 'torque-traces', 'roam']) assert.ok(sw.includes(`'/${f}.js'`), f);
 });
