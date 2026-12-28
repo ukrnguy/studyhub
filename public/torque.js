@@ -180,7 +180,7 @@ function make() {
   function setWear(w) {
     const step = Math.round(clamp(w) * WEAR_STEPS) / WEAR_STEPS; if (step === wear) return;
     const old = bot; wear = step; bot = buildBot(step); bot.root.position.copy(old.root.position); bot.root.rotation.copy(old.root.rotation);
-    scene.remove(old.root); old.upper.remove(wrap); bot.upper.add(wrap); for (const h of [...old.hat.children]) bot.hat.add(h); bot.hat.position.copy(old.hat.position); bot.hat.rotation.copy(old.hat.rotation); bot.hat.scale.copy(old.hat.scale); scene.add(bot.root); dispose(old);
+    scene.remove(old.root); old.upper.remove(wrap); bot.upper.add(wrap); for (const k of ['hat', 'crown']) for (const h of [...old[k].children]) bot[k].add(h); bot.hat.position.copy(old.hat.position); bot.hat.rotation.copy(old.hat.rotation); bot.hat.scale.copy(old.hat.scale); scene.add(bot.root); dispose(old);
   }
   // his workshop is built the first time it is needed, and filled again only when something in it has changed
   let shop = null, traces = null, tracesKey = '', lampOn = 1;
@@ -603,7 +603,7 @@ function make() {
       if (w && !S.work) S.act = null;   // a block starting interrupts whatever he was doing; a block ending lets him celebrate
       S.work = w;
       const key = unlocked ? month : '';
-      if (key !== itemKey) { itemKey = key; if (item) bot.hat.remove(item); item = key ? itemOf(month).make(bot.M) : null; if (item) bot.hat.add(item); dress(); }
+      if (key !== itemKey) { itemKey = key; item?.removeFromParent(); const it = key ? itemOf(month) : null; item = it ? it.make(bot.M) : null; if (item) (it.on === 'head' ? bot.crown : bot.hat).add(item); dress(); }
     },
     react(ev) {
       if (ev === 'open') start('wake', 1.6);

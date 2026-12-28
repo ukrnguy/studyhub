@@ -191,6 +191,7 @@ export function buildBot(wear = 0) {
   lr.add(mesh(new THREE.TorusGeometry(0.05, 0.0055, 16, 56), M.brass)); lr.add(new THREE.Mesh(new THREE.CircleGeometry(0.048, 48), new THREE.MeshPhysicalMaterial({ color: 0xbfe4ff, transparent: true, opacity: 0.2, roughness: 0.03, clearcoat: 1, side: 2, depthWrite: false })));
   const eyeLight = new THREE.PointLight(0x9fe6ff, 0, 1.2, 2); at(eyeLight, 0, -0.02, 0.3); head.add(eyeLight);
   const hat = at(new THREE.Group(), 0, 0.071, -0.036); hat.rotation.set(-0.08, 0, 0.06); hat.scale.setScalar(0.25);   // on the left camera, so it moves with it
+  const crown = new THREE.Group(); crown.scale.setScalar(0.25); head.add(crown);   // hats that cover both cameras
   // everything that stays put inside its group becomes one piece
   const inHand = arms.flatMap(({ hand }) => ['part', 'bit', 'cup'].map((k) => hand.userData[k]).filter(Boolean));
   fuse(wheel); fuse(rider, [upper]); fuse(B, cells);
@@ -198,7 +199,7 @@ export function buildBot(wear = 0) {
   fuse(neck); for (const p of pods) { fuse(p.brow); fuse(p.pod, [p.eye, p.brow, p.lid, p.low, p.hl, p.h2, p.read, ...p.glass]); } fuse(la);
   root.scale.setScalar(1.55);
   pods[0].pod.add(hat);
-  const bot = { root, wheel, rider, upper, head, pods, arms, cells, hat, eyeLight, cord, loupe: la, M };
+  const bot = { root, wheel, rider, upper, head, pods, arms, cells, hat, crown, eyeLight, cord, loupe: la, M };
   applyPose(bot, REST); return bot;
 }
 export function dispose(bot) { bot.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map && !Object.values(TX).includes(o.material.map)) o.material.map.dispose(); }); }
