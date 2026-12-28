@@ -1050,17 +1050,21 @@ function examToday(state) {
   const today = ((state.data.week || {}).days || [])[0] || {}, finals = (state.data.week || {}).finals || [];
   return finals.some((f) => f.daysLeft === 0) || (today.items || []).some((i) => /\b(exam|midterm|final|test)\b/i.test(i.title || ''));
 }
-// The neglected-course warning (neglect.js), or null. Never on an exam day.
+// How worn he is, 0 to 1: the hours studied this term, all of it by 150 h. Between terms he keeps the last term's marks.
+export function torqueWear(state, now) {
+  const from = now >= Date.parse(`${TERM.start}T06:00:00Z`) ? Date.parse(`${TERM.start}T06:00:00Z`) : 0;
+  const min = studyLog(state).reduce((t, e) => t + (e.s >= from ? runMin(e) : 0), 0) + ((state.data.sessions || {}).items || []).reduce((t, s) => t + (!s.mistake && s.at >= from ? Math.min(s.min || 0, 120) : 0), 0);
+  return Math.min(1, min / 60 / 150);
+}
+// The neglected-course warning (neglect.js), or null. Never on an exam day. scene: what his close-up needs (torque-close.js).
 export function torqueNeglect(state, now, again = false) {
   const n = state.gotControls && state.data.week && !examToday(state) ? neglected(state, studyLog(state), now, again) : null;
   if (!n) return null;
   const days = state.data.week.days || [], slot = freeSlot(days, now), day = slot ? days.findIndex((d) => d.key === voiceDay(slot.at)) : -1;
   const when = day === 0 ? 'today' : day === 1 ? 'tomorrow' : day > 1 ? String(days[day].label || '').split(',')[0] : '';
-  const most = Math.max(n.min, n.than ? n.than.min : 0, 1), bar = (name, m, c, me) => `<span class="tqn-row${me ? ' me' : ''}"><em>${esc(name)}</em><i style="--w:${Math.max(2, Math.round((m / most) * 100))}%;--c:${c}"></i><b>${tqSpan(m)}</b></span>`;
-  const card = `<span class="tqn"><strong>${n.min ? tqSpan(n.min) : 'Nothing.'}</strong><span class="tqn-on">on ${esc(n.code)} in ${n.days} days</span>
-    ${n.than ? bar(n.code, n.min, COLORS[n.code] || '#cf9f50', true) + bar(n.than.code || 'Your plan', n.than.min, COLORS[n.than.code] || '#a89a88') : ''}
-    <span class="tqn-next">${esc(n.next)}${n.punch ? ` <b>${esc(n.punch)}</b>` : ''}</span></span>`;
-  return { key: `neglect:${n.code}`, code: n.code, text: n.text, card, act: `<button class="act start" data-tqn="add" data-course="${esc(n.code)}">${slot ? `Book 45 min ${esc(when)} at ${tqClock(slot.at)}` : 'Add a study block'}</button>`, emote: 'worried' };
+  const button = slot ? `Book 45 min ${when} at ${tqClock(slot.at)}` : 'Add a study block';
+  const scene = { ...n, span: n.min ? tqSpan(n.min) : '0 min', color: COLORS[n.code] || '#cf9f50', other: n.than && { name: n.than.code || 'your plan', span: tqSpan(n.than.min), color: COLORS[n.than.code] || '#cbbfae' } };
+  return { key: `neglect:${n.code}`, code: n.code, text: n.text, scene, act: `<button class="act start" data-tqn="add" data-course="${esc(n.code)}">${esc(button)}</button>`, emote: 'worried' };
 }
 // The find or joke he has ready (voice.js), or null. No jokes on an exam day or the day a mark under 70% lands.
 export function torqueVoice(state, now, asked = false) {

@@ -47,6 +47,7 @@ export const WEAR_STEPS = 6;
 function worn(col, w, h, wear, seed, T, tones = ['#d9d4ca', '#8b9097']) {
   const m = new THREE.MeshStandardMaterial({ color: col, roughness: 0.52, metalness: 0.05, bumpMap: T.cast, bumpScale: 0.35 });
   if (!wear) return m;
+  wear **= 0.7;                                                          // the first marks show early in the term
   const N = 1024, U = 0.24, px = (v) => (v / U + 0.5) * N, R = rnd(seed), base = '#' + new THREE.Color(col).getHexString(THREE.SRGBColorSpace);
   const blot = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); for (let k = 0; k < 11; k++) { const a = k / 11 * 2 * PI, q = r * (0.45 + R() * 0.75); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.fill(); };
   const t = tex(N, N, (g) => {
@@ -56,10 +57,10 @@ function worn(col, w, h, wear, seed, T, tones = ['#d9d4ca', '#8b9097']) {
     for (let i = 0; i < 26 * wear; i++) { g.globalAlpha = 0.05 + R() * 0.07; blot(g, L + R() * (Rt - L), B + R() * (Tp - B), 40 + R() * 90, R() > 0.5 ? '#fff' : '#3a2415'); }   // uneven fade
     const gr = g.createLinearGradient(0, B - 20, 0, B + (Tp - B) * 0.6); gr.addColorStop(0, `rgba(48,32,20,${0.55 * wear})`); gr.addColorStop(1, 'rgba(48,32,20,0)'); g.globalAlpha = 1; g.fillStyle = gr; g.fillRect(0, 0, N, N);
     const scratch = (n, lw, len) => { for (let i = 0; i < n; i++) { g.save(); g.translate(L + R() * (Rt - L), B + R() * (Tp - B)); g.rotate((R() - 0.5) * 1.5 + (R() > 0.8 ? 1.4 : 0)); const l = len * (0.4 + R()); g.lineCap = 'round'; g.globalAlpha = 0.35; g.strokeStyle = '#2a1a10'; g.lineWidth = lw * 1.7; g.beginPath(); g.moveTo(0, -lw * 0.7); g.quadraticCurveTo(l / 2, 6 * (R() - 0.5) - lw * 0.7, l, -lw * 0.7); g.stroke(); g.globalAlpha = 0.6 + R() * 0.4; g.strokeStyle = tones[0]; g.lineWidth = lw * (0.6 + R() * 0.8); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(l / 2, 6 * (R() - 0.5), l, 0); g.stroke(); g.restore(); } };
-    scratch(Math.round(26 * wear), 3, 90); scratch(Math.round(9 * wear), 7, 190);
+    scratch(Math.round(30 * wear), 5, 110); scratch(Math.round(11 * wear), 11, 230);
     const chip = (x, y, r) => { g.globalAlpha = 1; blot(g, x, y, r * 1.25, '#5d4433'); blot(g, x, y, r, tones[0]); if (r > 11) blot(g, x + 2, y + 2, r * 0.6, tones[1]); };
-    for (let i = 0; i < 95 * wear; i++) { const e = R(), k = R(), corner = R() < 0.5, u = corner ? (R() < 0.5 ? R() * 0.16 : 1 - R() * 0.16) : k, r = (corner ? 9 : 5) + R() * R() * 26 * (0.45 + wear * 0.55); if (e < 0.35) chip(L + u * (Rt - L), B, r); else if (e < 0.5) chip(L + u * (Rt - L), Tp, r * 0.8); else chip(e < 0.75 ? L : Rt, B + u * (Tp - B), r); }
-    for (let i = 0; i < 10 * wear; i++) chip(L + R() * (Rt - L), B + R() * (Tp - B), 4 + R() * 9);
+    for (let i = 0; i < 95 * wear; i++) { const e = R(), k = R(), corner = R() < 0.5, u = corner ? (R() < 0.5 ? R() * 0.16 : 1 - R() * 0.16) : k, r = (corner ? 14 : 8) + R() * R() * 46 * (0.45 + wear * 0.55); if (e < 0.35) chip(L + u * (Rt - L), B, r); else if (e < 0.5) chip(L + u * (Rt - L), Tp, r * 0.8); else chip(e < 0.75 ? L : Rt, B + u * (Tp - B), r); }
+    for (let i = 0; i < 16 * wear; i++) chip(L + R() * (Rt - L), B + R() * (Tp - B), 7 + R() * 17);
     g.globalAlpha = 1;
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / U, 1 / U); t.offset.set(0.5, 0.5);
@@ -84,13 +85,12 @@ function textures() {
   const iris = tex(512, 512, (g) => { g.scale(2, 2); const gr = g.createRadialGradient(128, 128, 70, 128, 128, 126); gr.addColorStop(0, '#08324a'); gr.addColorStop(0.3, '#1c86b4'); gr.addColorStop(0.62, '#58cbee'); gr.addColorStop(0.84, '#1f86b2'); gr.addColorStop(1, 'rgba(6,30,46,0)'); g.fillStyle = gr; g.beginPath(); g.arc(128, 128, 126, 0, 7); g.fill();
     g.globalCompositeOperation = 'source-atop'; const up = g.createLinearGradient(0, 10, 0, 130); up.addColorStop(0, 'rgba(2,14,24,.75)'); up.addColorStop(1, 'rgba(2,14,24,0)'); g.fillStyle = up; g.fillRect(0, 0, 256, 256); const lo = g.createLinearGradient(0, 130, 0, 250); lo.addColorStop(0, 'rgba(190,246,255,0)'); lo.addColorStop(1, 'rgba(190,246,255,.6)'); g.fillStyle = lo; g.fillRect(0, 0, 256, 256);
     const pu = g.createRadialGradient(128, 128, 66, 128, 128, 90); pu.addColorStop(0, '#02090f'); pu.addColorStop(0.7, '#030f18'); pu.addColorStop(1, 'rgba(3,15,24,0)'); g.fillStyle = pu; g.beginPath(); g.arc(128, 128, 90, 0, 7); g.fill(); });
-  const hazard = tex(256, 32, (g, w, h) => { g.fillStyle = '#e8b23c'; g.fillRect(0, 0, w, h); g.fillStyle = '#1b1c1f'; for (let x = -32; x < w; x += 32) { g.beginPath(); g.moveTo(x, h); g.lineTo(x + 16, h); g.lineTo(x + 32, 0); g.lineTo(x + 16, 0); g.fill(); } });
-  return { cast: noise(false), brush: noise(true), label, iris, hazard };
+  return { cast: noise(false), brush: noise(true), label, iris };
 }
 const HY = 0.304, LR = 0.059;
 export function buildBot(wear = 0) {
   const T = TX ??= textures(), std = (color, roughness = 0.5, metalness = 0, x = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...x });
-  const M = { shell: worn(0xe4e1d9, 0.218, 0.198, wear, 11, T, ['#b9b6ae', '#767b82']), pod: worn(0xe4e1d9, 0.19, 0.176, wear, 29, T, ['#b9b6ae', '#767b82']), cover: worn(0xe8691f, 0.176, 0.152, wear, 77, T), orange: worn(0xe8691f, 0.16, 0.16, wear, 53, T), dark: std(0x2b2d32, 0.6, 0.35), black: std(0x131417, 0.55, 0.2), steel: std(0xc4c9d0, 0.3, 0.9, { roughnessMap: T.brush, bumpMap: T.brush, bumpScale: 0.3 }), alu: std(0x9a9fa6, 0.42, 0.75, { bumpMap: T.brush, bumpScale: 0.3 }), brass: std(0xc9973f, 0.35, 0.85), tire: std(wear ? new THREE.Color(0x1d1d20).lerp(new THREE.Color(0x4a443d), wear * 0.55) : 0x1d1d20, 0.95), hole: new THREE.MeshBasicMaterial({ color: 0x0c0d0f }) };
+  const M = { shell: worn(0xe4e1d9, 0.218, 0.198, wear, 11, T, ['#a3a29c', '#5f656c']), pod: worn(0xe4e1d9, 0.19, 0.176, wear, 29, T, ['#a3a29c', '#5f656c']), cover: worn(0xe8691f, 0.176, 0.152, wear, 77, T), orange: worn(0xe8691f, 0.16, 0.16, wear, 53, T), dark: std(0x2b2d32, 0.6, 0.35), black: std(0x131417, 0.55, 0.2), steel: std(0xc4c9d0, 0.3, 0.9, { roughnessMap: T.brush, bumpMap: T.brush, bumpScale: 0.3 }), alu: std(0x9a9fa6, 0.42, 0.75, { bumpMap: T.brush, bumpScale: 0.3 }), brass: std(0xc9973f, 0.35, 0.85), tire: std(wear ? new THREE.Color(0x1d1d20).lerp(new THREE.Color(0x4a443d), wear * 0.55) : 0x1d1d20, 0.95), hole: new THREE.MeshBasicMaterial({ color: 0x0c0d0f }) };
   const root = new THREE.Group();
   // ---- wheel: hub motor, knobbed tire, and the chainring that is the app's mark
   const wheel = at(new THREE.Group(), 0, 0.15, 0); root.add(wheel);
@@ -188,13 +188,14 @@ export function buildBot(wear = 0) {
   const link = rbox(0.007, 0.062, 0.01, M.alu, 0.002); at(link, 0.004, 0.03, 0); la.add(link); const lr = at(new THREE.Group(), -0.097, 0.062, 0); la.add(lr); lr.add(at(rbox(0.05, 0.007, 0.008, M.alu, 0.002), 0.078, -0.002, 0));
   lr.add(mesh(new THREE.TorusGeometry(0.05, 0.0055, 16, 56), M.brass)); lr.add(new THREE.Mesh(new THREE.CircleGeometry(0.048, 48), new THREE.MeshPhysicalMaterial({ color: 0xbfe4ff, transparent: true, opacity: 0.2, roughness: 0.03, clearcoat: 1, side: 2, depthWrite: false })));
   const eyeLight = new THREE.PointLight(0x9fe6ff, 0, 1.2, 2); at(eyeLight, 0, -0.02, 0.3); head.add(eyeLight);
-  const hat = at(new THREE.Group(), -0.095, 0.088, -0.04); hat.rotation.set(-0.16, 0, 0.26); hat.scale.setScalar(0.27); head.add(hat);
+  const hat = at(new THREE.Group(), 0, 0.071, -0.036); hat.rotation.set(-0.08, 0, 0.06); hat.scale.setScalar(0.25);   // on the left camera, so it moves with it
   // everything that stays put inside its group becomes one piece
   const inHand = arms.flatMap(({ hand }) => ['part', 'bit', 'cup'].map((k) => hand.userData[k]).filter(Boolean));
   fuse(wheel); fuse(rider, [upper]); fuse(B, cells);
   for (const { arm, fore } of arms) { fuse(fore, inHand); fuse(arm, [fore]); }
   fuse(neck); for (const p of pods) { fuse(p.brow); fuse(p.pod, [p.eye, p.brow, p.lid, p.low, p.hl, p.h2, p.read, ...p.glass]); } fuse(la);
   root.scale.setScalar(1.55);
+  pods[0].pod.add(hat);
   const bot = { root, wheel, rider, upper, head, pods, arms, cells, hat, eyeLight, cord, loupe: la, M };
   applyPose(bot, REST); return bot;
 }
@@ -219,7 +220,7 @@ export function applyPose(b, q) {
     p.brow.rotation.z = p.s * -q.tilt * 0.8; p.brow.position.y = -(1 - o) * 0.02;
     p.lid.visible = o < 0.98; if (p.lid.visible) shut(p.lid, o * 2 - 1, true); p.lid.rotation.z = p.s * -q.tilt * 0.75;
     p.low.visible = q.smile > 0.01; if (p.low.visible) shut(p.low, -(1 - q.smile * 0.9), false);
-    p.irisM.color.setScalar(q.glow); p.irisM.opacity = 1 - R; p.read.visible = R > 0.01; p.read.material.opacity = R;
+    p.irisM.color.setScalar(q.glow); p.irisM.opacity = 1 - R; p.read.visible = R > 0.01; p.read.material.opacity = R; p.read.rotation.z = -p.pod.rotation.z;
     p.led.emissiveIntensity = q.ring; p.led.color.setScalar(0.16 + Math.min(1, q.ring) * 0.6);
     p.hl.visible = o > 0.45 && R < 0.5; p.h2.visible = o > 0.3 && R < 0.5; p.hl.position.x = -0.018 + q.gx * 0.005; p.hl.position.y = Math.min(0.02, LR * (o * 2 - 1) - 0.012) + q.gy * 0.004;
   });

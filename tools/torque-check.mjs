@@ -39,7 +39,7 @@ let pg = await page(b, 390, 844, 'tab=home');
 for (const [t, name] of [[700, 'enter-1'], [500, 'enter-2'], [2300, 'enter-3-perched']]) { await pg.waitForTimeout(t); await pg.screenshot({ path: `${OUT}/${name}.png` }); }
 log('home after entering', JSON.stringify(await pg.evaluate(OVERLAP)), '| shows:', await pg.evaluate(BUBBLE));
 await pg.screenshot({ path: `${OUT}/badge.png` });
-await pg.click('.tq-badge'); await pg.waitForTimeout(900); await pg.screenshot({ path: `${OUT}/badge-opened.png` });
+await pg.evaluate(() => document.querySelector('.tq-badge').click()); await pg.waitForTimeout(900); await pg.screenshot({ path: `${OUT}/badge-opened.png` });
 log('after tapping the badge:', await pg.evaluate(BUBBLE));
 for (const tab of ['week', 'grades', 'progress', 'home']) {
   await pg.click(`nav button[data-tab="${tab}"]`);
@@ -78,5 +78,11 @@ await pg.waitForTimeout(2500); log('stay home on Plan:', await pg.evaluate(() =>
 pg = await page(b, 1280, 800, 'tab=grades');
 await pg.waitForTimeout(3000); await pg.screenshot({ path: `${OUT}/wide-grades.png` });
 log('wide grades', JSON.stringify(await pg.evaluate(OVERLAP)));
+pg = await page(b, 390, 844, 'tab=home&hour=10&neglect=1');
+await pg.waitForSelector('#tq-close .go.in', { timeout: 30000 }); await pg.screenshot({ path: `${OUT}/close-warning.png` });
+log('close-up warning:', await pg.evaluate(() => document.querySelector('#tq-close').innerText.replace(/\s+/g, ' ')));
+await pg.click('#tq-close [data-tqn="add"]'); await pg.waitForTimeout(900); log('after booking:', await pg.evaluate(() => document.querySelector('#tq-close .words').innerText));
+await pg.keyboard.press('Escape'); await pg.waitForTimeout(2500);
+log('back on the page:', await pg.evaluate(() => !document.querySelector('#tq-close') && !document.body.classList.contains('tqclose') && !!document.querySelector('.tq-roam canvas')));
 await b.close();
 log('errors:', errs.length ? errs : 'none');

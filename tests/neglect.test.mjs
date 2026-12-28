@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { keepSnapshots, comingUp, watchOf, neglected as find, freeSlot, withAdded } from '../public/neglect.js';
@@ -41,7 +42,7 @@ test('another course is only held up against it when it got at least twice the t
 });
 test('names from Todoist cannot put markup in his card, and the button names the slot', () => {
   const w = plan(), t = torqueNeglect(state({ week: { days: w.days }, watch: { ahead: { 'CHEM 105': { name: '<img src=x>', date: '2027-01-22' } } } }), NOW);
-  assert.ok(!t.card.includes('<img')); assert.match(t.act, /Book 45 min (today|tomorrow) at \d\d:\d\d/);
+  assert.ok(!t.act.includes('<img')); assert.ok(!/words\.innerHTML|p\.innerHTML/.test(readFileSync(new URL('../public/torque-close.js', import.meta.url), 'utf8')), 'the close-up sets words as text'); assert.match(t.act, /Book 45 min (today|tomorrow) at \d\d:\d\d/);
 });
 test('a quiet course never triggers it', () => {
   assert.equal(neglected(state({ watch: { ahead: {} } }), NOW), null);

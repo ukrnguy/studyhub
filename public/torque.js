@@ -1,13 +1,13 @@
-// Torque: Vlad's workshop companion, drawn live in 3D (three.js). A small robot on one wheel: a chainring hub, a turntable
-// waist so his upper body turns on its own, a short trapezoid body with orange plates front and back and gears and wires
-// between them, two boxy arms with pincer hands, and a binocular head (two eye pods) that tilts with his mood.
-// His space is the page itself plus a window showing the real weather. Mood comes from charge (full / steady / low),
-// night puts him to sleep, an assessment soon makes him pace, app events make him react.
+// Torque: Vlad's workshop companion, drawn live in 3D (three.js). An inspection robot for small parts that was shipped here
+// by mistake; his body is in torque-body.js, this file is what he does. His space is the page itself plus a window showing
+// the real weather. Mood comes from charge (full / steady / low), night puts him to sleep, an assessment soon makes him
+// pace, app events make him react, and the footage behind him lights him. torque-close.js brings him up to the glass.
 // One renderer and one canvas for the whole app.
 
 import * as THREE from './vendor/three.module.min.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+import { buildBot, applyPose, dispose, setReadout, REST, WEAR_STEPS } from './torque-body.js';
 
 const C = { orange: 0xe2661f, dark: 0x1d1d22, steel: 0xa9adb3, eye: 0x63dcff, wood: 0x6b4026, wall: 0x2b231d, rug: 0x7a2f1f, amber: 0xffa63a };
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -44,11 +44,10 @@ function buildRoom(scene, bg) {
   win.add(at(box(0.035, 0.82, 0.03, frameMat, 0.012), 0, 0, 0.055), at(box(1.0, 0.035, 0.03, frameMat, 0.012), 0, 0.05, 0.055));   // muntins
   win.traverse((o) => { o.castShadow = false; });
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), new THREE.ShadowMaterial({ opacity: 0.12 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-  scene.add(new THREE.HemisphereLight(0xfffaf2, 0x8a7a68, 1.2));
-  const key = new THREE.SpotLight(0xffe6cc, 30, 14, 1.0, 1, 1.3); at(key, 0.9, 5, 1.6); key.target.position.set(0.2, 0, 0);
-  key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 8; key.shadow.bias = -0.0004; scene.add(key, key.target);
-  const fill = new THREE.DirectionalLight(0xffe7cc, 0.5); at(fill, -3, 2.5, 3); scene.add(fill);
-  const rim = new THREE.DirectionalLight(0xcfe2ff, 0.9); at(rim, -1.5, 2.2, -3); scene.add(rim);   // a cool edge light from behind, so he reads against the page
+  const hemi = new THREE.HemisphereLight(0xfffaf2, 0x8a7a68, 1.2), key = new THREE.SpotLight(0xffe6cc, 30, 14, 1.0, 1, 1.3); at(key, 0.9, 5, 1.6); key.target.position.set(0.2, 0, 0);
+  key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 8; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.01;
+  const fill = new THREE.DirectionalLight(0xffe7cc, 0.5), rim = new THREE.DirectionalLight(0xcfe2ff, 0.9); at(fill, -3, 2.5, 3); at(rim, -1.5, 2.2, -3);   // rim: an edge light from behind, so he reads against the page
+  scene.add(hemi, key, key.target, fill, rim);
   // a soft blob of shade right under the wheel, so he sits on the page instead of floating
   const bc = document.createElement('canvas'); bc.width = bc.height = 128; const bg2 = bc.getContext('2d'), rg = bg2.createRadialGradient(64, 64, 4, 64, 64, 62);
   rg.addColorStop(0, 'rgba(0,0,0,.38)'); rg.addColorStop(0.5, 'rgba(0,0,0,.14)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); bg2.fillStyle = rg; bg2.fillRect(0, 0, 128, 128);
@@ -62,7 +61,7 @@ function buildRoom(scene, bg) {
   const penM = new THREE.Mesh(new THREE.ShapeGeometry(pen), new THREE.MeshStandardMaterial({ color: 0xffcf5a, emissive: 0xffb020, emissiveIntensity: 0.35, side: THREE.DoubleSide, roughness: 0.6 }));
   at(penM, 0.012, 0.74, 0); flag.add(penM);
   flag.traverse((o) => { o.castShadow = true; });
-  return { roomMat, frameMat, wc, wtex, win, blob, flag, penM, wiped: 0, home, pad: home, bag: new THREE.Vector3(99, 0, 99), window: new THREE.Vector3(-0.6, 0, -0.5), center: new THREE.Vector3(-0.05, 0, 0.3) };
+  return { lights: { hemi, key, fill, rim }, roomMat, frameMat, wc, wtex, win, blob, flag, penM, wiped: 0, home, pad: home, bag: new THREE.Vector3(99, 0, 99), window: new THREE.Vector3(-0.6, 0, -0.5), center: new THREE.Vector3(-0.05, 0, 0.3) };
 }
 // the weather outside, redrawn about 12 times a second while visible: sky by day or night, clouds, fog, rain, snow
 function drawWeather(room, sky, t) {
@@ -92,132 +91,7 @@ function drawWeather(room, sky, t) {
   room.wtex.needsUpdate = true;
 }
 
-// ---------------------------------------------------------------- Torque himself
-const phys = (c, r = 0.3, cc = 0.6) => new THREE.MeshPhysicalMaterial({ color: c, roughness: r, clearcoat: cc, clearcoatRoughness: 0.2 });
-const mesh = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = true; o.receiveShadow = true; return o; };
-function toothed(r, teeth, inner, hole, depth, mat) {
-  const sh = new THREE.Shape(), n = teeth * 4;
-  for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2, rr = (i % 4 === 1 || i % 4 === 2) ? r : r * inner; i ? sh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : sh.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
-  const h = new THREE.Path(); h.absarc(0, 0, r * hole, 0, Math.PI * 2, true); sh.holes.push(h);
-  return mesh(new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelSize: 0.003, bevelThickness: 0.003, bevelSegments: 1 }), mat);
-}
-function chainring(r, teeth, mat, depth) {   // the app icon: a chainring with a check-mark spider
-  const g = new THREE.Group(); g.add(toothed(r, teeth, 0.88, 0.62, depth, mat));
-  const ck = new THREE.Shape(); ck.moveTo(-0.5, 0.05); ck.lineTo(-0.18, -0.3); ck.lineTo(0.5, 0.38); ck.lineTo(0.38, 0.5); ck.lineTo(-0.18, -0.06); ck.lineTo(-0.38, 0.16); ck.closePath();
-  const c = mesh(new THREE.ExtrudeGeometry(ck, { depth, bevelEnabled: false }), mat); c.scale.set(r * 0.62, r * 0.62, 1); g.add(c); return g;
-}
-function wire(pts, color, r = 0.008) { return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 40, r, 8), std(color, 0.5)); }
-function trapezoid(top, bot, h, d, mat, r, bev) {
-  const sh = new THREE.Shape(), P = [[-bot / 2, -h / 2], [bot / 2, -h / 2], [top / 2, h / 2], [-top / 2, h / 2]];
-  P.forEach((p, k) => { const v = new THREE.Vector2(...p), A = new THREE.Vector2(...P[(k + 3) % 4]).sub(v).normalize().multiplyScalar(r), B = new THREE.Vector2(...P[(k + 1) % 4]).sub(v).normalize().multiplyScalar(r);
-    k ? sh.lineTo(v.x + A.x, v.y + A.y) : sh.moveTo(v.x + A.x, v.y + A.y); sh.quadraticCurveTo(v.x, v.y, v.x + B.x, v.y + B.y); });
-  sh.closePath();
-  const g = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: true, bevelSize: bev, bevelThickness: bev, bevelSegments: 4, curveSegments: 10 }); g.translate(0, 0, -d / 2); return mesh(g, mat);
-}
-function grain(streaks) {   // brushed metal (streaks) or a fine cast grain, as a bump + roughness map
-  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
-  g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < (streaks ? 900 : 2600); i++) {
-    const v = 110 + Math.random() * 40 | 0; g.fillStyle = `rgb(${v},${v},${v})`;
-    if (streaks) g.fillRect(Math.random() * 256, Math.random() * 256, 30 + Math.random() * 90, 1); else g.fillRect(Math.random() * 256, Math.random() * 256, 1.5, 1.5);
-  }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); return t;
-}
-function stencil(text, color) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d');
-  g.fillStyle = color; g.font = '700 64px "Arial Narrow", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 50);
-  g.globalCompositeOperation = 'destination-out'; g.fillRect(0, 46, 256, 6);   // the stencil bridge gap
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-}
-function buildBot() {
-  const M = { shell: phys(0xdedbd4, 0.35, 0.5), orange: phys(0xec7a2c, 0.32, 0.7), dark: std(0x2b2d33, 0.5, 0.35), steel: std(0xc6cad0, 0.28, 0.9), brass: std(0xd6a446, 0.3, 0.9),
-    tire: std(0x232328, 0.85), glass: phys(0x0b0e14, 0.05, 1), eye: std(0x0a2f3a, 0.2, 0, { emissive: C.eye, emissiveIntensity: 1.3 }), white: std(0xffffff, 0.2, 0, { emissive: 0xffffff, emissiveIntensity: 1.5 }),
-    amber: std(0xffb341, 0.3, 0.6, { emissive: 0xffb341, emissiveIntensity: 0.2 }), bulb: std(C.amber) };
-  const brushed = grain(true), cast = grain(false);
-  for (const m of [M.steel, M.brass]) { m.bumpMap = brushed; m.bumpScale = 0.6; m.roughnessMap = brushed; }
-  for (const m of [M.shell, M.orange]) { m.bumpMap = cast; m.bumpScale = 0.25; }
-  const root = new THREE.Group();
-  // the wheel, and everything above it pivots on the axle so he can lean and balance
-  const wheel = new THREE.Group(); at(wheel, 0, 0.14, 0); root.add(wheel);
-  const tire = mesh(new THREE.TorusGeometry(0.105, 0.04, 24, 64), M.tire); tire.rotation.y = Math.PI / 2; tire.scale.z = 1.25; wheel.add(tire);
-  for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, n = box(0.05, 0.012, 0.02, M.tire, 0.004); at(n, 0, Math.cos(a) * 0.143, Math.sin(a) * 0.143); n.rotation.x = -a; wheel.add(n); }
-  const rim = mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.06, 40), M.dark); rim.rotation.z = Math.PI / 2; wheel.add(rim);
-  for (const s of [-1, 1]) { const c = chainring(0.068, 12, M.amber, 0.012); c.rotation.y = s * Math.PI / 2; at(c, s * 0.03, 0, 0); wheel.add(c); }
-  const axle = mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.11, 16), M.steel); axle.rotation.z = Math.PI / 2; wheel.add(axle);
-  const rider = new THREE.Group(); at(rider, 0, 0.14, 0); root.add(rider);
-  for (const s of [-1, 1]) rider.add(at(box(0.022, 0.19, 0.05, M.dark, 0.01), s * 0.062, 0.085, 0));                   // fork
-  rider.add(at(box(0.17, 0.06, 0.13, M.shell, 0.026), 0, 0.18, -0.005));                                                // base
-  rider.add(at(mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.022, 32), M.steel), 0, 0.222, -0.01));                    // turntable
-  rider.add(at(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 24), M.dark), 0, 0.245, -0.01));
-  const upper = new THREE.Group(); at(upper, 0, -0.035, 0); rider.add(upper);
-  // the body: a short trapezoid, orange plates front and back, gears and wires showing between
-  const T = new THREE.Group(); at(T, 0, 0.385, -0.01); upper.add(T);
-  const hw = (y) => 0.062 + 0.036 * (y + 0.08) / 0.16;
-  T.add(trapezoid(0.196, 0.13, 0.16, 0.14, M.dark, 0.015, 0.008));
-  const gears = [];
-  for (const s of [-1, 1]) {
-    const g1 = toothed(0.042, 10, 0.8, 0.28, 0.012, M.brass); g1.rotation.y = s * Math.PI / 2; at(g1, s * (hw(-0.02) + 0.004), -0.02, -0.025); T.add(g1);
-    const g2 = toothed(0.026, 8, 0.8, 0.28, 0.012, M.steel); g2.rotation.y = s * Math.PI / 2; at(g2, s * (hw(0.035) + 0.004), 0.035, -0.045); T.add(g2);
-    gears.push([g1, s], [g2, -s * 1.6]);
-    if (s > 0) { const c = chainring(0.026, 9, M.amber, 0.01); c.rotation.y = Math.PI / 2; at(c, hw(-0.04) + 0.008, -0.04, 0.045); T.add(c); }
-    const W = (pts, col, r) => T.add(wire(pts.map(([dx, y, z]) => [s * (hw(y) + dx), y, z]), col, r));
-    W([[-0.005, 0.065, 0.07], [0.022, 0.036, 0.02], [0.015, -0.014, -0.03], [-0.005, -0.065, -0.06]], 0xd8452f);
-    W([[-0.005, 0.058, -0.07], [0.02, 0, -0.04], [0.024, -0.05, 0.03], [-0.005, -0.072, 0.07]], 0x2f7fd8, 0.007);
-    W([[-0.005, -0.014, 0.075], [0.018, -0.007, 0.06], [0.02, 0.05, 0.03], [-0.005, 0.072, 0]], 0xe8c23a, 0.006);
-  }
-  T.add(at(trapezoid(0.25, 0.17, 0.19, 0.02, M.orange, 0.03, 0.009), 0, 0, 0.1), at(trapezoid(0.25, 0.17, 0.19, 0.02, M.orange, 0.03, 0.009), 0, 0, -0.1));
-  const groove = std(0x6e3412, 0.7);
-  T.add(at(box(0.19, 0.004, 0.003, groove, 0.001), 0, 0.012, 0.1205), at(box(0.004, 0.07, 0.003, groove, 0.001), 0, -0.05, 0.1205));   // panel lines
-  const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.026), stencil('T-01', '#4a2410')); at(tag, -0.042, -0.05, 0.1205); T.add(tag);
-  const tagB = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.04), stencil('T-01', '#4a2410')); tagB.rotation.y = Math.PI; at(tagB, 0, 0, -0.1205); T.add(tagB);
-  const gadget = toothed(0.03, 9, 0.8, 0.3, 0.014, M.brass); at(gadget, 0, -0.085, 0.2); gadget.visible = false; T.add(gadget);
-  const cells = [0, 1, 2].map((i) => { const m = at(box(0.04, 0.022, 0.01, std(0x55ff99, 0.3, 0, { emissive: 0x55ff99, emissiveIntensity: 1.5 }), 0.007), -0.05 + i * 0.05, 0.045, 0.12); T.add(m); return m; });
-  for (const [x, y] of [[-0.1, 0.075], [0.1, 0.075], [-0.07, -0.075], [0.07, -0.075]]) T.add(at(mesh(new THREE.SphereGeometry(0.009, 10, 8), M.steel), x, y, 0.119));
-  // arms: side hubs, boxy arm, pincer hand
-  const arms = [];
-  for (const s of [-1, 1]) {
-    const sh = new THREE.Group(); at(sh, s * 0.142, 0.035, 0); T.add(sh);
-    const hub = mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.035, 20), M.steel); hub.rotation.z = Math.PI / 2; sh.add(hub);
-    const arm = new THREE.Group(); at(arm, s * 0.03, 0, 0); arm.rotation.x = -0.9; sh.add(arm);
-    arm.add(at(box(0.05, 0.13, 0.055, M.shell, 0.016), 0, -0.05, 0));
-    const hand = new THREE.Group(); at(hand, 0, -0.12, 0); hand.rotation.x = 0.45; arm.add(hand);
-    hand.add(box(0.058, 0.032, 0.045, M.dark, 0.01));
-    const fingers = [];
-    for (const fx of [-0.016, 0.016]) { const f = box(0.017, 0.05, 0.016, M.shell, 0.005); at(f, fx, -0.035, -0.008); f.rotation.x = -0.35; hand.add(f); fingers.push(f); }
-    const th = box(0.017, 0.042, 0.016, M.shell, 0.005); at(th, 0, -0.028, 0.02); th.rotation.x = 0.45; hand.add(th);
-    if (s > 0) {
-      const cup = new THREE.Group(); at(cup, 0, -0.07, 0.03); cup.visible = false; hand.add(cup);
-      const gold = std(0xffcf5a, 0.25, 0.9, { emissive: 0x8a5a00, emissiveIntensity: 0.25 });
-      cup.add(at(mesh(new THREE.CylinderGeometry(0.045, 0.025, 0.06, 20), gold), 0, -0.01, 0));
-      cup.add(at(mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.03, 8), gold), 0, -0.055, 0), at(mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.012, 16), gold), 0, -0.075, 0));
-      for (const hx of [-1, 1]) { const hd = mesh(new THREE.TorusGeometry(0.018, 0.005, 6, 12, Math.PI), gold); hd.rotation.z = hx * Math.PI / 2; at(hd, hx * 0.045, -0.005, 0); cup.add(hd); }
-      hand.userData.cup = cup;
-    }
-    arms.push({ arm, hand, s });
-  }
-  // the head: two eye pods on a hinge, straight on the body
-  const head = new THREE.Group(); at(head, 0, 0.592, -0.005); head.scale.setScalar(1.18); upper.add(head);
-  head.add(at(box(0.08, 0.05, 0.08, M.dark, 0.015), 0, -0.07, -0.02));
-  const pods = [];
-  for (const s of [-1, 1]) {
-    const pod = new THREE.Group(); at(pod, s * 0.1, 0, 0); head.add(pod);
-    pod.add(box(0.18, 0.15, 0.17, M.shell, 0.05));
-    pod.add(at(box(0.182, 0.018, 0.12, M.orange, 0.008), 0, 0.068, 0.028));
-    const rimE = mesh(new THREE.CylinderGeometry(0.062, 0.066, 0.03, 40), M.dark); rimE.rotation.x = Math.PI / 2; at(rimE, 0, -0.008, 0.09); pod.add(rimE);
-    pod.add(at(mesh(new THREE.CircleGeometry(0.052, 40), M.glass), 0, -0.008, 0.106));
-    const iris = new THREE.Group(); at(iris, 0, -0.008, 0.107); pod.add(iris);
-    iris.add(new THREE.Mesh(new THREE.CircleGeometry(0.03, 36), M.eye));
-    iris.add(at(new THREE.Mesh(new THREE.CircleGeometry(0.011, 16), M.white), -0.012, 0.014, 0.001), at(new THREE.Mesh(new THREE.CircleGeometry(0.005, 12), M.white), 0.013, -0.012, 0.001));
-    const lid = box(0.13, 0.07, 0.012, M.shell, 0.005); at(lid, 0, 0.03, 0.109); lid.scale.y = 0.01; lid.visible = false; pod.add(lid);
-    pods.push({ pod, iris, lid, s });
-  }
-  const eyeLight = new THREE.PointLight(C.eye, 0.2, 1, 2); at(eyeLight, 0, 0, 0.3); head.add(eyeLight);
-  const hat = new THREE.Group(); at(hat, 0, 0.072, -0.01); hat.scale.setScalar(0.34); head.add(hat);
-  const lid = new THREE.Object3D(); lid.scale.y = 0.02;
-  root.scale.setScalar(1.55);
-  return { root, wheel, rider, upper, head, pods, arms, gears, lid, cells, gadget, hat, eyeLight, M, legs: [], flaps: [], jaw: new THREE.Object3D(), bulb: new THREE.Object3D() };
-}
-
+// ---------------------------------------------------------------- what he wears
 // Monthly items: unlocked by reaching the month's study target, worn for that month only.
 export const ITEMS = {
   '2026-11': { name: 'Climber\'s polka-dot cap', make: (M) => {
@@ -236,8 +110,13 @@ export const ITEMS = {
   } },
   '2027-01': { name: 'Aviator goggles', make: () => {
     const g = new THREE.Group();
-    g.add(at(box(0.78, 0.05, 0.66, std(0x4a2e1c, 0.7), 0.02), 0, -0.1, 0));
-    for (const s of [-1, 1]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.06, 20), std(0x9ad2ff, 0.05, 0.3, { transparent: true, opacity: 0.8 })); l.rotation.x = Math.PI / 2; at(l, s * 0.12, -0.08, 0.33); g.add(l); }
+    const hide = std(0x4a2e1c, 0.75), brass = std(0xb98a3e, 0.35, 0.8);   // pushed up on the left camera, strap over the back
+    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.045, 8, 36), hide); strap.scale.set(1, 1, 1.5); strap.rotation.x = Math.PI / 2; strap.position.y = 0.03; g.add(strap);
+    for (const s of [-1, 1]) {
+      const cup = new THREE.Group(); at(cup, s * 0.155, 0.12, 0.3); cup.rotation.set(-0.5, s * 0.2, 0); g.add(cup);
+      const add = (geo, m, z) => { const o = new THREE.Mesh(geo, m); if (geo.type === 'CylinderGeometry') o.rotation.x = Math.PI / 2; o.position.z = z; cup.add(o); };
+      add(new THREE.CylinderGeometry(0.135, 0.15, 0.12, 24), hide, 0); add(new THREE.TorusGeometry(0.13, 0.024, 10, 28), brass, 0.06); add(new THREE.CylinderGeometry(0.12, 0.12, 0.02, 24), std(0x9ad2ff, 0.05, 0.4), 0.06);
+    }
     return g;
   } },
 };
@@ -287,7 +166,24 @@ function xmasRoom(scene) {
   return { group: g, bulbs };
 }
 
+// The light in a shot, read from its still: sky and ground colour, how bright it is, and where its brightest patch sits.
+// He is lit with it: that patch edges him from behind, and he is darker in front the more the shot is against the light.
+const STUDIO = { sky: [1, 0.98, 0.95], ground: [0.54, 0.48, 0.41], hemi: 1.2, keyC: [1, 0.9, 0.8], key: 30, rimC: [0.81, 0.89, 1], rim: 0.9, rimX: -1.5, fillC: [1, 0.9, 0.8], fill: 0.5, env: 0.35 };
+export function lightFrom(d, w, h) {   // d: RGBA pixels of a small copy
+  const mean = (y0, y1) => { const s = [0, 0, 0]; for (let i = y0 * w * 4; i < y1 * w * 4; i += 4) for (let k = 0; k < 3; k++) s[k] += d[i + k]; return s.map((v) => v / ((y1 - y0) * w * 255)); };
+  const L = []; for (let i = 0; i < d.length; i += 4) L.push(0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]);
+  const cut = [...L].sort((a, b) => b - a)[Math.floor(L.length * 0.04)], hot = [0, 0, 0]; let n = 0, x = 0;
+  L.forEach((l, i) => { if (l < cut) return; n++; x += i % w; for (let k = 0; k < 3; k++) hot[k] += d[i * 4 + k] / 255; });
+  const key = hot.map((v) => v / n), lum = L.reduce((a, b) => a + b) / L.length / 255, day = Math.min(1, lum * 1.7) ** 1.6;
+  const tint = (c, k) => { const m = (c[0] + c[1] + c[2]) / 3, top = Math.max(...c, 0.02); return c.map((v) => clamp((m + (v - m) * k) / top)); }, soft = (c, k) => c.map((v) => 1 + (v - 1) * k);
+  const against = 1 - 0.55 * clamp(((key[0] + key[1] + key[2]) / 3 - lum - 0.3) * 4), side = x / n / w > 0.5 ? 1 : -1, sky = mean(0, Math.round(h * 0.53)), ground = mean(Math.round(h * 0.62), h);
+  return { sky: soft(tint(sky, 1.5), 0.6), ground: tint(ground, 1.2), hemi: (0.42 + day * 1.4) * against, keyC: soft(tint(sky, 1.2), 0.5), key: (6 + day * 23) * against, rimC: tint(key, 1.5), rim: 4.5 + (1 - day) * 3.5, rimX: side * 3, fillC: tint(key, 1.5), fill: 1, env: 0.12 + day * 0.2 };
+}
+
 export const itemOf = (month) => ITEMS[month] || ITEMS[Object.keys(ITEMS).sort().filter((k) => k <= month).pop()] || ITEMS['2026-11'];
+
+// Sentences, without tripping on "1,561" or "9:00".
+export const sentences = (t) => String(t).split(/(?<=[.!?])\s+(?=["'“]?[A-Z0-9])/).filter(Boolean);
 
 // ---------------------------------------------------------------- the live companion
 let T = null;
@@ -305,8 +201,23 @@ function make() {
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.35;
   const css = () => (getComputedStyle(document.documentElement).getPropertyValue('--bg') || '#1f1a16').trim();
   let bgNow = css();
-  const room = buildRoom(scene, new THREE.Color(bgNow)), bot = buildBot(); scene.add(bot.root);
-  const xmas = xmasRoom(scene), wrap = scarf(); at(wrap, 0, 0.505, -0.005); wrap.visible = false; bot.upper.add(wrap);
+  const room = buildRoom(scene, new THREE.Color(bgNow)), xmas = xmasRoom(scene), wrap = scarf(); at(wrap, 0, 0.19, 0); wrap.scale.setScalar(0.85); wrap.visible = false;
+  let bot = buildBot(0), wear = 0; scene.add(bot.root); bot.upper.add(wrap);
+  // paint worn by the hours put in; he is rebuilt only when it moves a step (a few times a term)
+  function setWear(w) {
+    const step = Math.round(clamp(w) * WEAR_STEPS) / WEAR_STEPS; if (step === wear) return;
+    const old = bot; wear = step; bot = buildBot(step); bot.root.position.copy(old.root.position); bot.root.rotation.copy(old.root.rotation);
+    scene.remove(old.root); old.upper.remove(wrap); bot.upper.add(wrap); for (const h of [...old.hat.children]) bot.hat.add(h); bot.hat.position.copy(old.hat.position); bot.hat.rotation.copy(old.hat.rotation); bot.hat.scale.copy(old.hat.scale); scene.add(bot.root); dispose(old);
+  }
+  // the light on him: the studio in his room, the footage's own light on the page, eased from one to the other
+  const lit = structuredClone(STUDIO); let shot = null, shotUrl = '';
+  function relight(dt) {
+    const to = view === 'room' || view === 'focus' || !shot ? STUDIO : shot, k = Math.min(1, dt * 2.5), G = room.lights;
+    for (const n in lit) if (Array.isArray(lit[n])) lit[n] = lit[n].map((v, i) => lerp(v, to[n][i], k)); else lit[n] = lerp(lit[n], to[n], k);
+    const set = (c, a) => c.setRGB(a[0], a[1], a[2], THREE.SRGBColorSpace);
+    set(G.hemi.color, lit.sky); set(G.hemi.groundColor, lit.ground); G.hemi.intensity = lit.hemi; set(G.key.color, lit.keyC); G.key.intensity = lit.key;
+    set(G.rim.color, lit.rimC); G.rim.intensity = lit.rim; G.rim.position.x = lit.rimX; set(G.fill.color, lit.fillC); G.fill.intensity = lit.fill; scene.environmentIntensity = lit.env;
+  }
   let holiday = false, santa = null;
   bot.root.position.copy(room.home);
   let sky = { k: '', n: 0, cloud: 0, night: false }, wxT = 0;
@@ -314,7 +225,7 @@ function make() {
   let view = 'room', host = null, raf = 0, last = 0, visible = true, item = null, itemKey = '';
 
   // ------------------------------------------------ behaviour
-  const S = { work: null, sky: {}, mood: 'steady', charge: 0.6, night: false, exam: false, act: null, t0: 0, until: 0, from: new THREE.Vector3(), to: new THREE.Vector3(), talkUntil: 0, nextBlink: 1, lookAt: new THREE.Vector2(), look: new THREE.Vector2(), sitting: 1, z: [],
+  const S = { close: null, script: null, work: null, sky: {}, mood: 'steady', charge: 0.6, night: false, exam: false, act: null, t0: 0, until: 0, from: new THREE.Vector3(), to: new THREE.Vector3(), talkUntil: 0, nextBlink: 1, lookAt: new THREE.Vector2(), look: new THREE.Vector2(), sitting: 1, z: [],
     // roaming: the page moves him (drive, in screen px/s), a finger draws his eyes (follow), the phone's tilt shifts the view
     drv: { vx: 0, vy: 0, at: 0 }, follow: { x: 0, y: 0, until: 0 }, tilt: new THREE.Vector2(), tiltAt: new THREE.Vector2(), flags: {}, hold: false };
   const now = () => performance.now() / 1000;
@@ -354,6 +265,7 @@ function make() {
     return start('idle', 4 + Math.random() * 4);
   }
   function decide() {
+    if (view === 'close') return start('idle', 5);
     if (view === 'roam') return decideRoam();
     const r = Math.random();
     if (S.work) { if (bot.root.position.distanceTo(room.home) > 0.05) return walkTo(room.home.clone(), () => start('work', 6)); return start('work', 6); }
@@ -384,21 +296,23 @@ function make() {
     return start('idle', 3 + Math.random() * 3);
   }
 
+  const P = { ...REST };   // the pose as it is now
   const k0 = (t) => clamp((t - S.t0) / Math.max(0.01, S.until - S.t0));
   let roll = 0, lastPos = new THREE.Vector3().copy(bot.root.position), lean = 0, heading = 0;
   function pose(dt) {
     const t = now(), k = k0(t), slow = S.mood === 'low' ? 0.6 : S.mood === 'full' ? 1.25 : 1;
-    let lift = 0, sway = 0, pitch = 0, yaw = null, lidTarget = 0.03, sit = 0, spin = 0, talk = 0, armUp = 0, wave = 0, armR = 0, nod = 0, spread = 0;
+    let lift = 0, sway = 0, pitch = 0, yaw = null, lidTarget = 0.03, sit = 0, spin = 0, talk = 0, armUp = 0, wave = 0, cock = 0, armR = 0, nod = 0, spread = 0;
     let eyeGlow = S.mood === 'low' ? 0.7 : S.mood === 'full' ? 1.5 : 1.15;
-    let tilt = S.mood === 'full' ? 0.16 : S.mood === 'low' ? -0.16 : 0.06, cellsBoot = -1, driveSpeed = 0, freeSpin = 0;
+    let tilt = S.mood === 'full' ? 0.16 : S.mood === 'low' ? 0.12 : 0, cellsBoot = -1, driveSpeed = 0, freeSpin = 0;
     // being rolled across the page: the wheel turns with the distance and he faces where he's going
     const rolling = t - S.drv.at < 0.15 && (S.drv.vx || S.drv.vy);
     if (rolling) {
       const pxu = Math.max(1, S.pxPerUnit || 60), vx = S.drv.vx / pxu, vy = S.drv.vy / pxu;
-      driveSpeed = Math.hypot(vx, vy); yaw = clamp(Math.atan2(vx, vy * 0.6), -2, 2);   // never fully away from you freeSpin = driveSpeed * dt / (0.145 * 1.55);
+      driveSpeed = Math.hypot(vx, vy); yaw = clamp(Math.atan2(vx, vy * 0.6), -2, 2);   // never fully away from you
+      freeSpin = driveSpeed * dt / (0.145 * 1.55);
       if (S.act !== 'dangle') { S.act = 'roll'; S.until = t + 0.2; }
     } else if (S.act === 'roll') S.until = 0;
-    if (view === 'roam' && !rolling) heading = 0;   // stopped on the page: wheel square to the screen again
+    if ((view === 'roam' || view === 'close') && !rolling) heading = 0;   // stopped on the page: wheel square to the screen again
     switch (S.act) {
       case 'roll': lidTarget = 0; armUp = 0.25; break;
       case 'dangle': { lift = 0.1 + Math.sin(t * 3) * 0.02; armUp = 1.1; spread = 0.35; sway = Math.sin(t * 2.4) * 0.14; lidTarget = 0; eyeGlow = 1.7; freeSpin = dt * 9; S.until = t + 1; break; }
@@ -411,20 +325,22 @@ function make() {
         break;
       }
       case 'yawn': { const h = Math.sin(Math.PI * k); armUp = h * 1.7; spread = h * 0.45; nod = -h * 0.3; lidTarget = 0.35 + h * 0.6; eyeGlow *= 0.8; sway = Math.sin(t * 1.3) * 0.04 * h; talk = h > 0.4 ? 0.6 : 0; break; }
-      case 'excited': { const ph = (t - S.t0) * 12; lift = Math.abs(Math.sin(ph)) * 0.08; armUp = 1.3 + Math.sin(ph) * 0.4; wave = Math.sin(ph) * 0.3; spin = Math.sin(ph * 0.25) * 0.5; eyeGlow = 1.9; lidTarget = 0; tilt = 0.22; break; }
-      case 'worried': { S.lookAt.set(Math.sin(t * 4.5) * 0.75, 0.1); spread = -0.32; armUp = 0.3 + Math.sin(t * 9) * 0.08; sway = Math.sin(t * 11) * 0.015; tilt = -0.24; lidTarget = 0.12; eyeGlow = 1.0; nod = 0.08; break; }
-      case 'celebrate': { const h = Math.abs(Math.sin(Math.PI * k * 2)); spin = ease(k) * Math.PI * 4; lift = h * 0.2; armUp = 1.8; wave = Math.sin(t * 12) * 0.5; eyeGlow = 2; lidTarget = 0; tilt = 0.2; break; }
+      case 'excited': { const ph = (t - S.t0) * 12; lift = Math.abs(Math.sin(ph)) * 0.08; armUp = 1.3 + Math.sin(ph) * 0.4; wave = Math.sin(ph) * 0.3; spin = Math.sin(ph * 0.25) * 0.5; eyeGlow = 1.9; lidTarget = 0; tilt = 0.08; break; }
+      case 'worried': { S.lookAt.set(Math.sin(t * 4.5) * 0.75, 0.1); spread = -0.32; armUp = 0.3 + Math.sin(t * 9) * 0.08; sway = Math.sin(t * 11) * 0.015; tilt = 0.28; lidTarget = 0.22; cock = -0.08; eyeGlow = 1.0; nod = 0.08; break; }
+      case 'celebrate': { const h = Math.abs(Math.sin(Math.PI * k * 2)); spin = ease(k) * Math.PI * 4; lift = h * 0.2; armUp = 1.8; wave = Math.sin(t * 12) * 0.5; eyeGlow = 2; lidTarget = 0; tilt = 0.08; break; }
       case 'walk': { bot.root.position.lerpVectors(S.from, S.to, ease(k)); const d = new THREE.Vector3().subVectors(S.to, S.from); if (d.lengthSq() > 1e-4) yaw = Math.atan2(d.x, d.z); break; }
       case 'sit': sit = 0.4; lidTarget = 0.25; break;
       case 'sleep': sit = 1; lidTarget = 1; eyeGlow = 0.1; break;
-      case 'slump': sit = 0.8; lidTarget = 0.5; sway = Math.sin(t * 0.7) * 0.03; break;
-      case 'tap': lidTarget = 0.45; armUp = Math.max(0, Math.sin(t * 7)) * 0.35; break;     // strict: one pincer taps, eyes narrowed at you
+      case 'slump': sit = 0.6; lidTarget = 0.34; tilt = 0.24; sway = Math.sin(t * 0.7) * 0.03; break;
+      case 'tap': lidTarget = 0.35; tilt = -0.2; armUp = Math.max(0, Math.sin(t * 7)) * 0.35; break;     // strict: one pincer taps, eyes narrowed at you
       case 'gaze': yaw = Math.PI; break;
       case 'hop': { const h = Math.sin(Math.PI * k); lift = h * 0.22; spin = ease(k) * Math.PI * 2; armUp = h * 1.6; lidTarget = 0; break; }
       case 'dance': { const ph = (t - S.t0) * 7; lift = Math.abs(Math.sin(ph)) * 0.04; sway = Math.sin(ph) * 0.14; spin = Math.sin(ph * 0.5) * 0.8; armUp = 1.2; wave = Math.sin(ph * 2) * 0.5; break; }
       case 'pace': { const ph = (t - S.t0) * 0.9; bot.root.position.set(S.from.x + Math.sin(ph) * 0.4, 0, S.from.z); yaw = Math.cos(ph) > 0 ? Math.PI / 2 : -Math.PI / 2; break; }
       case 'wake': { lidTarget = k < 0.4 ? 1 - k / 0.4 : 0.03; lift = k > 0.5 ? Math.sin(Math.PI * (k - 0.5) / 0.5) * 0.12 : 0; armUp = k > 0.5 ? 1.4 : 0; break; }
       case 'wave': armR = 2.3; wave = Math.sin(t * 14) * 0.35; lidTarget = 0.2; break;
+      case 'find': { const h = ease(clamp(k * 5)) * ease(clamp((1 - k) * 5)); sit = h * 0.35; cock = h * 0.12; lidTarget = 0; tilt = 0.06; break; }   // loupe down, leaning in: he has something to show you
+      case 'point': lidTarget = 0.03; cock = 0.05; break;                                                                                  // arm out toward what he looks at
       case 'nod': nod = Math.sin(k * Math.PI * 4) * 0.22; break;
       case 'shrug': { const h = Math.sin(Math.PI * k); armUp = h * 0.5; spread = h * 0.6; lift = h * 0.02; break; }
       case 'spin': spin = ease(k) * Math.PI * 2; lift = Math.sin(Math.PI * k) * 0.05; break;
@@ -459,7 +375,6 @@ function make() {
     face = Math.atan2(Math.sin(face), Math.cos(face)); face = clamp(face, -1.6, 1.6);
     if (S.act === 'walk' || S.act === 'pace' || S.act === 'roll') face *= 0.5;
     bot.upper.rotation.y = lerp(bot.upper.rotation.y, face + spin, Math.min(1, dt * 5));
-    bot.head.rotation.set(S.look.y * 0.4 + S.sitting * 0.35 - talk * 0.05 + nod, S.look.x * 0.2, Math.sin(t * 0.8) * 0.03);
     // eyes: pods tilt with mood, lids close for blinks and sleep, iris glow pulses as he talks
     const following = t < S.follow.until && S.act !== 'boot' && S.act !== 'sleep' && S.act !== 'worried';
     if (following && host) {   // his eyes and head go to the finger: where it is on screen against where his head is
@@ -467,20 +382,27 @@ function make() {
       const r = canvas.getBoundingClientRect(), hx = r.left + (headPt.x + 1) / 2 * r.width, hy = r.top + (1 - headPt.y) / 2 * r.height;
       S.lookAt.set(clamp((S.follow.x - hx) / (innerWidth * 0.45), -1, 1), clamp((S.follow.y - hy) / (innerHeight * 0.5), -0.8, 0.8));
     }
-    if (t > S.nextBlink) { S.blink = t; S.nextBlink = t + 2.5 + Math.random() * 4; if (!following && Math.random() < 0.4) S.lookAt.set((Math.random() - 0.5) * 0.9, (Math.random() - 0.5) * 0.3); }
+    if (t > S.nextBlink) { S.blink = t; S.nextBlink = t + 2.5 + Math.random() * 4; if (!following && !S.script && Math.random() < 0.4) S.lookAt.set((Math.random() - 0.5) * 0.9, (Math.random() - 0.5) * 0.3); }
     S.look.lerp(S.lookAt, Math.min(1, dt * 3));
     const blink = S.blink && t - S.blink < 0.16 ? 1 - Math.abs((t - S.blink) / 0.08 - 1) : 0;
-    bot.lid.scale.y = lerp(bot.lid.scale.y, Math.max(lidTarget, blink), Math.min(1, dt * 14));
-    const L = bot.lid.scale.y;
-    bot.pods.forEach((P) => { P.pod.rotation.z = lerp(P.pod.rotation.z, -P.s * tilt, Math.min(1, dt * 4)); P.iris.scale.y = 1 - L * 0.92; P.iris.position.y = -0.008 - L * 0.012 - S.look.y * 0.01; P.iris.position.x = S.look.x * 0.014; P.lid.visible = L > 0.05; P.lid.scale.y = L; P.lid.position.y = 0.06 - L * 0.035; });
-    bot.M.eye.emissiveIntensity = lerp(bot.M.eye.emissiveIntensity, eyeGlow + talk * 0.5, Math.min(1, dt * 6)); bot.eyeLight.intensity = bot.M.eye.emissiveIntensity * 0.12;
-    // arms: forward by default, droop when low, up when hyped, one waves as he talks
-    const droop = S.mood === 'low' ? 0.5 : 0;
-    bot.arms.forEach((A, i) => { const x = -0.9 + droop + S.sitting * 0.5 - armUp - (i ? wave + armR : (S.act === 'work' ? S.workArm || 0 : 0)); A.arm.rotation.x = lerp(A.arm.rotation.x, x, Math.min(1, dt * 8)); A.arm.rotation.z = lerp(A.arm.rotation.z, A.s * (armUp * 0.25 + spread), Math.min(1, dt * 8)); });
-    bot.gadget.visible = S.act === 'work'; const cup = bot.arms[1].hand.userData.cup; if (cup) cup.visible = S.act === 'trophy';
-    if (room.flag.visible) room.penM.rotation.y = Math.sin(t * 3) * 0.25; if (bot.gadget.visible) bot.gadget.rotation.z += dt * 2.2;
+    // every number of the pose eases toward where this moment wants it (torque-body.js bends him)
+    const up = clamp(armUp / 1.7), hug = clamp(-spread / 0.35), out = Math.max(0, spread), low = S.mood === 'low' ? 1 : 0, eager = S.act === 'excited' || S.act === 'celebrate' || S.act === 'dance' || S.act === 'hop';
+    const W = { ...REST, open: 0.95 - lidTarget * 0.95, tilt: 0.1 + tilt, smile: eager ? 0.5 : S.mood === 'full' ? 0.12 : 0, gx: S.look.x * 0.8, gy: clamp(-S.look.y * 1.3 + 0.08, -0.8, 0.8),
+      hx: S.look.y * 0.35 + S.sitting * 0.24 + low * 0.05 + nod - talk * 0.04, hy: S.look.x * 0.22, hz: 0.05 + Math.sin(t * 0.8) * 0.03 + cock, lift: -S.sitting * 0.015,
+      glow: clamp(eyeGlow * 0.85, 0.06, 1.12), ring: pend ? 0.55 + Math.sin(t * 2.6) * 0.45 : eager ? 0.8 : REST.ring };
+    const side = (n, w) => { const u = clamp(up + w); return { [n + 'x']: lerp(0.12, 0.05, u) - hug * 0.3, [n + 'z']: 0.1 + u * 2.15 + out * 0.8 + (u > 0.3 ? w * 0.6 : 0), [n + 'e']: lerp(-1.5, -0.2, u) - hug * 0.3, [n + 'i']: lerp(0.75, 0, u) + hug * 0.35 }; };
+    Object.assign(W, side('l', 0), side('r', (armR + wave * (armUp || armR ? 0.6 : 0.25)) / 2.2));
+    if (S.act === 'work') Object.assign(W, { lx: -0.35, lz: -0.02, le: -1.15 + (S.workArm || 0) * 0.4, li: 0.35, rx: -0.4, rz: -0.02, re: -1.1 + wave * 0.5, ri: 0.35 + Math.sin(t * 5) * 0.05, ring: 0.8, gy: -0.5, gx: 0 });
+    if (S.act === 'find') Object.assign(W, { lx: -0.6, lz: 0.05, le: -1.55, li: 0.35, loupe: k > 0.12 && k < 0.9 ? 1 : 0, ring: 1.2, dR: 0.05 });
+    if (S.act === 'point') Object.assign(W, S.look.x <= 0 ? { lx: -0.15, lz: 1.35, le: -0.1, li: 0 } : { rx: -0.15, rz: 1.35, re: -0.1, ri: 0 });
+    if (S.act === 'sleep') W.ring = 0;
+    if (S.script) Object.assign(W, S.script);
+    const quick = { open: 16, glow: 6, ring: 6, tilt: 5, smile: 6, loupe: 7, read: 9, gx: 10, gy: 10, hx: 9, hy: 9, hz: 6 };
+    for (const n in W) P[n] = lerp(P[n], W[n], Math.min(1, dt * (quick[n] || 8)));
+    applyPose(bot, P); bot.eyeLight.intensity = P.ring * 0.05;
+    { const L = bot.arms[0].hand.userData, D = bot.arms[1].hand.userData, busy = S.act === 'work'; L.part.visible = busy || S.act === 'find'; D.bit.visible = busy; D.cup.visible = S.act === 'trophy'; if (busy) bot.arms[0].hand.rotation.y = Math.sin(t * 1.7) * 0.4; }
+    if (room.flag.visible) room.penM.rotation.y = Math.sin(t * 3) * 0.25;
     room.blob.position.set(bot.root.position.x, 0.003, bot.root.position.z); room.blob.material.opacity = 1 - Math.min(0.6, bot.root.position.y * 2.5);
-    bot.gears.forEach(([g, r]) => { g.rotation.z += dt * r * (S.act === 'sleep' ? 0.1 : S.act === 'work' ? 4 : 0.8 + speed * 6); });
     // charge shows on the three chest lights
     const cc = S.charge >= 0.7 ? 0x55ff99 : S.charge >= 0.35 ? 0xffc23a : 0xff4a3a;
     if (cellsBoot >= 0) bot.cells.forEach((m, i) => { const on = cellsBoot >= i + 1, part = !on && cellsBoot > i; m.material.color.setHex(on || part ? 0x55ff99 : 0x222222); m.material.emissive.setHex(on || part ? 0x55ff99 : 0x111111); m.material.emissiveIntensity = on ? 1.6 : part ? 0.6 : 0.15; });
@@ -492,10 +414,18 @@ function make() {
     if (S.act === null && !S.hold) decide();
   }
 
+  const FACE = 1.05;   // his eyes' height, in metres
   // The camera for a view and a host size. roam: just him, close, following him, with room around him for hops and arms.
   const tmpCam = new THREE.PerspectiveCamera(30, 1, 0.1, 40), V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  // close: driven by torque-close.js. C.x, C.y: where his face is on screen (px); C.ppu: px per metre there; C.k: 0 as seen on the page .. 1 eye to eye.
   function camFor(v, w, h, p, cam) {
     cam.aspect = Math.max(1, w) / Math.max(1, h); cam.updateProjectionMatrix();
+    if (v === 'close') {
+      const C = S.close, dist = h / (2 * C.ppu * Math.tan(cam.fov * Math.PI / 360)), dir = V3(lerp(0.12, 0.04, C.k), lerp(0.2, 0.03, C.k), 1).normalize();
+      cam.position.copy(V3(p.x, FACE, p.z)).addScaledVector(dir, dist); cam.lookAt(p.x, FACE, p.z); cam.rotateZ(C.roll || 0);
+      cam.setViewOffset(w, h, w / 2 - C.x, h / 2 - C.y, w, h); cam.updateMatrixWorld(); return dist;
+    }
+    if (cam.view && cam.view.enabled) cam.clearViewOffset();
     const close = v === 'focus', roam = v === 'roam', fit = Math.max(1, (roam ? 0.8 : close ? 0.85 : 1.3) / cam.aspect);
     const look = roam ? V3(p.x, 0.75, p.z) : close ? V3(room.home.x, 0.95, room.home.z) : V3(-0.1, 0.95, -0.25);
     const dir = V3((roam ? 0.12 : close ? 0.15 : 0.3) + S.tilt.x * 0.35, (roam ? 0.2 : close ? 0.18 : 0.28) + S.tilt.y * 0.18, 1).normalize();
@@ -526,91 +456,78 @@ function make() {
     if (S.winIn) { const k = clamp((now() - S.winIn) / 0.7); room.win.scale.setScalar(0.001 + ease(k) * 0.999); if (k >= 1) S.winIn = 0; }
     const dist = camFor(view, host.clientWidth, host.clientHeight, bot.root.position, camera);
     S.pxPerUnit = host.clientHeight / (2 * dist * Math.tan((camera.fov * Math.PI) / 360));
-    if (!roam && ms - wxT > 80) { wxT = ms; drawWeather(room, sky, ms / 1000); }
-    pose(dt);
-    const flagOn = room.flag.visible; if (roam) room.flag.visible = false;
+    if (view === 'room' && ms - wxT > 80) { wxT = ms; drawWeather(room, sky, ms / 1000); }
+    pose(dt); relight(dt);
+    const flagOn = room.flag.visible; if (roam || view === 'close') room.flag.visible = false;
     renderer.render(scene, camera);
     room.flag.visible = flagOn;
-    placeBubble();
+    placeTalk();
   }
-  // Speech: one balloon for every place he can be, floating over the page (never clipped by his box). It grows out
-  // of his head, the words come in one by one, and it follows him; below him if he's near the top of the screen.
-  const balloon = document.createElement('div'); balloon.className = 'tq-say2'; balloon.hidden = true; balloon.setAttribute('role', 'status');
-  balloon.innerHTML = '<div class="tq-say2-in"><p class="tq-t"></p><div class="tq-acts"></div></div><i class="tq-tail"></i>';
-  (document.getElementById('app') || document.body).appendChild(balloon);
-  let bubbleUntil = 0, speech = '', bubble = balloon;
-  const headPt = new THREE.Vector3();
-  function hideBalloon() { if (balloon.hidden || balloon.classList.contains('bye')) return; balloon.classList.add('bye'); setTimeout(() => { if (balloon.classList.contains('bye')) { balloon.hidden = true; balloon.classList.remove('bye'); } }, 220); }
-  // The badge: when he has something to say he acts it out (an emote) and a small glowing mark appears by his head.
-  // Tap the mark, or him, and the words open; he never talks unasked. It fades by itself after two minutes.
-  const badge = document.createElement('button'); badge.className = 'tq-badge'; badge.hidden = true; badge.type = 'button'; badge.setAttribute('aria-label', 'Torque has something to say');
-  (document.getElementById('app') || document.body).appendChild(badge);
-  const GLYPH = { alert: '!', cheer: '✓', go: '›', info: '·', sleep: 'z' };
-  let pend = null, pendUntil = 0;
-  function placeBadge() {
-    if (badge.hidden) return;
-    if (!pend || now() > pendUntil || !host || !balloon.hidden) { badge.classList.add('off'); if (!pend || now() > pendUntil || !host) { pend = null; setTimeout(() => { if (!pend) badge.hidden = true; }, 220); } return; }
-    badge.classList.remove('off');
-    bot.head.getWorldPosition(headPt); headPt.y += 0.25; headPt.project(camera);
-    const r = canvas.getBoundingClientRect();
-    if (!r.width || r.bottom < 0 || r.top > innerHeight) { badge.style.visibility = 'hidden'; return; }
-    badge.style.visibility = '';
-    const hx = r.left + (headPt.x + 1) / 2 * r.width, hy = r.top + (1 - headPt.y) / 2 * r.height, u = (S.pxPerUnit || 60);
-    badge.style.setProperty('--bx', clamp(hx + u * 0.3, 6, innerWidth - 30).toFixed(1) + 'px'); badge.style.setProperty('--by', clamp(hy - u * 0.15, 6, innerHeight - 30).toFixed(1) + 'px');
+  // Speech, in three steps. He moves first: with something to say he leans in, loupe down, and his ring lights breathe.
+  // A tap opens a glass capsule with one line and at most one button; a tap on the capsule opens the whole of it.
+  // Jokes need no buttons, so they are captions: plain words beside him over the footage, gone by themselves.
+  const talkBox = document.createElement('div'); talkBox.className = 'tq-say2'; talkBox.hidden = true; talkBox.setAttribute('role', 'status');
+  talkBox.innerHTML = '<div class="tq-say2-in"><p class="tq-t"></p><div class="tq-more"><div><p class="tq-rest"></p><div class="tq-acts"></div></div></div></div>';
+  (document.getElementById('app') || document.body).appendChild(talkBox);
+  let talkUntil = 0;
+  const headPt = new THREE.Vector3(), part = (q) => talkBox.querySelector(q);
+  function hideTalk() { if (talkBox.hidden || talkBox.classList.contains('bye')) return; talkBox.classList.add('bye'); setTimeout(() => { if (talkBox.classList.contains('bye')) { talkBox.hidden = true; talkBox.classList.remove('bye'); } }, 260); }
+  // The mark is an unseen button over his head, for the keyboard and screen readers; the eye sees only him.
+  const mark = document.createElement('button'); mark.className = 'tq-badge'; mark.hidden = true; mark.type = 'button'; mark.setAttribute('aria-label', 'Torque has something to say');
+  (document.getElementById('app') || document.body).appendChild(mark);
+  let pend = null, pendUntil = 0, nudgeAt = 0;
+  const headAt = (dy) => { bot.head.getWorldPosition(headPt); headPt.y += dy; headPt.project(camera); const r = canvas.getBoundingClientRect(); return { r, x: r.left + (headPt.x + 1) / 2 * r.width, y: r.top + (1 - headPt.y) / 2 * r.height }; };
+  function placeMark() {
+    if (!pend) return;
+    if (now() > pendUntil || !host) { pend = null; mark.hidden = true; return; }
+    if (now() > nudgeAt && (S.act === 'idle' || S.act === null)) { nudgeAt = now() + 14 + Math.random() * 8; start('find', 3.2); }   // reminds you by leaning in, not by a dot
+    const h = headAt(0); mark.style.setProperty('--bx', clamp(h.x - 22, 0, innerWidth - 44).toFixed(1) + 'px'); mark.style.setProperty('--by', clamp(h.y - 22, 0, innerHeight - 44).toFixed(1) + 'px');
   }
-  function placeBubble() {
-    placeBadge();
-    if (balloon.hidden) return;
-    if (now() > bubbleUntil || !host) return hideBalloon();
-    bot.head.getWorldPosition(headPt); headPt.y += 0.42; headPt.project(camera);
-    const r = canvas.getBoundingClientRect(), bw = balloon.offsetWidth, bh = balloon.offsetHeight;
-    if (!r.width || r.bottom < 0 || r.top > innerHeight) { balloon.style.visibility = 'hidden'; return; }
-    balloon.style.visibility = '';
-    const hx = r.left + (headPt.x + 1) / 2 * r.width, hy = r.top + (1 - headPt.y) / 2 * r.height;
-    const below = hy - bh - 14 < 10, left = Math.max(10, Math.min(innerWidth - bw - 10, hx - bw / 2));
-    const top = below ? Math.min(innerHeight - bh - 10, hy + (S.pxPerUnit || 60) * 1.9) : hy - bh - 14;
-    balloon.classList.toggle('below', below);
-    balloon.style.setProperty('--bx', left.toFixed(1) + 'px'); balloon.style.setProperty('--by', top.toFixed(1) + 'px');
-    balloon.style.setProperty('--tx', Math.max(22, Math.min(bw - 22, hx - left)).toFixed(1) + 'px');
+  function placeTalk() {
+    placeMark();
+    if (talkBox.hidden) return;
+    if (now() > talkUntil || !host) return hideTalk();
+    const h = headAt(0.24), bw = talkBox.offsetWidth, bh = talkBox.offsetHeight;
+    if (!h.r.width || h.r.bottom < 0 || h.r.top > innerHeight) { talkBox.style.visibility = 'hidden'; return; }
+    talkBox.style.visibility = '';
+    const below = h.y - bh - 10 < 10, left = clamp(h.x - bw / 2, 12, Math.max(12, innerWidth - bw - 12));
+    const top = below ? Math.min(innerHeight - bh - 10, h.y + (S.pxPerUnit || 60) * 1.6) : h.y - bh - 10;
+    talkBox.style.setProperty('--bx', left.toFixed(1) + 'px'); talkBox.style.setProperty('--by', top.toFixed(1) + 'px');
+    talkBox.style.setProperty('--tx', clamp(h.x - left, 16, bw - 16).toFixed(1) + 'px'); talkBox.classList.toggle('below', below); talkBox.classList.toggle('sideR', h.x > innerWidth / 2);
   }
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  let speechAct = '';
-  function fill(text, act, card) {
-    const words = String(text).split(/\s+/).filter(Boolean);
-    balloon.querySelector('.tq-t').innerHTML = card || words.map((w, i) => `<span style="--i:${i}">${esc(w)}</span>`).join(' ');
-    balloon.classList.toggle('tqn-card', !!card);
-    const acts = balloon.querySelector('.tq-acts'); acts.innerHTML = act || ''; acts.style.setProperty('--d', `${Math.min(1.4, words.length * 0.035 + 0.15)}s`);
-    balloon.classList.toggle('has-act', !!act);
-  }
-  function showBalloon(text, act = '', opt = {}) {
+  function show(text, act = '', opt = {}) {
     if (!host || !text) return;
-    const secs = opt.long ? 14 + text.split(/\s+/).length * 0.45 : act ? 16 : Math.max(4.5, Math.min(12, 2.4 + text.split(/\s+/).length * 0.38));
-    pend = null; badge.classList.add('off'); setTimeout(() => { if (!pend) badge.hidden = true; }, 220);
-    speech = text; speechAct = act; fill(text, act, opt.card); bubbleUntil = now() + secs;
-    balloon.classList.remove('bye', 'pop', 'open'); balloon.hidden = false; void balloon.offsetWidth; balloon.classList.add('pop'); if (opt.long) balloon.classList.add('open');
+    pend = null; mark.hidden = true;
+    const said = sentences(text), n = text.split(/\s+/).length, cap = !!opt.caption, tmp = document.createElement('div'); tmp.innerHTML = act;
+    const acts = [...tmp.children], one = said.length === 1 && acts.length < 2;            // it all fits the capsule
+    talkBox.className = `tq-say2 ${cap ? 'cap' : 'pill'}${one || cap ? '' : ' folds'}${!cap && acts.length && one ? ' has-act' : ''}`;
+    // a caption arrives a sentence at a time, like a subtitle; the last one of a joke waits a beat
+    part('.tq-t').innerHTML = cap ? said.map((x, i) => `<span style="--d:${(i * 0.9 + (i && i === said.length - 1 ? 0.7 : 0)).toFixed(2)}s">${esc(x)}</span>`).join(' ') : esc(said[0]);
+    part('.tq-rest').textContent = cap ? '' : said.slice(1).join(' '); part('.tq-acts').replaceChildren(...(cap ? [] : acts));
+    talkBox.setAttribute('aria-expanded', String(one));
+    if (cap || one) talkBox.removeAttribute('aria-expanded');
+    talkUntil = now() + (cap ? 5 + n * 0.42 : acts.length || !one ? 16 : clamp(2.4 + n * 0.38, 4.5, 12));
+    talkBox.hidden = false; void talkBox.offsetWidth; talkBox.classList.add('in');
     if (opt.onOpen) opt.onOpen();
-    S.talkUntil = now() + Math.min(secs, 2.6);
-    placeBubble();
+    S.talkUntil = now() + 2.2; placeTalk();
   }
-  // say(): quiet by default (badge + the caller's emote); open = true shows the words at once (he was asked, or it's a question)
-  // opt.card: ready-made markup shown in place of the plain words (the neglected-course warning).
-  // opt.long: show every word from the start and stay longer. opt.onOpen: runs when the words are actually on screen.
+  // say(): quiet by default (he moves, and waits for a tap). open: he was asked, or it is a question, so the words come at once.
+  // opt.caption: a joke. opt.close: called instead of the capsule when he is tapped (a close-up). opt.onOpen: runs once the words are on screen.
   function say(text, act = '', kind = 'info', open = false, opt = {}) {
     if (!host || !text) return;
-    if (open) return showBalloon(text, act, opt);
-    pend = { text, act, opt }; pendUntil = now() + 120; badge.textContent = GLYPH[kind] || 'i'; badge.dataset.k = kind;
-    badge.hidden = false; badge.classList.remove('off', 'pop'); void badge.offsetWidth; badge.classList.add('pop'); placeBadge();
+    if (open) return opt.close ? opt.close() : show(text, act, opt);
+    pend = { text, act, opt }; pendUntil = now() + 120; nudgeAt = now() + 9; mark.hidden = false; placeMark();
+    if (kind !== 'alert' && kind !== 'cheer') start('find', 3.2);
   }
-  function openSpeech() { if (pend) { const p = pend; showBalloon(p.text, p.act, p.opt); return true; } return false; }
-  badge.addEventListener('click', (e) => { e.stopPropagation(); openSpeech(); });
-  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.tq-say2 button')) bubbleUntil = 0; }, true);
-  // tap the balloon: read all of it (it stays a little longer); tap again: put it away
-  balloon.addEventListener('click', (e) => {
+  function openSpeech() { if (!pend) return false; const p = pend; pend = null; mark.hidden = true; if (p.opt.close) p.opt.close(); else show(p.text, p.act, p.opt); return true; }
+  mark.addEventListener('click', (e) => { e.stopPropagation(); openSpeech(); });
+  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.tq-say2 button')) talkUntil = 0; }, true);
+  talkBox.addEventListener('click', (e) => {
     if (e.target.closest('button, a')) return;
-    if (balloon.classList.contains('open')) { bubbleUntil = 0; return; }
-    balloon.classList.add('open'); bubbleUntil = Math.max(bubbleUntil, now() + 7);
+    if (!talkBox.classList.contains('folds') || talkBox.classList.contains('open')) { talkUntil = 0; return; }
+    talkBox.classList.add('open'); talkBox.setAttribute('aria-expanded', 'true'); talkUntil = now() + 14 + part('.tq-rest').textContent.split(/\s+/).length * 0.45;
   });
-  void bubble;
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   let onTap = null;
   function hit(x, y) {
@@ -623,7 +540,7 @@ function make() {
     if (onTap) onTap(); else start('hop', 0.9);
   }
   canvas.addEventListener('click', (e) => {
-    if (view === 'roam') return;   // on the page, roam.js handles taps and drags
+    if (view === 'roam' || view === 'close') return;   // on the page, roam.js handles taps and drags
     const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
     if (!ray.intersectObject(bot.root, true).length) return;
@@ -654,10 +571,10 @@ function make() {
   return {
     attach,
     holiday(on) { holiday = !!on; dress(); },
-    set({ charge, night, exam, month, unlocked, phase, sky: wx, work }) {
+    set({ wear: w0, charge, night, exam, month, unlocked, phase, sky: wx, work }) {
       S.charge = clamp(charge ?? S.charge); S.mood = S.charge >= 0.7 ? 'full' : S.charge >= 0.35 ? 'steady' : 'low';
       if (night !== S.night) { S.night = night; S.act = null; }
-      S.exam = !!exam;
+      S.exam = !!exam; if (w0 != null) setWear(w0);
       sky = { ...(wx || {}), night: phase === 'night' || phase === 'dusk' }; S.sky = sky;
       const w = work && work.start ? { start: work.start, planned: work.planned || 25 } : null;
       if (w && !S.work) S.act = null;   // a block starting interrupts whatever he was doing; a block ending lets him celebrate
@@ -672,10 +589,18 @@ function make() {
       if (ev === 'item') start('show', 1.8);
       if (ev === 'talk') S.talkUntil = now() + 2.4;
     },
-    say, openSpeech, get pending() { return !!pend && now() < pendUntil; },
+    say, openSpeech, hush() { pend = null; mark.hidden = true; hideTalk(); }, quiet: hideTalk, get pending() { return !!pend && now() < pendUntil; },
     work(w) { if (w && !S.work) S.act = null; S.work = w && w.start ? { start: w.start, planned: w.planned || 25 } : null; },
+    // the footage behind him: a url of its still
+    light(url) {
+      if (!url || url === shotUrl) return; shotUrl = url; const im = new Image();
+      im.onload = () => { if (url !== shotUrl) return; const c = document.createElement('canvas'); c.width = 36; c.height = 64; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, 36, 64); shot = lightFrom(g.getImageData(0, 0, 36, 64).data, 36, 64); };
+      im.src = url;
+    },
+    // the close-up (torque-close.js): the camera, a scripted pose on top of his own, and what his lenses show
+    closeCam(c) { S.close = c; }, script(p) { S.script = p; }, readout(i, big, small, color) { setReadout(bot, i, big, small, color); },
     flag(on) { if (on && !room.flag.visible && S.act !== 'sleep') start('plant', 1.6); else room.flag.visible = !!on; },
-    emote(kind) { const d = { trophy: 3, hop: 0.9, dance: 3, wave: 1.6, nod: 1.1, shrug: 1.2, spin: 1.1, tap: 2.5, slump: 2.5, shiver: 2.4, shade: 2.2, wipe: 2.6, yawn: 2.8, excited: 2.2, worried: 3, celebrate: 2.2 }[kind]; if (d) start(kind, d); },
+    emote(kind) { const d = { trophy: 3, hop: 0.9, dance: 3, wave: 1.6, nod: 1.1, shrug: 1.2, spin: 1.1, tap: 2.5, slump: 2.5, shiver: 2.4, shade: 2.2, wipe: 2.6, find: 3.2, point: 2.6, yawn: 2.8, excited: 2.2, worried: 3, celebrate: 2.2 }[kind]; if (d) start(kind, d); },
     onTap(fn) { onTap = fn; },
     // ---- roaming and the opening
     drive(vx, vy) { S.drv.vx = vx; S.drv.vy = vy; S.drv.at = now(); },
@@ -706,7 +631,7 @@ function make() {
       return { x: r.left + q.x, y: r.top + q.y, ppu: q.ppu };
     },
     cue(name) {
-      if (name === 'asleep') { bot.root.position.copy(room.home); lastPos.copy(room.home); S.sitting = 1; bot.lid.scale.y = 1; bot.M.eye.emissiveIntensity = 0.05; S.hold = true; start('sleep', 99); }
+      if (name === 'asleep') { bot.root.position.copy(room.home); lastPos.copy(room.home); S.sitting = 1; P.open = 0; P.glow = 0.06; P.ring = 0; S.hold = true; start('sleep', 99); }
       if (name === 'boot') { S.hold = true; start('boot', 2.4); }
       if (name === 'exit') { S.hold = true; heading = Math.PI / 2; start('walk', 1.3, { from: bot.root.position.clone(), to: new THREE.Vector3(2.8, 0, room.home.z) }); }
       if (name === 'home') { if (view === 'roam') S.winIn = now(); S.hold = false; bot.root.position.copy(room.home); lastPos.copy(room.home); S.act = null; }
