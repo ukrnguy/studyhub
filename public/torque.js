@@ -89,18 +89,7 @@ export const ITEMS = {
     g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.08, 14, 10), std(0xf2efe8, 0.95)), 0, 0.28, 0));
     return g;
   } },
-  '2027-01': { name: 'Aviator goggles', make: () => {
-    const g = new THREE.Group();
-    const hide = std(0x4a2e1c, 0.75), brass = std(0xb98a3e, 0.35, 0.8);   // pushed up on the left camera, strap over the back
-    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.045, 8, 36), hide); strap.scale.set(1, 1, 1.5); strap.rotation.x = Math.PI / 2; strap.position.y = 0.03; g.add(strap);
-    for (const s of [-1, 1]) {
-      const cup = new THREE.Group(); at(cup, s * 0.155, 0.12, 0.3); cup.rotation.set(-0.5, s * 0.2, 0); g.add(cup);
-      const add = (geo, m, z) => { const o = new THREE.Mesh(geo, m); if (geo.type === 'CylinderGeometry') o.rotation.x = Math.PI / 2; o.position.z = z; cup.add(o); };
-      add(new THREE.CylinderGeometry(0.135, 0.15, 0.12, 24), hide, 0); add(new THREE.TorusGeometry(0.13, 0.024, 10, 28), brass, 0.06); add(new THREE.CylinderGeometry(0.12, 0.12, 0.02, 24), std(0x9ad2ff, 0.05, 0.4), 0.06);
-    }
-    return g;
-  } },
-  ...HATS,   // February to April 2027
+  ...HATS,   // January to April 2027
 };
 // Holiday mood: a Santa hat (only when no earned item is being worn), a knit scarf, and in his room a small lit tree and a wreath.
 function santaHat() {

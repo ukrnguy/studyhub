@@ -960,8 +960,9 @@ const views = {
 
 export function renderTab(tab, state) { return (views[tab] || views.home)(state); }
 export function lastSync(tab, state) {
-  const key = tab === 'home' || tab === 'progress' ? 'grades' : tab === 'body' ? 'health' : tab;
-  const d = state.data[key];
+  // Today: the sync itself (about hourly). Other tabs: the data they show, and grades only come in twice a day.
+  const key = tab === 'progress' ? 'grades' : tab === 'body' ? 'health' : tab;
+  const d = tab === 'home' ? state.data.status || state.data.grades : state.data[key];
   return when(d && d.updatedAt);
 }
 
@@ -1009,7 +1010,7 @@ export function intelFacts(state, now) {
 // planned) don't count against him. Full 70%+, steady 35-70%, low under 35%.
 // A month without an item of its own keeps the newest one, the same rule as itemOf in torque.js.
 const tqItem = (month) => TQ_ITEMS[Object.keys(TQ_ITEMS).filter((k) => k <= month).sort().pop() || '2026-11'];
-const TQ_ITEMS = { '2026-11': 'Climber\'s polka-dot cap', '2026-12': 'Wool toque with a pom-pom', '2027-01': 'Aviator goggles', '2027-02': 'Welding mask', '2027-03': 'Hard hat', '2027-04': 'Launch control headset' };
+const TQ_ITEMS = { '2026-11': 'Climber\'s polka-dot cap', '2026-12': 'Wool toque with a pom-pom', '2027-01': 'Rubber duck in a hard hat', '2027-02': 'Hockey helmet', '2027-03': 'Ciele running cap', '2027-04': 'ABUS GameChanger helmet' };
 // Perfect day: every block, review and check planned for today is done. Today's status comes from the plan; past days
 // from controls.perfect, which the app stamps the moment a day becomes perfect. Rest days are skipped, never break it.
 export function perfectToday(state, now) {
