@@ -7,8 +7,9 @@
 //  4. Blocks go in the afternoon focus window first, then the evening.
 
 import { TERM, codeIn, courseInfo, hasCheck, labIn, lectureIn, slug } from '../public/courses.js';
-import { addedBlocks, addedItem } from '../public/neglect.js';
+import { addedBlocks, addedItem, span } from '../public/neglect.js';
 import { MID, STAGES, WINDOW, planSessions, sessionSub, sessionTitle } from '../public/midterm.js';
+import { orderDay } from '../public/order.js';
 import { BUDGET, KINDS, firstPaper, fitDaily, fitDay, guessKinds, historyBy, nextStep } from '../public/review.js';
 
 // Alberta is on UTC-6 all year. A fixed offset avoids depending on each machine's timezone data.
@@ -55,6 +56,12 @@ export const RULES = [
   { id: 'recovery', rule: 'On a low-recovery morning (Body Battery peak under 40, or HRV status low), work not due within 2 days moves to a later day when there is room; reviews stay. Nothing is cut.', why: 'Body Battery and HRV status are Garmin\'s own estimates and are not shown to predict study performance, so they only reorder the plan, never shrink it.', evidence: 'Weak', sourceTitle: 'Garmin Body Battery and HRV status (Garmin\'s own estimates)', sourceUrl: '' },
   { id: 'progress', rule: 'The Today tab counts what you finished in the last 7 days.', why: 'In about 12,000 daily diary entries from 238 people, progress on meaningful work was the most common feature of the best days. Workplace study, not students.', evidence: 'Weak', sourceTitle: 'Amabile & Kramer 2011, Harvard Business Review', sourceUrl: 'https://hbr.org/2011/05/the-power-of-small-wins' },
 ];
+// With the day in order instead of by the clock: what changes in the list above.
+const ORDER_RULES = [
+  { id: 'order', rule: 'Study work has no clock time. Each day gets an amount and an order: what is due that day or the next, then what you added, that day\'s lectures, later deadlines by date, and reviews last. Time you already studied today comes off the rest of today, and a long day makes the next one lighter.', why: 'From Nov 14 to Dec 4 you studied about 68 of 78 planned hours, but on other days and at other hours than planned; 42% of it started after 18:00.', evidence: 'Your data', sourceTitle: 'Your study timer', sourceUrl: '' },
+  { id: 'limits', rule: 'Planned work is capped at 2.5 hours on weekdays (plus one 40-minute review) and 4 hours on weekend days. Which hours you use is up to you, but the plan never counts on time after 22:00.', why: 'Switching off from work in free time goes with less exhaustion, better sleep and better performance (86 studies, 38,124 people; correlational). Sleep across the weeks before a test tracks grades.', evidence: 'Moderate', sourceTitle: 'Wendsche & Lohmann-Haislah 2017, Frontiers in Psychology', sourceUrl: 'https://doi.org/10.3389/fpsyg.2016.02072' },
+];
+const orderedRules = () => [ORDER_RULES[0], ...RULES.filter((r) => r.id !== 'exercise').map((r) => ORDER_RULES.find((o) => o.id === r.id) || r)];
 export const NOT_USED = 'Not used: self-set, evenly spaced deadlines. The 2002 study behind that advice failed to replicate in 2026.';
 const PAD = 1.25, MAX_BLOCK = 90, CAP_WEEKDAY = 150, CAP_WEEKEND = 240, CAP_STRETCH_CLASS = 180, CAP_STRETCH_FREE = 240, STRETCH_DAYS = 21;
 const CLASS = /\b(LEC|LAB|SEM)\b/;
@@ -115,7 +122,7 @@ export function estimateMinutes(title) {
 
 export const topicKey = (code, topic) => 'rv-' + `${code}-${topic}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams = [], topics = [], reviewed = {}, learned = null, logged = {}, commit = null, opens = {}, checks = [], lectureMiss = {}, practiced = {}, doneIds = [], health = null, attend = {}, review = {}, neglect = {}, midterms = {} }) {
+export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams = [], topics = [], reviewed = {}, learned = null, logged = {}, commit = null, opens = {}, checks = [], lectureMiss = {}, practiced = {}, doneIds = [], health = null, attend = {}, review = {}, neglect = {}, midterms = {}, order = false, studied = { today: 0, before: 0, planned: 0 } }) {
   const doneSet = new Set(doneIds);
   // Plan to the end of term: every dated to-do up to the last final gets its time, not just the next 12 days.
   const lastExam = exams.map((e) => e.date).sort().pop();
@@ -174,6 +181,17 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
   if (flags.debt) days[0].health = `Short sleep on ${flags.short} of the last ${flags.measured} nights: optional work today and tomorrow is cut by 25%. Deadlines and lab prep stay.`;
   if (flags.low) days[0].health = [days[0].health, `${flags.lowBB ? `Body Battery peaked at ${flags.bb} this morning` : 'HRV status is low this morning'}: work not due within 2 days moves later, reviews stay.`].filter(Boolean).join(' ');
 
+  // In order: minutes already studied today use up today's amount, and a day well past its plan makes this one lighter.
+  // Only work that can wait gives way (see allocate).
+  if (order) {
+    const usual = Math.max(studied.planned || 0, ['Sun', 'Mon'].includes(days[0].dow) ? CAP_WEEKEND : CAP_WEEKDAY), over = studied.before - usual;
+    days[0].spent = studied.today;
+    if (over >= 45) {
+      days[0].ease = Math.round(over);
+      days[0].health = [days[0].health, `You studied ${span(studied.before)} yesterday, so today is lighter.`].filter(Boolean).join(' ');
+    }
+  }
+
   const todayKey = days[0].key;
   const daysTo = (date) => Math.round((zoned(date, 720) - zoned(todayKey, 720)) / 86400e3);
   for (const e of exams) {
@@ -205,7 +223,9 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     const stretch = exams.some((e) => e.date >= day.key && (Date.parse(e.date) - Date.parse(day.key)) / 86400e3 <= STRETCH_DAYS);
     const classDay = day.items.some((i) => i.kind === 'event' && CLASS.test(i.title));
     const cap = stretch ? Math.max(classDay ? CAP_STRETCH_CLASS : CAP_STRETCH_FREE, weekendDay ? CAP_WEEKEND : CAP_WEEKDAY) : (weekendDay ? CAP_WEEKEND : CAP_WEEKDAY);
-    if (day.planned + dur > Math.round(cap * (firm ? 1 : (day.trim || 1))) + extraCap) return null;
+    // A lighter day after a long one keeps at least half its usual amount.
+    const room = firm ? cap : Math.round(cap * (day.trim || 1)) - Math.min(cap / 2, day.ease || 0) - (day.spent || 0);
+    if (day.planned + dur > room + extraCap) return null;
     // Short items (a lecture check) can start right away; longer blocks get 30 minutes' notice.
     let t = Math.max(zoned(day.key, fromMin).getTime(), now.getTime() + (dur <= 20 ? 5 : 30) * 60e3, notBefore);
     t = Math.ceil(t / (15 * 60e3)) * 15 * 60e3;
@@ -232,6 +252,9 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     day.lastEnd = Math.max(day.lastEnd, t + dur * 60e3);
     return [new Date(t), new Date(t + dur * 60e3)];
   };
+
+  // By the clock, work stays in the afternoon. In order, any free time of the day counts, evenings included.
+  const anyHour = (d, dur, cap, firm) => (order ? allocate(d, 9 * 60, 22 * 60, dur, 0, cap, firm) : null);
 
   const today = days[0].key;
   const unplaced = [];
@@ -294,7 +317,7 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     mine.sort((a, b) => a.slot[0] - b.slot[0]).forEach((x, n) => x.day.items.push({ kind: 'block', lab: true, sort: x.slot[0].getTime(), time: `${hm(x.slot[0])}–${hm(x.slot[1])}`,
       title: cfg.kind === 'study' ? `${code} lab prep${mine.length > 1 ? ` (part ${n + 1} of ${mine.length})` : ''}` : `${code} prelab`,
       sub: `${cfg.kind === 'study' ? (assigned.length ? `Includes ${assigned[0].content.replace(/^[A-Z]+(?: [A-Z]+)? ?\d{3}\s*[—:-]\s*/, '')}` : 'Lab assignment, then the lab topic') : 'Prep for the lab'} · lab ${days[li].label.split(',')[0]} ${hm(it.start)}`,
-      id: x.id, dayLabel: x.day.label, end: x.slot[1].getTime() }));
+      id: x.id, dayLabel: x.day.label, need: days[li].key, end: x.slot[1].getTime() }));
     if (cfg.kind === 'study') extras.push({ id: `xp-${base.slice(3)}`, title: `Extra practice: ${code} homework`, sub: `Optional · before the ${days[li].label.split(',')[0]} lab`, min: 45, course: code, until: it.start.getTime() });
   }
   // Post-labs: one block for each lab of the last week, placed from the day after the lab up to the morning it's due.
@@ -320,7 +343,7 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
       if (slot) { slot.day = d; break; }
     }
     const title = `${code} ${cfg.name}`, sub = `Due ${dueDay ? dueDay.label.split(',')[0] : dueKey} 14:00 · lab ${labLabel}`;
-    if (slot) slot.day.items.push({ kind: 'block', lab: true, sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title, sub, id, dayLabel: slot.day.label, end: slot[1].getTime() });
+    if (slot) slot.day.items.push({ kind: 'block', lab: true, sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title, sub, id, dayLabel: slot.day.label, need: dueKey, end: slot[1].getTime() });
     if (dueDay) dueDay.items.push({ kind: 'task', sort: due.getTime(), time: 'due 14:00', title, id, dayLabel: dueDay.label });
     if (!postlabs.some((x) => x.id === id)) postlabs.push({ id, title: `${title} (lab ${labLabel})`, opens: '', due: dueKey, est: dur, logged: logged[id] || 0 });
   }
@@ -336,7 +359,7 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     const di = days.findIndex((x) => x.key >= key);
     for (const dd of days.slice(Math.max(0, di), Math.max(0, di) + 2)) {
       const cs = allocate(dd, dd.key === key ? hmNum(it.end.getTime()) : 8 * 60, 21 * 60 + 30, 45, it.end.getTime(), 120);
-      if (cs) { catchUpEnd[`${code}|${key}`] = cs[1].getTime(); dd.items.push({ kind: 'block', sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, title: `Catch up: ${code} lecture`, sub: 'Recording or slides first, then the lecture check', id: `cu-${lid}`, end: cs[1].getTime() }); break; }
+      if (cs) { catchUpEnd[`${code}|${key}`] = cs[1].getTime(); dd.items.push({ kind: 'block', sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, title: `Catch up: ${code} lecture`, sub: 'Recording or slides first, then the lecture check', id: `cu-${lid}`, from: it.end.getTime(), end: cs[1].getTime() }); break; }
     }
   }
   // The day's lecture reviews share one budget. Homework due within a week already practises the topic, so its paper problem goes.
@@ -361,12 +384,12 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     if (ck) {
       if (ck.done || d.items.some((i) => i.id === ck.id)) continue;
       const cs = allocate(d, hmNum(it.end.getTime()), 21 * 60 + 30, ck.min, Math.max(it.end.getTime() + 120 * 60e3, catchUpEnd[`${code}|${d.key}`] || 0), 600) || allocate(d, hmNum(it.end.getTime()), 22 * 60, ck.min, Math.max(it.end.getTime(), catchUpEnd[`${code}|${d.key}`] || 0), 600);
-      if (cs) { ck.placed = true; d.items.push({ ...ckItem(ck), sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, end: cs[1].getTime() }); }
+      if (cs) { ck.placed = true; d.items.push({ ...ckItem(ck), from: it.end.getTime() + 120 * 60e3, sort: cs[0].getTime(), time: `${hm(cs[0])}–${hm(cs[1])}`, end: cs[1].getTime() }); }
       continue;
     }
     const slot = allocate(d, hmNum(it.end.getTime()), 21 * 60 + 30, RECAP_MIN, it.end.getTime(), 30);
     if (!slot) continue;
-    d.items.push({ kind: 'block', recap: true, sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Recap: ${code} lecture`, sub: 'Say it from memory, then check the slides', id, min: RECAP_MIN, end: slot[1].getTime() });
+    d.items.push({ kind: 'block', recap: true, sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Recap: ${code} lecture`, sub: 'Say it from memory, then check the slides', id, min: RECAP_MIN, from: it.end.getTime(), end: slot[1].getTime() });
   }
   // Older topics that are due share what is left of today's budget (not on weekends).
   const oldId = `dr-${today}`, used0 = checks.filter((c) => c.date === today || (!c.done && c.date < today)).reduce((n, c) => n + c.min, 0) + calItems.filter((it) => !it.allDay && dayKey(it.start) === today && checkedLecture(it.title) && !checks.some((c) => c.code === checkedLecture(it.title) && c.date === today) && !skipped.has(`lc-${slug(checkedLecture(it.title))}-${today}`)).length * RECAP_MIN;
@@ -397,6 +420,10 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     .filter((t) => t.due >= today && byKey[t.due])
     .sort((a, b) => a.due.localeCompare(b.due));
 
+  // Parts of a split to-do carry their day, a number and their length (task~20270120-1-90), so a part keeps its id while
+  // the plan is rebuilt around it, and a finished one still says how much it covered.
+  const partsDone = (id) => doneIds.reduce((n, x) => n + (x.startsWith(`${id}~`) ? Number((x.match(/~\d{8}-\d+-(\d+)$/) || [])[1] || 0) : 0), 0);
+  const partId = (id, key, dur, used) => { for (let n = 1; ; n++) { const x = `${id}~${key.replace(/-/g, '')}-${n}`; if (!used.has(x) && !doneIds.some((y) => y.startsWith(`${x}-`))) { used.add(x); return `${x}-${dur}`; } } };
   for (const t of work) {
     const dueIdx = days.findIndex((d) => d.key === t.due);
     let lastIdx = Math.max(0, dueIdx - 1);
@@ -415,7 +442,8 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     // Padded estimate, split into parts of at most 90 minutes.
     const code = codeIn(t.title);
     // Minutes already logged on this to-do (working ahead) come off the estimate.
-    const left = (t.mins || estimateMinutes(t.title)) * factorOf(learned, t.title, code) - (logged[t.id] || 0);
+    // A part he marked done counts in full, even when the timer ran shorter or not at all.
+    const left = (t.mins || estimateMinutes(t.title)) * factorOf(learned, t.title, code) - Math.max(logged[t.id] || 0, partsDone(t.id));
     if (left < 10) continue;
     const total = Math.max(15, Math.ceil(left / 15) * 15);
     const parts = Math.ceil(total / MAX_BLOCK);
@@ -425,9 +453,9 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     for (let part = 1; part <= parts; part++) {
       let slot = null;
       let rule = '';
-      for (const d of weekend) { slot = allocate(d, 10 * 60, 18 * 60, dur, 0, 0, urgent); if (slot) { slot.day = d; rule = 'weekend, ahead of the week'; break; } }
+      for (const d of weekend) { slot = allocate(d, 10 * 60, 18 * 60, dur, 0, 0, urgent) || anyHour(d, dur, 0, urgent); if (slot) { slot.day = d; rule = 'weekend, ahead of the week'; break; } }
       if (!slot) for (const d of candidates) {
-        slot = allocate(d, 13 * 60, 18 * 60, dur, 0, 0, urgent) || (urgent ? allocate(d, 18 * 60 + 30, 22 * 60, dur, 0, 0, true) : null);
+        slot = allocate(d, 13 * 60, 18 * 60, dur, 0, 0, urgent) || (urgent ? allocate(d, 18 * 60 + 30, 22 * 60, dur, 0, 0, true) : null) || anyHour(d, dur, 0, urgent);
         if (slot) { slot.day = d; rule = d.key === t.due ? 'due today' : 'at least a day before it is due'; break; }
       }
       // A deadline beats the daily cap: last resort is any free slot before the due day, evenings included.
@@ -437,12 +465,13 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
       }
       if (!slot) break;
       placed++;
-      const it = { kind: 'block', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: t.title, sub: `Due ${days[dueIdx].label}`, rule, id: t.id, dayLabel: slot.day.label, end: slot[1].getTime() };
+      const it = { kind: 'block', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: t.title, sub: `Due ${days[dueIdx].label}`, rule, id: t.id, dayLabel: slot.day.label, need: t.due, day: slot.day.key, end: slot[1].getTime() };
       slot.day.items.push(it); mine.push(it);
     }
     // Part numbers follow the calendar, so part 1 is always the earliest block.
     // Parts get their own id (task id ~ start minute), so finishing part 1 never crosses off part 2 or closes the task.
-    mine.sort((a, b) => a.sort - b.sort).forEach((it, n) => { if (parts > 1) { it.title = `${t.title} (part ${n + 1} of ${parts})`; it.task = t.id; it.id = `${t.id}~${Math.round(it.sort / 60000)}`; } });
+    const ids = new Set();
+    mine.sort((a, b) => a.sort - b.sort).forEach((it, n) => { const { day } = it; delete it.day; if (parts > 1) { it.title = `${t.title} (part ${n + 1} of ${parts})`; it.task = t.id; it.id = partId(t.id, day, dur, ids); } });
     if (placed < parts) unplaced.push({ id: t.id, title: t.title, due: t.due });
   }
 
@@ -456,7 +485,7 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
       if (!slot) continue;
       midDays.add(key);
       const left = daysTo((mids.find((m) => m.id === x.mid)).date) - daysTo(key);
-      d.items.push({ kind: 'block', recap: true, check: true, sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: sessionTitle(x), sub: sessionSub(x, left), id: x.id, min: STAGES[x.stage].min, end: slot[1].getTime() });
+      d.items.push({ kind: 'block', recap: true, check: true, sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: sessionTitle(x), sub: sessionSub(x, left), id: x.id, need: (mids.find((m) => m.id === x.mid)).date, min: STAGES[x.stage].min, end: slot[1].getTime() });
       break;
     }
   }
@@ -533,7 +562,7 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     if (!live.length && !finalsNear.length) break;
     const code = finalsNear.length && (reviews % 2 === 0 || !live.length) ? finalsNear[0].code : live[reviews % live.length];
     const t = pickTopic(code), len = blockMin(t);
-    const slot = (afterTraining ? allocate(d, 9 * 60, 19 * 60, len, d.trainingEnd + 30 * 60e3, 40) : null) || allocate(d, 13 * 60, 18 * 60, len, 0, 40);
+    const slot = (afterTraining ? allocate(d, 9 * 60, 19 * 60, len, d.trainingEnd + 30 * 60e3, 40) : null) || allocate(d, 13 * 60, 18 * 60, len, 0, 40) || anyHour(d, len, 40, false);
     if (!slot) { if (t) used.delete(t.topic); continue; }
     d.items.push(t
       ? { kind: 'review', sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: `Review: ${code} · ${t.topic}`, sub: openError(t) ? `Logged error: ${t.error}` : helped(t) ? `Worked on with Claude ${dayLabel(new Date(helped(t))).replace(/^[A-Za-z]+, /, '')} · now without help` : `${lastMs(t) ? '' : 'First review · '}${blockSub(t)}`, id: topicKey(code, t.topic), topicKind: kindsOf(t)[0], end: slot[1].getTime() }
@@ -579,12 +608,12 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
       return { ...e, daysLeft: daysTo(e.date), topics: mine.length, errors: mine.filter(openError).length, never: mine.filter((t) => !lastMs(t)).length, ready: map.filter((m) => m.state === 'ready').length, map, next: next && next.state !== 'ready' ? next.id : null };
     }).filter((e) => e.daysLeft >= 0).sort((a, b) => a.daysLeft - b.daysLeft),
     rules: 'Work due Mon–Fri goes on the weekend before. Nothing is planned for its own due day. Weekdays keep classes and labs plus up to three short review blocks.',
-    rulesList: RULES, notUsed: NOT_USED,
+    rulesList: order ? orderedRules() : RULES, notUsed: NOT_USED,
   };
 }
 
 // Suggestions: each has one action, the data behind it, a source and an evidence rating.
-export function buildSuggestions({ grades, patterns, week, sources }) {
+export function buildSuggestions({ grades, patterns, week, sources, order = false }) {
   const out = [];
   // Advice about one course stops the day after its final.
   const over = (c) => !!(c.final && c.final.date && c.final.date < week.days[0].key);
@@ -603,7 +632,12 @@ export function buildSuggestions({ grades, patterns, week, sources }) {
   const nextWeek = week.days.flatMap((d) => d.items.filter((i) => i.kind === 'block' && /weekend/.test(i.rule || '')));
   if (veryLate.length || nextWeek.length) {
     const first = nextWeek[0];
-    add('ifthen', first
+    // The first weekend job in the order the app shows it.
+    const satDay = order && first ? week.days.find((d) => d.items.includes(first)) : null;
+    const lead = satDay && orderDay(satDay, { now: Date.parse(`${satDay.key}T14:00:00Z`) })[0];
+    add('ifthen', lead
+      ? `Say this plan out loud once: "When I sit down to study on ${satDay.label.split(',')[0]}, I open ${lead.title} before anything else."`
+      : first
       ? `Say this plan out loud once: "When it is ${first.time.split('–')[0]} on ${first.dayLabel}, I open ${first.title} at my desk before anything else."`
       : 'On Saturday at 10:00, open next week\'s first deliverable at your desk before anything else.',
       `Work due next week that is placed on the weekend: ${nextWeek.length}.` + (veryLate.length ? ` ${veryLate[0].course} ${veryLate[0].name} went in ${Math.round(veryLate[0].minutesLate / 1440)} days after it was due.` : ''));
@@ -633,8 +667,9 @@ export function buildSuggestions({ grades, patterns, week, sources }) {
   const lightest = [...next7].filter((d) => d.freeAfter).sort((a, b) => a.freeAfter.localeCompare(b.freeAfter))[0];
   const total = next7.reduce((n, d) => n + (d.plannedMin || 0), 0);
   if (lightest && total >= 240) {
-    add('detach', `Keep ${lightest.label} after ${lightest.freeAfter} completely free: no coursework, no checking Canvas.`,
-      `The plan has ${Math.round(total / 6) / 10} hours of work in the next 7 days. ${lightest.label} is the day that ends earliest.`);
+    const least = order ? [...next7].filter((d) => d.plannedMin).sort((a, b) => a.plannedMin - b.plannedMin)[0] : null;
+    add('detach', least ? `Once ${least.label}'s ${least.plannedMin} minutes are done, keep the rest of that day completely free: no coursework, no checking Canvas.` : `Keep ${lightest.label} after ${lightest.freeAfter} completely free: no coursework, no checking Canvas.`,
+      `The plan has ${Math.round(total / 6) / 10} hours of work in the next 7 days. ${least ? `${least.label} has the least of it.` : `${lightest.label} is the day that ends earliest.`}`);
   }
   if ((patterns.lateNight || 0) >= 3) {
     add('sleep', 'Move your weekly online quizzes into the weekend block so nothing is submitted after midnight.',
