@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { torqueState, torqueTalk } from '../public/render.js';
 
 const NOW = Date.parse('2027-03-10T18:00:00Z');
@@ -16,6 +17,14 @@ test('a hat once earned stays earned, even when the month asks for more hours la
 });
 test('a month without an item of its own keeps the newest one, not the first', () => {
   const name = (iso) => torqueState(st(), Date.parse(iso)).item;
-  assert.deepEqual(name('2027-03-10T18:00:00Z'), name('2027-01-10T18:00:00Z'));
-  assert.notDeepEqual(name('2027-03-10T18:00:00Z'), name('2026-11-10T18:00:00Z'));
+  assert.equal(name('2027-07-10T18:00:00Z'), name('2027-04-10T18:00:00Z'));
+  assert.notEqual(name('2027-07-10T18:00:00Z'), name('2026-11-10T18:00:00Z'));
+});
+test('every month of the term has its own hat, under the same name on the page and on his head', () => {
+  const src = ['torque.js', 'torque-hats.js'].map((f) => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8')).join('\n');
+  const drawn = Object.fromEntries([...src.matchAll(/'(\d{4}-\d{2})': \{ name: '((?:[^'\\]|\\.)*)', make/g)].map((m) => [m[1], m[2].replace(/\\'/g, "'")]));
+  const names = ['2027-01', '2027-02', '2027-03', '2027-04'].map((m) => torqueState(st(), Date.parse(`${m}-10T18:00:00Z`)).item);
+  assert.equal(new Set(names).size, 4);
+  for (const [m, n] of Object.entries(drawn)) assert.equal(torqueState(st(), Date.parse(`${m}-10T18:00:00Z`)).item, n);
+  assert.equal(Object.keys(drawn).length, 6);
 });

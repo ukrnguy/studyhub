@@ -8,6 +8,7 @@ import * as THREE from './vendor/three.module.min.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 import { buildWorkshop } from './torque-room.js';
+import { HATS } from './torque-hats.js';
 import { buildBot, applyPose, dispose, setReadout, REST, WEAR_STEPS } from './torque-body.js';
 
 const C = { orange: 0xe2661f, dark: 0x1d1d22, steel: 0xa9adb3, eye: 0x63dcff, wood: 0x6b4026, wall: 0x2b231d, rug: 0x7a2f1f, amber: 0xffa63a };
@@ -99,6 +100,7 @@ export const ITEMS = {
     }
     return g;
   } },
+  ...HATS,   // February to April 2027
 };
 // Holiday mood: a Santa hat (only when no earned item is being worn), a knit scarf, and in his room a small lit tree and a wreath.
 function santaHat() {

@@ -177,7 +177,7 @@ if (Q.has('room')) {
   for (const [c, h] of [['MATH 101', 38], ['EN PH 131', 41], ['MATH 102', 29], ['CHEM 105', 27], ['ENGG 160', 12], ['ENGL 199', 14]]) for (let i = 0; i < h * k; i++) log.push({ s: w0 + i * 2.6 * day, m: 60, p: 60, c, t: c, f: 1 });
   C.focusLog = log.filter((e) => e.s < now); C.reviewed = Object.fromEntries(Array.from({ length: Math.round(60 * k) }, (_, i) => [`r${i}`, w0 + i * day]));
   C.perfect = Object.fromEntries(Array.from({ length: Math.round(31 * k) }, (_, i) => [key(w0 + i * 3 * day), 4])); C.recordStreak = 12; C.recall = { best: { math101: 4200 * k }, last: 'math101' };
-  C.dropLog = ['mriya-pass', 'aurora', 'pad39b', 'falconheavy', 'cockpit', 'crane'].slice(0, Math.round(2 + 4 * k)).map((id, i) => ({ k: 'clip', id, at: w0 + (i - 2) * day })); C.tq = { won: { '2026-12': true, ...(k > 0.2 ? { '2027-01': true } : {}) } };
+  C.dropLog = ['mriya-pass', 'aurora', 'pad39b', 'falconheavy', 'cockpit', 'crane'].slice(0, Math.round(2 + 4 * k)).map((id, i) => ({ k: 'clip', id, at: w0 + (i - 2) * day })); C.tq = { won: { '2026-12': true, ...Object.fromEntries(['2027-01', '2027-02', '2027-03', '2027-04'].slice(0, Math.floor(k * 4 + 0.01)).map((m) => [m, true])) } };
 }
 const calls = [];
 const record = (name) => (...args) => { calls.push([name, JSON.parse(JSON.stringify(args))]); };

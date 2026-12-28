@@ -1009,7 +1009,7 @@ export function intelFacts(state, now) {
 // planned) don't count against him. Full 70%+, steady 35-70%, low under 35%.
 // A month without an item of its own keeps the newest one, the same rule as itemOf in torque.js.
 const tqItem = (month) => TQ_ITEMS[Object.keys(TQ_ITEMS).filter((k) => k <= month).sort().pop() || '2026-11'];
-const TQ_ITEMS = { '2026-11': 'Climber\'s polka-dot cap', '2026-12': 'Wool toque with a pom-pom', '2027-01': 'Aviator goggles' };
+const TQ_ITEMS = { '2026-11': 'Climber\'s polka-dot cap', '2026-12': 'Wool toque with a pom-pom', '2027-01': 'Aviator goggles', '2027-02': 'Welding mask', '2027-03': 'Hard hat', '2027-04': 'Launch control headset' };
 // Perfect day: every block, review and check planned for today is done. Today's status comes from the plan; past days
 // from controls.perfect, which the app stamps the moment a day becomes perfect. Rest days are skipped, never break it.
 export function perfectToday(state, now) {
