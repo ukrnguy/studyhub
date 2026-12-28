@@ -6,6 +6,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRe
 import { initializeFirestore, persistentLocalCache, doc, onSnapshot, setDoc, arrayUnion }
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import { mount } from './ui.js';
+import { share } from './clock.js';
 
 // Public project identifiers (not secrets). Access is enforced by sign-in + database rules.
 const firebaseConfig = {
@@ -34,7 +35,7 @@ const swReady = 'serviceWorker' in navigator ? navigator.serviceWorker.register(
 if ('serviceWorker' in navigator) {
   let reloading = false;
   const hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloading && !document.body.classList.contains('focus') && !document.body.classList.contains('ascent') && !document.body.classList.contains('fm')) { reloading = true; location.reload(); } });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloading && !document.body.classList.contains('focus') && !document.body.classList.contains('ascent') && !document.body.classList.contains('fm') && !document.body.classList.contains('mt')) { reloading = true; location.reload(); } });
   const check = () => swReady.then((r) => r && r.update()).catch(() => {});
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
   setInterval(check, 30 * 60e3);
@@ -81,8 +82,8 @@ onAuthStateChanged(auth, (user) => {
   }
   state.email = user.email || '';
   ui.enter('Vlad');
-  unsubs.push(onSnapshot(doc(db, 'controls', 'state'), (snap) => { state.controls = snap.exists() ? snap.data() : {}; state.gotControls = true; render(); }, () => {}));
-  for (const key of ['grades', 'agents', 'week', 'suggestions', 'patterns', 'status', 'alerts', 'sessions', 'quiz', 'aurora', 'health', 'torque', 'deck', 'finals']) {
+  unsubs.push(onSnapshot(doc(db, 'controls', 'state'), { includeMetadataChanges: true }, (snap) => { state.controls = snap.exists() ? snap.data() : {}; state.gotControls = true; ui.syncClock(!snap.metadata.fromCache); render(); }, () => {}));
+  for (const key of ['grades', 'agents', 'week', 'suggestions', 'patterns', 'status', 'alerts', 'sessions', 'quiz', 'aurora', 'health', 'torque', 'deck', 'finals', 'midterm']) {
     unsubs.push(onSnapshot(doc(db, 'hub', key), (snap) => { state.data[key] = snap.exists() ? snap.data() : null; render(); },
       (err) => { if (err.code === 'permission-denied') state.denied = true; render(); }));
   }
@@ -154,12 +155,13 @@ function doneUpdate(id) {
 }
 
 // A finished focus timer: the minutes are the evidence behind the streak and the stats.
-async function logFocus(entry, doneId) {
-  const ref = doc(db, 'controls', 'state');
+// The minutes and the end of the shared clock go in one write, so the other device never sees one without the other.
+async function logFocus(entries, doneId, next = null) {
+  const ref = doc(db, 'controls', 'state'), min = entries.reduce((n, e) => n + e.m, 0);
   try {
-    await setDoc(ref, { focusLog: arrayUnion(entry) }, { merge: true });
+    await setDoc(ref, { focusLog: arrayUnion(...entries), focusNow: next ? share(next) : null }, { merge: true });
     if (doneId) await setDoc(ref, doneUpdate(doneId), { merge: true });
-    banner(`Saved: ${entry.m} min on ${entry.t}${doneId ? ', marked done' : ''}.`);
+    banner(`Saved: ${min} min on ${entries[0].t}${doneId ? ', marked done' : ''}.`);
   } catch (err) { banner('Could not save: ' + (err.code || 'error')); }
 }
 
@@ -206,9 +208,15 @@ function saveFinals(patch, extra) {
   return setDoc(doc(db, 'controls', 'state'), data, { merge: true }).catch((err) => { banner('Could not save: ' + (err.code || 'error')); throw err; });
 }
 
-// The running timer is mirrored to the database so the sync can send a "still working?" alert when the app is closed.
-function focusNow(f) { setDoc(doc(db, 'controls', 'state'), { focusNow: f ? { start: f.start, planned: f.planned || 0, title: String(f.title || '').slice(0, 80), check: f.check || 0 } : null }, { merge: true }).catch(() => {}); }
+// Midterm mode: dates and topics he set, the timed run in progress, and what each session scored. doneId: the session it finishes.
+function saveMidterm(patch, doneId) {
+  return setDoc(doc(db, 'controls', 'state'), { mt: patch, ...(doneId ? { doneAt: { [doneId]: Date.now() } } : {}) }, { merge: true }).catch((err) => banner('Could not save: ' + (err.code || 'error')));
+}
 
-const ui = mount(state, { act, logFocus, saveQuiz, saveKind, saveDrop, saveAttend, saveRecall, saveFinals, logTime, config: firebaseConfig, saveTorque, saveVoice, saveNeglect, savePerfect, saveStory, focusNow, enableAlerts, signOut: () => signOut(auth) });
+// The running timer is mirrored to the database: the other device shows the same clock, and the sync can send a
+// "still working?" alert when the app is closed.
+function focusNow(f) { setDoc(doc(db, 'controls', 'state'), { focusNow: f ? share(f) : null }, { merge: true }).catch(() => {}); }
+
+const ui = mount(state, { act, logFocus, saveQuiz, saveKind, saveDrop, saveAttend, saveRecall, saveFinals, saveMidterm, logTime, config: firebaseConfig, saveTorque, saveVoice, saveNeglect, savePerfect, saveStory, focusNow, enableAlerts, signOut: () => signOut(auth) });
 function render() { ui.render(); }
 function banner(text) { ui.banner(text); }

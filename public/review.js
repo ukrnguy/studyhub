@@ -98,34 +98,37 @@ export function fitDay(list, budget = BUDGET) {
 }
 
 const oldest = (ids, seen) => [...ids].sort((a, b) => (seen[a] || 0) - (seen[b] || 0));
+// The questions and the paper problem for one step of a topic, longest unseen first. Null when the bank has nothing for it.
+export function materials(bank, k, st, course, seen, quiz = {}) {
+  const B = Object.entries(bank.qs || {}), T = bank.topics || {};
+  const qs = oldest(B.filter(([, q]) => q.k === k && !q.m && !q.pv).map(([id]) => id), seen), ps = oldest(Object.keys(bank.papers || {}).filter((id) => bank.papers[id].k === k), seen);
+  let { step } = st, ids = [], paper = '';
+  if (['ex', 'setup', 'solve'].includes(step) && !ps.length) step = 'q';
+  if (step === 'method') { const m = B.filter(([, q]) => q.m && (T[q.k] || {}).course === course).map(([id]) => id); if (m.length) ids = oldest(m, seen).slice(0, 4); else step = 'q'; }
+  if (step === 'explain') { ids = qs.slice(0, 1); paper = ps[0] || ''; }
+  else if (step === 'card') { const missed = qs.filter((id) => (quiz[id] || {}).ok === false); ids = [...missed, ...qs.filter((id) => !missed.includes(id))].slice(0, 2); }
+  else if (step === 'q') ids = qs.slice(0, st.kind === 'mem' ? 3 : 1);
+  else if (step !== 'method') paper = ps[0];
+  if (!ids.length && !paper) return null;
+  return { step, ids, paper, min: step === 'explain' ? STEP_MIN.explain : paper ? STEP_MIN[step] : ids.length * STEP_MIN[step === 'method' ? 'method' : 'q'] };
+}
 // Older topics that are due, best first: a miss, then what this week's lectures build on, then the longest overdue.
 // bank: { topics: { id: { course, topic, kinds, at, needs } }, qs: { id: { k, m, pv } }, papers: { id: { k } }, ideas: { topicId: { n: … } } }
 export function dueTopics({ bank, quiz = {}, solved = {}, kinds = {}, now, current = [] }) {
   const today = dk(now), hist = historyBy(quiz, solved), seen = {}, out = [];
   for (const [id, r] of Object.entries(quiz || {})) if (r && r.at) { const b = id.split('~')[0]; seen[b] = Math.max(seen[b] || 0, r.at); }
-  const T = (bank && bank.topics) || {}, qsOf = {}, papersOf = {}, methods = {};
+  const T = (bank && bank.topics) || {}, methods = {};
   for (const [id, q] of Object.entries((bank && bank.qs) || {})) {
     if (q.m) (methods[(T[q.k] || {}).course] ||= []).push(id);
-    else if (!q.pv) (qsOf[q.k] ||= []).push(id);
   }
-  for (const [id, p] of Object.entries((bank && bank.papers) || {})) (papersOf[p.k] ||= []).push(id);
   const needed = new Set(current.flatMap((k) => (T[k] || {}).needs || []));
   for (const [k, t] of Object.entries(T)) {
     if (t.at >= today) continue;
     const st = nextStep(hist[k], kinds[k] || t.kinds, noon(t.at), now); if (!st || dk(st.touched || 0) === today) continue;
     const build = needed.has(k) && now - (st.touched || 0) > 5 * DAY;
     if (dk(st.due) > today && !build) continue;
-    const qs = oldest(qsOf[k] || [], seen), ps = oldest(papersOf[k] || [], seen);
-    let { step } = st, ids = [], paper = '';
-    if (['ex', 'setup', 'solve'].includes(step) && !ps.length) step = 'q';
-    if (step === 'method') { const m = methods[t.course] || []; if (m.length) ids = oldest(m, seen).slice(0, 4); else step = 'q'; }
-    if (step === 'explain') { ids = qs.slice(0, 1); paper = ps[0] || ''; }
-    else if (step === 'card') { const missed = qs.filter((id) => (quiz[id] || {}).ok === false); ids = [...missed, ...qs.filter((id) => !missed.includes(id))].slice(0, 2); }
-    else if (step === 'q') ids = qs.slice(0, st.kind === 'mem' ? 3 : 1);
-    else if (step !== 'method') paper = ps[0];
-    if (!ids.length && !paper) continue;
-    const min = step === 'explain' ? STEP_MIN.explain : paper ? STEP_MIN[step] : ids.length * STEP_MIN[step === 'method' ? 'method' : 'q'];
-    out.push({ k, course: t.course, topic: t.topic, kind: st.kind, step, why: st.why || '', stuck: !!st.stuck, ids, paper, min, rank: st.miss ? 0 : build ? 1 : 2, due: st.due });
+    const mat = materials(bank, k, st, t.course, seen, quiz); if (!mat) continue;
+    out.push({ k, course: t.course, topic: t.topic, kind: st.kind, step: mat.step, why: st.why || '', stuck: !!st.stuck, ids: mat.ids, paper: mat.paper, min: mat.min, rank: st.miss ? 0 : build ? 1 : 2, due: st.due });
   }
   // "Which method?": four mixed prompts, once a course has them for three topics, at most weekly.
   for (const [course, list] of Object.entries(methods)) {

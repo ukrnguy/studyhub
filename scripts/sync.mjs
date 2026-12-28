@@ -6,9 +6,11 @@ import { initializeApp, cert } from 'firebase-admin/app';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 import { JWT } from 'google-auth-library';
-import { buildWeek, buildSuggestions, calDate, dayKey, healthFlags, localHour, topicKey } from './plan.mjs';
+import { buildWeek, buildSuggestions, calDate, dayKey, healthFlags, localHour, taskMinutes, topicKey } from './plan.mjs';
 import { addToBank, matchTopic, publishFor, readLectures } from './bank.mjs';
-import { dueTopics } from '../public/review.js';
+import { WHY, dueTopics } from '../public/review.js';
+import { midCourses } from '../public/midterm.js';
+import { midtermData } from './midterms.mjs';
 import { personalInsights } from './insights.mjs';
 import { courseInfo, hasCheck, labIn, lectureIn, normCode, reviewCourse, slug, TERM } from '../public/courses.js';
 import { parseVoice } from '../public/voice.js';
@@ -18,6 +20,8 @@ import { buildDeck, deckAlertOf, deckText } from './deck.mjs';
 import IcalExpander from 'ical-expander';
 import cronParser from 'cron-parser';
 import { computeCourse, termGpa, submissionPatterns } from './grades.mjs';
+import { basis, factor, finishedTasks } from './guess.mjs';
+import { elapsed } from '../public/clock.js';
 import { bedtimeAlert, buildHealthCard } from './body.mjs';
 import { garminClient, pullHealth } from './garmin.mjs';
 
@@ -285,7 +289,7 @@ async function syncTodoist(controls) {
   const due = dueTopics({ bank: added.bank, quiz: answered, solved, kinds, now: now.getTime(), current: lectures.filter((L) => L.date >= dayOf(now.getTime() - 4 * 86400e3)).map((L) => L.k) });
   const old = publishFor(added.bank, due.slice(0, 12), topics.map((t) => topicKey(t.course, t.topic)));
   const have = new Set(quiz.map((q) => q.id)); quiz.push(...old.items.filter((q) => !have.has(q.id)));
-  const review = { due, kinds, quiz: answered, solved, banked: Object.fromEntries(Object.entries(added.bank.topics).map(([k, t]) => [k, t.at])), skip: lectures.filter((L) => L.skip).map((L) => L.id) };
+  const review = { bank: added.bank, due, kinds, quiz: answered, solved, banked: Object.fromEntries(Object.entries(added.bank.topics).map(([k, t]) => [k, t.at])), skip: lectures.filter((L) => L.skip).map((L) => L.id) };
   // One alert when a lecture's questions are ready. Checks can be written the day before from the posted topic,
   // so the alert waits for the lecture to end (decided in writeWeek, which has the calendar).
   const told = new Set(Array.isArray(prev.checksTold) ? prev.checksTold : []);
@@ -342,7 +346,7 @@ async function syncTodoist(controls) {
   // A right answer on a later day clears it: the daily reviews bring the topic back for that.
   const answers = Object.values(controls.quiz || {}).filter((r) => r && r.k), fixedLater = (r) => answers.some((x) => x.k === r.k && x.ok && x.s !== 'ex' && dayOf(x.at) > dayOf(r.at));
   for (const r of answers) {
-    if (r.ok === false && !fixedLater(r) && !(reviewedNow[r.k] > r.at) && !sessionErrors[r.k]) sessionErrors[r.k] = { err: `${r.l ? 'Missed after the lecture' : 'Missed a warm-up question'}: ${String(r.q || '').slice(0, 90)}`, at: r.at, soft: true, lec: !!r.l };
+    if (r.ok === false && !fixedLater(r) && !(reviewedNow[r.k] > r.at) && !sessionErrors[r.k]) sessionErrors[r.k] = { err: r.s === 'mid' ? `Lost marks under exam conditions${WHY[r.w] ? `: ${WHY[r.w].n.toLowerCase()}` : ''}` : `${r.l ? 'Missed after the lecture' : 'Missed a warm-up question'}: ${String(r.q || '').slice(0, 90)}`, at: r.at, soft: true, lec: !!r.l || r.s === 'mid' };
   }
   const addReviewed = Object.fromEntries(Object.entries(reviewedNow).filter(([k, v]) => (controls.reviewed || {})[k] !== v));
   if (Object.keys(addReviewed).length) await db.doc('controls/state').set({ reviewed: addReviewed, revLog: Object.fromEntries(Object.entries(addReviewed).map(([k, at]) => [k, FieldValue.arrayUnion(at)])) }, { merge: true });
@@ -405,15 +409,13 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
   }
   const grades = (await db.doc('hub/grades').get()).data() || { courses: [] };
   const patterns = (await db.doc('hub/patterns').get()).data() || {};
-  // Pace: each finished timer run nudges that course's padding toward measured minutes / planned minutes.
-  const pace = { ...(prev.pace || {}) };
-  let paceSeen = prev.paceSeen || 0;
-  for (const e of (Array.isArray(controls.focusLog) ? controls.focusLog : []).filter((x) => x && x.f && x.p > 0 && x.c && x.s > (prev.paceSeen || 0)).sort((x, y) => x.s - y.s)) {
-    const r = Math.min(2.5, Math.max(0.4, e.m / e.p));
-    pace[e.c] = Math.round(Math.min(2, Math.max(0.8, (pace[e.c] || 1.25) * (1 + 0.3 * (r - 1)))) * 100) / 100;
-    paceSeen = Math.max(paceSeen, e.s);
-  }
-  nextState.pace = pace; nextState.paceSeen = paceSeen;
+  // Time guesses: learned from whole finished to-dos, recomputed from the full log each time. The plain guess of every open
+  // to-do is remembered, because its "Minutes:" line is out of reach once it is closed.
+  const openNow = new Set(tasks.map((t) => t.id)), studied = new Set((Array.isArray(controls.focusLog) ? controls.focusLog : []).map((e) => e && e.i));
+  const guesses = Object.fromEntries([...Object.entries(prev.guesses || {}).filter(([id]) => studied.has(id)), ...tasks.map((t) => [t.id, taskMinutes(t)])]);
+  nextState.guesses = guesses;
+  const finished = finishedTasks(controls.focusLog, openNow, guesses);
+  const learned = { factor: (title, code) => factor(finished, title, code), basis: (title, code) => basis(finished, title, code) };
   // Minutes logged per to-do: by task id when the run carries one, else by title (parts of one task share it).
   const logged = {};
   const base = (x) => String(x || '').replace(/ \(part \d+ of \d+\)$/, '').slice(0, 60).toLowerCase();
@@ -423,6 +425,14 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
     if (t) logged[t.id] = (logged[t.id] || 0) + Math.min(e.m, 180);
     else if (/^pl-/.test(e.i || '')) logged[e.i] = (logged[e.i] || 0) + Math.min(e.m, 180);   // post-labs live only in the app
   }
+  // Midterm mode: what is coming, its topics and stored questions for the app, and one alert when a run-up starts.
+  const { bank, ...rv0 } = review;
+  const mid = !bank ? { plan: {}, state: {}, alerts: [] } : midtermData({   // no bank: Todoist could not be read this time
+     calItems: allCal, tasks, controls, topics, bank, kinds: rv0.kinds, solved: rv0.solved, grades, prev, now: now.getTime(), codes: midCourses().filter((c) => (grades.winter || []).includes(c)) });
+  Object.assign(nextState, mid.state); alerts.push(...mid.alerts);
+  const midNow = JSON.stringify(mid.doc), midWas = (await db.doc('hub/midterm').get()).data() || {};
+  if (mid.doc && midNow !== midWas.json) await db.doc('hub/midterm').set({ updatedAt: stamp, json: midNow });
+  console.log(`midterms: ${(mid.plan.list || []).length} ahead`);
   // The week's commitment: Saturday to Friday, so the weekend works ahead on the coming week.
   // Friday from 20:00 locks the next one (the weekly check-in runs just before).
   const local = new Date(now.getTime() - 6 * 3600e3), dow = (local.getUTCDay() + 1) % 7;
@@ -441,10 +451,10 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
     return items;
   };
   const sunday = (start) => new Date(Date.parse(start + 'T12:00:00Z') + 6 * 86400e3).toISOString().slice(0, 10);
-  let week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health, neglect: controls.neglect || {} });
+  let week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, learned, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health, neglect: controls.neglect || {}, midterms: mid.plan });
   if (!commit) { commit = { week: thisMon, end: sunday(thisMon), lockedAt: now.getTime(), items: lockFrom(week, week.days[0].key, sunday(thisMon)) }; }
   if (dow === 6 && local.getUTCHours() >= 20 && !nextCommit) nextCommit = { week: nextMon, end: sunday(nextMon), lockedAt: now.getTime(), items: lockFrom(week, nextMon, sunday(nextMon)) };
-  week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, pace, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health, neglect: controls.neglect || {} });
+  week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, learned, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health, neglect: controls.neglect || {}, midterms: mid.plan });
   // Done: a committed to-do no longer open in Todoist, or a committed review reviewed after the lock.
   const open = new Set(tasks.map((t) => t.id)), rv = reviewedNow || controls.reviewed || {};
   // Reviews are counted, not matched by topic: the planner may swap which topic a review block covers.
@@ -474,8 +484,8 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
   nextState.plannedMin = plannedMin;
   // For Torque's neglected-course warning: each day's plan is remembered, and the one from a week ago goes to the app.
   nextState.planSnaps = keepSnapshots(prev.planSnaps || {}, week.days);
-  week.watch = watchOf(nextState.planSnaps, comingUp({ now: now.getTime(), tasks, calItems, exams }), now.getTime());
-  await db.doc('hub/week').set({ updatedAt: stamp, ...week, pace, plannedByDay: planned, plannedMinByDay: plannedMin });
+  week.watch = watchOf(nextState.planSnaps, comingUp({ now: now.getTime(), tasks, calItems, exams, midterms: mid.plan.list }), now.getTime());
+  await db.doc('hub/week').set({ updatedAt: stamp, ...week, plannedByDay: planned, plannedMinByDay: plannedMin });
   // At-a-glance health for Today (owner-only like every hub doc).
   const insight = personalInsights(nextState.healthLog || {}, controls.focusLog || [], controls.quiz || {});
   insightNow = insight;
@@ -729,10 +739,10 @@ await step('aurora', async () => {
 {
   const f = controls.focusNow;
   if (f && f.start && !f.paused) {
-    const ran = Math.round((now.getTime() - f.start - (f.off || 0)) / 60000);
+    const ran = Math.round(elapsed(f, now.getTime()) / 60000), planned = f.planned || 90;   // open-ended study: first asked after 2 h
     const last = prev.timerNudge && prev.timerNudge.start === f.start ? prev.timerNudge.at : 0;
-    if (ran >= (f.planned || 0) + 30 && now.getTime() >= (f.check || 0) && now.getTime() - last >= 110 * 60e3) {
-      alerts.push({ tag: 'timer', title: 'Still working on that task?', body: `${f.title} has been on the timer for ${Math.floor(ran / 60)} h ${ran % 60} min.`, detail: `Timer started for: ${f.title}\nPlanned: ${f.planned} min. Running: ${ran} min.\n\nOpen the app and answer the question on the timer screen. "No, I finished at about ${f.planned} min" saves the planned time and marks the block done, so the forgotten minutes do not distort your stats or the planner.` });
+    if (!f.hid && ran >= planned + 30 && now.getTime() >= (f.check || 0) && now.getTime() - last >= 110 * 60e3) {
+      alerts.push({ tag: 'timer', title: 'Still working on that task?', body: `${f.title} has been on the timer for ${Math.floor(ran / 60)} h ${ran % 60} min.`, detail: `Timer started for: ${f.title}\n${f.planned ? `Planned: ${f.planned} min. ` : ''}Running: ${ran} min.\n\nOpen the app to keep it running or stop it, so forgotten minutes do not distort your stats or the planner.` });
       nextState.timerNudge = { start: f.start, at: now.getTime() };
     }
   }

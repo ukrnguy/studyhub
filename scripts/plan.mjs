@@ -8,6 +8,7 @@
 
 import { TERM, codeIn, courseInfo, hasCheck, labIn, lectureIn, slug } from '../public/courses.js';
 import { addedBlocks, addedItem } from '../public/neglect.js';
+import { MID, STAGES, WINDOW, planSessions, sessionSub, sessionTitle } from '../public/midterm.js';
 import { BUDGET, KINDS, firstPaper, fitDaily, fitDay, guessKinds, historyBy, nextStep } from '../public/review.js';
 
 // Alberta is on UTC-6 all year. A fixed offset avoids depending on each machine's timezone data.
@@ -41,12 +42,13 @@ export const RULES = [
   { id: 'ahead', rule: 'Work due Monday to Friday is placed on the weekend before, and nothing is planned for its own due day.', why: 'Your own Canvas data: late and last-hour hand-ins cluster on due days.', evidence: 'Your data', sourceTitle: 'Hand-in timing in the Week tab', sourceUrl: '' },
   { id: 'spacing', rule: 'A topic comes back after about 15% of the days left until that final (2 to 7 days).', why: 'The best gap between study sessions grows with the time until the test: about 20% of it for tests a few weeks away.', evidence: 'Strong', sourceTitle: 'Cepeda et al. 2008, Psychological Science', sourceUrl: 'https://doi.org/10.1111/j.1467-9280.2008.02209.x' },
   { id: 'mix', rule: 'Review blocks rotate between courses and ask for mixed problem types.', why: 'Meta-analysis of 59 studies: mixed practice beats blocked practice (g = 0.42), most for similar-looking and complex material.', evidence: 'Moderate', sourceTitle: 'Brunmair & Richter 2019, Psychological Bulletin', sourceUrl: 'https://doi.org/10.1037/bul0000209' },
-  { id: 'padding', rule: 'Every time estimate is raised by 25%.', why: 'Students predicted 33.9 days for a thesis and took 55.5; only about 30% finished when they predicted.', evidence: 'Moderate', sourceTitle: 'Buehler, Griffin & Ross 1994, JPSP', sourceUrl: 'https://doi.org/10.1037/0022-3514.67.3.366' },
+  { id: 'padding', rule: 'Time guesses are learned from your finished work: the full timer time on each task, by kind (quiz, homework, report). Until there is enough of it, 25% is added.', why: 'Students predicted 33.9 days for a thesis and took 55.5; only about 30% finished when they predicted.', evidence: 'Moderate', sourceTitle: 'Buehler, Griffin & Ross 1994, JPSP', sourceUrl: 'https://doi.org/10.1037/0022-3514.67.3.366' },
   { id: 'breaks', rule: 'Blocks are capped at 90 minutes with a 15-minute break after each (20 after a long one).', why: 'Meta-analysis of 22 samples: short breaks raise vigor (d = 0.36) and cut fatigue (d = 0.35); demanding work needs breaks longer than 10 minutes.', evidence: 'Moderate', sourceTitle: 'Albulescu et al. 2022, PLOS ONE', sourceUrl: 'https://doi.org/10.1371/journal.pone.0272460' },
   { id: 'exercise', rule: 'When you train during the day, the review block goes about 30 minutes after it when that slot is free.', why: 'A single exercise session gives a small boost to thinking afterwards (g = 0.10 across 79 studies).', evidence: 'Weak', sourceTitle: 'Chang et al. 2012, Brain Research', sourceUrl: 'https://doi.org/10.1016/j.brainres.2012.02.068' },
   { id: 'lecture', rule: 'Each lecture gets a short review the same day, picked by its topic: cards for something to memorize, a paper problem for something to practise, a "why" question for an idea, a solved example for something complicated. All of a day\'s reviews together stop at 20 minutes, and homework on the topic replaces the paper problem. The reason you tap after a miss decides what comes next.', why: 'A test on the same day as the class raised exam scores by about 10%. Across 222 classroom studies, targeted questions beat "write down everything you remember", and feedback after each answer added to the gain. Restudying right after a test is worth more than restudying cold (test-potentiated learning).', evidence: 'Strong', sourceTitle: 'Yang et al. 2021, Psychological Bulletin; Lyle & Crawford 2011', sourceUrl: 'https://doi.org/10.1037/bul0000309' },
   { id: 'ceiling', rule: 'Inside 3 weeks of a final the cap rises to 3 hours on class days and 4 hours on days with no classes (plus one 40-minute review). It never goes past that.', why: 'People at the top of demanding fields sustain about 4 hours a day of full-concentration practice, in sessions of about 90 minutes; more hours came with lower quality, not more learning.', evidence: 'Moderate', sourceTitle: 'Ericsson, Krampe & Tesch-Romer 1993, Psychological Review', sourceUrl: 'https://doi.org/10.1037/0033-295X.100.3.363' },
   { id: 'labs', rule: 'Study labs (MATH 101, MATH 102) get up to 2 hours of prep, the lab assignment included, split over two of the three days before. Prelabs (EN PH 131) get 30 minutes the day before. Labs in the first week of term get none. Extra homework is offered in "I have N minutes", never planned.', why: 'The same hours spread over two sessions are retained better than one session the night before.', evidence: 'Strong', sourceTitle: 'Cepeda et al. 2006, Psychological Bulletin', sourceUrl: 'https://doi.org/10.1037/0033-2909.132.3.354' },
+  { id: 'midterm', rule: 'From 12 days before a midterm, about four short sessions a week go to its tested topics: find the gaps, fix them by the reason you missed them, rehearse against the clock with the last tenth for checking, and a light evening before. Longer review blocks wait until it is over.', why: 'Practice tests beat rereading for later test scores (g = 0.50 across 159 comparisons), and spreading them over days beats one long session.', evidence: 'Strong', sourceTitle: 'Rowland 2014, Psychological Bulletin', sourceUrl: 'https://doi.org/10.1037/a0037559' },
   { id: 'day', rule: 'Lunch and dinner are kept free (35 minutes, 20 on a tight day), 15 minutes are kept for the walk before and after each class, and a block of 25 minutes or more only goes in a free stretch of at least 45 minutes.', why: 'Your own setup: Lister is a 10 to 15 minute walk from class, and short gaps between classes are not usable for real work.', evidence: 'Your data', sourceTitle: 'Your answers, Nov 14', sourceUrl: '' },
   { id: 'limits', rule: 'Planned work is capped at 2.5 hours on weekdays (plus one 40-minute review) and 4 hours on weekend days. Evenings are used only when something is due within 2 days, and nothing ends after 22:00.', why: 'Switching off from work in free time goes with less exhaustion, better sleep and better performance (86 studies, 38,124 people; correlational). Sleep across the weeks before a test tracks grades.', evidence: 'Moderate', sourceTitle: 'Wendsche & Lohmann-Haislah 2017, Frontiers in Psychology', sourceUrl: 'https://doi.org/10.3389/fpsyg.2016.02072' },
   { id: 'sleep', rule: 'When your Garmin shows 3 of the last 5 nights under 6 hours of sleep, optional work today and tomorrow is cut by 25%. Work due within 2 days and lab prep are never cut.', why: 'Sleeping 6 hours or less for two weeks caused thinking deficits like up to 2 nights with no sleep at all, and people did not notice it in themselves. The 3-of-5 nights and 25% are judgment calls.', evidence: 'Strong', sourceTitle: 'Van Dongen et al. 2003, Sleep', sourceUrl: 'https://doi.org/10.1093/sleep/26.2.117' },
@@ -94,6 +96,8 @@ const REVIEW_EVENT = /(mixed set|warm-up|review|study block|retrieval)/i;
 // Only courses with lecture checks: the others have roll call but no recap, check or catch-up.
 const checkedLecture = (title) => { const c = lectureIn(title); return hasCheck(c) ? c : ''; };
 
+// How long each kind of work really takes him, learned from finished to-dos (scripts/guess.mjs). Without it: 25% on top.
+const factorOf = (learned, title, code) => (learned && learned.factor ? learned.factor(title, code) : PAD);
 // A "Minutes: N" line in the task's description (or a Todoist duration) wins over the guess from its title.
 export const taskMinutes = (t) => {
   const m = String((t && t.description) || '').match(/^Minutes:\s*(\d{1,3})\s*$/m);
@@ -111,7 +115,7 @@ export function estimateMinutes(title) {
 
 export const topicKey = (code, topic) => 'rv-' + `${code}-${topic}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams = [], topics = [], reviewed = {}, pace = {}, logged = {}, commit = null, opens = {}, checks = [], lectureMiss = {}, practiced = {}, doneIds = [], health = null, attend = {}, review = {}, neglect = {} }) {
+export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams = [], topics = [], reviewed = {}, learned = null, logged = {}, commit = null, opens = {}, checks = [], lectureMiss = {}, practiced = {}, doneIds = [], health = null, attend = {}, review = {}, neglect = {}, midterms = {} }) {
   const doneSet = new Set(doneIds);
   // Plan to the end of term: every dated to-do up to the last final gets its time, not just the next 12 days.
   const lastExam = exams.map((e) => e.date).sort().pop();
@@ -181,6 +185,18 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     day.busy.push([start.getTime() - 60 * 60e3, end.getTime() + 30 * 60e3]);
     if (!day.items.some((i) => i.kind === 'event' && /final/i.test(i.title) && i.title.includes(e.code.split(' ')[0])))
       day.items.push({ kind: 'exam', sort: start.getTime(), endMs: end.getTime(), time: `${hm(start)}–${hm(end)}`, title: `${e.code} final exam`, where: e.place });
+  }
+
+  // Midterm mode (public/midterm.js): the midterm itself, unless the calendar already shows it.
+  const mids = (midterms.list || []).filter((m) => daysTo(m.date) >= 0);
+  for (const m of mids) {
+    const day = byKey[m.date];
+    if (!day || day.items.some((i) => i.kind === 'event' && MID.test(i.title) && codeIn(i.title) === m.code)) continue;
+    const row = { kind: 'exam', title: `${m.code} midterm`, where: '' };
+    if (!m.start) { day.items.push({ ...row, sort: 0, endMs: 0, time: 'all day' }); continue; }
+    const [h, min] = m.start.split(':').map(Number), start = zoned(m.date, h * 60 + min).getTime(), end = start + (m.min || 60) * 60e3;
+    day.busy.push([start - 30 * 60e3, end + 30 * 60e3]);
+    day.items.push({ ...row, sort: start, endMs: end, time: `${hm(new Date(start))}–${hm(new Date(end))}` });
   }
 
   const allocate = (day, fromMin, toMin, dur, notBefore = 0, extraCap = 0, firm = false) => {
@@ -397,10 +413,9 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     const dueDow = days[dueIdx].dow;
     const weekend = later(['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(dueDow) ? candidates.filter((d) => d.dow === 'Sat' || d.dow === 'Sun').sort((a, b) => a.key.localeCompare(b.key)) : []);
     // Padded estimate, split into parts of at most 90 minutes.
-    // The padding per course is learned from his own timer: measured minutes against planned minutes.
     const code = codeIn(t.title);
     // Minutes already logged on this to-do (working ahead) come off the estimate.
-    const left = (t.mins || estimateMinutes(t.title)) * (pace[code] || PAD) - (logged[t.id] || 0);
+    const left = (t.mins || estimateMinutes(t.title)) * factorOf(learned, t.title, code) - (logged[t.id] || 0);
     if (left < 10) continue;
     const total = Math.max(15, Math.ceil(left / 15) * 15);
     const parts = Math.ceil(total / MAX_BLOCK);
@@ -430,6 +445,23 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     mine.sort((a, b) => a.sort - b.sort).forEach((it, n) => { if (parts > 1) { it.title = `${t.title} (part ${n + 1} of ${parts})`; it.task = t.id; it.id = `${t.id}~${Math.round(it.sort / 60000)}`; } });
     if (placed < parts) unplaced.push({ id: t.id, title: t.title, due: t.due });
   }
+
+  // Midterm mode: its sessions go in after the homework, one a day. A session that fits on none of its days is left out.
+  const midDays = new Set();
+  for (const x of planSessions({ list: mids, now: now.getTime(), done: midterms.done, score: midterms.score })) {
+    const firm = x.stage !== 'fix', cap = firm ? 120 : 60, late = x.stage === 'eve' ? 20 * 60 : 21 * 60;
+    for (const key of [...x.days].sort((a, b) => midDays.has(a) - midDays.has(b))) {
+      const d = byKey[key]; if (!d) continue;
+      const slot = allocate(d, 13 * 60, late, x.min, 0, cap, firm) || allocate(d, 9 * 60, late, x.min, 0, cap, firm);
+      if (!slot) continue;
+      midDays.add(key);
+      const left = daysTo((mids.find((m) => m.id === x.mid)).date) - daysTo(key);
+      d.items.push({ kind: 'block', recap: true, check: true, sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, title: sessionTitle(x), sub: sessionSub(x, left), id: x.id, min: STAGES[x.stage].min, end: slot[1].getTime() });
+      break;
+    }
+  }
+  // In the run-up to a midterm the other courses keep their short daily reviews only.
+  const runUp = (d) => mids.some((m) => m.date >= d.key && (Date.parse(m.date) - Date.parse(d.key)) / 86400e3 <= WINDOW);
 
   // Spaced review: at most three weekday blocks, on days with no review already in the calendar.
   // This term's courses have no marks setup until their syllabi are out. Until then they rank by units, once they have
@@ -493,7 +525,7 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
   let reviews = 0;
   for (const d of days.slice(0, 7)) {
     if ((!ranked.length && !finalsNear.length) || reviews >= maxReviews) break;
-    if ((d.dow === 'Sat' || d.dow === 'Sun') && !finalsNear.length) continue;
+    if ((d.dow === 'Sat' || d.dow === 'Sun' || runUp(d)) && !finalsNear.length) continue;
     if (d.items.some((i) => i.kind === 'event' && REVIEW_EVENT.test(i.title))) continue;
     const afterTraining = d.trainingEnd && hmNum(d.trainingEnd) >= 9 * 60 && hmNum(d.trainingEnd) <= 17 * 60;
     // A course that is only starting has no older weeks to mix: it gets a block only when one of its topics is due.
@@ -535,7 +567,7 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     // Every open to-do with its estimate and logged minutes, for the All to-dos list.
     todos: tasks.filter((t) => !EXAM.test(t.content) && !NOT_WORK.test(t.content)).map((t) => {
       const code = codeIn(t.content);
-      return { id: t.id, title: t.content, opens: opens[t.id] || (String(t.description || '').match(/Opens:\s*(\d{4}-\d{2}-\d{2})/) || [])[1] || '', due: t.due ? String(t.due.date).slice(0, 10) : '', est: Math.ceil((taskMinutes(t) * (pace[code] || PAD)) / 5) * 5, logged: logged[t.id] || 0 };
+      return { id: t.id, title: t.content, opens: opens[t.id] || (String(t.description || '').match(/Opens:\s*(\d{4}-\d{2}-\d{2})/) || [])[1] || '', due: t.due ? String(t.due.date).slice(0, 10) : '', est: Math.ceil((taskMinutes(t) * factorOf(learned, t.content, code)) / 5) * 5, logged: logged[t.id] || 0, basis: (learned && learned.basis(t.content, code)) || null };
     }).concat(postlabs).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')),
     planned: work.length - unplaced.length,
     finals: exams.map((e) => {
