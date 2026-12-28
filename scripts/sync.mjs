@@ -8,7 +8,9 @@ import { getMessaging } from 'firebase-admin/messaging';
 import { JWT } from 'google-auth-library';
 import { buildWeek, buildSuggestions, calDate, dayKey, healthFlags, localHour, taskMinutes, topicKey } from './plan.mjs';
 import { addToBank, matchTopic, publishFor, readLectures } from './bank.mjs';
-import { dueTopics } from '../public/review.js';
+import { WHY, dueTopics } from '../public/review.js';
+import { midCourses } from '../public/midterm.js';
+import { midtermData } from './midterms.mjs';
 import { personalInsights } from './insights.mjs';
 import { courseInfo, hasCheck, labIn, lectureIn, normCode, reviewCourse, slug, TERM } from '../public/courses.js';
 import { parseVoice } from '../public/voice.js';
@@ -287,7 +289,7 @@ async function syncTodoist(controls) {
   const due = dueTopics({ bank: added.bank, quiz: answered, solved, kinds, now: now.getTime(), current: lectures.filter((L) => L.date >= dayOf(now.getTime() - 4 * 86400e3)).map((L) => L.k) });
   const old = publishFor(added.bank, due.slice(0, 12), topics.map((t) => topicKey(t.course, t.topic)));
   const have = new Set(quiz.map((q) => q.id)); quiz.push(...old.items.filter((q) => !have.has(q.id)));
-  const review = { due, kinds, quiz: answered, solved, banked: Object.fromEntries(Object.entries(added.bank.topics).map(([k, t]) => [k, t.at])), skip: lectures.filter((L) => L.skip).map((L) => L.id) };
+  const review = { bank: added.bank, due, kinds, quiz: answered, solved, banked: Object.fromEntries(Object.entries(added.bank.topics).map(([k, t]) => [k, t.at])), skip: lectures.filter((L) => L.skip).map((L) => L.id) };
   // One alert when a lecture's questions are ready. Checks can be written the day before from the posted topic,
   // so the alert waits for the lecture to end (decided in writeWeek, which has the calendar).
   const told = new Set(Array.isArray(prev.checksTold) ? prev.checksTold : []);
@@ -344,7 +346,7 @@ async function syncTodoist(controls) {
   // A right answer on a later day clears it: the daily reviews bring the topic back for that.
   const answers = Object.values(controls.quiz || {}).filter((r) => r && r.k), fixedLater = (r) => answers.some((x) => x.k === r.k && x.ok && x.s !== 'ex' && dayOf(x.at) > dayOf(r.at));
   for (const r of answers) {
-    if (r.ok === false && !fixedLater(r) && !(reviewedNow[r.k] > r.at) && !sessionErrors[r.k]) sessionErrors[r.k] = { err: `${r.l ? 'Missed after the lecture' : 'Missed a warm-up question'}: ${String(r.q || '').slice(0, 90)}`, at: r.at, soft: true, lec: !!r.l };
+    if (r.ok === false && !fixedLater(r) && !(reviewedNow[r.k] > r.at) && !sessionErrors[r.k]) sessionErrors[r.k] = { err: r.s === 'mid' ? `Lost marks under exam conditions${WHY[r.w] ? `: ${WHY[r.w].n.toLowerCase()}` : ''}` : `${r.l ? 'Missed after the lecture' : 'Missed a warm-up question'}: ${String(r.q || '').slice(0, 90)}`, at: r.at, soft: true, lec: !!r.l || r.s === 'mid' };
   }
   const addReviewed = Object.fromEntries(Object.entries(reviewedNow).filter(([k, v]) => (controls.reviewed || {})[k] !== v));
   if (Object.keys(addReviewed).length) await db.doc('controls/state').set({ reviewed: addReviewed, revLog: Object.fromEntries(Object.entries(addReviewed).map(([k, at]) => [k, FieldValue.arrayUnion(at)])) }, { merge: true });
@@ -423,6 +425,14 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
     if (t) logged[t.id] = (logged[t.id] || 0) + Math.min(e.m, 180);
     else if (/^pl-/.test(e.i || '')) logged[e.i] = (logged[e.i] || 0) + Math.min(e.m, 180);   // post-labs live only in the app
   }
+  // Midterm mode: what is coming, its topics and stored questions for the app, and one alert when a run-up starts.
+  const { bank, ...rv0 } = review;
+  const mid = !bank ? { plan: {}, state: {}, alerts: [] } : midtermData({   // no bank: Todoist could not be read this time
+     calItems: allCal, tasks, controls, topics, bank, kinds: rv0.kinds, solved: rv0.solved, grades, prev, now: now.getTime(), codes: midCourses().filter((c) => (grades.winter || []).includes(c)) });
+  Object.assign(nextState, mid.state); alerts.push(...mid.alerts);
+  const midNow = JSON.stringify(mid.doc), midWas = (await db.doc('hub/midterm').get()).data() || {};
+  if (mid.doc && midNow !== midWas.json) await db.doc('hub/midterm').set({ updatedAt: stamp, json: midNow });
+  console.log(`midterms: ${(mid.plan.list || []).length} ahead`);
   // The week's commitment: Saturday to Friday, so the weekend works ahead on the coming week.
   // Friday from 20:00 locks the next one (the weekly check-in runs just before).
   const local = new Date(now.getTime() - 6 * 3600e3), dow = (local.getUTCDay() + 1) % 7;
@@ -441,10 +451,10 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
     return items;
   };
   const sunday = (start) => new Date(Date.parse(start + 'T12:00:00Z') + 6 * 86400e3).toISOString().slice(0, 10);
-  let week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, learned, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health, neglect: controls.neglect || {} });
+  let week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, learned, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health, neglect: controls.neglect || {}, midterms: mid.plan });
   if (!commit) { commit = { week: thisMon, end: sunday(thisMon), lockedAt: now.getTime(), items: lockFrom(week, week.days[0].key, sunday(thisMon)) }; }
   if (dow === 6 && local.getUTCHours() >= 20 && !nextCommit) nextCommit = { week: nextMon, end: sunday(nextMon), lockedAt: now.getTime(), items: lockFrom(week, nextMon, sunday(nextMon)) };
-  week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, learned, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health, neglect: controls.neglect || {} });
+  week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, learned, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health, neglect: controls.neglect || {}, midterms: mid.plan });
   // Done: a committed to-do no longer open in Todoist, or a committed review reviewed after the lock.
   const open = new Set(tasks.map((t) => t.id)), rv = reviewedNow || controls.reviewed || {};
   // Reviews are counted, not matched by topic: the planner may swap which topic a review block covers.
@@ -474,7 +484,7 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
   nextState.plannedMin = plannedMin;
   // For Torque's neglected-course warning: each day's plan is remembered, and the one from a week ago goes to the app.
   nextState.planSnaps = keepSnapshots(prev.planSnaps || {}, week.days);
-  week.watch = watchOf(nextState.planSnaps, comingUp({ now: now.getTime(), tasks, calItems, exams }), now.getTime());
+  week.watch = watchOf(nextState.planSnaps, comingUp({ now: now.getTime(), tasks, calItems, exams, midterms: mid.plan.list }), now.getTime());
   await db.doc('hub/week').set({ updatedAt: stamp, ...week, plannedByDay: planned, plannedMinByDay: plannedMin });
   // At-a-glance health for Today (owner-only like every hub doc).
   const insight = personalInsights(nextState.healthLog || {}, controls.focusLog || [], controls.quiz || {});
