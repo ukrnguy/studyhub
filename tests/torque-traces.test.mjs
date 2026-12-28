@@ -43,6 +43,6 @@ test('every thing has one short line, which never folds', () => {
   assert.match(traceLine('sheets', t), /^1 topic reviewed/);
 });
 test('the hat he has on is named, so its hook stays empty, and only the last three hang', () => {
-  const won = Object.fromEntries(['2026-11', '2026-12', '2027-01', '2027-02'].map((m) => [m, true])), t = torqueTraces(state({ tq: { won } }), Date.parse('2027-03-10T18:00:00Z'), Object.keys(won), '2027-01');
+  const won = Object.fromEntries(['2026-11', '2026-12', '2027-01', '2027-02'].map((m) => [m, true])), opened = { '2027-01': start, '2027-02': start }, t = torqueTraces(state({ tq: { won, opened } }), Date.parse('2027-03-10T18:00:00Z'), Object.keys(won), '2027-01');
   assert.deepEqual([t.hats, t.worn], [['2026-12', '2027-01', '2027-02'], '2027-01']);
 });

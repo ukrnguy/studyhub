@@ -4,7 +4,7 @@
 
 import { COLORS, TERM, normCode } from './courses.js';
 import { fmtKm } from './ascent/core.js';
-import { buildProgress, perfectToday, recordStreak, runMin, studyLog } from './render.js';
+import { buildProgress, inParcel, perfectToday, recordStreak, runMin, studyLog } from './render.js';
 
 export const CUP_DAYS = 7;   // the cup is for a run this long
 const TERM_START = Date.parse(`${TERM.start}T06:00:00Z`), dayMs = (k) => Date.parse(`${k}T18:00:00Z`);
@@ -45,7 +45,7 @@ export function torqueTraces(state, now, hatMonths = [], worn = '') {
     sheets: Object.values(c.reviewed || {}).filter((ms) => ms > 0 && here(ms)).length,
     pennants: perfect.size,
     photos: got.slice(0, 6).map((id) => ({ id, title: clips.get(id).title })), clips: got.length,
-    hats: earnedHats(state, now, hatMonths).slice(-3), worn,
+    hats: earnedHats(state, now, hatMonths).filter((m) => !inParcel(state, m)).slice(-3), worn,
     cup: streak >= CUP_DAYS ? streak : 0,
     tire: Math.round((inTerm ? old : Object.values(mins.now).reduce((a, b) => a + b, 0)) / 60),   // he starts each term on a new one
     rocket: Math.max(0, ...Object.values((c.recall || {}).best || {}).map(Number).filter((v) => v > 0)),
