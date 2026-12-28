@@ -122,6 +122,7 @@
 .asc .asc-tray, .asc .asc-ans { grid-column: 1 / -1; grid-row: 2; }
 .asc .asc-tray { display: grid; grid-template-columns: repeat(var(--n, 5), 1fr); gap: 2px 14px; align-content: end; }
 .asc .asc-tile { min-height: 56px; min-width: 0; padding: 6px 0; border-top: 1px solid var(--rule); font: 700 clamp(22px, 6.2vw, 27px)/1.1 var(--hud); color: #fff; text-align: left; transition: border-color .15s, transform .08s, color .15s; }
+.asc .asc-tile.script { font-size: 40px; line-height: .8; } /* a lone ₄ or ²⁻ is tiny at the size of the letters */
 .asc .asc-tray.small .asc-tile { font-size: clamp(17px, 4.6vw, 21px); }
 .asc .asc-tile:active { transform: translateY(1px); color: var(--warm); border-top-color: var(--warm); }
 @media (hover: hover) { .asc .asc-tile:hover { border-top-color: var(--warm); } }

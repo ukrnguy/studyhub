@@ -194,7 +194,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   function layBuild() {
     buildEl.className = 'asc-build'; 
     trayEl.replaceChildren(...build.tiles.map(t => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'asc-tile'; b.dataset.v = t.v; setTex(b, t.face);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'asc-tile'; b.dataset.v = t.v; b.classList.toggle('script', /^[₀-₉⁰¹²³⁴-⁹⁺⁻]+$/.test(t.v)); setTex(b, t.face);
       b.addEventListener('click', () => place(t.v)); return b;
     }));
     trayEl.classList.toggle('small', build.tiles.some(t => visLen(t.face) > 6));
