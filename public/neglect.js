@@ -34,7 +34,7 @@ export function keepSnapshots(snaps, days) {
 }
 
 // The nearest test within three weeks, or else the nearest work within ten days, for each course. Nothing due today counts.
-export function comingUp({ now, tasks = [], calItems = [], exams = [] }) {
+export function comingUp({ now, tasks = [], calItems = [], exams = [], midterms = [] }) {
   const today = dayOf(now), out = {};
   const add = (code, name, date, test) => {
     const d = daysBetween(today, date), was = out[code];
@@ -50,6 +50,7 @@ export function comingUp({ now, tasks = [], calItems = [], exams = [] }) {
   }
   for (const c of calItems) if (TEST.test(c.title || '')) add(codeIn(c.title), testName(c.title), c.allDay ? c.start.toISOString().slice(0, 10) : dayOf(c.start.getTime()), true);
   for (const e of exams) add(e.code, 'final', e.date, true);
+  for (const m of midterms) add(m.code, 'midterm', m.date, true);
   return out;
 }
 
@@ -63,7 +64,7 @@ export function watchOf(snaps, ahead, now) {
 const codeOfId = (id) => {
   const rv = id.match(/^rv-(.+)$/);
   if (rv) return (COURSES.find((c) => rv[1].startsWith(`${c.code.toLowerCase().replace(/ /g, '-')}-`)) || {}).code || '';
-  const m = id.match(/^(?:lp|pl|cu|nb)-([a-z]+\d{3})-/);
+  const m = id.match(/^(?:lp|pl|cu|nb|ms)-([a-z]+\d{3})-/);
   return m ? codeFromSlug(m[1]) : '';
 };
 // Minutes per course since `from`: timer runs, lecture checks and Claude sessions, plus planned work finished without a timer.

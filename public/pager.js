@@ -23,7 +23,7 @@ export function spring(from, v, to, t, w = 0.0165) {
   return [to + (d + b * t) * e, (b - w * (d + b * t)) * e];
 }
 
-const BUSY = ['ascent', 'fm', 'focus', 'quiz', 'inbox', 'intro', 'film', 'attend'];
+const BUSY = ['ascent', 'fm', 'mt', 'focus', 'quiz', 'inbox', 'intro', 'film', 'attend'];
 const BLOCKED = 'input,select,textarea,canvas:not(.tq-canvas):not(.tq-still),.tq-roam,.tq-home,[data-land],.chart,[contenteditable],#fm,#ascent,#inbox';
 const NEAR = 40;      // px from the end where the page counts as arrived: a touch there lands it and is a normal touch
 const LAG = 0.3;      // how much of the way the headlines stay behind the panels

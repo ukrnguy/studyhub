@@ -17,6 +17,7 @@ import { freeSlot, neglected, span as tqSpan } from './neglect.js';
 import { missionOf, collection, premiere, mastery, DROP_CAP, CLIP_TIERS, tierOf } from './rewards.js';
 import { fmtKm, dueCount } from './ascent/core.js';
 import { holidayLine } from './holiday.js';
+import { midAfter, midCard, midPlan } from './midterm-view.js';
 import { waiting, watched } from './story.js';
 import { niceName, dayAhead, dayFit, dueNext, isLight, isWork } from './day.js';
 import { COLORS, TERM, codeFromSlug, codeIn as courseOf, reviewCourse, slug } from './courses.js';
@@ -47,7 +48,7 @@ const dismissBtn = (id, err) => `<button class="act ghosty" data-act="dismiss" d
 
 // One row of a day: time, rail dot, title, and a Done button for work you can finish.
 const minsOf = (i) => (i.min ? i.min : i.at && i.end ? Math.max(10, Math.round((i.end - i.at) / 60000)) : 30);
-export const startBtn = (i, min, label = 'Start timer') => i.check || /^(lc|dr)-/.test(String(i.id || '')) ? `<button class="act start" data-act="check" data-id="${esc(i.id)}">Answer</button>` : `<button class="act start" data-act="focus" data-id="${esc(i.id)}" data-min="${min || minsOf(i)}" data-title="${esc(i.title)}" data-course="${esc(courseOf(i.title) || '')}">${label}</button>`;
+export const startBtn = (i, min, label = 'Start timer') => i.check || /^(lc|dr)-/.test(String(i.id || '')) ? `<button class="act start" data-act="check" data-id="${esc(i.id)}">${/^ms-/.test(String(i.id)) ? 'Start' : 'Answer'}</button>` : `<button class="act start" data-act="focus" data-id="${esc(i.id)}" data-min="${min || minsOf(i)}" data-title="${esc(i.title)}" data-course="${esc(courseOf(i.title) || '')}">${label}</button>`;
 
 // Streak: a day counts when at least one planned block was finished, however long it took. A rest day (marked by him, or a
 // day the plan gave no blocks) keeps the streak. A day with blocks and nothing finished ends it.
@@ -714,6 +715,8 @@ const views = {
         ${past.length ? `<details class="fr past" data-k="past"><summary><span>Earlier today</span><em>${past.length}</em></summary><ul class="rows">${past.map((i) => dayRow(i, state, done)).join('')}</ul></details>` : ''}
         <p class="tally"><span>${tm ? esc(hm(tm)) : '0 min'} studied today</span>${pd.total ? `<span>${pd.ok ? 'All done' : `${pd.n} of ${pd.total} done`}</span>` : ''}</p></section>`;
 
+      html += midCard(state, now);
+
       const todayKey = new Date(now - 6 * 3600e3).toISOString().slice(0, 10);
       const due = dueNext((w.todos || []).filter((t) => !done.includes(t.id)), todayKey);
       if (due.length) html += `<div class="dues n${due.length}">${due.map((x) => { const t = x.items[0]; return `<button data-go="week" style="--c:${COLORS[courseOf(t.title)] || 'var(--muted)'}"><b>${x.days === 0 ? 'Due today' : x.days === 1 ? 'Tomorrow' : esc(shortDay(x.key, x.days < 7))}</b><span>${esc(t.title)}${x.items.length > 1 ? `, ${x.items.length - 1} more` : ''}</span></button>`; }).join('')}</div>`;
@@ -721,6 +724,7 @@ const views = {
       // Everything that can wait is one line each.
       let more = '';
       if (waiting((state.controls || {}).story, now) !== null) more += '<button class="fr go ready" data-story="open"><span>There\u2019s something for you</span><em>Open</em></button>';
+      more += midAfter(state, now);
       const hl = healthLine(state.data.health, now);
       if (hl) more += `<button class="fr go" data-go="body"><span>Body</span><em>${esc(hl)}</em></button>`;
       const id = ideaOfDay(state);
@@ -866,6 +870,7 @@ const views = {
           return dayRow({ kind: 'task', id: t.id, title: t.title }, state, done, { noTime: true, right: shut ? `opens ${dayOf(t.opens)}` : t.due ? dayOf(t.due) : 'no date', min: left, fact: lg ? `${hm(lg)} logged of about ${hm(t.est)}` : `About ${hm(t.est)}` }); }).join('')}</ul>
         ${todos.length > 6 && !state.todoAll ? `<button class="link" data-todos="all">Show all ${todos.length}</button>` : ''}</section>`;
     }
+    top += midPlan(state, state.now || Date.now());
     if (w && Array.isArray(w.finals) && w.finals.length) {
       const first = w.finals[0].daysLeft;
       const span = Math.max(1, w.finals[w.finals.length - 1].daysLeft - first);

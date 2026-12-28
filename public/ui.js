@@ -2,7 +2,9 @@
 import { collection, rollDrop, missionOf, premiere, TIERS, CLIP_TIERS, tierOf, pickLocked, DROP_CAP as DROP_LIMIT } from './rewards.js';
 import { playDrop } from './drop.js';
 import { playChest, preloadChest } from './chest.js';
-import { COLORS } from './courses.js';
+import { COLORS, TERM } from './courses.js';
+import { STAGES, buildSession, ownId, sessionInfo, tagged } from './midterm.js';
+import { midById, midPanel, runOf } from './midterm-view.js';
 import { blockId, freeSlot, withAdded } from './neglect.js';
 import { matchLight } from './day.js';
 import { TABS, startBtn, proveFor, renderTab, heroOf, isQuiet, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts, torqueState, torqueVoice, torqueNeglect, torqueWear, voiceButtons, torqueTalk, torqueSuggest, torqueFlags, perfectToday, personalBests } from './render.js';
@@ -64,7 +66,7 @@ export function greeting(name, now, lastVisit) {
   return pick([`Good evening, ${name}.`, `Evening, ${name}.`]);
 }
 
-const inMode = () => document.body.classList.contains('ascent') || document.body.classList.contains('fm');
+const inMode = () => ['ascent', 'fm', 'mt'].some((c) => document.body.classList.contains(c));
 export function mount(state, hooks) {
   state.ideaDay = store.get('ideaDay');
   // The page shell and the scripts must be the same version. If the shell is older, fetch it again once.
@@ -233,7 +235,7 @@ export function mount(state, hooks) {
   setInterval(() => {
     if (calm || saver || document.hidden || !clips.length || !film.getAttribute('src') || film.paused || inMode()) return;
     const b = document.body.classList, studying = b.contains('focus');
-    if (['quiz', 'peek', 'intro', 'film', 'inbox', 'attend'].some((k) => b.contains(k)) || (cineEl && !cineEl.hidden)) return;
+    if (['quiz', 'mt', 'peek', 'intro', 'film', 'inbox', 'attend'].some((k) => b.contains(k)) || (cineEl && !cineEl.hidden)) return;
     if (!studying && (document.body.dataset.tab !== 'home' || scrollY > innerHeight * 0.5)) return;
     if (Date.now() - lastSwap >= (studying ? 150e3 : 50e3)) pickClip(true);
   }, 5000);
@@ -317,7 +319,7 @@ export function mount(state, hooks) {
   // Progress is in view, and sits on the focus screen during a timed block. If the block is minimised he rides along
   // on the page with a small timer.
   var tq, roam, tqClose, tqScene, tqLoading, tqDone, tqWoke, skyNow, tqTrophy, tqCheer, tqTraces, tqMonths, tqRoom;   // var without values: render() can run before this line on start-up
-  const tqBusy = () => ['intro', 'quiz', 'inbox', 'attend', 'film', 'ascent', 'fm', 'tqclose'].some((c) => document.body.classList.contains(c)) || !!document.querySelector('#stageshow:not([hidden])');
+  const tqBusy = () => ['intro', 'quiz', 'inbox', 'attend', 'film', 'ascent', 'fm', 'mt', 'tqclose'].some((c) => document.body.classList.contains(c)) || !!document.querySelector('#stageshow:not([hidden])');
   function mountTorque() {
     // keep the sync's copy of his charge current: write when the % moves by 5+, the mood changes, or the month item flips
     if (state.gotControls && hooks.saveTorque) {
@@ -660,7 +662,7 @@ export function mount(state, hooks) {
     const closing = (wd === 5 && loc.getUTCHours() >= 20) || wd === 6;
     const fkey = new Date(loc.getTime() - (wd === 6 ? 86400e3 : 0)).toISOString().slice(0, 10);
     if (pendingFilm || calm || store.get('focus') || !closing || store.get('filmShown') === fkey) return false;
-    const busy = ['intro', 'quiz', 'focus', 'attend', 'film', 'ascent', 'fm'].some((c) => document.body.classList.contains(c));
+    const busy = ['intro', 'quiz', 'focus', 'attend', 'film', 'ascent', 'fm', 'mt'].some((c) => document.body.classList.contains(c));
     if (busy) return false;
     // Marked as shown only once it actually plays: an app update reloads the page, and marking it here lost the film.
     filmKey = fkey; pendingFilm = true; return true;
@@ -719,10 +721,10 @@ export function mount(state, hooks) {
     const box = $(id); if (id !== 'quiz-run') { box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); }
     scrollTo(0, 0); $('quiz').scrollTop = 0;
   }
-  const nextWord = () => { const n = quizRun.steps[quizRun.i + 1]; return !n ? (quizRun.check ? 'See result' : 'Start the block') : n.t === 'idea' ? 'Key idea' : n.t === 'paper' ? (n.mode === 'ex' ? 'Solved example' : 'On paper') : 'Next question'; };
+  const nextWord = () => { const n = quizRun.steps[quizRun.i + 1]; return !n ? (quizRun.info.onto ? 'On to the timed set' : quizRun.check ? 'See result' : 'Start the block') : n.t === 'idea' ? 'Key idea' : n.t === 'paper' ? (n.mode === 'ex' ? 'Solved example' : 'On paper') : 'Next question'; };
   function paintStep() {
     const run = quizRun, st = run.steps[run.i];
-    if (!st) return run.check ? quizResult() : endQuiz();
+    if (!st) return run.check && !run.info.onto ? quizResult() : endQuiz();
     if (st.t === 'idea') return showIdea(st);
     if (st.t === 'paper') return showPaper(st);
     quizScreen('quiz-run'); paintQuiz(st);
@@ -863,13 +865,63 @@ export function mount(state, hooks) {
     const run = quizRun; quizRun = null;
     document.body.classList.remove('quiz'); setTimeout(() => { if (!quizRun) $('quiz').hidden = true; }, 450);
     if (run && !run.saved && Object.keys(run.res).length) hooks.saveQuiz(run.res);
-    if (run && run.then) run.then();
+    if (run && run.then) run.then(run.saved || run.i >= run.steps.length);
+  }
+  // Midterm mode. The untimed part (fixing gaps, the evening before) runs as a normal review; the timed set has its own
+  // screen (midterm-ui.js), loaded on first use.
+  let mtRun = null;
+  async function openTimed(id, from, plan = null) {
+    if (mtRun) return;
+    mtRun = true;
+    try {
+      const m = await import('./midterm-ui.js');
+      document.body.classList.remove('inbox', 'peek'); $('inbox').hidden = true;
+      mtRun = m.openMidterm(id, { state: () => state, save: hooks.saveMidterm, saveQuiz: hooks.saveQuiz, logTime: hooks.logTime, config: hooks.config, banner, sparks, calm, onExit: () => { mtRun = null; render(); } }, { from, plan });
+    } catch (err) { console.error(err); mtRun = null; document.body.classList.remove('mt'); banner('Could not open the session. Check the connection and try again.'); }
+  }
+  function openMid(id) {
+    const run = runOf(state), s = sessionInfo(id), x = s && midById(state, s.mid, Date.now()), from = Date.now();
+    if (!x) return banner('This midterm is not on your list any more. The plan updates at the next sync.');
+    const other = run && run.sid !== id && midById(state, sessionInfo(run.sid).mid, from);   // one whose midterm is over is simply replaced
+    if (other && other.left >= 1) return banner('Another timed set is still open. Finish that one first, from its card on Today.');
+    if (run && run.sid === id) return openTimed(id, run.from || from);
+    const plan = buildSession(s.stage, x.ctx);
+    if (s.stage === 'eve') {
+      if (!plan.steps.length) return banner('Nothing to go over yet: this evening uses only questions you have already seen.');
+      return startQuiz(plan.steps, (whole) => { if (whole) hooks.logTime({ s: from, m: Math.max(1, Math.round((Date.now() - from) / 60e3)), p: 0, c: s.code, t: `${s.code}: ${STAGES.eve.title}`, i: id, f: 1 }); }, id);
+    }
+    if (!plan.steps.length) return openTimed(id, from, plan);
+    startQuiz(plan.steps, (whole) => { if (whole) openTimed(id, from, plan); }, id, { onto: true });
+  }
+  // Its panel: dates, topics, and the marks lost on the real one.
+  function midTap(b) {
+    const k = b.dataset.mt, v = state.mtView || {}, d = b.dataset;
+    if (k === 'topic') { const x = midById(state, v.id, Date.now()); return hooks.saveMidterm({ topics: { [v.id]: { [d.k]: !x.m.tested.includes(d.k) } } }); }
+    if (k === 'rm') { hooks.saveMidterm({ own: { [v.id]: null }, off: { [v.id]: true } }); banner('Removed. Its sessions leave the plan at the next sync.'); state.mtView = {}; return render(); }
+    if (k === 'code') { for (const o of b.parentElement.children) { o.classList.toggle('on', o === b); o.setAttribute('aria-pressed', String(o === b)); } return; }
+    if (k === 'add') {
+      const code = ($('mt-codes').querySelector('.on') || { dataset: {} }).dataset.code, date = $('mt-date').value, start = $('mt-time').value, today = todayKey();
+      const err = !code ? 'Pick the course.' : !date ? 'Pick the date.' : date < today || date > TERM.end ? 'That date is not in this term.' : '';
+      $('mt-err').textContent = err; if (err) return;
+      const id = ownId(code, date);
+      hooks.saveMidterm({ own: { [id]: { id, code, date, start } }, off: { [id]: false } });
+      state.mtView = { id, mode: 'topics' }; banner('Added. Its sessions go into your plan at the next sync.'); return render();
+    }
+    if (k === 'tag') { state.mtView = { ...v, open: v.open === d.k ? '' : d.k }; return render(); }
+    if (k === 'why') { const tags = { ...v.tags }; if (tags[d.k] === d.w) delete tags[d.k]; else tags[d.k] = d.w; state.mtView = { ...v, tags, open: '' }; return render(); }
+    if (k === 'save') {
+      const tags = v.tags || {}, n = Object.keys(tags).length;
+      if (n) hooks.saveQuiz(tagged(v.id, tags, Date.now()));
+      hooks.saveMidterm({ tagged: { [v.id]: Date.now() } });
+      banner(n ? 'Saved. Those topics come back first in your reviews.' : 'Noted.'); $('inbox-close').click();
+    }
   }
   // Opens a lecture review (lc-…), the day's older topics (dr-…), or "Prove it" on a review block (rv-…).
   function openReview(id, prove = false) {
     const hub = state.data.quiz || {}, items = hub.items || [], seen = (state.controls || {}).quiz || {}, late = 'These questions are not on this device yet. Pull to refresh in a minute.';
     const plan = ((state.data.week || {}).days || []).flatMap((d) => d.items || []).find((i) => i.id === id) || {};
     if (prove) { const q = proveFor(state, id); return q ? startQuiz([{ t: 'q', q, k: id, s: 'prove', idea: q.idea || null, topic: q.topic }], null, id) : banner(late); }
+    if (/^ms-/.test(id)) return openMid(id);
     if (/^dr-/.test(id)) {
       const steps = dailySteps(plan.steps || [], hub, todayKey()).filter((st) => !st.id || !seen[st.id]);
       return steps.length ? startQuiz(steps, null, id) : banner(late);
@@ -1012,7 +1064,7 @@ export function mount(state, hooks) {
   function storyAhead() { const i = nextScene(storyRec(), Date.now()); if (i !== null && i !== storyWarm && !saver) { storyWarm = i; preload(i); } }
   function storyInvite() {
     if (storyOn || waiting(storyRec(), Date.now()) === null || document.querySelector('.story-in')) return;
-    if (['intro', 'quiz', 'focus', 'film', 'ascent', 'fm', 'drop'].some((c) => document.body.classList.contains(c))) { storyT = setTimeout(storyInvite, 4000); return; }
+    if (['intro', 'quiz', 'focus', 'film', 'ascent', 'fm', 'mt', 'drop'].some((c) => document.body.classList.contains(c))) { storyT = setTimeout(storyInvite, 4000); return; }
     const box = document.createElement('div'); box.className = 'story-in'; box.setAttribute('role', 'status');
     box.innerHTML = '<p>There\u2019s something for you.</p><button class="primary" data-story="open">Open</button><button class="glass" data-story="later">Later</button>';
     $('app').append(box); requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('on')));
@@ -1155,6 +1207,9 @@ export function mount(state, hooks) {
     if (tv) { if (tqOpen && tqOpen.id === tv.dataset.id) { tqRate(tqOpen, tv.dataset.tqv); if (tq) tq.emote(tv.dataset.tqv === 'good' ? 'hop' : 'shrug'); } return; }
     const nb = t.closest('[data-tqn]');
     if (nb) return nb.dataset.tqn === 'add' ? tqAddBlock(nb.dataset.course) : tqUndoBlock(nb.dataset.course);
+    const mt = t.closest('[data-mt]');
+    if (mt && ['open', 'after'].includes(mt.dataset.mt)) { state.mtView = { id: mt.dataset.id, mode: mt.dataset.mt === 'after' ? 'after' : 'topics', tags: {}, open: '' }; return openPanel('midterm'); }
+    if (mt) return midTap(mt);
     if (t.closest('[data-open="fmode"]')) return finalsMode();
     if (t.closest('[data-open="finals"]')) return openPanel('finals');
     if (t.closest('[data-open="stats"]')) return openPanel('stats');
@@ -1333,8 +1388,8 @@ export function mount(state, hooks) {
       if (pr.ok) setTimeout(playFilm, 300); else setTimeout(() => banner(`No week film this time: ${pr.n} of 7 days counted. Five earn it.`), 900);
     }
     $('synced').textContent = 'Synced ' + lastSync(state.tab, state);
-    const nh = panel === 'finals' ? finalsHtml(state) : panel === 'stats' ? statsHtml(state) : noticesHtml(state) + settingsHtml(state);
-    if (nh !== lastNotes) { lastNotes = nh; $('inbox-list').innerHTML = nh; $('inbox-title').textContent = panel === 'finals' ? 'Finals' : panel === 'stats' ? 'Stats' : 'Notifications'; }
+    const nh = panel === 'midterm' ? midPanel(state, Date.now()) : panel === 'finals' ? finalsHtml(state) : panel === 'stats' ? statsHtml(state) : noticesHtml(state) + settingsHtml(state);
+    if (nh !== lastNotes) { lastNotes = nh; $('inbox-list').innerHTML = nh; $('inbox-title').textContent = panel === 'midterm' ? 'Midterms' : panel === 'finals' ? 'Finals' : panel === 'stats' ? 'Stats' : 'Notifications'; }
     const newest = (notices(state)[0] || {}).at || 0;
     $('bell').querySelector('i').hidden = !(newest > Number(store.get('inboxSeen') || 0));
     const status = state.data.status;
@@ -1358,7 +1413,7 @@ export function mount(state, hooks) {
   // Wins against yourself: a perfect day is stamped the moment it happens; a personal best is celebrated once.
   function checkWins() {
     if (state.denied || !state.gotControls || !state.data.week) return;
-    const busy = ['intro', 'quiz', 'focus', 'film', 'ascent', 'fm'].some((c) => document.body.classList.contains(c));
+    const busy = ['intro', 'quiz', 'focus', 'film', 'ascent', 'fm', 'mt'].some((c) => document.body.classList.contains(c));
     const pd = perfectToday(state, state.now);
     const stamped = ((state.controls || {}).perfect || {})[pd.key];
     if (pd.ok && !stamped && hooks.savePerfect) {
