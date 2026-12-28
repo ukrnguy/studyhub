@@ -8,6 +8,8 @@ import * as THREE from './vendor/three.module.min.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 import { buildWorkshop } from './torque-room.js';
+import { HATS } from './torque-hats.js';
+import { buildParcel } from './torque-parcel.js';
 import { buildBot, applyPose, dispose, setReadout, REST, WEAR_STEPS } from './torque-body.js';
 
 const C = { orange: 0xe2661f, dark: 0x1d1d22, steel: 0xa9adb3, eye: 0x63dcff, wood: 0x6b4026, wall: 0x2b231d, rug: 0x7a2f1f, amber: 0xffa63a };
@@ -72,7 +74,7 @@ function drawWeather(room, sky, t) {
 }
 
 // ---------------------------------------------------------------- what he wears
-// Monthly items: unlocked by reaching the month's study target, worn for that month only.
+// Monthly items: unlocked by reaching the month's study target. He puts one on now and then (torqueHat in render.js).
 export const ITEMS = {
   '2026-11': { name: 'Climber\'s polka-dot cap', make: (M) => {
     const g = new THREE.Group();
@@ -88,17 +90,7 @@ export const ITEMS = {
     g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.08, 14, 10), std(0xf2efe8, 0.95)), 0, 0.28, 0));
     return g;
   } },
-  '2027-01': { name: 'Aviator goggles', make: () => {
-    const g = new THREE.Group();
-    const hide = std(0x4a2e1c, 0.75), brass = std(0xb98a3e, 0.35, 0.8);   // pushed up on the left camera, strap over the back
-    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.045, 8, 36), hide); strap.scale.set(1, 1, 1.5); strap.rotation.x = Math.PI / 2; strap.position.y = 0.03; g.add(strap);
-    for (const s of [-1, 1]) {
-      const cup = new THREE.Group(); at(cup, s * 0.155, 0.12, 0.3); cup.rotation.set(-0.5, s * 0.2, 0); g.add(cup);
-      const add = (geo, m, z) => { const o = new THREE.Mesh(geo, m); if (geo.type === 'CylinderGeometry') o.rotation.x = Math.PI / 2; o.position.z = z; cup.add(o); };
-      add(new THREE.CylinderGeometry(0.135, 0.15, 0.12, 24), hide, 0); add(new THREE.TorusGeometry(0.13, 0.024, 10, 28), brass, 0.06); add(new THREE.CylinderGeometry(0.12, 0.12, 0.02, 24), std(0x9ad2ff, 0.05, 0.4), 0.06);
-    }
-    return g;
-  } },
+  ...HATS,   // January to April 2027
 };
 // Holiday mood: a Santa hat (only when no earned item is being worn), a knit scarf, and in his room a small lit tree and a wreath.
 function santaHat() {
@@ -164,7 +156,6 @@ export function lightFrom(d, w, h) {   // d: RGBA pixels of a small copy
   return { sky: soft(tint(sky, 1.5), 0.6), ground: tint(ground, 1.2), hemi: (0.42 + day * 1.4) * against, keyC: soft(tint(sky, 1.2), 0.5), key: (6 + day * 23) * against, rimC: tint(key, 1.5), rim: 4.5 + (1 - day) * 3.5, rimX: side * 3, fillC: tint(key, 1.5), fill: 1, env: 0.12 + day * 0.2 };
 }
 
-export const itemOf = (month) => ITEMS[month] || ITEMS[Object.keys(ITEMS).sort().filter((k) => k <= month).pop()] || ITEMS['2026-11'];
 
 // Sentences, without tripping on "1,561" or "9:00".
 export const sentences = (t) => String(t).split(/(?<=[.!?])\s+(?=["'“]?[A-Z0-9])/).filter(Boolean);
@@ -189,7 +180,7 @@ function make() {
   function setWear(w) {
     const step = Math.round(clamp(w) * WEAR_STEPS) / WEAR_STEPS; if (step === wear) return;
     const old = bot; wear = step; bot = buildBot(step); bot.root.position.copy(old.root.position); bot.root.rotation.copy(old.root.rotation);
-    scene.remove(old.root); old.upper.remove(wrap); bot.upper.add(wrap); for (const h of [...old.hat.children]) bot.hat.add(h); bot.hat.position.copy(old.hat.position); bot.hat.rotation.copy(old.hat.rotation); bot.hat.scale.copy(old.hat.scale); scene.add(bot.root); dispose(old);
+    scene.remove(old.root); old.upper.remove(wrap); bot.upper.add(wrap); for (const k of ['hat', 'crown']) for (const h of [...old[k].children]) bot[k].add(h); bot.hat.position.copy(old.hat.position); bot.hat.rotation.copy(old.hat.rotation); bot.hat.scale.copy(old.hat.scale); scene.add(bot.root); dispose(old);
   }
   // his workshop is built the first time it is needed, and filled again only when something in it has changed
   let shop = null, traces = null, tracesKey = '', lampOn = 1;
@@ -204,7 +195,10 @@ function make() {
     room.ground.visible = !on; room.blob.position.y = on ? 0.012 : 0.003; xmas.group.visible = holiday && on;
   }
   function draw() {
-    if (shop && shop.group.visible && shop.stale) { bot.root.visible = room.blob.visible = false; renderer.render(scene, camera); bot.root.visible = room.blob.visible = true; }   // the lamp's kept shadows, without him in them
+    if (shop && shop.group.visible && shop.stale) {   // the lamp's kept shadows, without him or his parcel in them
+      const box = parcel && parcel.group.visible; bot.root.visible = room.blob.visible = false; if (box) parcel.group.visible = false;
+      renderer.render(scene, camera); bot.root.visible = room.blob.visible = true; if (box) parcel.group.visible = true;
+    }
     renderer.render(scene, camera);
   }
   // The workshop without him, as a picture in its place on the page: what you see there while he is out.
@@ -237,7 +231,39 @@ function make() {
   bot.root.position.copy(room.home);
   let sky = { k: '', n: 0, cloud: 0, night: false }, wxT = 0;
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
-  let view = 'room', host = null, raf = 0, last = 0, visible = true, item = null, itemKey = '';
+  let view = 'room', host = null, raf = 0, last = 0, visible = true, item = null, itemKey = null;
+  const made = {};   // hats he has had on, kept for the next time
+
+  // ------------------------------------------------ a new hat, by parcel (torque-parcel.js)
+  // due: the hat waiting for him, set by the page. It comes once he is in his workshop, free, and the room is well in view.
+  let parcel = null, due = null, dueAt = 0, unpack = null;   // unpack: { key, onOpen, t, from, worn } while it plays
+  const roomSeen = () => { const r = host.getBoundingClientRect(); return Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) > r.height * 0.75 && r.left > -8 && r.right < innerWidth + 8; };
+  function tryParcel() {
+    if (!due || unpack || view !== 'room' || S.enter || S.hold || S.night || S.work || S.act === 'boot' || !due.ready() || !roomSeen()) { if (!unpack) dueAt = now() + 0.9; return; }
+    if (now() < dueAt) return;
+    if (itemKey) { putOn(''); dueAt = now() + 2; return; }   // the hat he has on comes off first
+    const key = due.key; made[key] ||= ITEMS[key].make(bot.M);
+    parcel ||= buildParcel(scene); parcel.load(made[key], ITEMS[key].on === 'head'); hideTalk();
+    if (santa) { bot.hat.remove(santa); santa = null; }
+    unpack = { key, onOpen: due.onOpen, t: 0, from: bot.root.position.clone(), worn: false }; due = null; S.hold = true; S.then = null;
+  }
+  // He was called away. If the hat is not on yet nothing is written down, and it comes again next time.
+  function dropParcel() {
+    if (unpack && !unpack.worn) dress();
+    if (unpack) { unpack = null; S.hold = false; S.act = null; }
+    if (parcel) parcel.clear();
+  }
+  // one step of the scene; the pose code below adds it to his balance, blinks and easing
+  function unpacking(dt) {
+    const U = unpack; U.t += dt; const Q = parcel.step(U.t, bot, ITEMS[U.key].on === 'head' ? bot.crown : bot.hat);
+    S.act = 'parcel'; S.until = now() + 9; S.then = null; S.talkUntil = 0; S.follow.until = 0;
+    bot.root.position.lerpVectors(U.from, Q.root, ease(clamp(U.t / 1.6)));
+    if (Q.look) { const p = Q.look; S.lookAt.set(clamp((p.x - bot.root.position.x) * 0.9 - Q.turn * 0.9, -1, 1), clamp((FACE - p.y) * 0.9, -0.8, 0.9)); } else S.lookAt.set(0, 0);
+    if (Q.worn && !U.worn) { U.worn = true; itemKey = U.key; swapHat(); U.onOpen(U.key); }
+    if (Q.spun) { if (!U.spun) { U.spun = true; bot.upper.rotation.y -= Math.PI * 2; } Q.spin = 0; }   // a full turn done: no unwinding
+    if (Q.done) { unpack = null; S.hold = false; S.until = 0; }
+    return Q;
+  }
 
   // ------------------------------------------------ behaviour
   const S = { close: null, script: null, work: null, sky: {}, mood: 'steady', charge: 0.6, night: false, exam: false, act: null, t0: 0, until: 0, from: new THREE.Vector3(), to: new THREE.Vector3(), talkUntil: 0, nextBlink: 1, lookAt: new THREE.Vector2(), look: new THREE.Vector2(), sitting: 1, z: [],
@@ -315,6 +341,7 @@ function make() {
   const k0 = (t) => clamp((t - S.t0) / Math.max(0.01, S.until - S.t0));
   let roll = 0, lastPos = new THREE.Vector3().copy(bot.root.position), lean = 0, heading = 0;
   function pose(dt) {
+    tryParcel(); const Q = unpack && unpacking(dt);
     const t = now(), k = k0(t), slow = S.mood === 'low' ? 0.6 : S.mood === 'full' ? 1.25 : 1;
     let lift = 0, sway = 0, pitch = 0, yaw = null, lidTarget = 0.03, sit = 0, spin = 0, talk = 0, armUp = 0, wave = 0, cock = 0, armR = 0, nod = 0, spread = 0;
     let eyeGlow = S.mood === 'low' ? 0.7 : S.mood === 'full' ? 1.5 : 1.15;
@@ -371,6 +398,7 @@ function make() {
       case 'show': { spin = ease(k) * Math.PI * 2; lift = Math.sin(Math.PI * k) * 0.08; armUp = 1; break; }
       default: break;
     }
+    if (Q) { lift = Q.lift; spin = Q.spin; sit = Q.sit; nod = Q.nod; lidTarget = Q.lid; tilt = 0.1; eyeGlow = 1.3; if (Q.wave) { armR = 2.3 * Q.wave; wave = Math.sin(t * 13) * 0.35 * Q.wave; } }
     if (S.enter) {   // rolling into his workshop: whatever else he starts meanwhile, he still arrives
       const E = S.enter, e = clamp((t - E.t0) / E.dur); bot.root.position.lerpVectors(E.from, room.home, ease(e)); yaw = Math.atan2(room.home.x - E.from.x, room.home.z - E.from.z);
       if (e >= 1) { S.enter = null; S.hold = false; yaw = null; }
@@ -391,7 +419,7 @@ function make() {
     bot.root.position.y = lift;
     // upper body turns on the turntable: toward you, or where he's looking; the base keeps its heading
     const camYaw = Math.atan2(camera.position.x - bot.root.position.x, camera.position.z - bot.root.position.z);
-    let face = (S.act === 'gaze' ? Math.PI : camYaw) - bot.root.rotation.y + S.look.x * 0.6;
+    let face = (S.act === 'gaze' ? Math.PI : camYaw) - bot.root.rotation.y + S.look.x * 0.6 + (Q ? Q.turn : 0);
     face = Math.atan2(Math.sin(face), Math.cos(face)); face = clamp(face, -1.6, 1.6);
     if (S.act === 'walk' || S.act === 'pace' || S.act === 'roll') face *= 0.5;
     bot.upper.rotation.y = lerp(bot.upper.rotation.y, face + spin, Math.min(1, dt * 5));
@@ -416,11 +444,12 @@ function make() {
     if (S.act === 'find') Object.assign(W, { lx: -0.6, lz: 0.05, le: -1.55, li: 0.35, loupe: k > 0.12 && k < 0.9 ? 1 : 0, ring: 1.2, dR: 0.05 });
     if (S.act === 'point') Object.assign(W, S.look.x <= 0 ? { lx: -0.15, lz: 1.35, le: -0.1, li: 0 } : { rx: -0.15, rz: 1.35, re: -0.1, ri: 0 });
     if (S.act === 'sleep') W.ring = 0;
+    if (Q) Object.assign(W, Q.W);
     if (S.script) Object.assign(W, S.script);
-    const quick = { open: 16, glow: 6, ring: 6, tilt: 5, smile: 6, loupe: 7, read: 9, gx: 10, gy: 10, hx: 9, hy: 9, hz: 6 };
+    const quick = { open: 16, glow: 6, ring: 6, tilt: 5, smile: 6, loupe: 7, read: 9, gx: 10, gy: 10, hx: 9, hy: 9, hz: 6, ...(Q && Q.fast ? { lx: 18, lz: 18, le: 18, li: 18, rx: 18, rz: 18, re: 18, ri: 18 } : {}) };
     for (const n in W) P[n] = lerp(P[n], W[n], Math.min(1, dt * (quick[n] || 8)));
     applyPose(bot, P); bot.eyeLight.intensity = P.ring * 0.05;
-    { const L = bot.arms[0].hand.userData, D = bot.arms[1].hand.userData, busy = S.act === 'work'; L.part.visible = busy || S.act === 'find'; D.bit.visible = busy; D.cup.visible = S.act === 'trophy'; if (busy) bot.arms[0].hand.rotation.y = Math.sin(t * 1.7) * 0.4; }
+    { const L = bot.arms[0].hand.userData, D = bot.arms[1].hand.userData, busy = S.act === 'work'; L.part.visible = busy || S.act === 'find'; D.bit.visible = busy || !!(Q && Q.driver); D.cup.visible = S.act === 'trophy'; if (busy) bot.arms[0].hand.rotation.y = Math.sin(t * 1.7) * 0.4; }
     if (room.flag.visible) room.penM.rotation.y = Math.sin(t * 3) * 0.25;
     room.blob.position.x = bot.root.position.x; room.blob.position.z = bot.root.position.z; room.blob.material.opacity = 1 - Math.min(0.6, bot.root.position.y * 2.5);
     // charge shows on the three chest lights
@@ -556,12 +585,15 @@ function make() {
     return ray.intersectObject(bot.root, true).length > 0;
   }
   function tapped() {
+    if (unpack) return;   // his hands are full
     if (S.act === 'sleep' || S.sitting > 0.9) { start('wake', 1.6); if (onTap) setTimeout(onTap, 1300); return; }
     if (onTap) onTap(); else start('hop', 0.9);
   }
   // a thing in his room was tapped: he turns to it and says where it came from
   let onThing = null;
   function touched() {
+    if (unpack) return;
+    if (parcel && parcel.there && parcel.under(ray.ray)) return show('The parcel my new hat came in');
     const p = shop && shop.pick(ray.ray), line = p && onThing && onThing(p.kind, p.x); if (!line) return;
     if (S.act === 'sleep') start('wake', 1.6);
     else if (S.act !== 'work' && !S.enter) { const dx = p.at.x - bot.root.position.x; start('point', 2.6); S.follow.until = 0; S.lookAt.set(clamp(dx, -1, 1), clamp((FACE - p.at.y) * 0.8, -0.8, 0.8)); S.look.x = Math.sign(dx) * 0.05; }
@@ -571,6 +603,7 @@ function make() {
     if (view === 'roam' || view === 'close') return;   // on the page, roam.js handles taps and drags
     const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
+    if (unpack) return;
     if (!ray.intersectObject(bot.root, true).length) return view === 'room' && touched();
     if (S.act === 'sleep' || S.sitting > 0.9) { start('wake', 1.6); if (onTap) setTimeout(onTap, 1300); return; }
     if (onTap) onTap(); else start('hop', 0.9);
@@ -579,6 +612,7 @@ function make() {
   const ro = null;   // sizes are followed in frame()
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); }) : null;
   function attach(el, which) {
+    if (view === 'room' && (!el || (which && which !== 'room'))) dropParcel();
     if (S.enter && (!el || (which && which !== 'room'))) { S.enter = null; S.hold = false; bot.root.position.copy(room.home); lastPos.copy(room.home); }   // called away on his way in
     if (!el) { host = null; return; }
     if (view === 'room' && host && host !== el && host.isConnected && which !== 'room') { const old = host; host = null; still(old); }   // he leaves; the room stays
@@ -592,7 +626,18 @@ function make() {
     if (io) { io.disconnect(); io.observe(el); }
     if (!raf) raf = requestAnimationFrame(frame);
   }
-  // the earned monthly item always wins the hat slot; the Santa hat only fills an empty one
+  function swapHat() {
+    item?.removeFromParent(); const it = ITEMS[itemKey]; item = it ? (made[itemKey] ||= it.make(bot.M)) : null;
+    if (item) (it.on === 'head' ? bot.crown : bot.hat).add(item); dress();
+  }
+  // Puts an earned hat on, or takes it off with ''. If he is free he turns round and it is there when he faces you again.
+  function putOn(key) {
+    if (key === itemKey || unpack) return;
+    const free = itemKey !== null && (S.act === 'idle' || S.act === 'sit') && !S.hold && !S.enter && !S.work && !S.night && view !== 'close';
+    itemKey = key;
+    if (free) { start('show', 1.8); setTimeout(swapHat, 750); } else swapHat();
+  }
+  // an earned hat always wins the slot; the Santa hat only fills an empty one
   function dress() {
     if (santa) { bot.hat.remove(santa); santa = null; }
     if (holiday && !item) { santa = santaHat(); bot.hat.add(santa); }
@@ -603,7 +648,7 @@ function make() {
   return {
     attach,
     holiday(on) { holiday = !!on; dress(); },
-    set({ wear: w0, charge, night, exam, month, unlocked, phase, sky: wx, work }) {
+    set({ wear: w0, charge, night, exam, hat = '', phase, sky: wx, work }) {
       S.charge = clamp(charge ?? S.charge); S.mood = S.charge >= 0.7 ? 'full' : S.charge >= 0.35 ? 'steady' : 'low';
       if (night !== S.night) { S.night = night; S.act = null; }
       S.exam = !!exam; if (w0 != null) setWear(w0);
@@ -611,9 +656,11 @@ function make() {
       const w = work && work.start ? { start: work.start, planned: work.planned || 25 } : null;
       if (w && !S.work) S.act = null;   // a block starting interrupts whatever he was doing; a block ending lets him celebrate
       S.work = w;
-      const key = unlocked ? month : '';
-      if (key !== itemKey) { itemKey = key; if (item) bot.hat.remove(item); item = key ? itemOf(month).make(bot.M) : null; if (item) bot.hat.add(item); dress(); }
+      putOn(hat);
     },
+    // a hat waiting to be unpacked, or null. ready(): the page is free for it. onOpen(key): it is on his head.
+    parcel(p) { if (!p) due = null; else if (!unpack && !(due && due.key === p.key)) { due = p; dueAt = now() + 0.9; } },
+    get unpacking() { return unpack ? unpack.t : -1; },
     react(ev) {
       if (ev === 'open') start('wake', 1.6);
       if (ev === 'done') start('hop', 0.9);

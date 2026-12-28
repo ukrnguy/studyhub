@@ -7,7 +7,7 @@
 <!-- Dev harness, not deployed: the real app markup and ui.js with fake data (no Firebase), for Torque's roaming,
      opening, talk and mini timer. Serve the repo root (python3 -m http.server 8765) and run tools/torque-check.mjs.
      ?tab=week opens another tab; ?hour=23 fakes the clock; ?stay=1 makes him stay home (default: he always comes out); ?voice=1 gives him a find and two jokes; ?neglect=1 a neglected course; ?wear=0..1 his wear;
-     ?on=2027-03-15 another date; ?room=0..1 how far into the winter term his workshop has filled. -->
+     ?on=2027-03-15 another date; ?room=0..1 how far into the winter term his workshop has filled; ?parcel=2027-02 that month's hat arrives when he is in his workshop. -->
 <link rel="stylesheet" href="../public/styles.css"><link rel="stylesheet" href="../public/premium.css"><link rel="stylesheet" href="../public/v2.css"><link rel="stylesheet" href="../public/scenic.css">
 </head>
 <body>
@@ -137,7 +137,7 @@ const days = ['Today', 'Sun, Dec 6', 'Mon, Dec 7', 'Tue, Dec 8', 'Wed, Dec 9', '
 const SCALE = [{ g: 'A+', p: 4.3, c: 90 }, { g: 'A', p: 4, c: 85 }, { g: 'A-', p: 3.7, c: 80 }, { g: 'B+', p: 3.3, c: 75 }, { g: 'B', p: 3, c: 70 }, { g: 'B-', p: 2.7, c: 65 }, { g: 'C+', p: 2.3, c: 60 }, { g: 'C', p: 2, c: 55 }, { g: 'D', p: 1, c: 50 }];
 const course = (code, cur, letter, comps, marks, extra = {}) => ({ code, current: cur, scale: SCALE, units: 3, gradedWeight: comps.filter((k) => k.pct != null).reduce((t, k) => t + k.weight, 0), letter: { grade: letter, points: 3.7 }, letter: { grade: letter }, note: 'Weighted on what is marked so far', needed: [{ grade: 'A', final: '84%' }, { grade: 'A-', final: '78%' }, { grade: 'B+', final: '70%' }], neededOn: 'the final', components: comps, marks: marks.map((p) => ({ p })), ...extra });
 const state = {
-  tab: Q.get('tab') || 'home', debug: { ...(Q.get('hour') || Q.get('on') ? { now } : {}), wear: Q.has('wear') ? Number(Q.get('wear')) : null, tqStay: Q.has('stay') ? Q.get('stay') === '1' : false }, denied: false, canAlert: false, gotControls: true, email: 'preview@example.com',
+  tab: Q.get('tab') || 'home', debug: { ...(Q.get('hour') || Q.get('on') ? { now } : {}), hat: Q.has('hat') ? Q.get('hat') : null, parcel: Q.get('parcel'), wear: Q.has('wear') ? Number(Q.get('wear')) : null, tqStay: Q.has('stay') ? Q.get('stay') === '1' : false }, denied: false, canAlert: false, gotControls: true, email: 'preview@example.com',
   controls: { recall: { best: { math100: 4200 }, last: 'math100' } },
   data: {
     week: { days, overdue: [], unplaced: [], finals: [
@@ -177,7 +177,7 @@ if (Q.has('room')) {
   for (const [c, h] of [['MATH 101', 38], ['EN PH 131', 41], ['MATH 102', 29], ['CHEM 105', 27], ['ENGG 160', 12], ['ENGL 199', 14]]) for (let i = 0; i < h * k; i++) log.push({ s: w0 + i * 2.6 * day, m: 60, p: 60, c, t: c, f: 1 });
   C.focusLog = log.filter((e) => e.s < now); C.reviewed = Object.fromEntries(Array.from({ length: Math.round(60 * k) }, (_, i) => [`r${i}`, w0 + i * day]));
   C.perfect = Object.fromEntries(Array.from({ length: Math.round(31 * k) }, (_, i) => [key(w0 + i * 3 * day), 4])); C.recordStreak = 12; C.recall = { best: { math101: 4200 * k }, last: 'math101' };
-  C.dropLog = ['mriya-pass', 'aurora', 'pad39b', 'falconheavy', 'cockpit', 'crane'].slice(0, Math.round(2 + 4 * k)).map((id, i) => ({ k: 'clip', id, at: w0 + (i - 2) * day })); C.tq = { won: { '2026-12': true, ...(k > 0.2 ? { '2027-01': true } : {}) } };
+  C.dropLog = ['mriya-pass', 'aurora', 'pad39b', 'falconheavy', 'cockpit', 'crane'].slice(0, Math.round(2 + 4 * k)).map((id, i) => ({ k: 'clip', id, at: w0 + (i - 2) * day })); C.tq = { won: { '2026-12': true, ...Object.fromEntries(['2027-01', '2027-02', '2027-03', '2027-04'].slice(0, Math.floor(k * 4 + 0.01)).map((m) => [m, true])) } };
 }
 const calls = [];
 const record = (name) => (...args) => { calls.push([name, JSON.parse(JSON.stringify(args))]); };

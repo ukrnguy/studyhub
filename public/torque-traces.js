@@ -4,7 +4,7 @@
 
 import { COLORS, TERM, normCode } from './courses.js';
 import { fmtKm } from './ascent/core.js';
-import { buildProgress, perfectToday, recordStreak, runMin, studyLog } from './render.js';
+import { buildProgress, inParcel, perfectToday, recordStreak, runMin, studyLog } from './render.js';
 
 export const CUP_DAYS = 7;   // the cup is for a run this long
 const TERM_START = Date.parse(`${TERM.start}T06:00:00Z`), dayMs = (k) => Date.parse(`${k}T18:00:00Z`);
@@ -21,7 +21,14 @@ export function monthWon(state, month) {
   return buildProgress(then, end - 1).p >= 1;
 }
 
-export function torqueTraces(state, now, hatMonths = []) {
+// The months whose hat he owns, oldest first. hatMonths: the months that have one of their own.
+export function earnedHats(state, now, hatMonths) {
+  const month = new Date(now - 6 * 3600e3).toISOString().slice(0, 7);
+  return hatMonths.filter((m) => m <= month && monthWon(state, m)).sort();
+}
+
+// worn: the hat he has on, so its hook is empty.
+export function torqueTraces(state, now, hatMonths = [], worn = '') {
   const c = state.controls || {}, inTerm = now >= TERM_START, from = inTerm ? TERM_START : 0, here = (ms) => ms >= from && ms <= now;
   const mins = { now: {}, old: {} };
   const add = (code, at, min) => { const k = normCode(code); if (!k || !(at <= now)) return; const by = here(at) ? mins.now : mins.old; by[k] = (by[k] || 0) + min; };
@@ -31,15 +38,14 @@ export function torqueTraces(state, now, hatMonths = []) {
   const perfect = new Set(Object.keys(c.perfect || {}).filter((k) => c.perfect[k] && here(dayMs(k)))), today = perfectToday(state, now);
   if (today.ok) perfect.add(today.key);
   const clips = new Map((state.clips || []).map((x) => [x.id, x])), got = [...new Set((c.dropLog || []).filter((d) => d && (d.k === 'clip' || d.k === 'stage') && clips.has(d.id)).sort((a, b) => (b.at || 0) - (a.at || 0)).map((d) => d.id))];
-  const worn = monthWon(state, new Date(now - 6 * 3600e3).toISOString().slice(0, 7));   // this month's is earned, so it is on his head
-  const month = new Date(now - 6 * 3600e3).toISOString().slice(0, 7), streak = recordStreak(state, now), old = Object.values(mins.old).reduce((a, b) => a + b, 0);
+  const streak = recordStreak(state, now), old = Object.values(mins.old).reduce((a, b) => a + b, 0);
   return {
     term: inTerm ? TERM.name : 'last term',
     binders: binders(mins.now), old: binders(mins.old),
     sheets: Object.values(c.reviewed || {}).filter((ms) => ms > 0 && here(ms)).length,
     pennants: perfect.size,
     photos: got.slice(0, 6).map((id) => ({ id, title: clips.get(id).title })), clips: got.length,
-    hats: hatMonths.filter((m, i) => m < month && monthWon(state, m) && !(worn && i === hatMonths.length - 1 && !hatMonths.includes(month))).slice(-3),   // a month without its own hat wears the newest
+    hats: earnedHats(state, now, hatMonths).filter((m) => !inParcel(state, m)).slice(-3), worn,
     cup: streak >= CUP_DAYS ? streak : 0,
     tire: Math.round((inTerm ? old : Object.values(mins.now).reduce((a, b) => a + b, 0)) / 60),   // he starts each term on a new one
     rocket: Math.max(0, ...Object.values((c.recall || {}).best || {}).map(Number).filter((v) => v > 0)),

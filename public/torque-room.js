@@ -137,7 +137,8 @@ export function buildWorkshop(scene, ITEMS, onChange) {
       const im = new Image(); im.onload = () => { if (shown !== k) return; const q = Math.min(im.width, im.height); pic.image.getContext('2d').drawImage(im, (im.width - q) / 2, (im.height - q) / 2, q, q, 0, 0, 192, 192); pic.needsUpdate = true; onChange(); }; im.src = `/media/${p.id}.jpg`;
     });
     t.hats.filter((m) => ITEMS[m]).forEach((m, i) => {
-      const g = tag(grp([0.16, 0.37, 0.57][i], [-0.2, -0.2, -0.22][i], 0.09, board), 'hat', { name: ITEMS[m].name, month: new Date(`${m}-15T12:00:00Z`).toLocaleDateString('en-CA', { month: 'long', timeZone: 'UTC' }) }), hat = ITEMS[m].make(); hat.scale.setScalar(0.28); hat.rotation.x = 0.35; g.add(hat);
+      if (m === t.worn) return;   // on his head
+      const g = tag(grp([0.16, 0.37, 0.57][i], [-0.2, -0.2, -0.22][i], 0.09, board), 'hat', { name: ITEMS[m].name, month: new Date(`${m}-15T12:00:00Z`).toLocaleDateString('en-CA', { month: 'long', timeZone: 'UTC' }) }), hat = ITEMS[m].make(), h = ITEMS[m].hang || {}; hat.scale.setScalar(h.size || 0.28); hat.rotation.set(0.35, h.turn || 0, 0); hat.position.y = h.up || 0; g.add(hat);
     });
     if (t.pennants) {   // one a perfect day, a string of 18 at a time, up toward the ceiling
       const g = tag(grp(0, 0, BACK + 0.05, kept), 'pennants'), n = Math.min(54, t.pennants), sag = (u) => Math.sin(u * Math.PI * 2 % Math.PI) * 0.1;

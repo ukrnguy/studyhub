@@ -952,7 +952,7 @@ const views = {
     part.torque = `<section class="sec tq-room"><div class="head"><h3>Torque</h3><span>${tq.pct}% · ${moodWord}</span></div>
       <div class="tq-host room" data-torque="room" role="img" aria-label="Torque's workshop"></div>
       <div class="tq-bat ${tq.mood}"><i style="width:${tq.pct}%"></i></div>
-      <p class="tq-item">${tq.unlocked ? `<b>${esc(item)}</b> earned. He wears it until the month ends.` : `This month: <b>${esc(item)}</b> at ${esc(tq.total)} h of study. ${esc(tq.done)} h so far.`}</p></section>`;
+      <p class="tq-item">${tq.unlocked && inParcel(state, tq.month) ? `<b>${esc(item)}</b> earned. It comes to his workshop in a parcel.` : tq.unlocked ? `<b>${esc(item)}</b> earned. He puts it on when he feels playful or has little to do.` : `This month: <b>${esc(item)}</b> at ${esc(tq.total)} h of study. ${esc(tq.done)} h so far.`}</p></section>`;
     if (state.clips) {
       const col = collection(state, state.clips, recordStreak(state, now));
       const mine = state.clips.filter((x) => col.owned.has(x.id)).sort((a, b) => CLIP_TIERS[tierOf(b)].rank - CLIP_TIERS[tierOf(a)].rank);
@@ -1048,9 +1048,9 @@ export function intelFacts(state, now) {
 // ---------------------------------------------------------------- Torque: charge, mood, monthly item, what he says
 // Charge: study over the last 3 full days plus today so far, against the plan for those days. Rest days (nothing
 // planned) don't count against him. Full 70%+, steady 35-70%, low under 35%.
-// A month without an item of its own keeps the newest one, the same rule as itemOf in torque.js.
+// A month without an item of its own keeps the newest one.
 const tqItem = (month) => TQ_ITEMS[Object.keys(TQ_ITEMS).filter((k) => k <= month).sort().pop() || '2026-11'];
-const TQ_ITEMS = { '2026-11': 'Climber\'s polka-dot cap', '2026-12': 'Wool toque with a pom-pom', '2027-01': 'Aviator goggles' };
+const TQ_ITEMS = { '2026-11': 'Climber\'s polka-dot cap', '2026-12': 'Wool toque with a pom-pom', '2027-01': 'Rubber duck in a hard hat', '2027-02': 'Hockey helmet', '2027-03': 'Ciele running cap', '2027-04': 'ABUS GameChanger helmet' };
 // Perfect day: every block, review and check planned for today is done. Today's status comes from the plan; past days
 // from controls.perfect, which the app stamps the moment a day becomes perfect. Rest days are skipped, never break it.
 export function perfectToday(state, now) {
@@ -1221,6 +1221,30 @@ export function torqueFlags(state, now) {
     excited: perfectChain(state, now).run >= 2 || focusStats(state, now).streak >= 3,
     worried: T.overdue.length > 0 || T.soon.length > 0 || finals.some((f) => f.daysLeft != null && f.daysLeft <= 2 && f.daysLeft >= 0),
   };
+}
+// Hats from January 2027 on come to his workshop in a parcel (torque-parcel.js): he owns one once he has unpacked it, which is
+// written down as controls.tq.opened, month to time. Older hats were his before there were parcels.
+const FIRST_PARCEL = '2027-01', openedAt = (state, m) => Number(((((state.controls || {}).tq || {}).opened) || {})[m]) || 0;
+const justOpened = (state, now, m) => { const at = openedAt(state, m); return at > 0 && now >= at && now - at < 45 * 60e3; };
+export const inParcel = (state, m) => m >= FIRST_PARCEL && !openedAt(state, m);
+// The parcel to deliver now, or ''. won: the months whose hat is earned, oldest first. One at a time, never two in a row.
+export function parcelDue(state, now, won) {
+  if (state.debug && state.debug.parcel && inParcel(state, state.debug.parcel)) return state.debug.parcel;
+  return won.some((m) => justOpened(state, now, m)) ? '' : won.find((m) => inParcel(state, m)) || '';
+}
+// Which of his earned hats he has on right now, or ''. Only now and then: when he is bored (an hour or less left to do today) or
+// playful (well charged), never at night, before an exam, on a low charge, or with something overdue or due soon. Decided once per
+// 45 minutes, so a hat stays on for a while. hats: the months whose hat he owns, oldest first; the newest comes up most.
+export function torqueHat(state, now, hats, ts = torqueState(state, now)) {
+  if (state.debug && state.debug.hat != null) return state.debug.hat;
+  const fresh = hats.find((m) => justOpened(state, now, m)); if (fresh && !ts.night) return fresh;   // he has only just unpacked it
+  const day = ((state.data.week || {}).days || [])[0];
+  if (!hats.length || !day || day.key !== new Date(now - 6 * 3600e3).toISOString().slice(0, 10)) return '';
+  if (ts.night || ts.exam || ts.mood === 'low' || torqueFlags(state, now).worried) return '';
+  const left = sumLeft(orderDay(day, orderOpt(state, agentDone(state), now)));
+  const slot = Math.floor(now / (45 * 60e3)), roll = (k) => { const x = Math.sin(slot * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+  if (roll(1) >= (left <= 60 ? 0.4 : ts.mood === 'full' ? 0.2 : 0)) return '';
+  return roll(2) < 0.5 ? hats[hats.length - 1] : hats[Math.floor(roll(3) * hats.length)];
 }
 export function torqueTalk(state, now, tab, mem = {}) {
   if (!state.data.week) return null;

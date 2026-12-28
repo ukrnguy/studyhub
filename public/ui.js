@@ -10,7 +10,7 @@ import { canFloat, openFloat } from './float.js';
 import { blockId, freeSlot, withAdded } from './neglect.js';
 import { matchLight } from './day.js';
 import { inOrder } from './order.js';
-import { TABS, startBtn, proveFor, renderTab, heroOf, isQuiet, studyTotals, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts, torqueState, torqueVoice, torqueNeglect, torqueWear, voiceButtons, torqueTalk, torqueSuggest, torqueFlags, perfectToday, personalBests } from './render.js';
+import { TABS, startBtn, proveFor, renderTab, heroOf, isQuiet, studyTotals, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts, torqueState, torqueVoice, torqueNeglect, torqueWear, voiceButtons, torqueTalk, torqueSuggest, torqueFlags, torqueHat, inParcel, parcelDue, perfectToday, personalBests } from './render.js';
 import { scene, phaseOf } from './scene.js';
 import { holidayOn, holidayPref, setHolidayPref, countdownText, stringLights, holidaySnow, WINTER_CLIPS } from './holiday.js';
 import { fmtKm, MODES as ASC_MODES, modeCards, deckStats } from './ascent/core.js';
@@ -334,13 +334,15 @@ export function mount(state, hooks) {
       if (!tq || document.body.classList.contains('tqclose')) return;   // he is at the glass; the scene brings him back
       const fz = store.get('focus'), full = fz && !$('focus').hidden;
       const now = state.now || Date.now(), ts = torqueState(state, now);
-      tq.light(film.poster); tq.set({ wear: state.debug && state.debug.wear != null ? state.debug.wear : torqueWear(state, now), charge: ts.charge, night: ts.night, exam: ts.exam, month: ts.month, unlocked: ts.unlocked, phase: document.documentElement.dataset.phase, sky: skyNow, work: fz ? { start: Date.now() - elapsed(fz), planned: fz.planned } : null });
+      const earned = tqTraces.earnedHats(state, now, tqMonths), hat = fz ? '' : torqueHat(state, now, earned.filter((m) => !inParcel(state, m)), ts), box = fz || !state.gotControls ? '' : parcelDue(state, now, earned);
+      tq.light(film.poster); tq.set({ wear: state.debug && state.debug.wear != null ? state.debug.wear : torqueWear(state, now), charge: ts.charge, night: ts.night, exam: ts.exam, hat, phase: document.documentElement.dataset.phase, sky: skyNow, work: fz ? { start: Date.now() - elapsed(fz), planned: fz.planned } : null });
+      tq.parcel(box ? { key: box, ready: () => !tqBusy(), onOpen: tqUnpacked } : null);
       tq.flags(torqueFlags(state, now));
       const won = (m) => ((((state.controls || {}).tq || {}).won) || {})[m];
-      tqRoom = tqTraces.torqueTraces(state, now, tqMonths); tq.traces(tqRoom);
+      tqRoom = tqTraces.torqueTraces(state, now, tqMonths, hat); tq.traces(tqRoom);
       const el = document.querySelector('[data-torque="room"]'); if (el) el.setAttribute('aria-label', tqTraces.tracesLabel(tqRoom));
       // an earned hat is written down once, so it stays on its hook even if the study record behind it changes
-      const fresh = state.gotControls && hooks.saveTorque ? [...tqRoom.hats, ...(ts.unlocked ? [ts.month] : [])].filter((m) => !won(m)) : [];
+      const fresh = state.gotControls && hooks.saveTorque ? [...earned, ...(ts.unlocked ? [ts.month] : [])].filter((m) => !won(m)) : [];
       if (fresh.length) { const add = Object.fromEntries(fresh.map((m) => [m, true])), c = (state.controls ||= {}); c.tq = { ...c.tq, won: { ...(c.tq || {}).won, ...add } }; hooks.saveTorque({ won: add }); }
       if (full) { roam.hide(); tq.attach($('focus-tq'), 'focus'); return; }
       tq.onTap(tqTap);
@@ -364,6 +366,12 @@ export function mount(state, hooks) {
       roam = r.roamer(tq, { onTap: () => tqTap(), onArrive: tqArrive });
       go();
     }).catch((e) => { tqLoading = false; console.error(e); });   // offline or a slow start: the next draw tries again
+  }
+  // The new hat is on his head: written down, so its parcel comes only once.
+  function tqUnpacked(m) {
+    const add = { [m]: state.now || Date.now() }, c = (state.controls ||= {}); c.tq = { ...c.tq, opened: { ...(c.tq || {}).opened, ...add } };
+    if (hooks.saveTorque) hooks.saveTorque({ opened: add });
+    render();
   }
   function tqCelebrate() {
     if (!tq) { tqCheer = true; return; }

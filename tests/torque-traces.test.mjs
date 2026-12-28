@@ -28,13 +28,13 @@ test('photos are the clips he won, newest first, six at most, each once', () => 
   const log = [...clips.map((x, i) => ({ k: 'clip', id: x.id, at: start + i })), { k: 'clip', id: 'h', at: start }, { k: 'fact', at: start }, { k: 'clip', id: 'gone', at: start + 99 }];
   assert.deepEqual(torqueTraces(state({ dropLog: log }), start + DAY).photos.map((p) => p.id), ['h', 'g', 'f', 'e', 'd', 'c']);
 });
-test('a hat hangs once its month is over and was won, and study from later months cannot win it', () => {
+test('a hat hangs as soon as it is won, and study from later months cannot win it', () => {
   const many = (from) => Array.from({ length: 28 }, (_, i) => run('MATH 100', from + i * DAY, 170)), dec = Date.parse('2026-12-02T18:00:00Z'), jan = Date.parse('2027-01-02T18:00:00Z');
   assert.equal(monthWon(state({ focusLog: many(dec) }), '2026-12'), true);
   assert.equal(monthWon(state({ focusLog: many(jan) }), '2026-12'), false);
   assert.equal(monthWon(state({ focusLog: many(dec), buildReset: jan }), '2026-12'), false);
   assert.equal(monthWon(state({ tq: { won: { '2026-11': true } } }), '2026-11'), true);
-  assert.deepEqual(torqueTraces(state({ focusLog: many(dec) }), dec + 27 * DAY, ['2026-12']).hats, []);   // still on his head
+  assert.deepEqual(torqueTraces(state({ focusLog: many(dec) }), dec + 27 * DAY, ['2026-12']).hats, ['2026-12']);
   assert.deepEqual(torqueTraces(state({ focusLog: many(dec) }), jan, ['2026-12']).hats, ['2026-12']);
 });
 test('every thing has one short line, which never folds', () => {
@@ -42,9 +42,7 @@ test('every thing has one short line, which never folds', () => {
   for (const k of ['binder', 'old', 'sheets', 'pennants', 'photo', 'hat', 'cup', 'tire', 'rocket', 'box', 'laptop', 'window']) { const line = traceLine(k, t, x); assert.ok(line && line.length < 64 && !/[.!?]\s/.test(line), `${k}: ${line}`); assert.ok(!line.includes('undefined')); }
   assert.match(traceLine('sheets', t), /^1 topic reviewed/);
 });
-test('a month without a hat of its own wears the newest one, so that one is not on its hook too', () => {
-  const c = { tq: { won: { '2027-01': true } } }, mar = Date.parse('2027-03-10T18:00:00Z');
-  assert.deepEqual(torqueTraces(state(c), mar, ['2026-12', '2027-01']).hats, ['2027-01']);
-  c.tq.won['2027-03'] = true;
-  assert.deepEqual(torqueTraces(state(c), mar, ['2026-12', '2027-01']).hats, []);
+test('the hat he has on is named, so its hook stays empty, and only the last three hang', () => {
+  const won = Object.fromEntries(['2026-11', '2026-12', '2027-01', '2027-02'].map((m) => [m, true])), opened = { '2027-01': start, '2027-02': start }, t = torqueTraces(state({ tq: { won, opened } }), Date.parse('2027-03-10T18:00:00Z'), Object.keys(won), '2027-01');
+  assert.deepEqual([t.hats, t.worn], [['2026-12', '2027-01', '2027-02'], '2027-01']);
 });
