@@ -43,7 +43,7 @@ export function orderDay(day, { now, isDone = () => false, log = [], since = Inf
   const today = keyOf(now), here = day.key === today, spent = {};
   if (here) for (const e of log) if (e && e.i && e.m > 0 && e.s + e.m * 60e3 > since) spent[baseId(e.i)] = (spent[baseId(e.i)] || 0) + e.m;
   const list = (day.items || []).filter((i) => isWork(i) && !isDone(i)).map((i, n) => ({ i, n, r: rank(i, day.key), wait: here && i.from > now ? i.from : 0 }));
-  list.sort((a, b) => (a.wait > 0) - (b.wait > 0) || a.wait - b.wait || a.r - b.r || String(a.i.need || '').localeCompare(String(b.i.need || '')) || (a.i.at || 0) - (b.i.at || 0) || a.n - b.n);
+  list.sort((a, b) => (a.wait > 0) - (b.wait > 0) || a.wait - b.wait || a.r - b.r || String(a.i.need || '').localeCompare(String(b.i.need || '')) || (a.i.from || 0) - (b.i.from || 0) || (a.i.at || 0) - (b.i.at || 0) || a.n - b.n);
   return list.map(({ i, wait }) => {
     const b = baseId(i.id), full = minsOf(i), off = Math.min(spent[b] || 0, full);
     if (off) spent[b] -= off;

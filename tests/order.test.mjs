@@ -23,6 +23,10 @@ test('the order follows deadlines, then today\'s lectures, then reviews, never t
   assert.deepEqual(ids(orderDay(day, { now: T('21:30') })), want);   // nothing turns "missed" late in the day
   assert.equal(ids(orderDay(day, { now: T('09:00') })).at(-1), 'lc-math102-2027-01-20');   // the lecture has not happened yet
 });
+test('recaps follow the lectures of the day, whatever slot each was given', () => {
+  const d = { key: K, items: [it('lr-math101-2027-01-20', 'block', '11:00', '11:05', { from: T('10:50') }), it('lr-enph131-2027-01-20', 'block', '13:00', '13:05', { from: T('09:50') })] };
+  for (const now of [T('08:00'), T('15:00'), T('12:00', '2027-01-18')]) assert.deepEqual(ids(orderDay(d, { now })), ['lr-enph131-2027-01-20', 'lr-math101-2027-01-20']);
+});
 test('each item says why it is there', () => {
   const why = Object.fromEntries(orderDay(day, { now: T('15:00') }).map((i) => [i.id, i.why]));
   assert.equal(why.t2, 'due tomorrow'); assert.equal(why['lp-enph131-2027-01-21-1'], 'lab tomorrow'); assert.equal(why.t9, 'due Tuesday'); assert.equal(why['rv-math-101-shells'], 'review');
