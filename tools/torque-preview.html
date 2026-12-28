@@ -6,7 +6,7 @@
 <title>Torque on the page (preview)</title>
 <!-- Dev harness, not deployed: the real app markup and ui.js with fake data (no Firebase), for Torque's roaming,
      opening, talk and mini timer. Serve the repo root (python3 -m http.server 8765) and run tools/torque-check.mjs.
-     ?tab=week opens another tab; ?hour=23 fakes the clock; ?stay=1 makes him stay home (default: he always comes out); ?voice=1 gives him a find and two jokes. -->
+     ?tab=week opens another tab; ?hour=23 fakes the clock; ?stay=1 makes him stay home (default: he always comes out); ?voice=1 gives him a find and two jokes; ?neglect=1 a neglected course; ?wear=0..1 his wear. -->
 <link rel="stylesheet" href="../public/styles.css"><link rel="stylesheet" href="../public/premium.css"><link rel="stylesheet" href="../public/v2.css"><link rel="stylesheet" href="../public/scenic.css">
 </head>
 <body>
@@ -136,7 +136,7 @@ const days = ['Today', 'Sun, Dec 6', 'Mon, Dec 7', 'Tue, Dec 8', 'Wed, Dec 9', '
 const SCALE = [{ g: 'A+', p: 4.3, c: 90 }, { g: 'A', p: 4, c: 85 }, { g: 'A-', p: 3.7, c: 80 }, { g: 'B+', p: 3.3, c: 75 }, { g: 'B', p: 3, c: 70 }, { g: 'B-', p: 2.7, c: 65 }, { g: 'C+', p: 2.3, c: 60 }, { g: 'C', p: 2, c: 55 }, { g: 'D', p: 1, c: 50 }];
 const course = (code, cur, letter, comps, marks, extra = {}) => ({ code, current: cur, scale: SCALE, units: 3, gradedWeight: comps.filter((k) => k.pct != null).reduce((t, k) => t + k.weight, 0), letter: { grade: letter, points: 3.7 }, letter: { grade: letter }, note: 'Weighted on what is marked so far', needed: [{ grade: 'A', final: '84%' }, { grade: 'A-', final: '78%' }, { grade: 'B+', final: '70%' }], neededOn: 'the final', components: comps, marks: marks.map((p) => ({ p })), ...extra });
 const state = {
-  tab: Q.get('tab') || 'home', debug: { ...(Q.get('hour') ? { now } : {}), tqStay: Q.has('stay') ? Q.get('stay') === '1' : false }, denied: false, canAlert: false, gotControls: true, email: 'preview@example.com',
+  tab: Q.get('tab') || 'home', debug: { ...(Q.get('hour') ? { now } : {}), wear: Q.has('wear') ? Number(Q.get('wear')) : null, tqStay: Q.has('stay') ? Q.get('stay') === '1' : false }, denied: false, canAlert: false, gotControls: true, email: 'preview@example.com',
   controls: { recall: { best: { math100: 4200 }, last: 'math100' } },
   data: {
     week: { days, overdue: [], unplaced: [], finals: [
@@ -162,6 +162,13 @@ const state = {
       { at: now - 30 * H, tag: 'agent-canvas-sync', title: 'An agent run failed', body: 'canvas-sync: Canvas returned 401', detail: 'STUDYHUB|canvas-sync|2026-12-07T10:00:00Z|failed\nCanvas returned 401 for the grades request. The token has probably expired. Create a new token in Canvas settings and replace CANVAS_TOKEN in GitHub. The next scheduled run will pick it up. Nothing was lost.' } ] }, status: { updatedAt: new Date(now).toISOString() },
   },
 };
+if (Q.has('neglect')) {
+  // Any day of the year: a CHEM 103 midterm two weeks out, 3 h planned a week ago, 40 min done.
+  state.data.week.watch = { from: key(now - 7 * 24 * H), items: [{ id: 'c1', c: 'CHEM 103', m: 180 }], ahead: { 'CHEM 103': { name: 'midterm', date: key(now + 14 * 24 * H), test: true } } };
+  state.data.week.todos.push({ id: 'c1', title: 'CHEM 103 homework', est: 180 }); state.data.week.updatedAt = new Date(now - H).toISOString();
+  state.data.week.days.forEach((d) => { d.items = d.items.filter((i) => i.kind !== 'task'); }); state.data.week.finals = [];
+  state.controls.focusLog = [{ s: now - 3 * 24 * H, m: 40, p: 45, c: 'CHEM 103', t: 'CHEM 103 homework', i: 'c1', f: 0 }, { s: now - 2 * 24 * H, m: 170, p: 180, c: 'MATH 100', t: 'MATH 100 review', f: 1 }, { s: now - 4 * 24 * H, m: 130, p: 120, c: 'MATH 100', t: 'MATH 100 lab', f: 1 }];
+}
 const calls = [];
 const record = (name) => (...args) => { calls.push([name, JSON.parse(JSON.stringify(args))]); };
 // saveRecall also mimics Firestore's local write landing in the controls snapshot (merge), like app.js would see.
@@ -172,7 +179,7 @@ const saveRecall = (mode, km, boxes) => {
   if (typeof km === 'number' && km > stored) rec.best = { ...(rec.best || {}), [mode]: km };
   setTimeout(() => ui.render(), 0);
 };
-const hooks = Object.fromEntries(['act', 'logFocus', 'saveQuiz', 'saveDrop', 'saveAttend', 'saveTorque', 'saveVoice', 'savePerfect', 'focusNow', 'enableAlerts', 'signOut'].map((n) => [n, record(n)]));
+const hooks = Object.fromEntries(['act', 'logFocus', 'saveQuiz', 'saveDrop', 'saveAttend', 'saveTorque', 'saveVoice', 'saveNeglect', 'savePerfect', 'focusNow', 'enableAlerts', 'signOut'].map((n) => [n, record(n)]));
 const ui = mount(state, { ...hooks, saveRecall });
 ui.render();
 window.__app = { state, ui, calls };

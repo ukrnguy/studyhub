@@ -13,6 +13,7 @@ export const TABS = { home: 'Today', week: 'Plan', grades: 'Grades', progress: '
 
 // The month's build film: four stages, each a quarter of the month's blocks.
 import { pickVoice, voiceDay } from './voice.js';
+import { freeSlot, neglected, span as tqSpan } from './neglect.js';
 import { missionOf, collection, premiere, mastery, DROP_CAP, CLIP_TIERS, tierOf } from './rewards.js';
 import { fmtKm } from './ascent/core.js';
 import { holidayLine } from './holiday.js';
@@ -46,7 +47,7 @@ const dismissBtn = (id, err) => `<button class="act ghosty" data-act="dismiss" d
 
 // One row of a day: time, rail dot, title, and a Done button for work you can finish.
 const minsOf = (i) => (i.min ? i.min : i.at && i.end ? Math.max(10, Math.round((i.end - i.at) / 60000)) : 30);
-const startBtn = (i, min, label = 'Start timer') => i.check || /^(lc|dr)-/.test(String(i.id || '')) ? `<button class="act start" data-act="check" data-id="${esc(i.id)}">Answer</button>` : `<button class="act start" data-act="focus" data-id="${esc(i.id)}" data-min="${min || minsOf(i)}" data-title="${esc(i.title)}" data-course="${esc(courseOf(i.title) || '')}">${label}</button>`;
+export const startBtn = (i, min, label = 'Start timer') => i.check || /^(lc|dr)-/.test(String(i.id || '')) ? `<button class="act start" data-act="check" data-id="${esc(i.id)}">Answer</button>` : `<button class="act start" data-act="focus" data-id="${esc(i.id)}" data-min="${min || minsOf(i)}" data-title="${esc(i.title)}" data-course="${esc(courseOf(i.title) || '')}">${label}</button>`;
 
 // Streak: a day counts when at least one planned block was finished, however long it took. A rest day (marked by him, or a
 // day the plan gave no blocks) keeps the streak. A day with blocks and nothing finished ends it.
@@ -1104,11 +1105,37 @@ export function torqueState(state, now) {
   const month = key(now).slice(0, 7), bp = buildProgress(state, now);
   return { item: TQ_ITEMS[month] || TQ_ITEMS['2026-11'], charge, pct: Math.round(charge * 100), mood, night: hour >= 23 || hour < 7, exam: !!exam, month, unlocked: bp.p >= 1, done: bp.done, total: bp.total, p: bp.p };
 }
+function examToday(state) {
+  const today = ((state.data.week || {}).days || [])[0] || {}, finals = (state.data.week || {}).finals || [];
+  return finals.some((f) => f.daysLeft === 0) || (today.items || []).some((i) => /\b(exam|midterm|final|test)\b/i.test(i.title || ''));
+}
+// How worn he is, 0 to 1, paced over the whole term: factory-new on the first day of class, fully worn at the last exam.
+// Every week holds an equal share of the marks. Half of a share comes with the days, the other half with that week's study, all of it at 15 h.
+// So a big week shows, but no amount of study can wear him out early. It only ever grows.
+export const WEAR_WEEK_H = 15;
+export function torqueWear(state, now) {
+  const start = Date.parse(`${TERM.start}T06:00:00Z`), end = Date.parse(`${TERM.end}T06:00:00Z`) + 86400e3, weeks = (end - start) / (7 * 86400e3);
+  if (now <= start) return 0;
+  const by = {}, add = (at, min) => { if (at >= start && at < end) { const w = Math.floor((at - start) / (7 * 86400e3)); by[w] = (by[w] || 0) + min; } };
+  for (const e of studyLog(state)) add(e.s, runMin(e));
+  for (const s of ((state.data.sessions || {}).items || [])) if (!s.mistake) add(s.at, Math.min(s.min || 0, 120));
+  const share = (w) => Math.min(1, weeks - w), study = Object.entries(by).reduce((t, [w, m]) => t + share(Number(w)) * Math.min(1, m / 60 / WEAR_WEEK_H), 0) / weeks;
+  return Math.min(1, 0.5 * Math.min(1, (now - start) / (end - start)) + 0.5 * study);
+}
+// The neglected-course warning (neglect.js), or null. Never on an exam day. scene: what his close-up needs (torque-close.js).
+export function torqueNeglect(state, now, again = false) {
+  const n = state.gotControls && state.data.week && !examToday(state) ? neglected(state, studyLog(state), now, again) : null;
+  if (!n) return null;
+  const days = state.data.week.days || [], slot = freeSlot(days, now), day = slot ? days.findIndex((d) => d.key === voiceDay(slot.at)) : -1;
+  const when = day === 0 ? 'today' : day === 1 ? 'tomorrow' : day > 1 ? String(days[day].label || '').split(',')[0] : '';
+  const button = slot ? `Book 45 min ${when} at ${tqClock(slot.at)}` : 'Add a study block';
+  const scene = { ...n, span: n.min ? tqSpan(n.min) : '0 min', color: COLORS[n.code] || '#cf9f50', other: n.than && { name: n.than.code || 'your plan', span: tqSpan(n.than.min), color: COLORS[n.than.code] || '#cbbfae' } };
+  return { key: `neglect:${n.code}`, code: n.code, text: n.text, scene, act: `<button class="act start" data-tqn="add" data-course="${esc(n.code)}">${esc(button)}</button>`, emote: 'worried' };
+}
 // The find or joke he has ready (voice.js), or null. No jokes on an exam day or the day a mark under 70% lands.
 export function torqueVoice(state, now, asked = false) {
   if (!state.gotControls) return null;
-  const today = ((state.data.week || {}).days || [])[0] || {}, finals = (state.data.week || {}).finals || [];
-  const exam = finals.some((f) => f.daysLeft === 0) || (today.items || []).some((i) => /\b(exam|midterm|final|test)\b/i.test(i.title || ''));
+  const exam = examToday(state);
   const bad = (((state.data.alerts || {}).items) || []).some((a) => a.tag === 'grade' && voiceDay(a.at) === voiceDay(now) && /Below 70%/.test(a.detail || ''));
   return pickVoice((state.data.torque || {}).items, (state.controls || {}).tqSaid, now, { asked, quiet: exam || bad });
 }
@@ -1196,6 +1223,8 @@ export function torqueSuggest(state, now) {
   const T = tqToday(state, now);
   if (T.overdue.length) { const o = T.overdue[0]; return { text: `Best move: clear ${tqShort(o.title)}. It is overdue.`, act: startBtn({ id: o.id, title: o.title }, 30, 'Start on it') }; }
   if (T.live) { const left = Math.max(5, Math.round((T.live.end - now) / 60000)); return { text: `Best move: ${tqShort(T.live.title)}, it is on now.`, act: startBtn(T.live, left, 'Start it') }; }
+  const ng = torqueNeglect(state, now, true);
+  if (ng) return ng;
   if (hour >= 23 || hour < 5) return { text: 'Nothing here that can\'t wait until morning.', act: '' };
   if (T.next) return { text: `Best move: start ${tqShort(T.next.title)} early. It is at ${tqClock(T.next.at)}.`, act: startBtn(T.next, undefined, 'Start early') };
   const r = readinessOf(state, now).filter((x) => x.daysLeft >= 0 && x.daysLeft <= 21).sort((a, b) => a.daysLeft - b.daysLeft)[0];

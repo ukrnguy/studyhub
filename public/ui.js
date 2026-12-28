@@ -3,8 +3,9 @@ import { collection, rollDrop, missionOf, premiere, TIERS, CLIP_TIERS, tierOf, p
 import { playDrop } from './drop.js';
 import { playChest, preloadChest } from './chest.js';
 import { COLORS } from './courses.js';
+import { blockId, freeSlot, withAdded } from './neglect.js';
 import { matchLight } from './day.js';
-import { TABS, proveFor, renderTab, heroOf, isQuiet, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts, torqueState, torqueVoice, voiceButtons, torqueTalk, torqueSuggest, torqueFlags, perfectToday, personalBests } from './render.js';
+import { TABS, startBtn, proveFor, renderTab, heroOf, isQuiet, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts, torqueState, torqueVoice, torqueNeglect, torqueWear, voiceButtons, torqueTalk, torqueSuggest, torqueFlags, perfectToday, personalBests } from './render.js';
 import { scene, phaseOf } from './scene.js';
 import { holidayOn, holidayPref, setHolidayPref, countdownText, stringLights, holidaySnow, WINTER_CLIPS } from './holiday.js';
 import { fmtKm } from './ascent/core.js';
@@ -195,7 +196,7 @@ export function mount(state, hooks) {
     if (!fade) stage.classList.add('swap');
     setTimeout(() => {
       const wide = !!c.wide && innerWidth >= 900 && innerWidth > innerHeight;
-      film.poster = `/media/${c.id}${wide ? '-wide' : ''}.jpg`;
+      film.poster = `/media/${c.id}${wide ? '-wide' : ''}.jpg`; if (tq) tq.light(film.poster);
       film.style.objectPosition = c.pos || '50% 50%';
       if (calm || saver) film.removeAttribute('src'); else { film.src = `/media/${c.id}${wide ? '-wide' : ''}.mp4`; film.play().catch(() => {}); }
       stage.classList.add('has-film');
@@ -315,8 +316,8 @@ export function mount(state, hooks) {
   // He lives on the page (roam.js): he rolls to a free spot on whichever tab is open, goes into his room when his room on
   // Progress is in view, and sits on the focus screen during a timed block. If the block is minimised he rides along
   // on the page with a small timer.
-  var tq, roam, tqLoading, tqDone, tqWoke, skyNow, tqTrophy, tqCheer;   // var without values: render() can run before this line on start-up
-  const tqBusy = () => ['intro', 'quiz', 'inbox', 'attend', 'film', 'ascent', 'fm'].some((c) => document.body.classList.contains(c)) || !!document.querySelector('#stageshow:not([hidden])');
+  var tq, roam, tqClose, tqScene, tqLoading, tqDone, tqWoke, skyNow, tqTrophy, tqCheer;   // var without values: render() can run before this line on start-up
+  const tqBusy = () => ['intro', 'quiz', 'inbox', 'attend', 'film', 'ascent', 'fm', 'tqclose'].some((c) => document.body.classList.contains(c)) || !!document.querySelector('#stageshow:not([hidden])');
   function mountTorque() {
     // keep the sync's copy of his charge current: write when the % moves by 5+, the mood changes, or the month item flips
     if (state.gotControls && hooks.saveTorque) {
@@ -325,10 +326,10 @@ export function mount(state, hooks) {
     }
     if (state.denied || !state.data.week) { if (tq) { tq.attach(null); roam.hide(); } return; }
     const go = () => {
-      if (!tq) return;
+      if (!tq || document.body.classList.contains('tqclose')) return;   // he is at the glass; the scene brings him back
       const fz = store.get('focus'), full = fz && !$('focus').hidden;
       const now = state.now || Date.now(), ts = torqueState(state, now);
-      tq.set({ charge: ts.charge, night: ts.night, exam: ts.exam, month: ts.month, unlocked: ts.unlocked, phase: document.documentElement.dataset.phase, sky: skyNow, work: fz ? { start: Date.now() - elapsed(fz), planned: fz.planned } : null });
+      tq.light(film.poster); tq.set({ wear: state.debug && state.debug.wear != null ? state.debug.wear : torqueWear(state, now), charge: ts.charge, night: ts.night, exam: ts.exam, month: ts.month, unlocked: ts.unlocked, phase: document.documentElement.dataset.phase, sky: skyNow, work: fz ? { start: Date.now() - elapsed(fz), planned: fz.planned } : null });
       tq.flags(torqueFlags(state, now));
       if (full) { roam.hide(); tq.attach($('focus-tq'), 'focus'); return; }
       tq.onTap(tqTap);
@@ -344,8 +345,9 @@ export function mount(state, hooks) {
     if (tq) return go();
     if (tqLoading || calm) return;
     tqLoading = true;
-    Promise.all([import('./torque.js'), import('./roam.js')]).then(([m, r]) => {
+    Promise.all([import('./torque.js'), import('./roam.js'), import('./torque-close.js')]).then(([m, r, c]) => {
       tq = m.torque(); if (!tq) return;
+      tqClose = c.closeUp; tqSentences = m.sentences;
       tq.holiday(!!state.holiday);
       roam = r.roamer(tq, { onTap: () => tqTap(), onArrive: tqArrive });
       go();
@@ -369,11 +371,61 @@ export function mount(state, hooks) {
     const v = tq && tqVoice(asked);
     if (!v) return false;
     tq.emote(v.kind === 'joke' ? 'shrug' : 'nod');
-    tq.say(v.text, voiceButtons(v), 'info', asked, { long: true, onOpen: () => tqRate(v, 'seen') });
+    const seen = () => tqRate(v, 'seen');
+    if (v.kind === 'joke') {   // a caption; now and then, one with a setup is told right up against the glass
+      const parts = tqSentences(v.text), close = parts.length > 1 && Date.now() - Number(store.get('tqJoke') || 0) > 6 * 86400e3;
+      tq.say(v.text, '', 'info', asked, { caption: true, onOpen: seen, close: close ? () => tqGlass({ joke: [parts.slice(0, -1).join(' '), parts.at(-1)], onSeen: () => { store.set('tqJoke', Date.now()); seen(); } }) || tq.say(v.text, '', 'info', true, { caption: true, onOpen: seen }) : null });
+    } else tq.say(v.text, voiceButtons(v), 'info', asked, { onOpen: seen });
     tqMemo({ ...tqMemo(), vid: v.id, vat: Date.now() });
     return true;
   }
-  let tqOpen = null;
+  // The close-up (torque-close.js): he comes to the glass from where he stands. False if he can't right now.
+  function tqGlass(o) {
+    if (!tq || !tq.host || tqBusy() || store.get('focus')) return false;
+    roam.halt();
+    tqScene = tqClose(tq, { ...o, onEnd: () => { tqScene = null; mountTorque(); } });
+    return !!tqScene;
+  }
+  // The course warning, face to face. If the close-up can't run, the same words come in his capsule.
+  function tqWarn(n) {
+    const seen = () => tqNeglect(n.code);
+    return tqGlass({ warning: n.scene, act: n.act, onSeen: seen }) || tq.say(n.text, n.act, 'alert', true, { onOpen: seen });
+  }
+  const tqReply = (text, act, good) => (tqScene ? tqScene.reply(text, act, good) : (tq.emote(good ? 'nod' : 'shrug'), tq.say(text, act, 'info', true)));
+  let tqOpen = null, tqSentences = null;
+  // What this page has for him: a line said in the last 3 hours is over. On Today the neglected-course warning comes next,
+  // after anything overdue or due soon and before the finds and the next-up line.
+  const tqFresh = (talk, keys) => !!talk && !(keys[talk.key] > Date.now() - 3 * 3600e3);
+  function tqTalk(tab, now, keys) {
+    const talk = torqueTalk(state, now, tab, { gradeSeen: Number(store.get('tqGrade') || 0) });
+    if (tab !== 'home' || (talk && talk.emote === 'worried' && tqFresh(talk, keys))) return talk;
+    const ng = torqueNeglect(state, now);
+    return tqFresh(ng, keys) ? ng : talk;
+  }
+  // The warning counts as said once he opens it. Its button puts a block in the next free slot, on the page at once;
+  // the next sync takes it into the plan.
+  function tqNeglect(code, add = null) {
+    const rec = { at: state.now || Date.now(), add }, all = ((state.controls ||= {}).neglect ||= {});
+    all[code] = rec;
+    if (hooks.saveNeglect) hooks.saveNeglect(code, rec);
+  }
+  function tqAddBlock(code) {
+    const now = state.now || Date.now(), week = state.data.week, slot = freeSlot(week.days, now);
+    if (!slot) return tqReply(`No free 45 minutes for ${code} in the next 4 days. Even 20 now would count.`, startBtn({ id: blockId(code, now), title: `${code} study block` }, 20, 'Start 20 min'), false);
+    tqNeglect(code, { id: blockId(code, now), ...slot, made: Date.now() });
+    render();
+    const day = (state.data.week.days || []).findIndex((d) => (d.items || []).some((i) => i.id === blockId(code, now)));
+    const when = day === 0 ? 'today' : day === 1 ? 'tomorrow' : String((week.days[day] || {}).label || '').split(',')[0], hm = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(11, 16);
+    tqReply(`Done. ${code}, ${when} ${hm(slot.at)} to ${hm(slot.end)}.`, `<button class="act" data-tqn="undo" data-course="${code}">Undo</button>`, true);
+  }
+  function tqUndoBlock(code) {
+    const a = (((state.controls || {}).neglect || {})[code] || {}).add;
+    if (!a) return;
+    if (tqScene) tqScene.end();
+    tqNeglect(code, null);
+    state.data.week = { ...state.data.week, days: state.data.week.days.map((d) => (d.items || []).some((i) => i.id === a.id) ? { ...d, plannedMin: Math.max(0, (d.plannedMin || 0) - 45), items: d.items.filter((i) => i.id !== a.id) } : d) };
+    render();
+  }
   function tqRate(v, how) {
     tqOpen = v;
     const rec = { at: state.now || Date.now(), v: how, tag: v.tag, kind: v.kind };
@@ -386,8 +438,7 @@ export function mount(state, hooks) {
   function tqStay(tab, ts) {
     if (state.debug && state.debug.tqStay != null) return state.debug.tqStay;
     const now = state.now || Date.now(), m = tqMemo(), keys = m.keys || {};
-    const talk = torqueTalk(state, now, tab, { gradeSeen: Number(store.get('tqGrade') || 0) });
-    if (talk && !(keys[talk.key] > Date.now() - 3 * 3600e3)) return false;
+    if (tqFresh(tqTalk(tab, now, keys), keys)) return false;
     if (tab === 'home' && tqHasNews()) return false;
     const w = skyNow || {}, nasty = w.thunder || ((w.k === 'snow' || w.k === 'rain') && (w.n || 0) >= 40) || (w.temp != null && w.temp <= -25);
     if (ts.mood === 'low' || ts.night || nasty) return true;
@@ -397,17 +448,18 @@ export function mount(state, hooks) {
   function tqArrive(tab) {
     if (!tq || tqBusy() || store.get('focus')) return;
     const now = state.now || Date.now(), m = tqMemo(), keys = m.keys || {};
-    const talk = torqueTalk(state, now, tab, { gradeSeen: Number(store.get('tqGrade') || 0) });
+    const talk = tqTalk(tab, now, keys);
     if (tab === 'grades') { const g = (((state.data.alerts || {}).items) || []).filter((a) => a.tag === 'grade').reduce((t, a) => Math.max(t, a.at || 0), 0); if (g) store.set('tqGrade', g); }
-    // On Today a find or joke goes ahead of the next-up line; only something overdue or due soon comes first.
-    const urgent = talk && talk.emote === 'worried' && !(keys[talk.key] > Date.now() - 3 * 3600e3);
+    // On Today a find or joke goes ahead of the next-up line; something overdue, due soon or neglected comes first.
+    const urgent = tqFresh(talk, keys) && talk.emote === 'worried';
     if (tab === 'home' && !urgent && tqHasNews()) { setTimeout(() => tqSpeak(), 600); return; }
-    if (talk && !(keys[talk.key] > Date.now() - 3 * 3600e3)) {
+    if (tqFresh(talk, keys)) {
       for (const k in keys) if (keys[k] < Date.now() - 86400e3) delete keys[k];
       keys[talk.key] = Date.now(); tqMemo({ ...m, keys, at: Date.now(), text: talk.text });
       if (talk.emote === 'celebrate') tqCelebrate(); else if (talk.emote) tq.emote(talk.emote);
       const kind = talk.emote === 'worried' ? 'alert' : talk.emote === 'celebrate' || talk.emote === 'excited' ? 'cheer' : talk.act ? 'go' : 'info';
-      setTimeout(() => tq.say(talk.text, talk.act, kind), talk.emote === 'celebrate' ? 1300 : 700);
+      // The course warning is the one thing he doesn't wait to be asked about: he comes to you.
+      setTimeout(() => (talk.code && !tqBusy() && state.tab === 'home' ? tqWarn(talk) : tq.say(talk.text, talk.act, kind, false, talk.code ? { close: () => tqWarn(talk) } : {})), talk.emote === 'celebrate' ? 1300 : talk.code ? 1100 : 700);
       return;
     }
   }
@@ -425,6 +477,7 @@ export function mount(state, hooks) {
     }
     tqLastTap = Date.now();
     const sg = torqueSuggest(state, state.now || Date.now());
+    if (sg.code) return tqWarn(sg);
     tq.emote('nod'); tq.say(sg.text, sg.act, 'go', true);   // he was asked: open at once
   }
 
@@ -898,6 +951,7 @@ export function mount(state, hooks) {
     $('focus-sub').textContent = over > 0 ? `Planned ${f.planned} min. ${over} min over so far.` : `Planned ${f.planned} min`;
   }
   function startFocus(f) {
+    if (tqScene) tqScene.end();
     backFrom(f);
     store.set('focus', f);
     guardFocus();
@@ -1089,6 +1143,8 @@ export function mount(state, hooks) {
     if (t.closest('#bell')) { store.set('inboxSeen', Date.now()); return openPanel('notes'); }
     const tv = t.closest('[data-tqv]');
     if (tv) { if (tqOpen && tqOpen.id === tv.dataset.id) { tqRate(tqOpen, tv.dataset.tqv); if (tq) tq.emote(tv.dataset.tqv === 'good' ? 'hop' : 'shrug'); } return; }
+    const nb = t.closest('[data-tqn]');
+    if (nb) return nb.dataset.tqn === 'add' ? tqAddBlock(nb.dataset.course) : tqUndoBlock(nb.dataset.course);
     if (t.closest('[data-open="fmode"]')) return finalsMode();
     if (t.closest('[data-open="finals"]')) return openPanel('finals');
     if (t.closest('[data-open="stats"]')) return openPanel('stats');
@@ -1234,6 +1290,7 @@ export function mount(state, hooks) {
     if (fmRun) fmRun.update();
     else if (state.gotControls && state.data.week && store.get('fmOpen')) finalsMode();
     state.now = (state.debug && state.debug.now) || Date.now();
+    if (state.data.week) state.data.week = withAdded(state.data.week, state.controls);
     const fresh = shownTab !== state.tab;
     document.body.dataset.tab = state.tab;
     document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === state.tab));

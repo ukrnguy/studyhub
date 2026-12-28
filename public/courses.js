@@ -3,7 +3,7 @@
 //   check: its lectures get a same-day check (or recap). Roll call covers every course either way.
 //   lab:   prep before each lab. "study" = up to `min` minutes split over two days, "prelab" = one block the day before.
 //   postlab: a report or assignment due a week after the lab.
-export const TERM = { name: 'Winter 2027', start: '2027-01-04' };
+export const TERM = { name: 'Winter 2027', start: '2027-01-04', end: '2027-04-24' };   // first class to last exam (tentative)
 export const COURSES = [
   // Winter 2027. Lab prep follows the matching fall course until the January syllabi say otherwise.
   { code: 'EN PH 131', color: '#a48fb0', check: true, lab: { min: 30, kind: 'prelab' } },
