@@ -150,7 +150,9 @@ function xmasRoom(scene) {
 // He is lit with it: that patch edges him from behind, and he is darker in front the more the shot is against the light.
 const STUDIO = { sky: [1, 0.98, 0.95], ground: [0.54, 0.48, 0.41], hemi: 1.2, keyC: [1, 0.9, 0.8], key: 30, rimC: [0.81, 0.89, 1], rim: 0.9, rimX: -1.5, fillC: [1, 0.9, 0.8], fill: 0.5, env: 0.35 };
 // his workshop, by day and by night (its own lamp and window add to this)
-const SHOP = { sky: [0.81, 0.85, 0.92], ground: [0.35, 0.25, 0.16], hemi: 0.95, keyC: [1, 0.93, 0.87], key: 22, rimC: [1, 1, 1], rim: 0, rimX: -1.5, fillC: [1, 0.9, 0.8], fill: 0, env: 0.12 }, SHOP_NIGHT = { ...SHOP, sky: [0.5, 0.56, 0.72], hemi: 0.55, key: 15 };
+const SHOP = { sky: [0.81, 0.85, 0.92], ground: [0.3, 0.27, 0.24], hemi: 0.75, keyC: [1, 0.95, 0.9], key: 17, rimC: [1, 1, 1], rim: 0, rimX: -1.5, fillC: [1, 0.9, 0.8], fill: 0, env: 0.12 }, SHOP_NIGHT = { ...SHOP, sky: [0.5, 0.56, 0.72], hemi: 0.5, key: 12 };
+const SHOP_DARK = { ...SHOP_NIGHT, sky: [0.55, 0.62, 0.8], ground: [0.18, 0.19, 0.23], hemi: 0.42, keyC: [0.66, 0.74, 1], key: 2.6, env: 0.05 };   // lights off, moonlight only
+
 export function lightFrom(d, w, h) {   // d: RGBA pixels of a small copy
   const mean = (y0, y1) => { const s = [0, 0, 0]; for (let i = y0 * w * 4; i < y1 * w * 4; i += 4) for (let k = 0; k < 3; k++) s[k] += d[i + k]; return s.map((v) => v / ((y1 - y0) * w * 255)); };
   const L = []; for (let i = 0; i < d.length; i += 4) L.push(0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]);
@@ -212,18 +214,18 @@ function make() {
     stillEl = el;
     const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
     let pic = el.querySelector('canvas.tq-still'); if (!pic) { pic = document.createElement('canvas'); pic.className = 'tq-still'; el.prepend(pic); }
-    const was = { view, lit: structuredClone(lit), flag: room.flag.visible }, keepY = room.blob.position.y;
-    view = 'room'; stage(true); relight(9); shop.dim(1, sky.night); drawWeather(paneOf(), sky, now()); camFor('room', w, h, room.home, camera); renderer.setSize(w, h, false);
+    const was = { view, act: S.act, lit: structuredClone(lit), flag: room.flag.visible }, keepY = room.blob.position.y;
+    view = 'room'; S.act = null; stage(true); relight(9); shop.dim(1, sky.night); drawWeather(paneOf(), sky, now()); camFor('room', w, h, room.home, camera); renderer.setSize(w, h, false);
     bot.root.visible = room.blob.visible = false; renderer.render(scene, camera); bot.root.visible = room.blob.visible = true;
     pic.width = canvas.width; pic.height = canvas.height; pic.getContext('2d').drawImage(canvas, 0, 0);
-    view = was.view; Object.assign(lit, was.lit); stage(false); room.blob.position.y = keepY; relight(0); sizeW = sizeH = 0;   // the next frame sizes and draws him again
+    view = was.view; S.act = was.act; Object.assign(lit, was.lit); stage(false); room.blob.position.y = keepY; relight(0); sizeW = sizeH = 0;   // the next frame sizes and draws him again
     if (host) { sizeW = host.clientWidth; sizeH = host.clientHeight; renderer.setSize(Math.max(1, sizeW), Math.max(1, sizeH), false); camFor(view, sizeW, sizeH, bot.root.position, camera); if (view !== 'room') room.flag.visible = false; draw(); room.flag.visible = was.flag; }
   }
   const paneOf = () => { shop.wiped = room.wiped; return shop; };
   // the light on him: the lamp and window in his workshop, the footage's own light on the page, eased from one to the other
   const lit = structuredClone(STUDIO); let shot = null, shotUrl = '';
   function relight(dt) {
-    const inShop = view === 'room', to = inShop ? (sky.night ? SHOP_NIGHT : SHOP) : view === 'focus' || !shot ? STUDIO : shot, k = Math.min(1, dt * 2.5), G = room.lights;
+    const inShop = view === 'room', to = inShop ? (S.act === 'sleep' ? SHOP_DARK : sky.night ? SHOP_NIGHT : SHOP) : view === 'focus' || !shot ? STUDIO : shot, k = Math.min(1, dt * 2.5), G = room.lights;
     for (const n in lit) if (Array.isArray(lit[n])) lit[n] = lit[n].map((v, i) => lerp(v, to[n][i], k)); else lit[n] = lerp(lit[n], to[n], k);
     const set = (c, a) => c.setRGB(a[0], a[1], a[2], THREE.SRGBColorSpace);
     set(G.hemi.color, lit.sky); set(G.hemi.groundColor, lit.ground); G.hemi.intensity = lit.hemi; set(G.key.color, lit.keyC); G.key.intensity = lit.key;
@@ -463,7 +465,7 @@ function make() {
     const dt = Math.min(0.1, Math.max(0.001, (ms - last) / 1000)); last = ms;
     const roam = view === 'roam';
     S.tilt.lerp(S.tiltAt, Math.min(1, dt * 3));
-    if (view === 'room') { workshop(); lampOn = lerp(lampOn, S.act === 'sleep' ? 0.12 : 1, Math.min(1, dt * 1.5)); shop.dim(lampOn, sky.night); }   // he turns the lamp down to sleep
+    if (view === 'room') { workshop(); lampOn = lerp(lampOn, S.act === 'sleep' ? 0 : 1, Math.min(1, dt * 2.5)); shop.dim(lampOn, sky.night); }   // lights off while he sleeps
     if (xmas.group.visible) for (let i = 0; i < xmas.bulbs.length; i++) xmas.bulbs[i].emissiveIntensity = 0.5 + 1.1 * (0.5 + 0.5 * Math.sin(ms / 1000 * (0.9 + (i % 5) * 0.23) + i * 1.7)) ** 2;
     const dist = camFor(view, host.clientWidth, host.clientHeight, bot.root.position, camera);
     S.pxPerUnit = host.clientHeight / (2 * dist * Math.tan((camera.fov * Math.PI) / 360));

@@ -50,14 +50,14 @@ function clear(root) { root.traverse((o) => { if (!o.isMesh) return; o.geometry.
 // ITEMS: the monthly hats, from torque.js. onChange: called when a photo has loaded.
 export function buildWorkshop(scene, ITEMS, onChange) {
   const group = new THREE.Group(), fixed = grp(0, 0, 0, group), kept = grp(0, 0, 0, group); scene.add(group);
-  const oak = () => std(0x6b4a30, 0.7), dark = () => std(0x3b2c22, 0.6), steel = () => std(0xc2c7ce, 0.35, 0.7), orange = () => std(0xf0752a, 0.5), paper = () => std(0xeee6d6, 0.9);
+  const oak = () => std(0x4c3c30, 0.7), dark = () => std(0x3b2c22, 0.6), steel = () => std(0xc2c7ce, 0.35, 0.7), orange = () => std(0xf0752a, 0.5), paper = () => std(0xeee6d6, 0.9);
 
-  // ---- the shell
-  const wall = planks('#7d6048', 12); wall.repeat.set(3, 1); add(fixed, new THREE.PlaneGeometry(10.5, 4.6), std(0xffffff, 0.92, 0, { map: wall }), 0, 2.1, BACK);
-  const boards = planks('#8a6a4c', 9); boards.repeat.set(3, 1.4); add(fixed, new THREE.PlaneGeometry(10.5, 5), std(0xffffff, 0.75, 0, { map: boards }), 0, 0, 1.4).rotation.x = -Math.PI / 2;
-  add(fixed, B(10.5, 0.1, 0.03), std(0x3a2a1e), 0, 0.05, BACK + 0.015);
-  const rug = add(fixed, new THREE.CircleGeometry(0.62, 48), std(0x7a3324, 1), -0.02, 0.006, 0.15); rug.rotation.x = -Math.PI / 2;
-  const ring = add(fixed, new THREE.RingGeometry(0.5, 0.54, 48), std(0xd9b27a, 1), -0.02, 0.009, 0.15); ring.rotation.x = -Math.PI / 2;
+  // ---- the shell: charcoal-stained wood, close to the app's own panels, so his things carry the colour and not the walls
+  const wall = planks('#4a443f', 12); wall.repeat.set(3, 1); add(fixed, new THREE.PlaneGeometry(10.5, 4.6), std(0xffffff, 0.92, 0, { map: wall }), 0, 2.1, BACK);
+  const boards = planks('#4d463f', 9); boards.repeat.set(3, 1.4); add(fixed, new THREE.PlaneGeometry(10.5, 5), std(0xffffff, 0.75, 0, { map: boards }), 0, 0, 1.4).rotation.x = -Math.PI / 2;
+  add(fixed, B(10.5, 0.1, 0.03), std(0x26221e), 0, 0.05, BACK + 0.015);
+  const rug = add(fixed, new THREE.CircleGeometry(0.62, 48), std(0x4a2a22, 1), -0.02, 0.006, 0.15); rug.rotation.x = -Math.PI / 2;
+  const ring = add(fixed, new THREE.RingGeometry(0.5, 0.54, 48), std(0x8f7a5a, 1), -0.02, 0.009, 0.15); ring.rotation.x = -Math.PI / 2;
 
   // ---- the window, with the real weather in it
   const win = tag(grp(-1, 1.52, BACK + 0.03, fixed), 'window'), pane = document.createElement('canvas'); pane.width = 256; pane.height = 212;
@@ -67,10 +67,10 @@ export function buildWorkshop(scene, ITEMS, onChange) {
 
   // ---- shelf, bench, pegboard, tools, lamp
   const shelfAt = [-1, 0.64, BACK + 0.15], shelf = grp(...shelfAt, fixed); add(shelf, B(1.02, 0.04, 0.26), oak()); for (const x of [-0.45, 0.45]) add(shelf, B(0.03, 0.14, 0.2), std(0x2a2a2e, 0.5, 0.6), x, -0.09, -0.02);
-  const benchAt = [0.98, 0, BACK + 0.33], bench = grp(...benchAt, fixed); add(bench, B(1.5, 0.07, 0.58), std(0x9a6d43, 0.6), 0, 0.66, 0); add(bench, B(1.3, 0.04, 0.46), oak(), 0, 0.2, 0);
+  const benchAt = [0.98, 0, BACK + 0.33], bench = grp(...benchAt, fixed); add(bench, B(1.5, 0.07, 0.58), std(0x6a5240, 0.6), 0, 0.66, 0); add(bench, B(1.3, 0.04, 0.46), oak(), 0, 0.2, 0);
   for (const x of [-0.66, 0.66]) for (const z of [-0.22, 0.22]) add(bench, B(0.07, 0.63, 0.07), std(0x3a2b20), x, 0.315, z);
   const pegAt = [1, 1.42, BACK + 0.03], peg = grp(...pegAt, fixed);
-  add(peg, B(1.36, 0.86, 0.03), std(0xffffff, 0.9, 0, { map: paint(512, 320, (g, W, H) => { g.fillStyle = '#c3a47c'; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(50,30,15,.55)'; for (let x = 16; x < W; x += 22) for (let y = 16; y < H; y += 22) { g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); } }) }));
+  add(peg, B(1.36, 0.86, 0.03), std(0xffffff, 0.9, 0, { map: paint(512, 320, (g, W, H) => { g.fillStyle = '#6f6355'; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(50,30,15,.55)'; for (let x = 16; x < W; x += 22) for (let y = 16; y < H; y += 22) { g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); } }) }));
   const tool = (x, y) => { const g = grp(x, y, 0.035, peg); g.scale.setScalar(1.15); return g; };
   { const g = tool(0.55, 0.18); add(g, B(0.026, 0.22, 0.014), steel()); add(g, new THREE.TorusGeometry(0.03, 0.012, 8, 20, 4.6), steel(), 0, 0.13, 0, 2.5); add(g, new THREE.TorusGeometry(0.022, 0.01, 8, 20), steel(), 0, -0.12); }
   { const g = tool(0.43, 0.17); add(g, C(0.016, 0.02, 0.12), orange(), 0, -0.05); add(g, C(0.006, 0.006, 0.13), steel(), 0, 0.07); }
@@ -83,9 +83,10 @@ export function buildWorkshop(scene, ITEMS, onChange) {
     for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) add(g, i % 2 ? C(0.008, 0.008, 0.012, 6) : C(0.005, 0.005, 0.022, 8), i % 2 ? std(0xc9973f, 0.35, 0.7) : steel(), -0.115 + i * 0.076 + (j % 2) * 0.018, 0.03, -0.05 + j * 0.025);
   }
 
+  let screen = null;
   // ---- the box he arrived in by mistake, and the laptop he was meant to inspect
   {
-    const g = tag(grp(-1.12, 0, -0.42, fixed), 'box'), card = () => std(0xa67c50, 0.95); g.rotation.y = 0.28;
+    const g = tag(grp(-1.12, 0, -0.42, fixed), 'box'), card = () => std(0x86694b, 0.95); g.rotation.y = 0.28;
     for (const [w, d, x, z] of [[0.52, 0.02, 0, 0.2], [0.52, 0.02, 0, -0.2], [0.02, 0.4, 0.25, 0], [0.02, 0.4, -0.25, 0]]) add(g, B(w, 0.4, d), card(), x, 0.2, z);
     add(g, B(0.52, 0.012, 0.2), card(), 0, 0.375, 0.29).rotation.x = 0.75; add(g, B(0.2, 0.012, 0.4), card(), -0.34, 0.37, 0, 0.6); add(g, B(0.46, 0.1, 0.36), std(0x33363b, 1), 0, 0.3);
     add(g, new THREE.PlaneGeometry(0.3, 0.17), std(0xffffff, 0.8, 0, { map: paint(600, 340, (c, W, H) => {
@@ -98,13 +99,13 @@ export function buildWorkshop(scene, ITEMS, onChange) {
     const g = tag(grp(1.2, 0.7, -0.66, fixed), 'laptop'), al = () => std(0xb9bec5, 0.4, 0.5); g.rotation.y = -0.3;
     add(g, B(0.36, 0.014, 0.24), al(), 0, 0.007); add(g, B(0.31, 0.002, 0.1), std(0x1d1f23), 0, 0.015, -0.03); add(g, B(0.1, 0.002, 0.06), std(0x9fa4ab, 0.5, 0.4), 0, 0.015, 0.07);
     const lid = grp(0, 0.012, -0.12, g); lid.rotation.x = -0.28; add(lid, B(0.36, 0.23, 0.01), al(), 0, 0.115);
-    add(lid, new THREE.PlaneGeometry(0.335, 0.205), new THREE.MeshBasicMaterial({ map: paint(480, 300, (c, W, H) => { const k = c.createLinearGradient(0, 0, 0, H); k.addColorStop(0, '#2d4668'); k.addColorStop(1, '#0f1722'); c.fillStyle = k; c.fillRect(0, 0, W, H); c.fillStyle = '#e8b04a'; c.fillRect(40, 190, 120, 34); c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(40, 60, 230, 26); c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(40, 104, 160, 14); }) }), 0, 0.115, 0.0056).userData.flat = true;
+    screen = add(lid, new THREE.PlaneGeometry(0.335, 0.205), new THREE.MeshBasicMaterial({ map: paint(480, 300, (c, W, H) => { const k = c.createLinearGradient(0, 0, 0, H); k.addColorStop(0, '#2d4668'); k.addColorStop(1, '#0f1722'); c.fillStyle = k; c.fillRect(0, 0, W, H); c.fillStyle = '#e8b04a'; c.fillRect(40, 190, 120, 34); c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(40, 60, 230, 26); c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(40, 104, 160, 14); }) }), 0, 0.115, 0.0056); screen.userData.flat = true;
   }
   const fixedPicks = boxes(fixed, []); let picks = fixedPicks; merge(fixed);
 
   // ---- light: the lamp over the bench and what comes through the window. The room itself never moves, so the lamp's
   // shadows are drawn once (stale) and kept; torque.js lights him and draws his own shadow.
-  const lampLight = new THREE.SpotLight(0xffcf98, 20, 7, 1.15, 0.7, 1.5); lampLight.position.set(0.72, 2.1, -0.4); lampLight.target.position.set(0.7, 0, -0.3);
+  const lampLight = new THREE.SpotLight(0xffd9ae, 17, 7, 1.15, 0.7, 1.5); lampLight.position.set(0.72, 2.1, -0.4); lampLight.target.position.set(0.7, 0, -0.3);
   lampLight.castShadow = true; lampLight.shadow.mapSize.set(1024, 1024); lampLight.shadow.radius = 6; lampLight.shadow.bias = -0.0006; lampLight.shadow.normalBias = 0.01; lampLight.shadow.autoUpdate = false;
   const daylight = new THREE.PointLight(0xbfd8ff, 1.6, 3, 1.6); daylight.position.set(-1, 1.5, -0.6); group.add(lampLight, lampLight.target, daylight);
 
@@ -154,8 +155,8 @@ export function buildWorkshop(scene, ITEMS, onChange) {
   return {
     group, pane, weather, fill, hasTire: () => !!JSON.parse(shown || '{}').tire,
     get stale() { return lampLight.shadow.needsUpdate; },
-    // on: 0..1, how bright the lamp is; night: the window gives moonlight
-    dim(on, night) { lampLight.intensity = 20 * on; bulb.material.color.setRGB(1, 0.76, 0.45).multiplyScalar(0.25 + 0.75 * on); daylight.color.setHex(night ? 0x6f8fd8 : 0xbfd8ff); },
+    // on: 0..1, how bright the lamp is; night: the window gives moonlight, which carries the room once the lamp is off
+    dim(on, night) { lampLight.intensity = 17 * on; bulb.material.color.setRGB(1, 0.76, 0.45).multiplyScalar(0.04 + 0.96 * on); screen.material.color.setScalar(0.12 + 0.88 * on); daylight.intensity = night ? 1.6 + 2.2 * (1 - on) : 1.6; daylight.color.setHex(night ? 0x8b9cc4 : 0xbfd8ff); },
     // the thing under a ray, nearest first
     pick(ray) { let best = null, d = Infinity; for (const p of picks) if (ray.intersectBox(p.box, hit)) { const q = hit.distanceTo(ray.origin); if (q < d) { d = q; best = { ...p, at: p.box.getCenter(new THREE.Vector3()) }; } } return best; },
   };
