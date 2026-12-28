@@ -53,3 +53,37 @@ One game engine plus swappable scene packs. Rules, scoring, effects and cards ar
 
 ## Constraints
 - Never touches graded work. Runs inside the existing PWA, phone first, PC layout too. Free tier; small images. Deadline Dec 9 morning.
+
+## Finished, 2026-12-27
+- Why it went quiet (read from the rules, Vlad has not said): a clean run reached Mars in about 15 to 25 cards, and height stops there, so the best could never move again. A flight ended with nothing to show for it, and cards had no memory of days.
+- The flight has no end (Vlad, Dec 27: "the game should go forever: different galaxies and stuff"). `worldAt(i, seed)` in core.js: the drawn worlds to Mars, ten real places on to Messier 87, then uncharted worlds made from the flight's seed. deepsky.js computes their pictures on the phone (spirals, rings, collisions, quasars, black holes, nebulae); about one in six is a rare find. The record is distance.
+- Chance (Vlad, same message: as addictive as possible, casino effect; this replaces the old "never luck" anti-goal). A surge follows about 3 in 10 right answers, only on due or new cards, and multiplies the climb by 2, 3, 5 or warps two worlds ahead. At every third world from the Moon he can bet the next card: right jumps to the next world, wrong falls back one.
+- Left out on purpose: faked near misses, daily-streak pressure, and surges on resting cards. The reel only spins when it pays.
+- Every flight ends in a report with the missed cards and their answers.
+- Boxes carry a time: rest is about 1, 3 and 10 days (box 2, 3, 4), and a right answer moves a card up only after its rest. Picks: 62% due, 33% new, 5% resting. Today and the picker show how many are due.
+- One mode per subject (`MODES` in core.js), this term's courses first, last term's kept as review. Mode ids are save keys: don't rename them.
+- 22 basic integrals (MATH 101; taught in MATH 100), each checked by differentiating with sympy.
+- Moon, Mars and Earth are pictures rendered from public maps by tools/ascent-planets.py; the drawn ones remain as fallback. This replaces the planned backdrop photos.
+- Checks: `npm test`, `node tools/ascent-check.mjs`.
+- Not built: a Chem scene of its own, and the weekly refresh task.
+
+## Ignite, 2026-12-27
+
+Vlad asked for the best balance of addictive, fun and effective, and approved this: recall comes before the options.
+
+- A card opens with the question only. **Ignite** means "I have it": the four options show for 3 to 5 s (longer when they are long). Sooner pays more (x1.7 down to x0.9). A right answer can set off a surge; a wrong one falls by .05 of progress, never below the last world reached.
+- **Show options**, or running out of fuel, shows them without igniting: a small climb (x0.35), no surge, and the card does not move up a box, because picking from four is not recalling.
+- A card never seen before has no clock until he ignites. Bet cards can only be ignited or waited out.
+- Next, once he likes the feel: mastered cards answered by building the formula from tiles.
+- The rocket is a Blender model (`tools/ascent-rocket.py`), path-traced in 32 turn steps and three lights that `vehicle.js` mixes by height and thrust; until the sheets load, `vehicle.js` lights a simpler hull itself. The streak turns the flame blue. `sound.js` makes the engine and cues on the device; a button mutes it and the choice is kept. A phone that drops under about 43 frames a second gets a simpler flame.
+
+## One look, 2026-12-27
+
+Vlad: the planets were so realistic they looked fake, and the buttons did not seem to belong to the game.
+
+- `tone(q)` in `rocket.js` gives each place one colour. It drives the haze round the world, the grade over the picture, the light on the rocket and `--tone` on the console, so they change together.
+- Planet pictures go through `graded()`: a little soft, dark side sunk into the scene, haze on the lit edge.
+- `lens()` in `game.js` is the one camera: bloom, colour, lifted blacks, vignette and grain over sky, rocket and flame alike. Slow phones skip the bloom and the grain.
+- The buttons share the style of the flight readouts, on Vlad's word ("I really liked the design of the stats ... translate that design to all of the other buttons"): a small spaced capital label (`data-l`), a big narrow white value, a warm accent, no boxes. A thin rule marks where to press; under the main button it is the fuel.
+- The question, bet and report lie on the darkened scene, with no panel.
+- The left column has status, altitude, velocity, next world and the trajectory (removed once, brought back at his request). Its lower part gives way to messages and tall cards.

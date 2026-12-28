@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ascent in the app (preview)</title>
 <!-- Dev harness, not deployed: the real app markup and ui.js with a fake state and fake hooks (no Firebase).
-     Serve the repo root (python3 -m http.server 8765) and run tools/ascent-app-check.py, which also maps the app's
-     absolute paths (/media, /fonts, /icons) to public/. Hook calls are recorded on window.__app.calls. Add ?nocontrols for a cold start before the controls snapshot. -->
+     Opened by tools/ascent-check.mjs, which also maps the app's absolute paths (/media, /fonts, /icons) to public/. Hook calls are recorded on window.__app.calls. Add ?nocontrols for a cold start before the controls snapshot. -->
 <link rel="stylesheet" href="../public/styles.css">
+<link rel="stylesheet" href="../public/premium.css">
+<link rel="stylesheet" href="../public/v2.css">
+<link rel="stylesheet" href="../public/scenic.css">
 </head>
 <body>
   <div id="app">
@@ -125,10 +127,12 @@ localStorage.setItem('filmShown', JSON.stringify(new Date(loc.getTime() - (wd ==
 
 const seed = await (await fetch('../config/deck-seed.json')).text();
 const at = now + 40 * 60e3, end = at + 50 * 60e3;
+const deckCards = buildDeck(seed, '', key(now));
+const boxes = Object.fromEntries(deckCards.slice(0, 5).map((c, i) => [c.id, { b: 2, seen: 1, t: now - (i < 3 ? 48 : 1) * H }])); // three due, two resting
 const state = {
   // ?nocontrols: the controls snapshot has not arrived yet (cold start)
   tab: 'home', denied: false, canAlert: false, gotControls: !location.search.includes('nocontrols'), email: 'preview@example.com',
-  controls: location.search.includes('nocontrols') ? {} : { recall: { best: { math100: 4200 }, last: 'math100' } },
+  controls: location.search.includes('nocontrols') ? {} : { recall: { best: { math100: 4200 }, last: 'math100', boxes } },
   data: {
     week: {
       days: [
@@ -138,20 +142,21 @@ const state = {
       finals: [],
     },
     grades: null,
-    deck: { updatedAt: new Date(now).toISOString(), cards: buildDeck(seed, '', key(now)), added: [] },
+    deck: { updatedAt: new Date(now).toISOString(), cards: deckCards, added: [] },
   },
 };
 const calls = [];
 const record = (name) => (...args) => { calls.push([name, JSON.parse(JSON.stringify(args))]); };
 // saveRecall also mimics Firestore's local write landing in the controls snapshot (merge), like app.js would see.
 const saveRecall = (mode, km, boxes) => {
+  if (window.__app.failSaves) return Promise.resolve(false);
   calls.push(['saveRecall', JSON.parse(JSON.stringify([mode, km, boxes]))]);
   const rec = state.controls.recall ||= {}, stored = (rec.best || {})[mode] || 0;
   rec.boxes = { ...(rec.boxes || {}), ...(boxes || {}) }; rec.last = mode;
   if (typeof km === 'number' && km > stored) rec.best = { ...(rec.best || {}), [mode]: km };
   setTimeout(() => ui.render(), 0);
 };
-const hooks = Object.fromEntries(['act', 'logFocus', 'saveQuiz', 'saveDrop', 'saveAttend', 'saveTorque', 'savePerfect', 'focusNow', 'enableAlerts', 'signOut'].map((n) => [n, record(n)]));
+const hooks = Object.fromEntries(['act', 'logFocus', 'saveQuiz', 'saveKind', 'saveFinals', 'logTime', 'saveVoice', 'saveStory', 'saveDrop', 'saveAttend', 'saveTorque', 'savePerfect', 'focusNow', 'enableAlerts', 'signOut'].map((n) => [n, record(n)]));
 const ui = mount(state, { ...hooks, saveRecall });
 ui.render();
 window.__app = { state, ui, calls };

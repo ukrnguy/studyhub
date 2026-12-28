@@ -196,7 +196,7 @@ async function saveRecall(mode, km, boxes) {
   const stored = ((((state.controls || {}).recall) || {}).best || {})[mode] || 0;
   const recall = { boxes: boxes || {}, last: mode };
   if (typeof km === 'number' && km > stored) recall.best = { [mode]: km };
-  try { await setDoc(doc(db, 'controls', 'state'), { recall }, { merge: true }); } catch (err) { banner('Could not save: ' + (err.code || 'error')); }
+  try { await setDoc(doc(db, 'controls', 'state'), { recall }, { merge: true }); return true; } catch (err) { banner('Could not save: ' + (err.code || 'error')); return false; }
 }
 
 // Finals Mode: question verdicts, the running timed exam and filed reports. A filed report also counts as a timed past exam.

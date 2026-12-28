@@ -27,6 +27,13 @@ test('altKm', () => {
   assert.ok(mid > 100 && mid < 408);
 });
 
+test('fmtKm rounds over the edge cleanly', () => {
+  assert.equal(fmtKm(99.97), '100 km');
+  assert.equal(fmtKm(999999.7), '1.0 million km');
+  assert.equal(fmtKm(4.5e9), '4.5 billion km');
+  assert.equal(fmtKm(4.24 * 9.4607e12), '4.2 light-years');
+  assert.equal(fmtKm(2.5e6 * 9.4607e12), '2.5 million light-years');
+});
 test('fmtKm', () => {
   assert.equal(fmtKm(8.4), '8.4 km');
   assert.equal(fmtKm(35786), '35,786 km');
@@ -101,10 +108,44 @@ test('crossing a milestone', () => {
   assert.deepEqual(answer(r.run, true, 1, 0).crossed, []);
 });
 
-test('p is clamped to 1', () => {
+test('the climb goes on past Mars', () => {
   const r = answer({ ...newRun(), p: 0.99, ms: 5, combo: 10 }, true, 0, 0);
-  assert.equal(r.run.p, 1);
+  assert.ok(r.run.p > 1);
   assert.deepEqual(r.crossed, [6]);
+});
+test('worlds: evenly spaced, always farther, no end', () => {
+  let km = 0;
+  for (let i = 1; i < 300; i++) {
+    const w = worldAt(i, 9);
+    assert.ok(w.km > km && Number.isFinite(w.km), `${i} ${w.n}`); km = w.km;
+    assert.equal(worldIndex(w.p), i); assert.equal(worldIndex(w.p - 1e-6), i - 1);
+    assert.ok(w.n && w.f && (i <= 6 || w.kind));
+    near(altKm(w.p) / w.km, 1);
+  }
+  assert.equal(worldAt(7).n, 'Jupiter'); assert.equal(worldAt(17, 9).n, 'Uncharted 1');
+});
+test('uncharted worlds: the same for one flight, different for the next, rare ones about one in six', () => {
+  const kinds = s => Array.from({ length: 40 }, (_, i) => worldAt(40 + i, s).kind).join();
+  assert.equal(kinds(1), kinds(1)); assert.notEqual(kinds(1), kinds(2));
+  let rare = 0; for (let s = 1; s <= 200; s++) for (let i = 40; i < 60; i++) if (worldAt(i, s).rare) rare++;
+  assert.ok(rare > 4000 * .13 && rare < 4000 * .19, String(rare));
+});
+test('surge: about three in ten, small ones most often, and the climb follows', () => {
+  let x = 1; const rnd = () => (x = x * 16807 % 2147483647) / 2147483647, n = {};
+  for (let i = 0; i < 20000; i++) { const k = surge(rnd); n[k] = (n[k] || 0) + 1; }
+  assert.ok(Math.abs((20000 - n[0]) / 20000 - SURGE_ODDS) < .02);
+  assert.ok(n[2] > n[3] && n[3] > n[5] && n[5] > n.warp && n.warp > 0);
+  const plain = answer({ ...newRun(), p: 1.21, ms: 7 }, true, 2, 0), five = answer({ ...newRun(), p: 1.21, ms: 7 }, true, 2, 0, 6, 5);
+  near(five.run.p - 1.21, (plain.run.p - 1.21) * 5);
+  const warp = answer({ ...newRun(), p: 1.21, ms: 7 }, true, 2, 0, 6, 'warp');
+  assert.deepEqual([warp.run.ms, warp.crossed], [9, [8, 9]]);
+});
+test('bet: every third world from the Moon; right jumps ahead, wrong falls one world back', () => {
+  assert.deepEqual([4, 5, 6, 7, 8, 11].filter(offersBet), [5, 8, 11]);
+  const run = { ...newRun(), p: 1.45, ms: 8, combo: 4 };
+  const won = betResult(run, true), lost = betResult(run, false);
+  assert.deepEqual([won.run.ms, won.run.combo, won.crash], [9, 5, false]); near(won.run.p, 1.6);
+  assert.deepEqual([lost.run.ms, lost.run.combo, lost.crash], [7, 0, true]); near(lost.run.p, 1.2);
 });
 
 const mk = id => ({ id, course: 'c', set: 's', front: 'f' + id, answer: 'a', wrong: ['x', 'y', 'z'], why: 'w' });
@@ -150,14 +191,49 @@ test('pickNext weights favour low boxes', () => {
   assert.equal(pickNext(cards, boxes, ['a'], () => 0).id, 'b');
 });
 
-test('grade', () => {
-  const boxes = { x: { b: 3, seen: 2 } };
-  const up = grade(boxes, 'x', true);
-  assert.deepEqual(up.x, { b: 4, seen: 3 });
-  assert.equal(grade(up, 'x', true).x.b, 4);
-  assert.deepEqual(grade(boxes, 'x', false).x, { b: 1, seen: 3 });
+const DAY = 864e5, NOW = 1.8e12;
+test('grade: a rested card moves up, a miss drops it, and the time is kept', () => {
+  const boxes = { x: { b: 3, seen: 2 } }; // saved before times were kept: counts as rested
+  const up = grade(boxes, 'x', true, NOW);
+  assert.deepEqual(up.x, { b: 4, seen: 3, t: NOW });
+  assert.equal(grade(up, 'x', true, NOW + 30 * DAY).x.b, 4);
+  assert.deepEqual(grade(boxes, 'x', false, NOW).x, { b: 1, seen: 3, t: NOW });
   assert.deepEqual(boxes.x, { b: 3, seen: 2 }); // not mutated
-  assert.deepEqual(grade({}, 'n', true).n, { b: 2, seen: 1 });
+  assert.deepEqual(grade({}, 'n', true, NOW).n, { b: 2, seen: 1, t: NOW });
+});
+test('grade: right answers in one evening do not add up', () => {
+  let b = grade({}, 'n', true, NOW);
+  for (let i = 1; i < 6; i++) b = grade(b, 'n', true, NOW + i * 60e3);
+  assert.deepEqual(b.n, { b: 2, seen: 6, t: NOW });
+  assert.equal(grade(b, 'n', true, NOW + DAY).n.b, 3);
+});
+test('isDue: rest grows with the box; unseen cards are never due', () => {
+  assert.equal(isDue(undefined, NOW), false);
+  assert.equal(isDue({ b: 1, seen: 1, t: NOW }, NOW), true);
+  for (const [b, d] of [[2, 1], [3, 3], [4, 10]]) {
+    assert.equal(isDue({ b, seen: 1, t: NOW }, NOW + (d - .5) * DAY), false);
+    assert.equal(isDue({ b, seen: 1, t: NOW }, NOW + d * DAY), true);
+  }
+});
+test('deckStats and dueCount', () => {
+  const deck = [{ id: 'a', course: 'MATH 100' }, { id: 'b', course: 'MATH 101' }, { id: 'c', course: 'CHEM 103' }, { id: 'd', course: 'ENGG 130' }];
+  const boxes = { a: { b: 4, seen: 6, t: NOW }, b: { b: 1, seen: 1, t: NOW }, c: { b: 2, seen: 1, t: NOW - 2 * DAY }, d: { b: 1, seen: 1 } };
+  assert.deepEqual(deckStats(deck, boxes, NOW), { total: 4, seen: 4, due: 3, solid: 1 });
+  assert.equal(dueCount(deck, boxes, NOW), 2); // ENGG 130 has no deck in the picker
+  assert.equal(dueCount(undefined, undefined, NOW), 0);
+});
+test('modeCards: this term first, the finished course it builds on after', () => {
+  const deck = [{ id: 'a', course: 'MATH 100' }, { id: 'b', course: 'MATH 101' }, { id: 'c', course: 'CHEM 103' }];
+  assert.deepEqual(modeCards('math100', deck).map(c => [c.id, !!c.now]), [['a', false], ['b', true]]);
+  assert.deepEqual(modeCards('nope', deck), []);
+});
+test('pickNext: due cards lead, new ones follow, resting ones are rare', () => {
+  const deck = 'abcdefghijkl'.split('').map(mk), boxes = {};
+  for (const id of 'abcd') boxes[id] = { b: 3, seen: 2, t: NOW - 9 * DAY };
+  for (const id of 'efgh') boxes[id] = { b: 3, seen: 2, t: NOW };
+  const n = { due: 0, fresh: 0, rest: 0 };
+  for (let i = 0; i < 1000; i++) { const id = pickNext(deck, boxes, [], () => (i + .5) / 1000, 3, NOW).id; n['abcd'.includes(id) ? 'due' : 'efgh'.includes(id) ? 'rest' : 'fresh']++; }
+  assert.deepEqual(n, { due: 620, fresh: 330, rest: 50 });
 });
 
 test('shuffleOptions', () => {
@@ -170,7 +246,7 @@ test('shuffleOptions', () => {
 });
 
 // ---- difficulty and timing ----
-import { cardSeconds, tierOf, maxTier, promptOf } from '../public/ascent/core.js';
+import { worldAt, worldIndex, surge, SURGE_ODDS, offersBet, betResult, isDue, deckStats, dueCount, modeCards, cardSeconds, tierOf, maxTier, promptOf } from '../public/ascent/core.js';
 import { readFileSync } from 'node:fs';
 const seed = JSON.parse(readFileSync(new URL('../config/deck-seed.json', import.meta.url), 'utf8'));
 
@@ -235,4 +311,31 @@ test('every seed card renders in KaTeX with no errors', () => {
 
 test('seed card text never contains a pipe or a newline', () => {
   for (const c of seed) for (const t of [c.front, c.answer, c.why, ...c.wrong]) assert.ok(!/[|\n]/.test(t), `${c.front}: ${t}`);
+});
+
+import { recallSeconds, flashSeconds, thrustFor, FALL, AIRBORNE } from '../public/ascent/core.js';
+
+test('Ignite: sooner pays more, waiting pays least, a new card has one fixed push', () => {
+  assert.ok(thrustFor(true, false, 0, 8) > thrustFor(true, false, 4, 8));
+  assert.ok(thrustFor(true, false, 8, 8) > thrustFor(false, false, 0, 8) * 2);
+  assert.equal(thrustFor(true, true, 0, 8), thrustFor(true, true, 60, 8));
+  assert.equal(flashSeconds(10), 3); assert.equal(flashSeconds(500), 5);
+  assert.equal(recallSeconds(0), 9); assert.equal(recallSeconds(40), 5);
+});
+
+test('Ignite: a wrong answer falls, but never under the last world or back onto the pad', () => {
+  const miss = (p, ms, how) => answer({ ...newRun(), p, ms }, false, 1, 0, 6, 1, how).run.p;
+  near(miss(.5, 3, { fall: FALL }), .45);
+  near(miss(.41, 3, { fall: FALL }), .4);
+  near(miss(.06, 0, { fall: FALL }), AIRBORNE);
+  near(miss(.02, 0, { fall: FALL }), .02);
+  near(miss(.5, 3), .5);
+});
+
+test('a card picked from the options without igniting does not move up', () => {
+  const NOW = 1.8e12, DAY = 864e5;
+  assert.deepEqual(grade({}, 'n', true, NOW, false).n, { b: 1, seen: 1, t: NOW });
+  const old = { x: { b: 3, seen: 4, t: NOW - 9 * DAY } }, after = grade(old, 'x', true, NOW, false);
+  assert.deepEqual(after.x, { b: 3, seen: 5, t: NOW - 9 * DAY }); assert.ok(isDue(after.x, NOW));
+  assert.equal(grade(old, 'x', false, NOW, false).x.b, 1);
 });

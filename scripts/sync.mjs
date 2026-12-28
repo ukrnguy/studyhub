@@ -300,7 +300,7 @@ async function syncTodoist(controls) {
     const known = new Set(Array.isArray(prev.deckIds) ? prev.deckIds : []);
     const added = Array.isArray(prev.deckIds) ? cards.map((c) => c.id).filter((id) => !known.has(id)) : [];
     await db.doc('hub/deck').set({ updatedAt: stamp, cards, added });
-    nextState.deckIds = cards.map((c) => c.id);
+    nextState.deckIds = [...new Set([...known, ...cards.map((c) => c.id)])]; // never shrinks: a deck task that goes missing for a day must not re-announce its cards
     const deckAlert = deckAlertOf(cards, added);
     if (deckAlert) alerts.push(deckAlert);
     console.log(`deck: ${cards.length} cards, ${added.length} new`);
