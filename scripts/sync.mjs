@@ -393,7 +393,7 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
   const allCal = [
     ...events.map((e) => ({ start: calDate(e.startDate), end: calDate(e.endDate), title: e.summary, allDay: e.startDate.isDate, where: e.location || '' })),
     ...occurrences.map((o) => ({ start: calDate(o.startDate), end: calDate(o.endDate), title: o.item.summary, allDay: o.startDate.isDate, where: o.item.location || '' })),
-  ];
+  ].sort((a, b) => a.start - b.start || a.end - b.end || String(a.title).localeCompare(String(b.title)));   // the feed's own order changes from one read to the next
   calendar = allCal;
   // The plan reads from 12 h ago on; labs of the past 8 days are passed on their own, for their post-lab work.
   const calItems = allCal.filter((it) => it.end.getTime() >= now.getTime() - 12 * 3600e3);
