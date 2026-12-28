@@ -147,6 +147,7 @@ export const recallSeconds = ms => RECALL_BY_MS[clamp(ms | 0, 0, RECALL_BY_MS.le
 export const flashSeconds = len => 3 + clamp((len - 24) / 20, 0, 2);
 // How hard a right answer pushes. Igniting pays more the sooner it comes; a card never seen has no clock, so one fixed push.
 export const thrustFor = (lit, fresh, dtSec, limitSec) => (!lit ? .35 : fresh ? 1.2 : clamp(1.7 - .8 * (dtSec / limitSec), .9, 1.7));
+export const TILE_PUSH = 1.3; // a mastered card built from pieces climbs more than one picked from options
 export const FALL = .05; // what a wrong answer after igniting costs, never below the last world reached
 export const AIRBORNE = .035; // progress just after liftoff: no fall goes under it
 

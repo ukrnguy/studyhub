@@ -1205,21 +1205,22 @@ export function mount(state, hooks) {
     ascLoad().catch(() => {});
     if (!ascPickEl) {
       ascPickEl = document.createElement('div'); ascPickEl.id = 'asc-pick'; ascPickEl.hidden = true;
-      ascPickEl.innerHTML = '<div class="ap-card" role="dialog" aria-labelledby="ap-h"><p class="ap-k">Ascent</p><h2 id="ap-h">Pick a deck</h2><div class="ap-modes"></div><div class="peek-actions"><button class="glass ap-back">Back</button></div></div>';
+      ascPickEl.innerHTML = '<div class="ap-in" role="dialog" aria-labelledby="ap-h"><p class="ap-k">Ascent</p><h2 id="ap-h">Pick a deck</h2><div class="ap-modes"></div><button type="button" class="ap-back"><span class="ap-l">Not now</span>Back</button></div>';
       document.body.appendChild(ascPickEl);
       ascPickEl.addEventListener('click', (e) => {
         const m = e.target.closest('[data-mode]');
         if (m) return ascentStart(m.dataset.mode);
-        if (e.target.closest('.ap-back') || e.target === ascPickEl) return ascentClose();
+        if (e.target.closest('.ap-back') || !e.target.closest('.ap-in')) return ascentClose();
       });
       ascPickEl.addEventListener('keydown', (e) => { if (e.key === 'Escape') ascentClose(); });
     }
     const rec = (state.controls || {}).recall || {}, last = ASC_MODES[rec.last] ? rec.last : 'math100';
     const deck = ((state.data.deck || {}).cards) || [];
     ascPickEl.querySelector('.ap-modes').innerHTML = Object.entries(ASC_MODES).map(([id, m]) => {
-      const cards = modeCards(id, deck), n = cards.length, best = (rec.best || {})[id], due = deckStats(cards, rec.boxes, Date.now()).due;
+      const cards = modeCards(id, deck), n = cards.length, best = (rec.best || {})[id], st = deckStats(cards, rec.boxes, Date.now());
       if (!n && id === 'phys') return ''; // appears with its first card
-      return `<button class="ap-mode${id === last ? ' on' : ''}" data-mode="${id}"><b>${m.label}</b><span>${n ? `${n} cards${due ? `, ${due} due` : ''}` : 'No cards yet'}</span>${best > 0 ? `<span>Best ${esc(fmtKm(best))}</span>` : ''}</button>`;
+      const line = n ? `${n} cards${st.due ? ` · <span class="ap-due">${st.due} due</span>` : ''}${st.solid ? ` · ${st.solid} mastered` : ''}` : 'No cards yet';
+      return `<button type="button" class="ap-mode${id === last ? ' on' : ''}" data-mode="${id}"><span><span class="ap-l">${line}</span><b>${m.label}</b></span>${best > 0 ? `<span class="ap-r"><span class="ap-l">Best</span><em>${esc(fmtKm(best))}</em></span>` : ''}</button>`;
     }).join('');
     document.body.classList.remove('inbox', 'peek');
     document.body.classList.add('ascent'); scrollTo(0, 0);
