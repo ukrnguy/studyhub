@@ -42,3 +42,9 @@ test('every thing has one short line, which never folds', () => {
   for (const k of ['binder', 'old', 'sheets', 'pennants', 'photo', 'hat', 'cup', 'tire', 'rocket', 'box', 'laptop', 'window']) { const line = traceLine(k, t, x); assert.ok(line && line.length < 64 && !/[.!?]\s/.test(line), `${k}: ${line}`); assert.ok(!line.includes('undefined')); }
   assert.match(traceLine('sheets', t), /^1 topic reviewed/);
 });
+test('a month without a hat of its own wears the newest one, so that one is not on its hook too', () => {
+  const c = { tq: { won: { '2027-01': true } } }, mar = Date.parse('2027-03-10T18:00:00Z');
+  assert.deepEqual(torqueTraces(state(c), mar, ['2026-12', '2027-01']).hats, ['2027-01']);
+  c.tq.won['2027-03'] = true;
+  assert.deepEqual(torqueTraces(state(c), mar, ['2026-12', '2027-01']).hats, []);
+});

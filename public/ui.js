@@ -349,15 +349,16 @@ export function mount(state, hooks) {
       tqDone = n;
     };
     if (tq) return go();
+    document.documentElement.classList.toggle('no-tq', calm);   // no Torque: no empty room either
     if (tqLoading || calm) return;
     tqLoading = true;
     Promise.all([import('./torque.js'), import('./roam.js'), import('./torque-close.js'), import('./torque-traces.js')]).then(([m, r, c, t]) => {
-      tq = m.torque(); if (!tq) return;
+      tq = m.torque(); if (!tq) { document.documentElement.classList.add('no-tq'); return; }
       tqTraces = t; tqMonths = Object.keys(m.ITEMS); tq.onThing((kind, x) => t.traceLine(kind, tqRoom, x)); tqClose = c.closeUp; tqSentences = m.sentences;
       tq.holiday(!!state.holiday);
       roam = r.roamer(tq, { onTap: () => tqTap(), onArrive: tqArrive });
       go();
-    }).catch((e) => console.error(e));
+    }).catch((e) => { tqLoading = false; console.error(e); });   // offline or a slow start: the next draw tries again
   }
   function tqCelebrate() {
     if (!tq) { tqCheer = true; return; }
@@ -465,7 +466,7 @@ export function mount(state, hooks) {
       if (talk.emote === 'celebrate') tqCelebrate(); else if (talk.emote) tq.emote(talk.emote);
       const kind = talk.emote === 'worried' ? 'alert' : talk.emote === 'celebrate' || talk.emote === 'excited' ? 'cheer' : talk.act ? 'go' : 'info';
       // The course warning is the one thing he doesn't wait to be asked about: he comes to you.
-      setTimeout(() => (talk.code && !tqBusy() && state.tab === 'home' ? tqWarn(talk) : tq.say(talk.text, talk.act, kind, false, talk.code ? { close: () => tqWarn(talk) } : {})), talk.emote === 'celebrate' ? 1300 : talk.code ? 1100 : 700);
+      setTimeout(() => (state.tab !== tab ? null : talk.code && !tqBusy() ? tqWarn(talk) : tq.say(talk.text, talk.act, kind, false, talk.code ? { close: () => tqWarn(talk) } : {})), talk.emote === 'celebrate' ? 1300 : talk.code ? 1100 : 700);
       return;
     }
   }
@@ -1140,6 +1141,7 @@ export function mount(state, hooks) {
   const pages = pager({
     tabs: Object.keys(TABS), calm, current: () => state.tab,
     page: (tab) => pageOf(tab),
+    drawn: (el) => { if (tq && tq.built) tq.still(el.querySelector('[data-torque="room"]')); },   // his workshop, so it isn't an empty hole while it slides in
     show: (tab) => { if (roam) { roam.leaving(); roam.transition = null; } state.tab = tab; slid = true; scrollTo(0, 0); render(); slid = false; },
     step: (tab, dir) => { go(tab); document.documentElement.dataset.nav = dir > 0 ? 'swipe-next' : 'swipe-prev'; },
   });

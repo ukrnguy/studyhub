@@ -31,6 +31,7 @@ export function torqueTraces(state, now, hatMonths = []) {
   const perfect = new Set(Object.keys(c.perfect || {}).filter((k) => c.perfect[k] && here(dayMs(k)))), today = perfectToday(state, now);
   if (today.ok) perfect.add(today.key);
   const clips = new Map((state.clips || []).map((x) => [x.id, x])), got = [...new Set((c.dropLog || []).filter((d) => d && (d.k === 'clip' || d.k === 'stage') && clips.has(d.id)).sort((a, b) => (b.at || 0) - (a.at || 0)).map((d) => d.id))];
+  const worn = monthWon(state, new Date(now - 6 * 3600e3).toISOString().slice(0, 7));   // this month's is earned, so it is on his head
   const month = new Date(now - 6 * 3600e3).toISOString().slice(0, 7), streak = recordStreak(state, now), old = Object.values(mins.old).reduce((a, b) => a + b, 0);
   return {
     term: inTerm ? TERM.name : 'last term',
@@ -38,7 +39,7 @@ export function torqueTraces(state, now, hatMonths = []) {
     sheets: Object.values(c.reviewed || {}).filter((ms) => ms > 0 && here(ms)).length,
     pennants: perfect.size,
     photos: got.slice(0, 6).map((id) => ({ id, title: clips.get(id).title })), clips: got.length,
-    hats: hatMonths.filter((m) => m < month && monthWon(state, m)).slice(-3),     // this month's is on his head
+    hats: hatMonths.filter((m, i) => m < month && monthWon(state, m) && !(worn && i === hatMonths.length - 1 && !hatMonths.includes(month))).slice(-3),   // a month without its own hat wears the newest
     cup: streak >= CUP_DAYS ? streak : 0,
     tire: Math.round((inTerm ? old : Object.values(mins.now).reduce((a, b) => a + b, 0)) / 60),   // he starts each term on a new one
     rocket: Math.max(0, ...Object.values((c.recall || {}).best || {}).map(Number).filter((v) => v > 0)),

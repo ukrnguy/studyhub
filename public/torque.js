@@ -194,7 +194,7 @@ function make() {
   // his workshop is built the first time it is needed, and filled again only when something in it has changed
   let shop = null, traces = null, tracesKey = '', lampOn = 1;
   function workshop() {
-    if (!shop) shop = buildWorkshop(scene, ITEMS, () => { if (stillEl) still(stillEl); });
+    if (!shop) shop = buildWorkshop(scene, ITEMS, () => { if (stillEl) still(stillEl, true); });
     if (traces && shop.fill(traces)) { const tire = shop.hasTire(); xmas.wreath.scale.setScalar(tire ? 0.55 : 1); xmas.wreath.position.z = tire ? -0.93 : -0.98; }
     return shop;
   }
@@ -209,11 +209,12 @@ function make() {
   }
   // The workshop without him, as a picture in its place on the page: what you see there while he is out.
   let stillEl = null;
-  function still(el) {
-    if (view === 'room' && host === el) return;
+  function still(el, force = false) {
+    if (!el || (view === 'room' && host === el)) return;
     stillEl = el;
     const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
     let pic = el.querySelector('canvas.tq-still'); if (!pic) { pic = document.createElement('canvas'); pic.className = 'tq-still'; el.prepend(pic); }
+    const key = [tracesKey, w, h, sky.night, sky.k, holiday, room.flag.visible].join('|'); if (!force && pic.dataset.key === key) return; pic.dataset.key = key;
     const was = { view, act: S.act, lit: structuredClone(lit), flag: room.flag.visible }, keepY = room.blob.position.y;
     view = 'room'; S.act = null; stage(true); relight(9); shop.dim(1, sky.night); drawWeather(paneOf(), sky, now()); camFor('room', w, h, room.home, camera); renderer.setSize(w, h, false);
     bot.root.visible = room.blob.visible = false; renderer.render(scene, camera); bot.root.visible = room.blob.visible = true;
@@ -243,7 +244,7 @@ function make() {
     // roaming: the page moves him (drive, in screen px/s), a finger draws his eyes (follow), the phone's tilt shifts the view
     drv: { vx: 0, vy: 0, at: 0 }, follow: { x: 0, y: 0, until: 0 }, tilt: new THREE.Vector2(), tiltAt: new THREE.Vector2(), flags: {}, hold: false };
   const now = () => performance.now() / 1000;
-  function start(act, dur, extra = {}) { Object.assign(S, { act, t0: now(), until: now() + dur }, extra); }
+  function start(act, dur, extra = {}) { Object.assign(S, { act, t0: now(), until: now() + dur, then: null }, extra); }   // a new act drops whatever the last one was leading to
   function walkTo(p, then) { const d = bot.root.position.distanceTo(p); start('walk', Math.max(0.6, d / 0.7), { from: bot.root.position.clone(), to: p.clone(), then }); }
   // a spot is fine only if all of him stays inside the room from where the camera stands
   const probe = new THREE.Vector3();
@@ -285,7 +286,7 @@ function make() {
     if (S.work) { if (bot.root.position.distanceTo(room.home) > 0.05) return walkTo(room.home.clone(), () => start('work', 6)); return start('work', 6); }
     const atPad = bot.root.position.distanceTo(room.home) < 0.1 || !inView(room.home);   // if his spot is out of view on this screen, he stays put
     if (S.night && !S.work) return atPad ? start('sleep', 8) : walkTo(room.home.clone(), () => start('sleep', 8));
-    if (S.exam && r < 0.4) return start('pace', 5, { from: safe(room.center.clone()) });
+    if (S.exam && r < 0.4) { const c = safe(room.center.clone()); return walkTo(c, () => start('pace', 5, { from: c })); }
     // the weather outside his window sometimes gets his attention
     const wx = S.sky || {}, near = (then) => walkTo(safe(room.window.clone()), then);
     if (!S.exam && r < 0.3) {
@@ -370,11 +371,16 @@ function make() {
       case 'show': { spin = ease(k) * Math.PI * 2; lift = Math.sin(Math.PI * k) * 0.08; armUp = 1; break; }
       default: break;
     }
+    if (S.enter) {   // rolling into his workshop: whatever else he starts meanwhile, he still arrives
+      const E = S.enter, e = clamp((t - E.t0) / E.dur); bot.root.position.lerpVectors(E.from, room.home, ease(e)); yaw = Math.atan2(room.home.x - E.from.x, room.home.z - E.from.z);
+      if (e >= 1) { S.enter = null; S.hold = false; yaw = null; }
+    }
     if (t < S.talkUntil) { talk = Math.sin(t * 9) * 0.5 + 0.5; wave = Math.max(wave, Math.sin(t * 4) * 0.35); }
     // rolling: the wheel turns with the distance travelled; he leans into speed and keeps balancing when still
     const moved = new THREE.Vector3().subVectors(bot.root.position, lastPos); lastPos.copy(bot.root.position);
     const speed = moved.length() / Math.max(dt, 1e-3);
     if (yaw != null && S.act !== 'gaze') heading = yaw;
+    else if (S.act !== 'gaze') heading = clamp(Math.atan2(Math.sin(heading), Math.cos(heading)), -1.3, 1.3);   // done at the window: turn back far enough to face you
     const dh = Math.atan2(Math.sin(heading - bot.root.rotation.y), Math.cos(heading - bot.root.rotation.y)); bot.root.rotation.y += dh * Math.min(1, dt * 6);
     const fwd = moved.dot(new THREE.Vector3(Math.sin(bot.root.rotation.y), 0, Math.cos(bot.root.rotation.y)));
     roll += fwd / (0.145 * 1.55) + freeSpin; bot.wheel.rotation.x = roll;
@@ -396,7 +402,7 @@ function make() {
       const r = canvas.getBoundingClientRect(), hx = r.left + (headPt.x + 1) / 2 * r.width, hy = r.top + (1 - headPt.y) / 2 * r.height;
       S.lookAt.set(clamp((S.follow.x - hx) / (innerWidth * 0.45), -1, 1), clamp((S.follow.y - hy) / (innerHeight * 0.5), -0.8, 0.8));
     }
-    if (t > S.nextBlink) { S.blink = t; S.nextBlink = t + 2.5 + Math.random() * 4; if (!following && !S.script && Math.random() < 0.4) S.lookAt.set((Math.random() - 0.5) * 0.9, (Math.random() - 0.5) * 0.3); }
+    if (t > S.nextBlink) { S.blink = t; S.nextBlink = t + 2.5 + Math.random() * 4; if (!following && !S.script && S.act !== 'point' && Math.random() < 0.4) S.lookAt.set((Math.random() - 0.5) * 0.9, (Math.random() - 0.5) * 0.3); }
     S.look.lerp(S.lookAt, Math.min(1, dt * 3));
     const blink = S.blink && t - S.blink < 0.16 ? 1 - Math.abs((t - S.blink) / 0.08 - 1) : 0;
     // every number of the pose eases toward where this moment wants it (torque-body.js bends him)
@@ -429,6 +435,7 @@ function make() {
   }
 
   const doorAt = (side, aspect) => new THREE.Vector3(side * (1.25 * Math.max(1.2, aspect) + 0.5), 0, 0.4);
+  const ENTER = 1.9;   // seconds from the side of the room to his rug
   const FACE = 1.05;   // his eyes' height, in metres
   // The camera for a view and a host size. roam: just him, close, following him, with room around him for hops and arms.
   const tmpCam = new THREE.PerspectiveCamera(30, 1, 0.1, 40), V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -557,7 +564,7 @@ function make() {
   function touched() {
     const p = shop && shop.pick(ray.ray), line = p && onThing && onThing(p.kind, p.x); if (!line) return;
     if (S.act === 'sleep') start('wake', 1.6);
-    else if (S.act !== 'work') { const dx = p.at.x - bot.root.position.x; start('point', 2.6); S.follow.until = 0; S.lookAt.set(clamp(dx, -1, 1), clamp((FACE - p.at.y) * 0.8, -0.8, 0.8)); S.look.x = Math.sign(dx) * 0.05; }
+    else if (S.act !== 'work' && !S.enter) { const dx = p.at.x - bot.root.position.x; start('point', 2.6); S.follow.until = 0; S.lookAt.set(clamp(dx, -1, 1), clamp((FACE - p.at.y) * 0.8, -0.8, 0.8)); S.look.x = Math.sign(dx) * 0.05; }
     show(line);
   }
   canvas.addEventListener('click', (e) => {
@@ -572,6 +579,7 @@ function make() {
   const ro = null;   // sizes are followed in frame()
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); }) : null;
   function attach(el, which) {
+    if (S.enter && (!el || (which && which !== 'room'))) { S.enter = null; S.hold = false; bot.root.position.copy(room.home); lastPos.copy(room.home); }   // called away on his way in
     if (!el) { host = null; return; }
     if (view === 'room' && host && host !== el && host.isConnected && which !== 'room') { const old = host; host = null; still(old); }   // he leaves; the room stays
     if (which === 'room') stillEl = null;
@@ -624,7 +632,8 @@ function make() {
     closeCam(c) { S.close = c; }, script(p) { S.script = p; }, readout(i, big, small, color) { setReadout(bot, i, big, small, color); },
     flag(on) { if (on && !room.flag.visible && S.act !== 'sleep') start('plant', 1.6); else room.flag.visible = !!on; },
     emote(kind) { const d = { trophy: 3, hop: 0.9, dance: 3, wave: 1.6, nod: 1.1, shrug: 1.2, spin: 1.1, tap: 2.5, slump: 2.5, shiver: 2.4, shade: 2.2, wipe: 2.6, find: 3.2, point: 2.6, yawn: 2.8, excited: 2.2, worried: 3, celebrate: 2.2 }[kind]; if (d) start(kind, d); },
-    onTap(fn) { onTap = fn; },
+    onTap(fn) { onTap = fn; }, get entering() { return !!S.enter; },
+    get built() { return !!shop; },
     // the workshop: what it holds, what is said about a thing in it, and its picture on the page while he is out
     traces(t) { const k = JSON.stringify(t); if (k === tracesKey) return; tracesKey = k; traces = t; if (view === 'room' && host) workshop(); else if (stillEl && stillEl.isConnected) still(stillEl); }, onThing(fn) { onThing = fn; }, still,
     // ---- roaming and the opening
@@ -658,8 +667,8 @@ function make() {
     cue(name, side = 1) {
       if (name === 'asleep') { bot.root.position.copy(room.home); lastPos.copy(room.home); S.sitting = 1; P.open = 0; P.glow = 0.06; P.ring = 0; S.hold = true; start('sleep', 99); }
       if (name === 'boot') { S.hold = true; start('boot', 2.4); }
-      if (name === 'enter') { const from = doorAt(side, host.clientWidth / Math.max(1, host.clientHeight)); S.hold = true; bot.root.position.copy(from); lastPos.copy(from); bot.root.rotation.y = heading = -side * Math.PI / 2; start('walk', 1.9, { from, to: room.home.clone(), then: () => { S.hold = false; } }); }
-      if (name === 'home') { S.hold = false; S.then = null; bot.root.position.copy(room.home); lastPos.copy(room.home); S.act = null; }
+      if (name === 'enter') { const from = doorAt(side, host.clientWidth / Math.max(1, host.clientHeight)); S.hold = true; bot.root.position.copy(from); lastPos.copy(from); bot.root.rotation.y = heading = -side * Math.PI / 2; S.act = null; S.enter = { from, t0: now(), dur: ENTER }; }
+      if (name === 'home') { S.hold = false; S.enter = null; S.then = null; bot.root.position.copy(room.home); lastPos.copy(room.home); S.act = null; }
       if (name === 'free') { S.hold = false; if (S.act === 'sleep' && !S.night) S.act = null; }
       if (name === 'dangle') start('dangle', 1);
       if (name === 'land') start('hop', 0.7);

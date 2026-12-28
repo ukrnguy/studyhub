@@ -155,9 +155,18 @@ export function roamer(tq, { onTap, onArrive } = {}) {
   function enterHomeQuiet() { const r = room(); if (!r) return; mode = 'room'; host.hidden = true; tq.cue('home'); tq.attach(r, 'room'); }
   // He rolls to the nearer side of the room's card and goes in BEHIND it (the card is frosted glass, so he is seen softly
   // through it), growing to the room's scale on the way. Then he comes rolling into the workshop from that side.
+  // True once he is in and at his spot; false if something called him away.
+  let homing = false;
   async function goHome() {
-    const r = room(); if (!r) return;
-    if (mode !== 'roam') return enterHomeQuiet();
+    let r = room(); if (!r || homing) return false;
+    if (mode !== 'roam') { enterHomeQuiet(); return true; }
+    homing = true;
+    try {
+      while (!(await rollHome(r))) { const again = room(); if (!again || again === r || mode !== 'roam') return false; r = again; }   // the page was redrawn while he rolled: head for the new room
+      return true;
+    } finally { homing = false; }
+  }
+  async function rollHome(r) {
     const card = r.closest('.sec') || r, cr = r.getBoundingClientRect(), side = feetView()[0] < cr.left + cr.width / 2 ? -1 : 1, spot = tq.roomDoor(r, side);
     tq.still(r);
     let behind = false;
@@ -166,8 +175,10 @@ export function roamer(tq, { onTap, onArrive } = {}) {
       const cb = card.getBoundingClientRect(), [vx, vy] = [ax + origin().left, ay + origin().top];
       if (vx > cb.left + 6 && vx < cb.right - 6 && vy > cb.top + 6 && vy < cb.bottom) { behind = true; host.classList.add('behind'); }
     } });
-    if (!ok || !r.isConnected) { host.classList.remove('behind'); return; }
+    if (!ok || !r.isConnected) { host.classList.remove('behind'); return false; }
     tq.attach(r, 'room'); tq.cue('enter', side); mode = 'room'; host.hidden = true; host.classList.remove('behind'); s = 1;
+    while (tq.entering) await wait(100);
+    return mode === 'room';
   }
   // out of the room: he starts where and as big as he was in it, and shrinks back to page size as he rolls
   function leaveHome(start) {
@@ -261,6 +272,7 @@ export function roamer(tq, { onTap, onArrive } = {}) {
     async show(nextTab, opts = {}) {
       tiltStart();
       const changed = nextTab !== tab; tab = nextTab; stay = !!opts.stay;
+      const arrived = () => { if (tab === nextTab && onArrive) onArrive(tab); };   // he may have been called to another page on the way
       const r = tab === 'progress' ? room() : null;
       if (mode === 'off') { measure(); s = 1; }
       if (changed && mode === 'room' && !r) { if (stay) { mode = 'home'; host.hidden = true; tq.attach(null); } else leaveHome(from); }   // his room went with the old page
@@ -270,17 +282,17 @@ export function roamer(tq, { onTap, onArrive } = {}) {
         if (mode !== 'room') tq.still(r);
         // a re-render can rebuild the Progress page and with it his room: move his canvas into the new one
         if (mode === 'room') { if (tq.view !== 'room' || tq.host !== r) tq.attach(r, 'room'); return; }
-        if (roomShown() > 0.5) { if (mode === 'roam') { await settled(); await goHome(); } else enterHomeQuiet(); if (onArrive) onArrive(tab); return; }
+        if (roomShown() > 0.5) { if (mode === 'roam') { await settled(); if (tab !== nextTab || !(await goHome())) return; } else enterHomeQuiet(); arrived(); return; }
       }
       if (stay) { if (mode === 'roam') await leaveToEdge(); else if (mode !== 'room') { mode = 'home'; host.hidden = true; } return; }
-      if (mode === 'off' || mode === 'home') { await enterFromEdge(); later(700); if (onArrive) onArrive(tab); return; }
+      if (mode === 'off' || mode === 'home') { await enterFromEdge(); later(700); arrived(); return; }
       if (!changed) { if (mode === 'roam' && tq.view !== 'roam') tq.attach(host, 'roam'); later(400); return; }
       // a new page: roll on from where he was to a free spot here
       tq.attach(host, 'roam'); host.hidden = false;
-      await settled();
+      await settled(); if (tab !== nextTab) return;
       await settle(feetView());
       later(700);
-      if (onArrive) onArrive(tab);
+      arrived();
     },
     set transition(p) { vt = p; },
     halt() { token++; moving = false; tq.drive(0, 0); },   // he stops where he is (a close-up starts from there)

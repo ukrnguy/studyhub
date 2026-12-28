@@ -24,14 +24,15 @@ export function spring(from, v, to, t, w = 0.0165) {
 }
 
 const BUSY = ['ascent', 'fm', 'focus', 'quiz', 'inbox', 'intro', 'film', 'attend'];
-const BLOCKED = 'input,select,textarea,canvas,.tq-roam,.tq-home,[data-land],.chart,[contenteditable],#fm,#ascent,#inbox';
+const BLOCKED = 'input,select,textarea,canvas:not(.tq-canvas):not(.tq-still),.tq-roam,.tq-home,[data-land],.chart,[contenteditable],#fm,#ascent,#inbox';
 const NEAR = 40;      // px from the end where the page counts as arrived: a touch there lands it and is a normal touch
 const LAG = 0.3;      // how much of the way the headlines stay behind the panels
 const STEP = 50;      // ms: the longest step the spring takes, so one slow frame delays the page instead of making it jump
 
 // tabs: names in order. current(): the open tab. page(tab): { hero, view } markup. show(tab): open it for real, at once.
+// drawn(el): the neighbour is on the page, for what markup alone can't show.
 // step(tab, dir): the simple change, used with reduced motion and on wide screens.
-export function pager({ tabs, current, page, show, step, calm }) {
+export function pager({ tabs, current, page, show, step, calm, drawn = () => {} }) {
   const $ = (id) => document.getElementById(id);
   const nav = document.querySelector('nav'), stage = $('stage'), app = $('app');
   const btns = tabs.map((t) => nav.querySelector(`button[data-tab="${t}"]`));
@@ -96,7 +97,7 @@ export function pager({ tabs, current, page, show, step, calm }) {
     if (!$('banner').hidden) ghost.lastChild.prepend($('banner').cloneNode(true));
     ghost.classList.toggle('shaded', !atTop);
     app.appendChild(ghost);   // last, so looking anything up by id still finds the real page first
-    dir = d; fall = ghost.firstChild.offsetHeight - $('hero').offsetHeight;
+    drawn(ghost); dir = d; fall = ghost.firstChild.offsetHeight - $('hero').offsetHeight;
   }
 
   // ---------- letting go ----------

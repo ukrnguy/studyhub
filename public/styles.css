@@ -935,6 +935,7 @@ body.attend .att-card { transform: none; }
 .tq-host { position: relative; display: block; overflow: hidden; background: transparent; }
 .tq-host.mini { flex: 0 0 44%; min-height: 150px; }
 .tq-host.room { width: 100%; aspect-ratio: 6 / 5; max-height: 56svh; }
+html.no-tq .tq-host.room { display: none; }
 /* His workshop has no frame: it runs to the card's edges and fades into the panel */
 #app .tq-room .tq-host.room { width: calc(100% + 2rem); margin: -.5rem -1rem 0;
   -webkit-mask: linear-gradient(transparent, #000 14%, #000 91%, transparent), linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
