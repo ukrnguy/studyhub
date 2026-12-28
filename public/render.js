@@ -1109,11 +1109,18 @@ function examToday(state) {
   const today = ((state.data.week || {}).days || [])[0] || {}, finals = (state.data.week || {}).finals || [];
   return finals.some((f) => f.daysLeft === 0) || (today.items || []).some((i) => /\b(exam|midterm|final|test)\b/i.test(i.title || ''));
 }
-// How worn he is, 0 to 1: the hours studied this term, all of it by 150 h. Between terms he keeps the last term's marks.
+// How worn he is, 0 to 1, paced over the whole term: factory-new on the first day of class, fully worn at the last exam.
+// Every week holds an equal share of the marks. Half of a share comes with the days, the other half with that week's study, all of it at 15 h.
+// So a big week shows, but no amount of study can wear him out early. It only ever grows.
+export const WEAR_WEEK_H = 15;
 export function torqueWear(state, now) {
-  const from = now >= Date.parse(`${TERM.start}T06:00:00Z`) ? Date.parse(`${TERM.start}T06:00:00Z`) : 0;
-  const min = studyLog(state).reduce((t, e) => t + (e.s >= from ? runMin(e) : 0), 0) + ((state.data.sessions || {}).items || []).reduce((t, s) => t + (!s.mistake && s.at >= from ? Math.min(s.min || 0, 120) : 0), 0);
-  return Math.min(1, min / 60 / 150);
+  const start = Date.parse(`${TERM.start}T06:00:00Z`), end = Date.parse(`${TERM.end}T06:00:00Z`) + 86400e3, weeks = (end - start) / (7 * 86400e3);
+  if (now <= start) return 0;
+  const by = {}, add = (at, min) => { if (at >= start && at < end) { const w = Math.floor((at - start) / (7 * 86400e3)); by[w] = (by[w] || 0) + min; } };
+  for (const e of studyLog(state)) add(e.s, runMin(e));
+  for (const s of ((state.data.sessions || {}).items || [])) if (!s.mistake) add(s.at, Math.min(s.min || 0, 120));
+  const share = (w) => Math.min(1, weeks - w), study = Object.entries(by).reduce((t, [w, m]) => t + share(Number(w)) * Math.min(1, m / 60 / WEAR_WEEK_H), 0) / weeks;
+  return Math.min(1, 0.5 * Math.min(1, (now - start) / (end - start)) + 0.5 * study);
 }
 // The neglected-course warning (neglect.js), or null. Never on an exam day. scene: what his close-up needs (torque-close.js).
 export function torqueNeglect(state, now, again = false) {

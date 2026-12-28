@@ -20,12 +20,16 @@ test('sentences keep numbers and times whole', () => {
   const split = new Function('t', `return ${src.match(/export const sentences = \(t\) => (.*);/)[1]}`);
   assert.deepEqual(split('When 1,561 students tried. Class from 9:00 to 16:50. Nobody apologized.'), ['When 1,561 students tried.', 'Class from 9:00 to 16:50.', 'Nobody apologized.']);
 });
-test('wear follows the hours of this term, and is full at 150 h', () => {
-  const items = [{ at: start - 48 * H, min: 120 }, { at: start + 24 * H, min: 90 }, { at: start + 48 * H, min: 90, mistake: true }];
-  const st = { data: { sessions: { items } }, controls: {} };
-  assert.equal(torqueWear(st, start + 72 * H), 1.5 / 150);        // only this term's, mistakes left out
-  assert.equal(torqueWear(st, start - 24 * H), 3.5 / 150);        // between terms he keeps his marks
-  assert.equal(torqueWear({ data: { sessions: { items: Array(200).fill(items[1]) } }, controls: {} }, start + 72 * H), 1);
+test('wear is paced over the whole term, and study can only shape it', () => {
+  const D = 24 * H, end = Date.parse(`${TERM.end}T06:00:00Z`) + D, len = end - start;
+  const st = (perDay, until) => ({ data: { sessions: { items: Array.from({ length: Math.ceil((until - start) / D) }, (_, i) => Array(Math.ceil(perDay * 60 / 120)).fill({ at: start + i * D + 12 * H, min: Math.min(120, perDay * 60) })).flat() } }, controls: {} });
+  const at = (perDay, share) => { const now = start + len * share; return torqueWear(st(perDay, now), now); };
+  assert.equal(torqueWear(st(5, end), start - D), 0);                                  // new before the first class
+  assert.ok(at(6, 0.1) < 0.16, 'a heavy start does not wear him out');
+  assert.ok(Math.abs(at(3, 0.5) - 0.5) < 0.05); assert.ok(at(3, 0.999) > 0.97);        // half at midterm, all of it by the last exam
+  assert.ok(at(0.5, 0.5) < at(3, 0.5)); assert.ok(at(8, 0.5) < 0.55);
+  assert.equal(torqueWear({ data: {}, controls: {} }, end), 0.5);
+  let last = 0; for (let k = 0; k <= 1; k += 0.02) { const v = at(2, k); assert.ok(v >= last - 1e-9); last = v; }
 });
 test('every Torque file is in the offline shell', () => {
   const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');

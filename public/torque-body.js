@@ -1,7 +1,7 @@
 // Torque's body: an inspection robot for small parts, built for a laptop line and shipped to Vlad by mistake.
 // Two inspection cameras (his eyes) with a frosted ring light each, folded-metal hoods that work as eyebrows, a flip-down
 // loupe, a padded gripper, a torque driver, an anti-static cord, one wheel. This file builds him and bends him into a pose
-// (applyPose); torque.js decides what he does. Wear (0 to 1) is paint worn off by hours studied, in WEAR_STEPS steps.
+// (applyPose); torque.js decides what he does. Wear (0 to 1) is paint worn off over the term, in WEAR_STEPS steps (about one a week).
 import * as THREE from './vendor/three.module.min.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
 const PI = Math.PI, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), at = (o, x, y, z) => { o.position.set(x, y, z); return o; };
@@ -41,26 +41,28 @@ function fuse(root, keep = []) {
   }
   gone.forEach((o) => { o.removeFromParent(); o.geometry.dispose(); });
 }
-export const WEAR_STEPS = 6;
+export const WEAR_STEPS = 16;
 // Worn paint for a plate of w x h: chips along the edges where hands and benches hit it, scratches across it, grime low down.
 // The plate's own x/y are its texture coordinates, so the chips sit on the real edge.
 function worn(col, w, h, wear, seed, T, tones = ['#d9d4ca', '#8b9097']) {
   const m = new THREE.MeshStandardMaterial({ color: col, roughness: 0.52, metalness: 0.05, bumpMap: T.cast, bumpScale: 0.35 });
   if (!wear) return m;
-  wear **= 0.7;                                                          // the first marks show early in the term
-  const N = 1024, U = 0.24, px = (v) => (v / U + 0.5) * N, R = rnd(seed), base = '#' + new THREE.Color(col).getHexString(THREE.SRGBColorSpace);
+  wear **= 0.85;
+  const N = 1024, U = 0.24, px = (v) => (v / U + 0.5) * N, base = '#' + new THREE.Color(col).getHexString(THREE.SRGBColorSpace);
+  // Every mark has its own random numbers, so a new step adds marks and leaves the old ones where they are.
+  let R = rnd(seed); const marks = (kind, most, draw) => { for (let i = 0; i < Math.round(most * wear); i++) { R = rnd(seed * 7919 + kind * 104729 + i * 1299 + 1); R(); R(); draw(i); } };
   const blot = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); for (let k = 0; k < 11; k++) { const a = k / 11 * 2 * PI, q = r * (0.45 + R() * 0.75); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.fill(); };
   const t = tex(N, N, (g) => {
     g.translate(0, N); g.scale(1, -1);                                   // y up, like the plate
     g.fillStyle = base; g.fillRect(0, 0, N, N);
     const L = px(-w / 2), Rt = px(w / 2), B = px(-h / 2), Tp = px(h / 2);
-    for (let i = 0; i < 26 * wear; i++) { g.globalAlpha = 0.05 + R() * 0.07; blot(g, L + R() * (Rt - L), B + R() * (Tp - B), 40 + R() * 90, R() > 0.5 ? '#fff' : '#3a2415'); }   // uneven fade
+    marks(1, 26, () => { g.globalAlpha = 0.05 + R() * 0.07; blot(g, L + R() * (Rt - L), B + R() * (Tp - B), 40 + R() * 90, R() > 0.5 ? '#fff' : '#3a2415'); });   // uneven fade
     const gr = g.createLinearGradient(0, B - 20, 0, B + (Tp - B) * 0.6); gr.addColorStop(0, `rgba(48,32,20,${0.55 * wear})`); gr.addColorStop(1, 'rgba(48,32,20,0)'); g.globalAlpha = 1; g.fillStyle = gr; g.fillRect(0, 0, N, N);
-    const scratch = (n, lw, len) => { for (let i = 0; i < n; i++) { g.save(); g.translate(L + R() * (Rt - L), B + R() * (Tp - B)); g.rotate((R() - 0.5) * 1.5 + (R() > 0.8 ? 1.4 : 0)); const l = len * (0.4 + R()); g.lineCap = 'round'; g.globalAlpha = 0.35; g.strokeStyle = '#2a1a10'; g.lineWidth = lw * 1.7; g.beginPath(); g.moveTo(0, -lw * 0.7); g.quadraticCurveTo(l / 2, 6 * (R() - 0.5) - lw * 0.7, l, -lw * 0.7); g.stroke(); g.globalAlpha = 0.6 + R() * 0.4; g.strokeStyle = tones[0]; g.lineWidth = lw * (0.6 + R() * 0.8); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(l / 2, 6 * (R() - 0.5), l, 0); g.stroke(); g.restore(); } };
-    scratch(Math.round(30 * wear), 5, 110); scratch(Math.round(11 * wear), 11, 230);
+    const scratch = (kind, n, lw, len) => marks(kind, n, () => { g.save(); g.translate(L + R() * (Rt - L), B + R() * (Tp - B)); g.rotate((R() - 0.5) * 1.5 + (R() > 0.8 ? 1.4 : 0)); const l = len * (0.4 + R()); g.lineCap = 'round'; g.globalAlpha = 0.35; g.strokeStyle = '#2a1a10'; g.lineWidth = lw * 1.7; g.beginPath(); g.moveTo(0, -lw * 0.7); g.quadraticCurveTo(l / 2, 6 * (R() - 0.5) - lw * 0.7, l, -lw * 0.7); g.stroke(); g.globalAlpha = 0.6 + R() * 0.4; g.strokeStyle = tones[0]; g.lineWidth = lw * (0.6 + R() * 0.8); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(l / 2, 6 * (R() - 0.5), l, 0); g.stroke(); g.restore(); });
+    scratch(2, 30, 5, 110); scratch(3, 11, 11, 230);
     const chip = (x, y, r) => { g.globalAlpha = 1; blot(g, x, y, r * 1.25, '#5d4433'); blot(g, x, y, r, tones[0]); if (r > 11) blot(g, x + 2, y + 2, r * 0.6, tones[1]); };
-    for (let i = 0; i < 95 * wear; i++) { const e = R(), k = R(), corner = R() < 0.5, u = corner ? (R() < 0.5 ? R() * 0.16 : 1 - R() * 0.16) : k, r = (corner ? 14 : 8) + R() * R() * 46 * (0.45 + wear * 0.55); if (e < 0.35) chip(L + u * (Rt - L), B, r); else if (e < 0.5) chip(L + u * (Rt - L), Tp, r * 0.8); else chip(e < 0.75 ? L : Rt, B + u * (Tp - B), r); }
-    for (let i = 0; i < 16 * wear; i++) chip(L + R() * (Rt - L), B + R() * (Tp - B), 7 + R() * 17);
+    marks(4, 95, () => { const e = R(), k = R(), corner = R() < 0.5, u = corner ? (R() < 0.5 ? R() * 0.16 : 1 - R() * 0.16) : k, r = (corner ? 14 : 8) + R() * R() * 46 * (0.45 + wear * 0.55); if (e < 0.35) chip(L + u * (Rt - L), B, r); else if (e < 0.5) chip(L + u * (Rt - L), Tp, r * 0.8); else chip(e < 0.75 ? L : Rt, B + u * (Tp - B), r); });
+    marks(5, 16, () => chip(L + R() * (Rt - L), B + R() * (Tp - B), 7 + R() * 17));
     g.globalAlpha = 1;
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / U, 1 / U); t.offset.set(0.5, 0.5);
