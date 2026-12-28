@@ -2,7 +2,8 @@
 // The scene pack (e.g. rocket.js) supplies the look; core.js supplies the rules. This module never
 // writes to Firestore: results leave only through onSave / onExit.
 import { setTex, texReady, visLen } from './tex.js';
-import { worldAt, worldIndex, LEG, distParts, bigNumber, surge, offersBet, betResult, isDue, altKm, fmtKm, newRun, answer, pickNext, grade, shuffleOptions, cardSeconds, maxTier, promptOf, deckStats, recallSeconds, flashSeconds, thrustFor, FALL } from './core.js';
+import { worldAt, worldIndex, LEG, distParts, bigNumber, surge, offersBet, betResult, isDue, altKm, fmtKm, newRun, answer, pickNext, grade, shuffleOptions, cardSeconds, maxTier, promptOf, deckStats, recallSeconds, flashSeconds, thrustFor, FALL, TOP_BOX, TILE_PUSH } from './core.js';
+import { buildOf, buildSeconds } from './tiles.js';
 import { makeSound } from './sound.js';
 
 const TAU = Math.PI * 2, CAP = 250, SMOKE_CAP = 96, LIFT_MS = 2400, LIFT_P = .035;
@@ -47,12 +48,12 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
 <div class="asc-miss"><p>Worth another look</p><ul></ul></div>
 <div class="asc-ract"><button type="button" class="asc-go asc-again" data-l="Next flight">Fly again</button><button type="button" class="asc-done" data-l="Back to Today">Done</button></div></section>
 <section class="asc-card off" aria-label="Question" inert><div class="asc-lit"></div><div class="asc-bar"><i></i></div>
-<p class="asc-set"></p><p class="asc-ask"></p><p class="asc-q"></p><div class="asc-stage"><div class="asc-opts"></div><div class="asc-recall"><button type="button" class="asc-go asc-ign" data-l="I know it">Ignite</button><button type="button" class="asc-show" data-l="Not sure">Show options</button></div></div><p class="asc-why"></p><p class="asc-next">Tap anywhere to continue</p></section>`;
+<p class="asc-set"></p><p class="asc-ask"></p><p class="asc-q"></p><div class="asc-stage"><div class="asc-opts"></div><div class="asc-build" hidden><p class="asc-line" data-l="Build the answer"><span></span></p><button type="button" class="asc-undo" data-l="Last piece">Undo</button><div class="asc-tray"></div><p class="asc-ans" data-l="Answer"><span></span></p></div><div class="asc-recall"><button type="button" class="asc-go asc-ign" data-l="I know it">Ignite</button><button type="button" class="asc-show" data-l="Not sure">Show options</button></div></div><p class="asc-why"></p><p class="asc-next">Tap anywhere to continue</p></section>`;
   const $ = s => el.querySelector(s);
   const cv = $('.asc-cv'), ctx = cv.getContext('2d'), safeEl = $('.asc-safe');
   const landBtn = $('.asc-land'), warnEl = $('.asc-warn'), toastEl = $('.asc-toast'), padUI = $('.asc-padui');
   const goBtn = $('.asc-go'), litEl = $('.asc-lit'), cardEl = $('.asc-card'), barEl = $('.asc-bar i'), setEl = $('.asc-set'), askEl = $('.asc-ask');
-  const qEl = $('.asc-q'), optsEl = $('.asc-opts'), whyEl = $('.asc-why'), nextEl = $('.asc-next');
+  const qEl = $('.asc-q'), optsEl = $('.asc-opts'), buildEl = $('.asc-build'), lineEl = $('.asc-line'), trayEl = $('.asc-tray'), undoBtn = $('.asc-undo'), ansEl = $('.asc-ans'), whyEl = $('.asc-why'), nextEl = $('.asc-next');
   const recEl = $('.asc-recall'), ignBtn = $('.asc-ign'), showBtn = $('.asc-show'), sndBtn = $('.asc-snd'), snd = makeSound();
   const repEl = $('.asc-flight'), betEl = $('.asc-bet');
   $('.asc-kicker span').textContent = pack.title || '';
@@ -67,7 +68,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   let emitAcc = 0, spr = null, comboC = null, rx = 0, ry = 0, rh = 120;
   let fade = { a: 0, from: 0, to: 0, t0: 0, dur: 1 };
   let thrust = 1, flown = 0, right = 0, up = 0, missed = new Map(), startBest = best;
-  let pace = 16, lite = false, askedAt = 0, tn = [190, 206, 232], tnShown = '', stage = 'recall', lit = false, fresh = false, burn = 0, heat = 0, roll = .5, spin = 0, kick = 0, kickV = 0, punch = 0, charge = 0; // Ignite, and how the rocket moves with it
+  let pace = 16, lite = false, askedAt = 0, tn = [190, 206, 232], tnShown = '', stage = 'recall', lit = false, fresh = false, build = null, picks = [], burn = 0, heat = 0, roll = .5, spin = 0, kick = 0, kickV = 0, punch = 0, charge = 0; // Ignite, and how the rocket moves with it
   let seed = 1, reel = null, betting = false, betFor = 0, betsMade = new Set(), rare = 0, top = 0;
   const world = i => worldAt(i, seed); // this flight, for the report
   const timers = [], parts = [], rings = [], floats = [], vr = seeded(4242);
@@ -129,6 +130,10 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     if (waiting && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); proceed(); return; }
     if (!locked && stage === 'recall' && (e.key === ' ' || e.key === 'Enter') && !e.target.closest?.('button')) { e.preventDefault(); if (!e.repeat) ignite(); return; }
     const i = '1234'.indexOf(e.key);
+    if (build && !locked && stage === 'pick') { // 1 to 9, then 0, for the pieces in the order they lie there
+      const b = e.key === 'Backspace' ? undoBtn : trayEl.children['1234567890'.indexOf(e.key)];
+      if (b) { e.preventDefault(); if (!e.repeat) b.click(); } return;
+    }
     if (i >= 0 && !locked && stage === 'pick' && optsEl.children[i]) { e.preventDefault(); optsEl.children[i].click(); }
   }
   window.addEventListener('keydown', onKey);
@@ -168,25 +173,55 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     if (!c) { land(); return; }
     card = c; setEl.textContent = betting ? `The bet: ${world(run.ms + 1).hidden ? 'an unknown world' : world(run.ms + 1).n}` : c.set || ''; cardEl.classList.toggle('bet', betting); { const pr = promptOf(c); askEl.textContent = pr.ask; askEl.hidden = !pr.ask; setTex(qEl, pr.expr); qEl.classList.toggle('long', visLen(pr.expr) > 30); }
     whyEl.textContent = ''; whyEl.classList.remove('on');
-    const choices = shuffleOptions(c, rnd);
+    // a card in the top box has no options: its answer is built from pieces
+    build = (boxes[c.id] || {}).b >= TOP_BOX ? buildOf(c, cards, rnd) : null; picks = [];
+    cardEl.classList.toggle('build', !!build); buildEl.hidden = !build; optsEl.hidden = !!build;
+    if (build && !betting) setEl.textContent = `Mastered${c.set ? ` · ${c.set}` : ''}`;
+    showBtn.textContent = build ? 'Show pieces' : 'Show options';
+    if (build) layBuild();
+    const choices = build ? [] : shuffleOptions(c, rnd);
     optsEl.classList.toggle('wide', choices.some(o => visLen(o) > 14));
     optsEl.replaceChildren(...choices.map((o, i) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'asc-opt'; b.dataset.v = o; b.dataset.l = 'ABCDEF'[i]; setTex(b, o);
       b.addEventListener('click', () => resolve(b, o === c.answer)); return b;
     }));
     { const b = boxes[c.id]; fresh = !b || !b.seen; }
-    stage = 'recall'; lit = false; limit = recallSeconds(run.ms); optsEl.inert = true; recEl.inert = false; showBtn.hidden = betting;
+    stage = 'recall'; lit = false; limit = recallSeconds(run.ms); optsEl.inert = buildEl.inert = true; recEl.inert = false; showBtn.hidden = betting;
     cardEl.classList.add('recall'); cardEl.classList.toggle('free', fresh); if (fresh && !betting) setEl.textContent = `New card${c.set ? ` · ${c.set}` : ''}`;
     showCard(true); cardEl.classList.remove('fresh'); void cardEl.offsetWidth; cardEl.classList.add('fresh');
     cardT0 = gt; askedAt = performance.now(); locked = false; whyUntil = 0; waiting = false; creepOn = false; nextEl.classList.remove('on'); optsEl.classList.remove('done');
   }
+  function layBuild() {
+    buildEl.className = 'asc-build'; 
+    trayEl.replaceChildren(...build.tiles.map(t => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'asc-tile'; b.dataset.v = t.v; setTex(b, t.face);
+      b.addEventListener('click', () => place(t.v)); return b;
+    }));
+    trayEl.classList.toggle('small', build.tiles.some(t => visLen(t.face) > 6));
+    const cols = n => trayEl.style.setProperty('--n', n); let n = 5; // as many to a row as fit, without leaving one alone on the last row
+    for (; n > 1; n--) { cols(n); if (![...trayEl.children].some(b => b.scrollWidth > b.clientWidth + 1)) break; }
+    const rows = Math.ceil(build.tiles.length / n); while (Math.ceil(build.tiles.length / (n - 1)) === rows) n--; cols(n);
+    setTex(ansEl.firstChild, card.answer); lineEl.classList.toggle('long', build.slots > 4); drawLine();
+  }
+  function drawLine(done) {
+    const out = lineEl.firstChild, tex = build.text(picks);
+    if (tex) setTex(out, done ? tex.replace(/^\$\+/, '$') : tex); // a plus in front is a piece to choose, not something one writes
+    else out.replaceChildren(...Array.from({ length: build.slots }, (_, i) => { const g = document.createElement(i < picks.length ? 'span' : 'i'); g.textContent = picks[i] ?? ''; g.classList.toggle('at', i === picks.length); return g; }));
+    lineEl.classList.toggle('words', build.words); undoBtn.classList.toggle('on', picks.length > 0 && !done);
+  }
+  function place(v) { // the last gap filled is the answer given
+    if (locked || !build || stage !== 'pick' || picks.length >= build.slots) return;
+    picks.push(v); snd.play('tick', picks.length / build.slots); drawLine(); if (!reduced) kickV -= 26 * U;
+    if (picks.length === build.slots) resolve(null, build.right(picks));
+  }
+  function undo() { if (!locked && build && picks.length) { picks.pop(); drawLine(); } }
   // The first half of a card is only the question. Igniting says "I have it": the options flash up and more is at stake.
   function reveal(ignited) {
     if (locked || !card || stage !== 'recall' || performance.now() - askedAt < 250) return false; // a tap meant for the last card does not count
-    stage = 'pick'; lit = ignited; thrust = thrustFor(ignited, fresh, (gt - cardT0) / 1000, limit);
-    limit = ignited ? flashSeconds([...optsEl.children].reduce((n, b) => n + visLen(b.dataset.v), 0)) : cardSeconds(run.ms);
-    cardT0 = gt; optsEl.inert = false; recEl.inert = true; cardEl.classList.remove('recall'); cardEl.classList.toggle('free', fresh && !ignited);
-    optsEl.querySelector('button').focus({ preventScroll: true });
+    stage = 'pick'; lit = ignited; thrust = thrustFor(ignited, fresh, (gt - cardT0) / 1000, limit) * (build && ignited ? TILE_PUSH : 1);
+    limit = build ? buildSeconds(build.slots) : ignited ? flashSeconds([...optsEl.children].reduce((n, b) => n + visLen(b.dataset.v), 0)) : cardSeconds(run.ms);
+    cardT0 = gt; optsEl.inert = buildEl.inert = false; recEl.inert = true; cardEl.classList.remove('recall'); cardEl.classList.toggle('free', fresh && !ignited);
+    (build ? trayEl : optsEl).querySelector('button').focus({ preventScroll: true });
     return true;
   }
   function ignite() {
@@ -208,6 +243,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     recent = [card.id, ...recent].slice(0, 10);
     optsEl.classList.add('done'); for (const b of optsEl.children) { b.setAttribute('aria-disabled', 'true'); b.tabIndex = -1; if (b.dataset.v === card.answer) b.classList.add('ok'); }
     if (btn && !ok) btn.classList.add('no');
+    if (build) { drawLine(true); buildEl.classList.add('done', ok ? 'ok' : 'no'); buildEl.inert = true; }
     if (ok) {
       try { navigator.vibrate?.(15); } catch { /* not supported */ }
       scored = true; peakKm = Math.max(peakKm, altKm(run.p)); // the run's peak survives a later crash
@@ -583,7 +619,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   // ---------- wiring ----------
   el.addEventListener('click', e => { if (!e.target.closest('button')) proceed(); });
   goBtn.addEventListener('click', begin);
-  ignBtn.addEventListener('click', ignite); showBtn.addEventListener('click', show);
+  ignBtn.addEventListener('click', ignite); showBtn.addEventListener('click', show); undoBtn.addEventListener('click', undo);
   const sndView = () => { sndBtn.classList.toggle('mute', !snd.on); sndBtn.setAttribute('aria-label', snd.on ? 'Turn sound off' : 'Turn sound on'); };
   sndBtn.addEventListener('click', () => { snd.toggle(); sndView(); }); sndView();
   $('.asc-again').addEventListener('click', () => { closeReport(); begin(); });
@@ -596,12 +632,13 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   if (debug) Object.assign(debug, {
     begin,
     ignite() { askedAt = 0; ignite(); }, show() { askedAt = 0; show(); },
-    answer(ok, plain) { if (locked || !card) return false; if (stage === 'recall') { askedAt = 0; if (plain) show(); else ignite(); } resolve([...optsEl.children].find(b => (b.dataset.v === card.answer) === !!ok), !!ok); return true; },
+    answer(ok, plain) { if (locked || !card) return false; if (stage === 'recall') { askedAt = 0; if (plain) show(); else ignite(); } if (build) { picks = ok ? [...build.want] : Array(build.slots).fill(build.tiles.find(t => t.v !== build.want[0]).v); resolve(null, build.right(picks)); } else resolve([...optsEl.children].find(b => (b.dataset.v === card.answer) === !!ok), !!ok); return true; },
     next() { proceed(); return !waiting; },
     setCombo(n) { run = { ...run, combo: n }; },
     jumpTo(p) { const ms = worldIndex(p); run = { ...run, p, ms }; q = p; tw = null; msShown = ms; },
     showCard(match) { const c = cards.find(c => c.id === match || c.answer === match || c.front === match); if (c && phase === 'fly') { forced = c; ask(); } return !!c; },
     hold(on) { hold = !!on; },
+    build: () => build && { want: build.want, picks: [...picks] },
     world: i => world(i), betAt(i) { betFor = i; },
     state: () => ({ phase, ms: run.ms, bet: !betEl.inert, betting, q, p: run.p, peakKm, scored, combo: run.combo, wrongRun: run.wrongRun, card: card && card.id, stage, lit, fresh, limit, burn, heat, locked, waiting, readyIn: Math.max(0, readyAt - gt), parts: parts.length,
       remaining: card ? limit * 1000 - (gt - cardT0) : null, gt }),

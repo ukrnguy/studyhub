@@ -108,6 +108,30 @@
 .asc .asc-card:not(.recall) .asc-opts { animation: asc-flash .16s ease-out; }
 @keyframes asc-flash { from { opacity: 0; transform: scale(.98); } }
 
+/* a mastered card: a line with gaps, and the pieces to fill it with. Each piece is a value over the same thin rule. */
+.asc .asc-build { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; align-content: end; }
+.asc .asc-card.recall .asc-build { visibility: hidden; max-height: 150px; overflow: hidden; }
+.asc .asc-line { min-height: 84px; min-width: 0; font: 500 clamp(24px, 7.4vw, 32px)/1.25 var(--hud); overflow-wrap: anywhere; }
+.asc .asc-line.long { font-size: clamp(19px, 5.5vw, 25px); }
+.asc .asc-line > span { display: block; min-height: 54px; padding: 4px 0 16px; }
+.asc .asc-line i { display: inline-block; width: .8em; height: 1em; margin-right: .3em; vertical-align: -.12em; border-bottom: 2px solid rgba(255, 255, 255, .55); }
+.asc .asc-line i.at { border-color: var(--warm); }
+.asc .asc-line.words i { width: 2.2em; } .asc .asc-line.words span span { margin-right: .28em; }
+.asc .asc-undo { align-self: start; min-height: 48px; padding: 0 0 6px; font: 700 21px/1 var(--hud); visibility: hidden; }
+.asc .asc-undo.on { visibility: inherit; }
+.asc .asc-tray, .asc .asc-ans { grid-column: 1 / -1; grid-row: 2; }
+.asc .asc-tray { display: grid; grid-template-columns: repeat(var(--n, 5), 1fr); gap: 2px 14px; align-content: end; }
+.asc .asc-tile { min-height: 56px; min-width: 0; padding: 6px 0; border-top: 1px solid var(--rule); font: 700 clamp(22px, 6.2vw, 27px)/1.1 var(--hud); color: #fff; text-align: left; transition: border-color .15s, transform .08s, color .15s; }
+.asc .asc-tray.small .asc-tile { font-size: clamp(17px, 4.6vw, 21px); }
+.asc .asc-tile:active { transform: translateY(1px); color: var(--warm); border-top-color: var(--warm); }
+@media (hover: hover) { .asc .asc-tile:hover { border-top-color: var(--warm); } }
+.asc .asc-ans { visibility: hidden; color: rgb(var(--good)); font: 500 clamp(22px, 6.6vw, 29px)/1.25 var(--hud); }
+.asc .asc-build.done .asc-tray { visibility: hidden; }
+.asc .asc-build.done { pointer-events: none; }
+.asc .asc-build.ok .asc-line { color: rgb(var(--good)); }
+.asc .asc-build.no .asc-line { color: rgb(255, 128, 110); } .asc .asc-build.no .asc-ans { visibility: inherit; }
+.asc .asc-card:not(.recall) .asc-build:not(.done) { animation: asc-flash .16s ease-out; }
+
 /* flight report and bet */
 .asc .asc-report { max-height: calc(100% - 90px); overflow-y: auto; padding: 40px var(--side) calc(env(safe-area-inset-bottom, 0px) + 18px); }
 .asc .asc-report.off { visibility: hidden; }
@@ -125,7 +149,33 @@
 .asc .asc-take { white-space: nowrap; }
 .asc .asc-bet h2 { font-size: 34px; text-wrap: balance; }
 
-.asc.asc-reduced :is(.asc-next.on, .asc-card.fresh .asc-q, .asc-opts) { animation: none !important; }
+/* "Pick a deck", over the darkened footage: every deck is a readout, the one played last in the warm accent */
+#asc-pick { --hud: "Barlow Condensed", "Arial Narrow", sans-serif; position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; justify-content: flex-end; overflow-y: auto; color: #fff; letter-spacing: .015em;
+  background: linear-gradient(180deg, rgba(8, 9, 12, .1), rgba(8, 9, 12, .16) 30%, rgba(8, 9, 12, .84) 62%, rgba(8, 9, 12, .95)); opacity: 0; pointer-events: none; transition: opacity .35s ease; -webkit-tap-highlight-color: transparent; }
+#asc-pick.on { opacity: 1; pointer-events: auto; }
+body.ascent #app .topline { opacity: 0; pointer-events: none; }
+#asc-pick * { box-sizing: border-box; }
+#asc-pick button { margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
+#asc-pick button:focus-visible { outline: 2px solid #ffd08a; outline-offset: 4px; }
+#asc-pick .ap-in { width: 100%; padding: 90px calc(max(20px, 50% - 250px) + env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 18px) calc(max(20px, 50% - 250px) + env(safe-area-inset-left, 0px)); text-shadow: 0 1px 8px rgba(4, 6, 12, .75); transform: translateY(28px); transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+#asc-pick.on .ap-in { transform: none; }
+#asc-pick :is(.ap-k, .ap-l) { display: block; margin: 0; font: 500 12.5px/1 var(--hud); letter-spacing: .14em; text-transform: uppercase; color: rgba(226, 226, 224, .78); }
+#asc-pick h2 { margin: 9px 0 26px; font: 700 46px/1 var(--hud); letter-spacing: 0; color: #fff; }
+#asc-pick .ap-mode { position: relative; display: grid; grid-template-columns: 1fr auto; column-gap: 20px; align-items: end; width: 100%; margin-bottom: 20px; padding: 0 0 13px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, .2); }
+#asc-pick .ap-mode b { display: block; margin-top: 6px; font: 700 40px/1 var(--hud); letter-spacing: .005em; }
+#asc-pick .ap-r { text-align: right; } #asc-pick .ap-r em { display: block; margin-top: 7px; font: 700 23px/1.15 var(--hud); font-style: normal; white-space: nowrap; }
+#asc-pick .ap-mode.on b { color: #ffd08a; }
+#asc-pick .ap-mode.on { border-bottom-color: transparent; }
+#asc-pick .ap-mode.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: linear-gradient(90deg, #ff7a2f, #ffd08a); box-shadow: 0 0 14px rgba(255, 132, 62, .75); }
+#asc-pick .ap-due { color: #ffd08a; }
+#asc-pick .ap-mode:active, #asc-pick .ap-back:active { opacity: .7; transform: translateY(1px); }
+@media (hover: hover) { #asc-pick :is(.ap-mode, .ap-back):hover .ap-l { color: #ffd08a; } }
+#asc-pick .ap-back { display: block; margin-top: 4px; min-height: 48px; padding: 0 24px 6px 0; text-align: left; font: 700 25px/1 var(--hud); }
+#asc-pick .ap-back .ap-l { margin-bottom: 6px; }
+@media (max-height: 600px) { #asc-pick .ap-in { padding-top: 24px; } #asc-pick h2 { margin-bottom: 16px; font-size: 36px; } #asc-pick .ap-mode { margin-bottom: 14px; } #asc-pick .ap-mode b { font-size: 32px; } }
+@media (prefers-reduced-motion: reduce) { #asc-pick .ap-in { transform: none; transition: none; } }
+
+.asc.asc-reduced :is(.asc-next.on, .asc-card.fresh .asc-q, .asc-opts, .asc-build) { animation: none !important; }
 .asc.asc-reduced .asc-report { transition: none; }
 
 @media (min-width: 720px) and (min-height: 560px) {
@@ -138,5 +188,6 @@
   .asc .asc-opt { min-height: 54px; padding: 6px 0 4px; }
   .asc .asc-opts.wide .asc-opt { min-height: 44px; padding: 4px 0 4px 26px; }
   .asc .asc-ign, .asc .asc-show { min-height: 80px; }
+  .asc .asc-tile { min-height: 48px; } .asc .asc-line { min-height: 74px; }
   .asc .asc-q { margin-bottom: 9px; }
 }
