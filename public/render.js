@@ -960,8 +960,9 @@ const views = {
 
 export function renderTab(tab, state) { return (views[tab] || views.home)(state); }
 export function lastSync(tab, state) {
-  const key = tab === 'home' || tab === 'progress' ? 'grades' : tab === 'body' ? 'health' : tab;
-  const d = state.data[key];
+  // Today: the sync itself (about hourly). Other tabs: the data they show, and grades only come in twice a day.
+  const key = tab === 'progress' ? 'grades' : tab === 'body' ? 'health' : tab;
+  const d = tab === 'home' ? state.data.status || state.data.grades : state.data[key];
   return when(d && d.updatedAt);
 }
 
