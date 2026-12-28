@@ -5,6 +5,7 @@ import { DAY, noon } from '../public/review.js';
 import { addToBank, readLectures } from '../scripts/bank.mjs';
 import { buildWeek, topicKey } from '../scripts/plan.mjs';
 import { torqueState } from '../public/render.js';
+import { midCard } from '../public/midterm-view.js';
 import { isMC, scoreOf } from '../public/finals/core.js';
 import { midtermData } from '../scripts/midterms.mjs';
 import { comingUp } from '../public/neglect.js';
@@ -209,4 +210,12 @@ test('a midterm entered in the app counts, gaps raise its share, and the neglect
   const quiz = rec(qid(0), key(0), '2027-01-29', false, 'q', 'idea'), d = sync('2027-01-31', { controls: { mt: { own: { [own.id]: own } }, quiz } });
   assert.equal(d.plan.list.length, 2); assert.ok(d.plan.score['mt-math101-2027-02-11'] > d.plan.score[own.id]);
   assert.deepEqual(comingUp({ now: noon('2027-01-31'), midterms: d.plan.list })['CHEM 105'], { name: 'midterm', date: '2027-02-10', test: true });
+});
+
+test('the card on Today names the day of the next session, not a clock time', () => {
+  const now = Date.parse('2027-01-20T18:00:00Z'), m = { id: 'mt-math101-2027-01-28', code: 'MATH 101', date: '2027-01-28' };
+  const week = { days: [{ key: '2027-01-22', items: [{ kind: 'block', id: 'ms-math101-2027-01-28-find', sort: Date.parse('2027-01-22T21:00:00Z'), title: 'MATH 101: find the gaps' }] }] };
+  const html = midCard({ controls: {}, data: { week, midterm: { json: JSON.stringify({ auto: [m] }) } } }, now);
+  assert.match(html, /Next: find the gaps, Friday\./i);
+  assert.doesNotMatch(html, /\d\d:\d\d/);
 });
