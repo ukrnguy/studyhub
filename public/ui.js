@@ -9,6 +9,7 @@ import { backFrom, elapsed, hms, isSaved, liveToday, reconcile, splitAtMidnight,
 import { canFloat, openFloat } from './float.js';
 import { blockId, freeSlot, withAdded } from './neglect.js';
 import { matchLight } from './day.js';
+import { inOrder } from './order.js';
 import { TABS, startBtn, proveFor, renderTab, heroOf, isQuiet, studyTotals, lastSync, notices, noticesHtml, finalsHtml, statsHtml, settingsHtml, ideaOfDay, commitOf, project, gpaOf, focusStats, recordStreak, buildProgress, lecturesEnded, attendStats, intelFacts, torqueState, torqueVoice, torqueNeglect, torqueWear, voiceButtons, torqueTalk, torqueSuggest, torqueFlags, perfectToday, personalBests } from './render.js';
 import { scene, phaseOf } from './scene.js';
 import { holidayOn, holidayPref, setHolidayPref, countdownText, stringLights, holidaySnow, WINTER_CLIPS } from './holiday.js';
@@ -427,7 +428,7 @@ export function mount(state, hooks) {
     render();
     const day = (state.data.week.days || []).findIndex((d) => (d.items || []).some((i) => i.id === blockId(code, now)));
     const when = day === 0 ? 'today' : day === 1 ? 'tomorrow' : String((week.days[day] || {}).label || '').split(',')[0], hm = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(11, 16);
-    tqReply(`Done. ${code}, ${when} ${hm(slot.at)} to ${hm(slot.end)}.`, `<button class="act" data-tqn="undo" data-course="${code}">Undo</button>`, true);
+    tqReply(inOrder(state.controls) ? `Done. 45 min of ${code} is on the list for ${when}.` : `Done. ${code}, ${when} ${hm(slot.at)} to ${hm(slot.end)}.`, `<button class="act" data-tqn="undo" data-course="${code}">Undo</button>`, true);
   }
   function tqUndoBlock(code) {
     const a = (((state.controls || {}).neglect || {})[code] || {}).add;
@@ -1323,6 +1324,8 @@ export function mount(state, hooks) {
     if (t.closest('#peek-close')) return peek(false);
     if (t.closest('#peek-next')) return pickClip(true);
     if (t.closest('#signout') || t.closest('[data-switch]')) return hooks.signOut();
+    const dm = t.closest('button[data-act="daymode"]');
+    if (dm) return dm.getAttribute('aria-pressed') === 'true' ? undefined : hooks.act(dm);
     const hol = t.closest('button[data-holiday]');
     if (hol) { setHolidayPref(hol.dataset.holiday); lastNotes = ''; return render(); }
     const idea = t.closest('[data-idea]');
@@ -1391,7 +1394,7 @@ export function mount(state, hooks) {
     if (t.closest('#rev-miss')) return paperMark(false);
     if (t.closest('#quiz-skip') || t.closest('#rev-later')) return endQuiz();
     if (t.closest('[data-act="ascent"]')) return ascentPick();
-    const b = t.closest('button.act');
+    const b = t.closest('button.act, button.o');
     if (!b) return;
     if (b.dataset.act === 'check') {
       document.body.classList.remove('inbox');

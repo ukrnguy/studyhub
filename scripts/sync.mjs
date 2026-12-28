@@ -14,7 +14,7 @@ import { midtermData } from './midterms.mjs';
 import { personalInsights } from './insights.mjs';
 import { courseInfo, hasCheck, labIn, lectureIn, normCode, reviewCourse, slug, TERM } from '../public/courses.js';
 import { parseVoice } from '../public/voice.js';
-import { comingUp, keepSnapshots, watchOf } from '../public/neglect.js';
+import { comingUp, keepSnapshots, span, watchOf } from '../public/neglect.js';
 import { voiceFacts, factLines, voiceHistory, saidLines } from './voice.mjs';
 import { buildDeck, deckAlertOf, deckText } from './deck.mjs';
 import IcalExpander from 'ical-expander';
@@ -22,6 +22,7 @@ import cronParser from 'cron-parser';
 import { computeCourse, termGpa, submissionPatterns } from './grades.mjs';
 import { basis, factor, finishedTasks } from './guess.mjs';
 import { elapsed } from '../public/clock.js';
+import { inOrder, orderDay, studiedOf, sumLeft } from '../public/order.js';
 import { bedtimeAlert, buildHealthCard } from './body.mjs';
 import { garminClient, pullHealth } from './garmin.mjs';
 
@@ -433,6 +434,9 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
   const midNow = JSON.stringify(mid.doc), midWas = (await db.doc('hub/midterm').get()).data() || {};
   if (mid.doc && midNow !== midWas.json) await db.doc('hub/midterm').set({ updatedAt: stamp, json: midNow });
   console.log(`midterms: ${(mid.plan.list || []).length} ahead`);
+  // The day in order, unless he switched back to set times. What he studied today and yesterday shapes what is left for today.
+  const order = inOrder(controls), claude = ((await db.doc('hub/sessions').get()).data() || {}).items || [];
+  const put = { ...studiedOf([...(Array.isArray(controls.focusLog) ? controls.focusLog : []), ...claude.filter((s) => !s.mistake).map((s) => ({ s: s.at, m: s.min || 0 }))], now.getTime()), planned: (prev.plannedMin || {})[dayKey(new Date(now.getTime() - 86400e3))] || 0 };
   // The week's commitment: Saturday to Friday, so the weekend works ahead on the coming week.
   // Friday from 20:00 locks the next one (the weekly check-in runs just before).
   const local = new Date(now.getTime() - 6 * 3600e3), dow = (local.getUTCDay() + 1) % 7;
@@ -444,17 +448,17 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
     const items = [], seen = new Set();
     for (const d of plan.days.filter((x) => x.key >= from && x.key <= to)) for (const i of d.items) {
       if (!i.id || i.recap || /^nb-/.test(i.id) || !(i.kind === 'block' || i.kind === 'review')) continue;
-      const kind = i.kind === 'review' ? 'review' : 'task', id = i.id;
+      const kind = i.kind === 'review' ? 'review' : 'task', id = i.task || i.id;   // a split to-do counts once, as the whole to-do
       if (seen.has(id)) continue; seen.add(id);
       items.push({ id, kind, title: i.kind === 'review' ? `Review block: ${reviewCourse(i.title) || 'mixed'}` : String(i.title).replace(/ \(part \d+ of \d+\)$/, '') });
     }
     return items;
   };
   const sunday = (start) => new Date(Date.parse(start + 'T12:00:00Z') + 6 * 86400e3).toISOString().slice(0, 10);
-  let week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, learned, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health, neglect: controls.neglect || {}, midterms: mid.plan });
+  let week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, learned, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health, neglect: controls.neglect || {}, midterms: mid.plan, order, studied: put });
   if (!commit) { commit = { week: thisMon, end: sunday(thisMon), lockedAt: now.getTime(), items: lockFrom(week, week.days[0].key, sunday(thisMon)) }; }
   if (dow === 6 && local.getUTCHours() >= 20 && !nextCommit) nextCommit = { week: nextMon, end: sunday(nextMon), lockedAt: now.getTime(), items: lockFrom(week, nextMon, sunday(nextMon)) };
-  week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, learned, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health, neglect: controls.neglect || {}, midterms: mid.plan });
+  week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, learned, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health, neglect: controls.neglect || {}, midterms: mid.plan, order, studied: put });
   // Done: a committed to-do no longer open in Todoist, or a committed review reviewed after the lock.
   const open = new Set(tasks.map((t) => t.id)), rv = reviewedNow || controls.reviewed || {};
   // Reviews are counted, not matched by topic: the planner may swap which topic a review block covers.
@@ -504,10 +508,10 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
   // Bedtime push, about an hour before the lights go out, and only when tonight is different (body.mjs).
   const bedPush = bedtimeAlert(body.card && body.card.tonight, healthFlags(health, week.days[0].key), now.getTime(), prev.bedDay || '');
   if (bedPush) { alerts.push(bedPush); nextState.bedDay = body.card.tonight.eve; }
-  const items = buildSuggestions({ grades, patterns, week, sources: suggestionSources });
+  const items = buildSuggestions({ grades, patterns, week, sources: suggestionSources, order });
   await db.doc('hub/suggestions').set({ updatedAt: stamp, items });
 
-  try { nextState.planCalendarId = await mirrorPlan(week); planNote = ''; } catch (err) { planNote = err.message; console.log(`plan calendar: ${err.message}`); }
+  try { nextState.planCalendarId = await mirrorPlan(week, order); planNote = ''; } catch (err) { planNote = err.message; console.log(`plan calendar: ${err.message}`); }
 
   // Morning plan, once a day between 7 and 11.
   const hour = localHour(now);
@@ -516,7 +520,12 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
     const due = week.days[0].items.filter((i) => i.kind === 'task');
     if (mine.length || due.length) {
       const mins = week.days[0].plannedMin || 0;
-      alerts.push({ tag: 'morning', title: `Today: ${mine.length} block${mine.length === 1 ? '' : 's'}, ${Math.floor(mins / 60)} h ${mins % 60} min${week.days[0].freeAfter ? `, free after ${week.days[0].freeAfter}` : ''}`,
+      if (order) {
+        const list = orderDay(week.days[0], { now: now.getTime(), isDone: (i) => i.id && ((controls.doneAt || {})[i.id] || (controls.reviewed || {})[i.id]) });
+        alerts.push({ tag: 'morning', title: list.length ? `Today: ${span(sumLeft(list))} of study` : `Today: ${due.length} due`,
+          body: [list[0] ? `First: ${list[0].title}, ${span(list[0].left)}${list[0].why ? ` (${list[0].why})` : ''}` : '', due.length ? `Due today: ${due.map((d) => d.title).slice(0, 3).join(', ')}` : ''].filter(Boolean).join('. '),
+          detail: [...(list.length ? ['In this order, whenever you like:', ...list.map((i) => `- ${i.title}, ${span(i.left)}${i.why ? ` (${i.why})` : ''}`)] : []), ...(due.length ? ['', 'Due today:', ...due.map((d) => `  ${d.title}`)] : [])].join('\n') });
+      } else alerts.push({ tag: 'morning', title: `Today: ${mine.length} block${mine.length === 1 ? '' : 's'}, ${Math.floor(mins / 60)} h ${mins % 60} min${week.days[0].freeAfter ? `, free after ${week.days[0].freeAfter}` : ''}`,
         body: [mine[0] ? `First: ${mine[0].time.split('–')[0]} ${mine[0].title}` : '', due.length ? `Due today: ${due.map((d) => d.title).slice(0, 3).join(', ')}` : ''].filter(Boolean).join('. '),
         detail: [...mine.map((i) => `${i.time}  ${i.title}${i.sub ? `\n      ${i.sub}` : ''}`), ...(due.length ? ['', 'Due today:', ...due.map((d) => `  ${d.title}`)] : [])].join('\n') });
     }
@@ -530,7 +539,7 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
     if (due.length) {
       const left = week.days.slice(0, 2).flatMap((d) => d.items).filter((i) => i.kind === 'block');
       alerts.push({ tag: 'due', title: `Due tomorrow: ${due.length}`, body: due.slice(0, 4).map((d) => d.title).join(', '),
-        detail: [...due.map((d) => `${d.time || ''}  ${d.title}`), '', left.length ? `Blocks still planned before then: ${left.map((i) => `${i.time} ${i.title}`).join('; ')}.` : 'No work blocks are planned before these are due. If any is unfinished, it needs time tonight or tomorrow morning.'].join('\n') });
+        detail: [...due.map((d) => `${d.time || ''}  ${d.title}`), '', left.length ? `${order ? 'Work' : 'Blocks'} still planned before then: ${left.map((i) => (order ? i.title : `${i.time} ${i.title}`)).join('; ')}.` : 'No work blocks are planned before these are due. If any is unfinished, it needs time tonight or tomorrow morning.'].join('\n') });
     }
     nextState.digestDay = today;
   }
@@ -541,7 +550,8 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
 // ---------- Mirror planned blocks into a separate Google calendar ----------
 // The job owns a calendar called "StudyHub plan" and shares it read-only with the owner.
 // It never touches the owner's own calendar. Failure here does not fail the sync.
-async function mirrorPlan(week) {
+// With the day in order it holds one all-day entry a day (the amount, and the list in order) instead of blocks at set times.
+async function mirrorPlan(week, order) {
   const sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
   const auth = new JWT({ email: sa.client_email, key: sa.private_key, scopes: ['https://www.googleapis.com/auth/calendar'] });
   const api = async (path, init = {}) => {
@@ -558,9 +568,17 @@ async function mirrorPlan(week) {
     nextState.planCalendarId = id;
   }
   const want = new Map();
-  for (const d of week.days) for (const i of d.items) {
+  const isDone = (i) => i.id && ((controls.doneTasks || []).includes(i.id) || (controls.reviewed || {})[i.id] > 0 || (controls.doneAt || {})[i.id]);
+  if (order) for (const d of week.days) {
+    const list = orderDay(d, { now: now.getTime(), isDone });
+    if (!list.length) continue;
+    const next = new Date(Date.parse(`${d.key}T12:00:00Z`) + 86400e3).toISOString().slice(0, 10), summary = `Study: ${span(sumLeft(list))}`;
+    const description = `${list.map((i, n) => `${n + 1}. ${i.title}, ${span(i.left)}${i.why ? ` (${i.why})` : ''}`).join('\n')}\n\nIn this order, whenever you like. Planned by StudyHub. Changes there, not here.`;
+    want.set(`${summary}|${d.key}|${next}|${description}`, { summary, description, start: { date: d.key }, end: { date: next }, transparency: 'transparent', colorId: '2' });
+  }
+  else for (const d of week.days) for (const i of d.items) {
     if ((i.kind !== 'block' && i.kind !== 'review') || !i.end) continue;
-    if (i.id && ((controls.doneTasks || []).includes(i.id) || (controls.reviewed || {})[i.id] > 0 || (controls.doneAt || {})[i.id])) continue;
+    if (isDone(i)) continue;
     const start = new Date(i.at).toISOString(), end = new Date(i.end).toISOString();
     want.set(`${i.title}|${start}|${end}`, { summary: i.title, description: `${i.sub || ''}\nPlanned by StudyHub. Changes there, not here.`, start: { dateTime: start }, end: { dateTime: end }, colorId: i.kind === 'review' ? '3' : '2' });
   }
@@ -568,9 +586,9 @@ async function mirrorPlan(week) {
   const have = (await api(`/calendars/${encodeURIComponent(id)}/events?singleEvents=true&maxResults=250&timeMin=${encodeURIComponent(from)}`)).items || [];
   let added = 0, removed = 0;
   for (const e of have) {
-    const key = `${e.summary}|${new Date(e.start.dateTime).toISOString()}|${new Date(e.end.dateTime).toISOString()}`;
+    const key = e.start.date ? `${e.summary}|${e.start.date}|${e.end.date}|${e.description || ''}` : `${e.summary}|${new Date(e.start.dateTime).toISOString()}|${new Date(e.end.dateTime).toISOString()}`;
     if (want.has(key)) want.delete(key);
-    else if (new Date(e.end.dateTime) > now) { await api(`/calendars/${encodeURIComponent(id)}/events/${e.id}`, { method: 'DELETE' }); removed++; }
+    else if ((e.end.date ? Date.parse(`${e.end.date}T00:00:00-06:00`) : Date.parse(e.end.dateTime)) > now.getTime()) { await api(`/calendars/${encodeURIComponent(id)}/events/${e.id}`, { method: 'DELETE' }); removed++; }
   }
   for (const body of want.values()) { await api(`/calendars/${encodeURIComponent(id)}/events`, { method: 'POST', body: JSON.stringify(body) }); added++; }
   console.log(`plan calendar: ${added} added, ${removed} removed, id ${id}`);
@@ -698,7 +716,8 @@ await step('torque', async () => {
   const tz = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
   const wk = (await db.doc('hub/week').get()).data() || {}, days = wk.days || [];
   const tqc = controls.tq || {};
-  const item = (i) => `${i.time || ''} ${i.title}${i.course ? ` (${i.course})` : ''}${i.done ? ' [done]' : ''}`.trim();
+  const loose = inOrder(controls);   // work has no set time: the notes must not name one
+  const item = (i) => `${loose && (i.kind === 'block' || i.kind === 'review') ? 'any time' : i.time || ''} ${i.title}${i.course ? ` (${i.course})` : ''}${i.done ? ' [done]' : ''}`.trim();
   const out = [`CONTEXT v1 | written ${tz(now.getTime())} Edmonton`];
   out.push(`CHARGE | ${tqc.pct ?? '?'}% | ${tqc.mood || 'unknown'} (study over the last 3 days against the plan)`);
   if (tqc.total) out.push(`MONTH | ${tqc.done} of ${tqc.total} h | item: ${tqc.item || '-'} | ${tqc.unlocked ? 'earned' : 'not yet earned'}`);

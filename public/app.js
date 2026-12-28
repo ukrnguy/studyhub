@@ -132,6 +132,7 @@ async function act(b) {
     }
     if (b.dataset.act === 'pause') await setDoc(ref, { agents: { [id]: { paused: !b.dataset.paused } } }, { merge: true });
     if (b.dataset.act === 'done') await setDoc(ref, doneUpdate(id), { merge: true });
+    if (b.dataset.act === 'daymode') { await setDoc(ref, { dayMode: id }, { merge: true }); banner(id === 'clock' ? 'Back to set times. The plan follows at the next sync.' : 'Your day is a list in order now.'); }
     if (b.dataset.act === 'rest') await setDoc(ref, { rest: { [id]: !b.dataset.on } }, { merge: true });
     if (b.dataset.act === 'dismiss') { await setDoc(ref, { dismissed: { [id]: { at: Date.now(), err: b.dataset.err || '' } } }, { merge: true }); banner('Cleared. It stays cleared unless a new error is logged for that topic.'); }
     if (b.dataset.act === 'mock') { await setDoc(ref, { mock: { [id]: arrayUnion(Date.now()) } }, { merge: true }); b.disabled = false; banner('Logged one timed past exam for ' + id + '.'); }
