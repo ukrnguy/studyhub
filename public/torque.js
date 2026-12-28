@@ -73,7 +73,7 @@ function drawWeather(room, sky, t) {
 }
 
 // ---------------------------------------------------------------- what he wears
-// Monthly items: unlocked by reaching the month's study target, worn for that month only.
+// Monthly items: unlocked by reaching the month's study target. He puts one on now and then (torqueHat in render.js).
 export const ITEMS = {
   '2026-11': { name: 'Climber\'s polka-dot cap', make: (M) => {
     const g = new THREE.Group();
@@ -155,7 +155,6 @@ export function lightFrom(d, w, h) {   // d: RGBA pixels of a small copy
   return { sky: soft(tint(sky, 1.5), 0.6), ground: tint(ground, 1.2), hemi: (0.42 + day * 1.4) * against, keyC: soft(tint(sky, 1.2), 0.5), key: (6 + day * 23) * against, rimC: tint(key, 1.5), rim: 4.5 + (1 - day) * 3.5, rimX: side * 3, fillC: tint(key, 1.5), fill: 1, env: 0.12 + day * 0.2 };
 }
 
-export const itemOf = (month) => ITEMS[month] || ITEMS[Object.keys(ITEMS).sort().filter((k) => k <= month).pop()] || ITEMS['2026-11'];
 
 // Sentences, without tripping on "1,561" or "9:00".
 export const sentences = (t) => String(t).split(/(?<=[.!?])\s+(?=["'“]?[A-Z0-9])/).filter(Boolean);
@@ -228,7 +227,8 @@ function make() {
   bot.root.position.copy(room.home);
   let sky = { k: '', n: 0, cloud: 0, night: false }, wxT = 0;
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
-  let view = 'room', host = null, raf = 0, last = 0, visible = true, item = null, itemKey = '';
+  let view = 'room', host = null, raf = 0, last = 0, visible = true, item = null, itemKey = null;
+  const made = {};   // hats he has had on, kept for the next time
 
   // ------------------------------------------------ behaviour
   const S = { close: null, script: null, work: null, sky: {}, mood: 'steady', charge: 0.6, night: false, exam: false, act: null, t0: 0, until: 0, from: new THREE.Vector3(), to: new THREE.Vector3(), talkUntil: 0, nextBlink: 1, lookAt: new THREE.Vector2(), look: new THREE.Vector2(), sitting: 1, z: [],
@@ -583,7 +583,15 @@ function make() {
     if (io) { io.disconnect(); io.observe(el); }
     if (!raf) raf = requestAnimationFrame(frame);
   }
-  // the earned monthly item always wins the hat slot; the Santa hat only fills an empty one
+  // Puts an earned hat on, or takes it off with ''. If he is free he turns round and it is there when he faces you again.
+  function putOn(key) {
+    if (key === itemKey) return;
+    const swap = () => { item?.removeFromParent(); const it = ITEMS[itemKey]; item = it ? (made[itemKey] ||= it.make(bot.M)) : null; if (item) (it.on === 'head' ? bot.crown : bot.hat).add(item); dress(); };
+    const free = itemKey !== null && (S.act === 'idle' || S.act === 'sit') && !S.hold && !S.enter && !S.work && !S.night && view !== 'close';
+    itemKey = key;
+    if (free) { start('show', 1.8); setTimeout(swap, 750); } else swap();
+  }
+  // an earned hat always wins the slot; the Santa hat only fills an empty one
   function dress() {
     if (santa) { bot.hat.remove(santa); santa = null; }
     if (holiday && !item) { santa = santaHat(); bot.hat.add(santa); }
@@ -594,7 +602,7 @@ function make() {
   return {
     attach,
     holiday(on) { holiday = !!on; dress(); },
-    set({ wear: w0, charge, night, exam, month, unlocked, phase, sky: wx, work }) {
+    set({ wear: w0, charge, night, exam, hat = '', phase, sky: wx, work }) {
       S.charge = clamp(charge ?? S.charge); S.mood = S.charge >= 0.7 ? 'full' : S.charge >= 0.35 ? 'steady' : 'low';
       if (night !== S.night) { S.night = night; S.act = null; }
       S.exam = !!exam; if (w0 != null) setWear(w0);
@@ -602,8 +610,7 @@ function make() {
       const w = work && work.start ? { start: work.start, planned: work.planned || 25 } : null;
       if (w && !S.work) S.act = null;   // a block starting interrupts whatever he was doing; a block ending lets him celebrate
       S.work = w;
-      const key = unlocked ? month : '';
-      if (key !== itemKey) { itemKey = key; item?.removeFromParent(); const it = key ? itemOf(month) : null; item = it ? it.make(bot.M) : null; if (item) (it.on === 'head' ? bot.crown : bot.hat).add(item); dress(); }
+      putOn(hat);
     },
     react(ev) {
       if (ev === 'open') start('wake', 1.6);
