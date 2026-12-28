@@ -934,7 +934,11 @@ body.attend .att-card { transform: none; }
 .tq-card { display: flex; width: 100%; align-items: stretch; gap: 0; padding: 0; overflow: hidden; border-radius: 18px; background: #15110e; border: 1px solid rgba(255, 255, 255, .08); text-align: left; color: #f1e8da; }
 .tq-host { position: relative; display: block; overflow: hidden; background: transparent; }
 .tq-host.mini { flex: 0 0 44%; min-height: 150px; }
-.tq-host.room { width: 100%; aspect-ratio: 4 / 3; max-height: 52svh; }
+.tq-host.room { width: 100%; aspect-ratio: 6 / 5; max-height: 56svh; }
+html.no-tq .tq-host.room { display: none; }
+/* His workshop has no frame: it runs to the card's edges and fades into the panel */
+#app .tq-room .tq-host.room { width: calc(100% + 2rem); margin: -.5rem -1rem 0;
+  -webkit-mask: linear-gradient(transparent, #000 14%, #000 91%, transparent), linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
 .tq-host canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .tq-say { display: flex; flex-direction: column; justify-content: center; gap: .35rem; padding: .9rem 1rem; font-size: .98rem; line-height: 1.45; }
 .tq-say b { font: 650 1.05rem/1 var(--display); display: flex; align-items: center; gap: .5rem; }
@@ -1078,18 +1082,6 @@ body:is(.intro, .quiz, .inbox, .attend, .film, .ascent, .fm, .focus) .tq-roam, b
 #tq-close.off .words, #tq-close.off .go { opacity: 0; } #tq-close.off { pointer-events: none; }
 @media (max-height: 640px) { #tq-close .words { top: 54%; } #tq-close .words p { font-size: 1rem; margin-bottom: .3rem; } #tq-close .words p.hit { font-size: 1.2rem; } #tq-close .go { bottom: .7rem; gap: .35rem; } #tq-close .go button { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { #tq-close .veil, #tq-close .go { transition: none; } #tq-close .words p { animation: none !important; } }
-
-/* The garage door on his room: it appears only while he goes in, rolls up, then rolls down and fades away */
-.tq-door { position: absolute; z-index: 2; pointer-events: none; opacity: 0; transform: translateY(8px) scale(.96); transform-origin: 50% 100%; transition: opacity .3s ease, transform .4s cubic-bezier(.2, .8, .2, 1); }
-.tq-door.on { opacity: 1; transform: none; }
-.tq-door.shut { opacity: 0; transition: opacity .45s ease; } .tq-door.shut .in, .tq-door.shut .sh { opacity: 0; }
-.tq-door i { position: absolute; display: block; }
-.tq-door .fr { inset: 0; border: 4px solid #2b2d33; border-bottom: 0; border-radius: 8px 8px 0 0; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 10px 26px -10px rgba(0, 0, 0, .7); }
-.tq-door .in { inset: 4px 4px 0; background: radial-gradient(ellipse at 50% 100%, rgba(255, 166, 58, .35), transparent 60%), linear-gradient(#0d0c0b, #1d1a17); }
-.tq-door .sh { left: 4px; right: 4px; top: 4px; bottom: 0; overflow: hidden; transform-origin: 50% 0; transition: transform .55s cubic-bezier(.5, 0, .2, 1);
-  background: repeating-linear-gradient(180deg, #d9d6cf 0 9px, #b9b5ad 9px 11px, #eceae4 11px 12px); box-shadow: inset 0 -6px 0 #ec7a2c; display: grid; place-items: center; }
-.tq-door .sh b { font: 700 .7rem/1 "Arial Narrow", Arial, sans-serif; letter-spacing: .1em; color: #4a2410; opacity: .7; }
-.tq-door.open .sh { transform: scaleY(.06); }
 
 /* With something to say he moves and his ring lights breathe. This is only the unseen button on his head, for keys and screen readers. */
 .tq-badge { position: fixed; left: 0; top: 0; z-index: 8; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; transform: translate(var(--bx, 0px), var(--by, 0px)); pointer-events: none; -webkit-tap-highlight-color: transparent; }

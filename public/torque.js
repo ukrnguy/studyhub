@@ -1,12 +1,13 @@
 // Torque: Vlad's workshop companion, drawn live in 3D (three.js). An inspection robot for small parts that was shipped here
-// by mistake; his body is in torque-body.js, this file is what he does. His space is the page itself plus a window showing
-// the real weather. Mood comes from charge (full / steady / low), night puts him to sleep, an assessment soon makes him
+// by mistake; his body is in torque-body.js, this file is what he does. He lives on the page and in his workshop on Progress
+// (torque-room.js), which has the real weather in its window. Mood comes from charge (full / steady / low), night puts him to sleep, an assessment soon makes him
 // pace, app events make him react, and the footage behind him lights him. torque-close.js brings him up to the glass.
 // One renderer and one canvas for the whole app.
 
 import * as THREE from './vendor/three.module.min.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+import { buildWorkshop } from './torque-room.js';
 import { buildBot, applyPose, dispose, setReadout, REST, WEAR_STEPS } from './torque-body.js';
 
 const C = { orange: 0xe2661f, dark: 0x1d1d22, steel: 0xa9adb3, eye: 0x63dcff, wood: 0x6b4026, wall: 0x2b231d, rug: 0x7a2f1f, amber: 0xffa63a };
@@ -14,35 +15,14 @@ const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = (t) => t * t * (3 - 2 * t);
 
-// ---------------------------------------------------------------- the room: one soft block in the app's own colour
 function std(color, rough = 0.5, metal = 0, extra = {}) { return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...extra }); }
 function box(w, h, d, mat, r = 0.02) {
   const g = r > 0 ? new RoundedBoxGeometry(w, h, d, 4, Math.min(r, w / 2 - 1e-3, h / 2 - 1e-3, d / 2 - 1e-3)) : new THREE.BoxGeometry(w, h, d);
   const m = new THREE.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; return m;
 }
 function at(o, x, y, z) { o.position.set(x, y, z); return o; }
-// a closed polygon with every corner rounded (radius per corner)
-function roundedShape(pts) {
-  const sh = new THREE.Shape(), n = pts.length, V = (p) => new THREE.Vector2(p[0], p[1]);
-  for (let i = 0; i < n; i++) {
-    const p = V(pts[i]), a = V(pts[(i + n - 1) % n]), c = V(pts[(i + 1) % n]), r = pts[i][2];
-    const p1 = p.clone().add(a.clone().sub(p).normalize().multiplyScalar(r)), p2 = p.clone().add(c.clone().sub(p).normalize().multiplyScalar(r));
-    if (i === 0) sh.moveTo(p1.x, p1.y); else sh.lineTo(p1.x, p1.y);
-    sh.quadraticCurveTo(p.x, p.y, p2.x, p2.y);
-  }
-  sh.closePath(); return sh;
-}
-// his space: the page itself. Only the window floats there, plus a faint contact shadow so he stands on something.
-function buildRoom(scene, bg) {
-  const roomMat = std(bg, 0.9), frameMat = std(bg, 0.8); frameMat.color.multiplyScalar(0.88);
-  const win = new THREE.Group(); at(win, -0.75, 1.45, -1.0); scene.add(win);
-  win.add(at(box(1.18, 0.98, 0.07, frameMat, 0.12), 0, 0, 0));
-  win.add(at(box(1.26, 0.06, 0.18, frameMat, 0.03), 0, -0.52, 0.06));                                  // sill
-  const wc = document.createElement('canvas'); wc.width = 256; wc.height = 212;
-  const wtex = new THREE.CanvasTexture(wc); wtex.colorSpace = THREE.SRGBColorSpace;
-  const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.82), new THREE.MeshBasicMaterial({ map: wtex, toneMapped: false })); at(glass, 0, 0, 0.04); win.add(glass);
-  win.add(at(box(0.035, 0.82, 0.03, frameMat, 0.012), 0, 0, 0.055), at(box(1.0, 0.035, 0.03, frameMat, 0.012), 0, 0.05, 0.055));   // muntins
-  win.traverse((o) => { o.castShadow = false; });
+// what is around him everywhere: light, a contact shadow so he stands on something, and his perfect-day flag
+function buildRoom(scene) {
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), new THREE.ShadowMaterial({ opacity: 0.12 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
   const hemi = new THREE.HemisphereLight(0xfffaf2, 0x8a7a68, 1.2), key = new THREE.SpotLight(0xffe6cc, 30, 14, 1.0, 1, 1.3); at(key, 0.9, 5, 1.6); key.target.position.set(0.2, 0, 0);
   key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 8; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.01;
@@ -53,19 +33,19 @@ function buildRoom(scene, bg) {
   rg.addColorStop(0, 'rgba(0,0,0,.38)'); rg.addColorStop(0.5, 'rgba(0,0,0,.14)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); bg2.fillStyle = rg; bg2.fillRect(0, 0, 128, 128);
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.75), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bc), transparent: true, depthWrite: false }));
   blob.rotation.x = -Math.PI / 2; blob.position.y = 0.003; scene.add(blob);
-  const home = new THREE.Vector3(0.3, 0, 0.1);
+  const home = new THREE.Vector3(-0.08, 0, 0.2);   // on the rug
   // the perfect-day flag: a little pennant he plants beside his spot
-  const flag = new THREE.Group(); at(flag, 0.85, 0, -0.25); flag.visible = false; scene.add(flag);
+  const flag = new THREE.Group(); at(flag, 0.66, 0, 0.12); flag.visible = false; scene.add(flag);
   flag.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.75, 10), std(0xc6cad0, 0.3, 0.8)), 0, 0.375, 0));
   const pen = new THREE.Shape(); pen.moveTo(0, 0); pen.lineTo(0.3, -0.08); pen.lineTo(0, -0.17); pen.closePath();
   const penM = new THREE.Mesh(new THREE.ShapeGeometry(pen), new THREE.MeshStandardMaterial({ color: 0xffcf5a, emissive: 0xffb020, emissiveIntensity: 0.35, side: THREE.DoubleSide, roughness: 0.6 }));
   at(penM, 0.012, 0.74, 0); flag.add(penM);
   flag.traverse((o) => { o.castShadow = true; });
-  return { lights: { hemi, key, fill, rim }, roomMat, frameMat, wc, wtex, win, blob, flag, penM, wiped: 0, home, pad: home, bag: new THREE.Vector3(99, 0, 99), window: new THREE.Vector3(-0.6, 0, -0.5), center: new THREE.Vector3(-0.05, 0, 0.3) };
+  return { lights: { hemi, key, fill, rim }, blob, flag, penM, ground, wiped: 0, home, window: new THREE.Vector3(-0.5, 0, -0.45), center: new THREE.Vector3(-0.05, 0, 0.3) };
 }
 // the weather outside, redrawn about 12 times a second while visible: sky by day or night, clouds, fog, rain, snow
 function drawWeather(room, sky, t) {
-  const g = room.wc.getContext('2d'), w = room.wc.width, h = room.wc.height, night = sky.night;
+  const g = room.pane.getContext('2d'), w = room.pane.width, h = room.pane.height, night = sky.night;
   const gr = g.createLinearGradient(0, 0, 0, h), dull = Math.min(1, (sky.cloud || 0) * 1.1);
   const top = night ? [14, 22, 50] : [92, 150, 214], bot = night ? [40, 52, 92] : [196, 220, 240], grey = night ? [34, 36, 44] : [176, 182, 192];
   const mix = (c) => c.map((x, i) => Math.round(x + (grey[i] - x) * dull));
@@ -88,7 +68,7 @@ function drawWeather(room, sky, t) {
   // frost creeping in from the corners, and a soft glass sheen
   const fr = g.createRadialGradient(w / 2, h / 2, h * 0.35, w / 2, h / 2, h * 0.85); fr.addColorStop(0, 'rgba(255,255,255,0)'); fr.addColorStop(1, 'rgba(240,248,255,.55)');
   g.fillStyle = fr; g.fillRect(0, 0, w, h);
-  room.wtex.needsUpdate = true;
+  room.weather.needsUpdate = true;
 }
 
 // ---------------------------------------------------------------- what he wears
@@ -143,7 +123,7 @@ function scarf() {
 function xmasRoom(scene) {
   const g = new THREE.Group(); g.visible = false;
   // a small tree in the back corner, with bulbs that twinkle
-  const tree = new THREE.Group(); at(tree, 0.95, 0, -0.75); g.add(tree);
+  const tree = new THREE.Group(); at(tree, -1.68, 0, -0.68); g.add(tree);
   const pine = std(0x1f4d33, 0.9), bulbs = [];
   tree.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.12, 10), std(0x5a3a22, 0.9)), 0, 0.06, 0));
   [[0.3, 0.36, 0.3], [0.24, 0.3, 0.52], [0.16, 0.24, 0.72]].forEach(([r, h, y]) => tree.add(at(new THREE.Mesh(new THREE.ConeGeometry(r, h, 16), pine), 0, y, 0)));
@@ -155,20 +135,24 @@ function xmasRoom(scene) {
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), m); at(b, Math.cos(a) * r, y, Math.sin(a) * r); tree.add(b); bulbs.push(m);
   }
   const glow = new THREE.PointLight(0xffb45a, 0.5, 1.6, 2); at(glow, 0, 0.5, 0.25); tree.add(glow);
-  // a wreath on the wall beside the window
-  const wreath = new THREE.Group(); at(wreath, 0.9, 1.5, -0.99); g.add(wreath);
+  // a wreath on the wall; torque.js hangs it inside the old tire when there is one
+  const wreath = new THREE.Group(); at(wreath, -0.12, 1.86, -0.98); g.add(wreath);
   wreath.add(new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.05, 10, 28), pine));
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; wreath.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), std(0xc8202c, 0.4)), Math.cos(a) * 0.16, Math.sin(a) * 0.16, 0.045)); }
   const bow = std(0xc8202c, 0.6);
   for (const s of [-1, 1]) { const l = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.012, 6, 14), bow); l.scale.set(1, 0.6, 1); at(l, s * 0.035, -0.16, 0.05); wreath.add(l); }
   g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   scene.add(g);
-  return { group: g, bulbs };
+  return { group: g, bulbs, wreath };
 }
 
 // The light in a shot, read from its still: sky and ground colour, how bright it is, and where its brightest patch sits.
 // He is lit with it: that patch edges him from behind, and he is darker in front the more the shot is against the light.
 const STUDIO = { sky: [1, 0.98, 0.95], ground: [0.54, 0.48, 0.41], hemi: 1.2, keyC: [1, 0.9, 0.8], key: 30, rimC: [0.81, 0.89, 1], rim: 0.9, rimX: -1.5, fillC: [1, 0.9, 0.8], fill: 0.5, env: 0.35 };
+// his workshop, by day and by night (its own lamp and window add to this)
+const SHOP = { sky: [0.81, 0.85, 0.92], ground: [0.3, 0.27, 0.24], hemi: 0.75, keyC: [1, 0.95, 0.9], key: 17, rimC: [1, 1, 1], rim: 0, rimX: -1.5, fillC: [1, 0.9, 0.8], fill: 0, env: 0.12 }, SHOP_NIGHT = { ...SHOP, sky: [0.5, 0.56, 0.72], hemi: 0.5, key: 12 };
+const SHOP_DARK = { ...SHOP_NIGHT, sky: [0.55, 0.62, 0.8], ground: [0.18, 0.19, 0.23], hemi: 0.42, keyC: [0.66, 0.74, 1], key: 2.6, env: 0.05 };   // lights off, moonlight only
+
 export function lightFrom(d, w, h) {   // d: RGBA pixels of a small copy
   const mean = (y0, y1) => { const s = [0, 0, 0]; for (let i = y0 * w * 4; i < y1 * w * 4; i += 4) for (let k = 0; k < 3; k++) s[k] += d[i + k]; return s.map((v) => v / ((y1 - y0) * w * 255)); };
   const L = []; for (let i = 0; i < d.length; i += 4) L.push(0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2]);
@@ -199,9 +183,7 @@ function make() {
   const scene = new THREE.Scene();   // no background: the page shows around the room block
   renderer.setClearColor(0x000000, 0);
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.35;
-  const css = () => (getComputedStyle(document.documentElement).getPropertyValue('--bg') || '#1f1a16').trim();
-  let bgNow = css();
-  const room = buildRoom(scene, new THREE.Color(bgNow)), xmas = xmasRoom(scene), wrap = scarf(); at(wrap, 0, 0.19, 0); wrap.scale.setScalar(0.85); wrap.visible = false;
+  const room = buildRoom(scene), xmas = xmasRoom(scene), wrap = scarf(); at(wrap, 0, 0.19, 0); wrap.scale.setScalar(0.85); wrap.visible = false;
   let bot = buildBot(0), wear = 0; scene.add(bot.root); bot.upper.add(wrap);
   // paint worn by the hours put in; he is rebuilt only when it moves a step (a few times a term)
   function setWear(w) {
@@ -209,14 +191,47 @@ function make() {
     const old = bot; wear = step; bot = buildBot(step); bot.root.position.copy(old.root.position); bot.root.rotation.copy(old.root.rotation);
     scene.remove(old.root); old.upper.remove(wrap); bot.upper.add(wrap); for (const h of [...old.hat.children]) bot.hat.add(h); bot.hat.position.copy(old.hat.position); bot.hat.rotation.copy(old.hat.rotation); bot.hat.scale.copy(old.hat.scale); scene.add(bot.root); dispose(old);
   }
-  // the light on him: the studio in his room, the footage's own light on the page, eased from one to the other
+  // his workshop is built the first time it is needed, and filled again only when something in it has changed
+  let shop = null, traces = null, tracesKey = '', lampOn = 1;
+  function workshop() {
+    if (!shop) shop = buildWorkshop(scene, ITEMS, () => { if (stillEl) still(stillEl, true); });
+    if (traces && shop.fill(traces)) { const tire = shop.hasTire(); xmas.wreath.scale.setScalar(tire ? 0.55 : 1); xmas.wreath.position.z = tire ? -0.93 : -0.98; }
+    return shop;
+  }
+  // show or hide everything that belongs to the workshop
+  function stage(on) {
+    if (on) workshop(); if (shop) shop.group.visible = on;
+    room.ground.visible = !on; room.blob.position.y = on ? 0.012 : 0.003; xmas.group.visible = holiday && on;
+  }
+  function draw() {
+    if (shop && shop.group.visible && shop.stale) { bot.root.visible = room.blob.visible = false; renderer.render(scene, camera); bot.root.visible = room.blob.visible = true; }   // the lamp's kept shadows, without him in them
+    renderer.render(scene, camera);
+  }
+  // The workshop without him, as a picture in its place on the page: what you see there while he is out.
+  let stillEl = null;
+  function still(el, force = false) {
+    if (!el || (view === 'room' && host === el)) return;
+    stillEl = el;
+    const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
+    let pic = el.querySelector('canvas.tq-still'); if (!pic) { pic = document.createElement('canvas'); pic.className = 'tq-still'; el.prepend(pic); }
+    const key = [tracesKey, w, h, sky.night, sky.k, holiday, room.flag.visible].join('|'); if (!force && pic.dataset.key === key) return; pic.dataset.key = key;
+    const was = { view, act: S.act, lit: structuredClone(lit), flag: room.flag.visible }, keepY = room.blob.position.y;
+    view = 'room'; S.act = null; stage(true); relight(9); shop.dim(1, sky.night); drawWeather(paneOf(), sky, now()); camFor('room', w, h, room.home, camera); renderer.setSize(w, h, false);
+    bot.root.visible = room.blob.visible = false; renderer.render(scene, camera); bot.root.visible = room.blob.visible = true;
+    pic.width = canvas.width; pic.height = canvas.height; pic.getContext('2d').drawImage(canvas, 0, 0);
+    view = was.view; S.act = was.act; Object.assign(lit, was.lit); stage(false); room.blob.position.y = keepY; relight(0); sizeW = sizeH = 0;   // the next frame sizes and draws him again
+    if (host) { sizeW = host.clientWidth; sizeH = host.clientHeight; renderer.setSize(Math.max(1, sizeW), Math.max(1, sizeH), false); camFor(view, sizeW, sizeH, bot.root.position, camera); if (view !== 'room') room.flag.visible = false; draw(); room.flag.visible = was.flag; }
+  }
+  const paneOf = () => { shop.wiped = room.wiped; return shop; };
+  // the light on him: the lamp and window in his workshop, the footage's own light on the page, eased from one to the other
   const lit = structuredClone(STUDIO); let shot = null, shotUrl = '';
   function relight(dt) {
-    const to = view === 'room' || view === 'focus' || !shot ? STUDIO : shot, k = Math.min(1, dt * 2.5), G = room.lights;
+    const inShop = view === 'room', to = inShop ? (S.act === 'sleep' ? SHOP_DARK : sky.night ? SHOP_NIGHT : SHOP) : view === 'focus' || !shot ? STUDIO : shot, k = Math.min(1, dt * 2.5), G = room.lights;
     for (const n in lit) if (Array.isArray(lit[n])) lit[n] = lit[n].map((v, i) => lerp(v, to[n][i], k)); else lit[n] = lerp(lit[n], to[n], k);
     const set = (c, a) => c.setRGB(a[0], a[1], a[2], THREE.SRGBColorSpace);
     set(G.hemi.color, lit.sky); set(G.hemi.groundColor, lit.ground); G.hemi.intensity = lit.hemi; set(G.key.color, lit.keyC); G.key.intensity = lit.key;
     set(G.rim.color, lit.rimC); G.rim.intensity = lit.rim; G.rim.position.x = lit.rimX; set(G.fill.color, lit.fillC); G.fill.intensity = lit.fill; scene.environmentIntensity = lit.env;
+    if (inShop) G.key.position.set(1.3, 3.2, 3); else G.key.position.set(0.9, 5, 1.6); G.key.target.position.set(inShop ? -0.1 : 0.2, inShop ? 0.6 : 0, 0); G.key.angle = inShop ? 0.8 : 1;
   }
   let holiday = false, santa = null;
   bot.root.position.copy(room.home);
@@ -229,9 +244,9 @@ function make() {
     // roaming: the page moves him (drive, in screen px/s), a finger draws his eyes (follow), the phone's tilt shifts the view
     drv: { vx: 0, vy: 0, at: 0 }, follow: { x: 0, y: 0, until: 0 }, tilt: new THREE.Vector2(), tiltAt: new THREE.Vector2(), flags: {}, hold: false };
   const now = () => performance.now() / 1000;
-  function start(act, dur, extra = {}) { Object.assign(S, { act, t0: now(), until: now() + dur }, extra); }
+  function start(act, dur, extra = {}) { Object.assign(S, { act, t0: now(), until: now() + dur, then: null }, extra); }   // a new act drops whatever the last one was leading to
   function walkTo(p, then) { const d = bot.root.position.distanceTo(p); start('walk', Math.max(0.6, d / 0.7), { from: bot.root.position.clone(), to: p.clone(), then }); }
-  // a spot is fine only if all of him stays inside the room block from where the camera stands
+  // a spot is fine only if all of him stays inside the room from where the camera stands
   const probe = new THREE.Vector3();
   function inView(p) {
     if (view === 'focus') return true;
@@ -242,7 +257,7 @@ function make() {
     return true;
   }
   function spot() {
-    for (let i = 0; i < 14; i++) { const p = new THREE.Vector3(lerp(-0.7, 0.7, Math.random()), 0, lerp(-0.35, 0.45, Math.random())); if (inView(p)) return p; }
+    for (let i = 0; i < 14; i++) { const p = new THREE.Vector3(lerp(-0.6, 0.35, Math.random()), 0, lerp(0, 0.45, Math.random())); if (inView(p)) return p; }
     return room.home.clone();
   }
   const safe = (p) => (inView(p) ? p : spot());
@@ -269,9 +284,9 @@ function make() {
     if (view === 'roam') return decideRoam();
     const r = Math.random();
     if (S.work) { if (bot.root.position.distanceTo(room.home) > 0.05) return walkTo(room.home.clone(), () => start('work', 6)); return start('work', 6); }
-    const atPad = bot.root.position.distanceTo(room.pad) < 0.1 || !inView(room.pad);   // if his spot is out of view on this screen, he stays put
-    if (S.night && !S.work) return atPad ? start('sleep', 8) : walkTo(room.pad.clone(), () => start('sleep', 8));
-    if (S.exam && r < 0.4) return start('pace', 5, { from: safe(room.center.clone()) });
+    const atPad = bot.root.position.distanceTo(room.home) < 0.1 || !inView(room.home);   // if his spot is out of view on this screen, he stays put
+    if (S.night && !S.work) return atPad ? start('sleep', 8) : walkTo(room.home.clone(), () => start('sleep', 8));
+    if (S.exam && r < 0.4) { const c = safe(room.center.clone()); return walkTo(c, () => start('pace', 5, { from: c })); }
     // the weather outside his window sometimes gets his attention
     const wx = S.sky || {}, near = (then) => walkTo(safe(room.window.clone()), then);
     if (!S.exam && r < 0.3) {
@@ -281,7 +296,7 @@ function make() {
       if (!wx.night && !wx.k && (wx.cloud || 0) < 0.3 && r < 0.1) return start('shade', 2.2);
     }
     if (S.mood === 'low') {
-      if (!atPad) return walkTo(room.pad.clone(), () => start('sit', 2));
+      if (!atPad) return walkTo(room.home.clone(), () => start('sit', 2));
       return start(r < 0.5 ? 'slump' : 'tap', 4 + Math.random() * 3);
     }
     if (S.mood === 'full') {
@@ -291,7 +306,7 @@ function make() {
       return start('idle', 3 + Math.random() * 2);
     }
     if (r < 0.25) return walkTo(safe(room.window.clone()), () => start('gaze', 4));
-    if (r < 0.5) return walkTo(safe(room.pad.clone()), () => start('sit', 5));
+    if (r < 0.5) return walkTo(safe(room.home.clone()), () => start('sit', 5));
     if (r < 0.7) return walkTo(safe(room.center.clone()), () => start('idle', 3));
     return start('idle', 3 + Math.random() * 3);
   }
@@ -356,11 +371,16 @@ function make() {
       case 'show': { spin = ease(k) * Math.PI * 2; lift = Math.sin(Math.PI * k) * 0.08; armUp = 1; break; }
       default: break;
     }
+    if (S.enter) {   // rolling into his workshop: whatever else he starts meanwhile, he still arrives
+      const E = S.enter, e = clamp((t - E.t0) / E.dur); bot.root.position.lerpVectors(E.from, room.home, ease(e)); yaw = Math.atan2(room.home.x - E.from.x, room.home.z - E.from.z);
+      if (e >= 1) { S.enter = null; S.hold = false; yaw = null; }
+    }
     if (t < S.talkUntil) { talk = Math.sin(t * 9) * 0.5 + 0.5; wave = Math.max(wave, Math.sin(t * 4) * 0.35); }
     // rolling: the wheel turns with the distance travelled; he leans into speed and keeps balancing when still
     const moved = new THREE.Vector3().subVectors(bot.root.position, lastPos); lastPos.copy(bot.root.position);
     const speed = moved.length() / Math.max(dt, 1e-3);
     if (yaw != null && S.act !== 'gaze') heading = yaw;
+    else if (S.act !== 'gaze') heading = clamp(Math.atan2(Math.sin(heading), Math.cos(heading)), -1.3, 1.3);   // done at the window: turn back far enough to face you
     const dh = Math.atan2(Math.sin(heading - bot.root.rotation.y), Math.cos(heading - bot.root.rotation.y)); bot.root.rotation.y += dh * Math.min(1, dt * 6);
     const fwd = moved.dot(new THREE.Vector3(Math.sin(bot.root.rotation.y), 0, Math.cos(bot.root.rotation.y)));
     roll += fwd / (0.145 * 1.55) + freeSpin; bot.wheel.rotation.x = roll;
@@ -382,7 +402,7 @@ function make() {
       const r = canvas.getBoundingClientRect(), hx = r.left + (headPt.x + 1) / 2 * r.width, hy = r.top + (1 - headPt.y) / 2 * r.height;
       S.lookAt.set(clamp((S.follow.x - hx) / (innerWidth * 0.45), -1, 1), clamp((S.follow.y - hy) / (innerHeight * 0.5), -0.8, 0.8));
     }
-    if (t > S.nextBlink) { S.blink = t; S.nextBlink = t + 2.5 + Math.random() * 4; if (!following && !S.script && Math.random() < 0.4) S.lookAt.set((Math.random() - 0.5) * 0.9, (Math.random() - 0.5) * 0.3); }
+    if (t > S.nextBlink) { S.blink = t; S.nextBlink = t + 2.5 + Math.random() * 4; if (!following && !S.script && S.act !== 'point' && Math.random() < 0.4) S.lookAt.set((Math.random() - 0.5) * 0.9, (Math.random() - 0.5) * 0.3); }
     S.look.lerp(S.lookAt, Math.min(1, dt * 3));
     const blink = S.blink && t - S.blink < 0.16 ? 1 - Math.abs((t - S.blink) / 0.08 - 1) : 0;
     // every number of the pose eases toward where this moment wants it (torque-body.js bends him)
@@ -402,7 +422,7 @@ function make() {
     applyPose(bot, P); bot.eyeLight.intensity = P.ring * 0.05;
     { const L = bot.arms[0].hand.userData, D = bot.arms[1].hand.userData, busy = S.act === 'work'; L.part.visible = busy || S.act === 'find'; D.bit.visible = busy; D.cup.visible = S.act === 'trophy'; if (busy) bot.arms[0].hand.rotation.y = Math.sin(t * 1.7) * 0.4; }
     if (room.flag.visible) room.penM.rotation.y = Math.sin(t * 3) * 0.25;
-    room.blob.position.set(bot.root.position.x, 0.003, bot.root.position.z); room.blob.material.opacity = 1 - Math.min(0.6, bot.root.position.y * 2.5);
+    room.blob.position.x = bot.root.position.x; room.blob.position.z = bot.root.position.z; room.blob.material.opacity = 1 - Math.min(0.6, bot.root.position.y * 2.5);
     // charge shows on the three chest lights
     const cc = S.charge >= 0.7 ? 0x55ff99 : S.charge >= 0.35 ? 0xffc23a : 0xff4a3a;
     if (cellsBoot >= 0) bot.cells.forEach((m, i) => { const on = cellsBoot >= i + 1, part = !on && cellsBoot > i; m.material.color.setHex(on || part ? 0x55ff99 : 0x222222); m.material.emissive.setHex(on || part ? 0x55ff99 : 0x111111); m.material.emissiveIntensity = on ? 1.6 : part ? 0.6 : 0.15; });
@@ -414,6 +434,8 @@ function make() {
     if (S.act === null && !S.hold) decide();
   }
 
+  const doorAt = (side, aspect) => new THREE.Vector3(side * (1.25 * Math.max(1.2, aspect) + 0.5), 0, 0.4);
+  const ENTER = 1.9;   // seconds from the side of the room to his rug
   const FACE = 1.05;   // his eyes' height, in metres
   // The camera for a view and a host size. roam: just him, close, following him, with room around him for hops and arms.
   const tmpCam = new THREE.PerspectiveCamera(30, 1, 0.1, 40), V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -426,10 +448,10 @@ function make() {
       cam.setViewOffset(w, h, w / 2 - C.x, h / 2 - C.y, w, h); cam.updateMatrixWorld(); return dist;
     }
     if (cam.view && cam.view.enabled) cam.clearViewOffset();
-    const close = v === 'focus', roam = v === 'roam', fit = Math.max(1, (roam ? 0.8 : close ? 0.85 : 1.3) / cam.aspect);
-    const look = roam ? V3(p.x, 0.75, p.z) : close ? V3(room.home.x, 0.95, room.home.z) : V3(-0.1, 0.95, -0.25);
-    const dir = V3((roam ? 0.12 : close ? 0.15 : 0.3) + S.tilt.x * 0.35, (roam ? 0.2 : close ? 0.18 : 0.28) + S.tilt.y * 0.18, 1).normalize();
-    const dist = (roam ? 4.4 : close ? 3.8 : 4.5) * fit;
+    const close = v === 'focus', roam = v === 'roam', shopCam = v === 'room', fit = Math.max(1, (roam ? 0.8 : close ? 0.85 : 1.2) / cam.aspect);
+    const look = roam ? V3(p.x, 0.75, p.z) : close ? V3(room.home.x, 0.95, room.home.z) : V3(0.06, 1.14, -0.3);
+    const dir = V3((shopCam || roam ? 0.12 : 0.15) + S.tilt.x * (shopCam ? 0.2 : 0.35), (roam ? 0.2 : close ? 0.18 : 0.16) + S.tilt.y * (shopCam ? 0.1 : 0.18), 1).normalize();
+    const dist = (roam ? 4.4 : close ? 3.8 : 5.35) * fit;
     cam.position.copy(look).addScaledVector(dir, dist); cam.lookAt(look); cam.updateMatrixWorld();
     return dist;
   }
@@ -450,16 +472,14 @@ function make() {
     const dt = Math.min(0.1, Math.max(0.001, (ms - last) / 1000)); last = ms;
     const roam = view === 'roam';
     S.tilt.lerp(S.tiltAt, Math.min(1, dt * 3));
-    room.win.visible = view === 'room';
-    xmas.group.visible = holiday && view === 'room';
+    if (view === 'room') { workshop(); lampOn = lerp(lampOn, S.act === 'sleep' ? 0 : 1, Math.min(1, dt * 2.5)); shop.dim(lampOn, sky.night); }   // lights off while he sleeps
     if (xmas.group.visible) for (let i = 0; i < xmas.bulbs.length; i++) xmas.bulbs[i].emissiveIntensity = 0.5 + 1.1 * (0.5 + 0.5 * Math.sin(ms / 1000 * (0.9 + (i % 5) * 0.23) + i * 1.7)) ** 2;
-    if (S.winIn) { const k = clamp((now() - S.winIn) / 0.7); room.win.scale.setScalar(0.001 + ease(k) * 0.999); if (k >= 1) S.winIn = 0; }
     const dist = camFor(view, host.clientWidth, host.clientHeight, bot.root.position, camera);
     S.pxPerUnit = host.clientHeight / (2 * dist * Math.tan((camera.fov * Math.PI) / 360));
-    if (view === 'room' && ms - wxT > 80) { wxT = ms; drawWeather(room, sky, ms / 1000); }
+    if (view === 'room' && ms - wxT > 80) { wxT = ms; drawWeather(paneOf(), sky, now()); }
     pose(dt); relight(dt);
     const flagOn = room.flag.visible; if (roam || view === 'close') room.flag.visible = false;
-    renderer.render(scene, camera);
+    draw();
     room.flag.visible = flagOn;
     placeTalk();
   }
@@ -539,11 +559,19 @@ function make() {
     if (S.act === 'sleep' || S.sitting > 0.9) { start('wake', 1.6); if (onTap) setTimeout(onTap, 1300); return; }
     if (onTap) onTap(); else start('hop', 0.9);
   }
+  // a thing in his room was tapped: he turns to it and says where it came from
+  let onThing = null;
+  function touched() {
+    const p = shop && shop.pick(ray.ray), line = p && onThing && onThing(p.kind, p.x); if (!line) return;
+    if (S.act === 'sleep') start('wake', 1.6);
+    else if (S.act !== 'work' && !S.enter) { const dx = p.at.x - bot.root.position.x; start('point', 2.6); S.follow.until = 0; S.lookAt.set(clamp(dx, -1, 1), clamp((FACE - p.at.y) * 0.8, -0.8, 0.8)); S.look.x = Math.sign(dx) * 0.05; }
+    show(line);
+  }
   canvas.addEventListener('click', (e) => {
     if (view === 'roam' || view === 'close') return;   // on the page, roam.js handles taps and drags
     const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    if (!ray.intersectObject(bot.root, true).length) return;
+    if (!ray.intersectObject(bot.root, true).length) return view === 'room' && touched();
     if (S.act === 'sleep' || S.sitting > 0.9) { start('wake', 1.6); if (onTap) setTimeout(onTap, 1300); return; }
     if (onTap) onTap(); else start('hop', 0.9);
   });
@@ -551,10 +579,13 @@ function make() {
   const ro = null;   // sizes are followed in frame()
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); }) : null;
   function attach(el, which) {
+    if (S.enter && (!el || (which && which !== 'room'))) { S.enter = null; S.hold = false; bot.root.position.copy(room.home); lastPos.copy(room.home); }   // called away on his way in
     if (!el) { host = null; return; }
+    if (view === 'room' && host && host !== el && host.isConnected && which !== 'room') { const old = host; host = null; still(old); }   // he leaves; the room stays
+    if (which === 'room') stillEl = null;
     if (canvas.parentNode !== el) el.appendChild(canvas);
     const moving = host !== el;
-    host = el; view = which || 'room';
+    host = el; view = which || 'room'; stage(view === 'room'); if (view === 'room') relight(9);
     if (moving && ro) { ro.disconnect(); ro.observe(el); }   // the balloon is shared, so an unfinished sentence simply carries on
     const r = el.getBoundingClientRect(); renderer.setSize(Math.max(1, r.width), Math.max(1, r.height), false); sizeW = el.clientWidth; sizeH = el.clientHeight;
     camera.aspect = Math.max(1, r.width) / Math.max(1, r.height); camera.updateProjectionMatrix();
@@ -567,6 +598,7 @@ function make() {
     if (holiday && !item) { santa = santaHat(); bot.hat.add(santa); }
     wrap.visible = holiday;
     xmas.group.visible = holiday && view === 'room';
+    if (stillEl) still(stillEl);
   }
   return {
     attach,
@@ -579,7 +611,6 @@ function make() {
       const w = work && work.start ? { start: work.start, planned: work.planned || 25 } : null;
       if (w && !S.work) S.act = null;   // a block starting interrupts whatever he was doing; a block ending lets him celebrate
       S.work = w;
-      const nb = css(); if (nb !== bgNow) { bgNow = nb; room.roomMat.color.set(nb); room.frameMat.color.set(nb).multiplyScalar(0.86); }
       const key = unlocked ? month : '';
       if (key !== itemKey) { itemKey = key; if (item) bot.hat.remove(item); item = key ? itemOf(month).make(bot.M) : null; if (item) bot.hat.add(item); dress(); }
     },
@@ -601,7 +632,10 @@ function make() {
     closeCam(c) { S.close = c; }, script(p) { S.script = p; }, readout(i, big, small, color) { setReadout(bot, i, big, small, color); },
     flag(on) { if (on && !room.flag.visible && S.act !== 'sleep') start('plant', 1.6); else room.flag.visible = !!on; },
     emote(kind) { const d = { trophy: 3, hop: 0.9, dance: 3, wave: 1.6, nod: 1.1, shrug: 1.2, spin: 1.1, tap: 2.5, slump: 2.5, shiver: 2.4, shade: 2.2, wipe: 2.6, find: 3.2, point: 2.6, yawn: 2.8, excited: 2.2, worried: 3, celebrate: 2.2 }[kind]; if (d) start(kind, d); },
-    onTap(fn) { onTap = fn; },
+    onTap(fn) { onTap = fn; }, get entering() { return !!S.enter; },
+    get built() { return !!shop; },
+    // the workshop: what it holds, what is said about a thing in it, and its picture on the page while he is out
+    traces(t) { const k = JSON.stringify(t); if (k === tracesKey) return; tracesKey = k; traces = t; if (view === 'room' && host) workshop(); else if (stillEl && stillEl.isConnected) still(stillEl); }, onThing(fn) { onThing = fn; }, still,
     // ---- roaming and the opening
     drive(vx, vy) { S.drv.vx = vx; S.drv.vy = vy; S.drv.at = now(); },
     follow(x, y) { S.follow.x = x; S.follow.y = y; S.follow.until = now() + 1.6; },
@@ -625,16 +659,16 @@ function make() {
       const L = P(-0.4, 0.5), R = P(0.4, 0.5), T = P(0, 1.45);
       return { fx: f.x, fy: f.y, ppu: f.ppu, l: L.x, r: R.x, t: T.y, b: f.y + 4 };
     },
-    // his home spot inside a room host on screen
-    roomSpot(el) {
-      const r = el.getBoundingClientRect(), q = projectIn('room', r.width, r.height, room.home.clone());
+    // where he comes into a room host on screen: just out of frame on that side (-1 left, 1 right)
+    roomDoor(el, side) {
+      const r = el.getBoundingClientRect(), q = projectIn('room', r.width, r.height, doorAt(side, r.width / r.height), room.home);
       return { x: r.left + q.x, y: r.top + q.y, ppu: q.ppu };
     },
-    cue(name) {
+    cue(name, side = 1) {
       if (name === 'asleep') { bot.root.position.copy(room.home); lastPos.copy(room.home); S.sitting = 1; P.open = 0; P.glow = 0.06; P.ring = 0; S.hold = true; start('sleep', 99); }
       if (name === 'boot') { S.hold = true; start('boot', 2.4); }
-      if (name === 'exit') { S.hold = true; heading = Math.PI / 2; start('walk', 1.3, { from: bot.root.position.clone(), to: new THREE.Vector3(2.8, 0, room.home.z) }); }
-      if (name === 'home') { if (view === 'roam') S.winIn = now(); S.hold = false; bot.root.position.copy(room.home); lastPos.copy(room.home); S.act = null; }
+      if (name === 'enter') { const from = doorAt(side, host.clientWidth / Math.max(1, host.clientHeight)); S.hold = true; bot.root.position.copy(from); lastPos.copy(from); bot.root.rotation.y = heading = -side * Math.PI / 2; S.act = null; S.enter = { from, t0: now(), dur: ENTER }; }
+      if (name === 'home') { S.hold = false; S.enter = null; S.then = null; bot.root.position.copy(room.home); lastPos.copy(room.home); S.act = null; }
       if (name === 'free') { S.hold = false; if (S.act === 'sleep' && !S.night) S.act = null; }
       if (name === 'dangle') start('dangle', 1);
       if (name === 'land') start('hop', 0.7);
