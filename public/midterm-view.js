@@ -14,7 +14,6 @@ export function hubOf(state) {
   return parsed;
 }
 const day = (key, opt = { weekday: 'short', month: 'short', day: 'numeric' }) => new Date(`${key}T12:00:00Z`).toLocaleDateString('en-CA', { ...opt, timeZone: 'UTC' });
-const hm = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(11, 16);
 const keyOf = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10);
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const list = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0] || '');
@@ -40,11 +39,11 @@ function sumOf(state, x, all, now) {
   const mine = planSessions({ list: all.filter((o) => o.left >= 0).map((o) => o.m), now, done }).filter((p) => p.mid === x.m.id), ahead = mine.map((p) => p.stage);
   const s = summary({ m: x.m, days: ((state.data || {}).week || {}).days, done, ctx: x.ctx, ahead });
   if (s.next || !mine.length) return s;
-  // Entered since the last sync: the days are known, the times come with the next sync.
-  const days = mine.map((p) => ({ key: p.days[0], items: [{ id: p.id, at: noon(p.days[0]), soon: true }] }));
+  // Entered since the last sync: the days come from the rules until the next sync plans them.
+  const days = mine.map((p) => ({ key: p.days[0], items: [{ id: p.id, at: noon(p.days[0]) }] }));
   return summary({ m: x.m, days, done, ctx: x.ctx, ahead });
 }
-const whenOf = (next, now) => { const d = Math.round((Date.parse(next.day) - Date.parse(keyOf(now))) / 86400e3), name = d <= 0 ? 'today' : d === 1 ? 'tomorrow' : day(next.day, d < 7 ? { weekday: 'long' } : undefined); return next.soon ? name : `${name} at ${hm(next.at)}`; };
+const whenOf = (next, now) => { const d = Math.round((Date.parse(next.day) - Date.parse(keyOf(now))) / 86400e3); return d <= 0 ? 'today' : d === 1 ? 'tomorrow' : day(next.day, d < 7 ? { weekday: 'long' } : undefined); };
 const stagesHtml = (s) => `<ol class="mstages">${s.stages.filter((g) => g.state !== 'skip').map((g) => `<li class="${g.state}"${g.state === 'now' ? ' aria-current="step"' : ''}><i></i>${esc(g.n)}<span class="vh">${g.state === 'done' ? ', done' : ''}</span></li>`).join('')}</ol>`;
 const standing = (s) => (!s.of ? 'No topics on the list yet.' : s.fresh === s.of ? `${plural(s.of, 'topic')}, none tried yet.` : `${plural(s.of, 'topic')}: ${[s.gaps ? plural(s.gaps, 'gap') : '', s.solid ? `${s.solid} solid` : '', s.fresh ? `${s.fresh} not tried` : ''].filter(Boolean).join(', ')}.`);
 
