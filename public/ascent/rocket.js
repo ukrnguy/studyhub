@@ -3,12 +3,12 @@
 // Milky Way, Earth texture) is pre-rendered once per size, so a frame is mostly drawImage calls.
 import { MILESTONES, LEG, worldAt, worldIndex } from './core.js';
 import { build } from './deepsky.js';
+import { drawVehicle, useFont, VW } from './vehicle.js';
 
 const TAU = Math.PI * 2;
 const lerp = (a, b, t) => a + (b - a) * t;
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const ss = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-const FONT = '"Barlow Condensed", "Arial Narrow", sans-serif';
 
 function prng(seed) {
   return () => {
@@ -55,140 +55,10 @@ export function sky(p) {
   return [v.slice(0, 3), v.slice(3)];
 }
 
-// ---------- vehicle ----------
-const VW = .13, NOZ = .553; // body width / height; nozzle exit below centre (× h)
 const cache = new Map();
-let fontsOk = false;
 function memo(key, build) {
   if (!cache.has(key)) { if (cache.size > 24) cache.clear(); cache.set(key, build()); }
   return cache.get(key);
-}
-
-function buildVehicle(h, dpr) {
-  const w = h * VW, rf = w * .6, rb = w * .5, cw = w * 2.2, ch = h * 1.1, oy = h * .52;
-  const { c, x } = mk(cw, ch, dpr);
-  x.translate(cw / 2, oy);
-  const Y = k => h * k;
-  const shade = (r, stops) => { const g = x.createLinearGradient(-r, 0, r, 0); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); return g; };
-  const white = r => shade(r, ['#8e98a3', '#dfe4e9', '#ffffff', '#f1f3f5', '#d5dae0', '#a3acb6', '#5c6570']);
-  const black = r => shade(r, ['#15181c', '#3b4148', '#2a2f35', '#191c20', '#0e1013', '#07080a']);
-  const metal = r => shade(r, ['#25211e', '#7e746a', '#a39686', '#5a524b', '#2b2724', '#141210']);
-  const body = () => {
-    x.beginPath(); x.moveTo(0, Y(-.5));
-    x.bezierCurveTo(rf * .62, Y(-.497), rf, Y(-.452), rf, Y(-.39));
-    x.lineTo(rf, Y(-.3)); x.lineTo(rb, Y(-.272)); x.lineTo(rb, Y(.46)); x.lineTo(-rb, Y(.46));
-    x.lineTo(-rb, Y(-.272)); x.lineTo(-rf, Y(-.3)); x.lineTo(-rf, Y(-.39));
-    x.bezierCurveTo(-rf, Y(-.452), -rf * .62, Y(-.497), 0, Y(-.5)); x.closePath();
-  };
-  // nozzles: two outer bells behind, centre bell in front
-  const bell = (nx, s, dark) => {
-    const t = w * .09 * s, e = w * .21 * s, y0 = Y(.497), y1 = Y(NOZ);
-    x.fillStyle = metal(e); x.beginPath(); x.moveTo(nx - t, y0);
-    x.quadraticCurveTo(nx - t * 1.1, y1 - (y1 - y0) * .4, nx - e, y1); x.lineTo(nx + e, y1);
-    x.quadraticCurveTo(nx + t * 1.1, y1 - (y1 - y0) * .4, nx + t, y0); x.closePath(); x.fill();
-    const g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(1, dark ? 'rgba(80,50,30,.55)' : 'rgba(120,78,44,.35)');
-    x.fillStyle = g; x.fill();
-    x.fillStyle = 'rgba(210,190,170,.35)'; x.fillRect(nx - e, y1 - .8, e * 2, .8);
-  };
-  bell(-w * .32, .78, true); bell(w * .32, .78, true); bell(0, 1, false);
-  // octaweb skirt
-  x.fillStyle = black(rb * 1.06); x.beginPath(); x.moveTo(-rb, Y(.458)); x.lineTo(rb, Y(.458));
-  x.lineTo(rb * 1.07, Y(.5)); x.lineTo(-rb * 1.07, Y(.5)); x.closePath(); x.fill();
-  // body
-  x.save(); body(); x.clip();
-  x.fillStyle = white(rf); x.fillRect(-rf, Y(-.5), rf * 2, Y(.23));
-  x.fillStyle = white(rb); x.fillRect(-rb, Y(-.272), rb * 2, Y(.74));
-  const band = (y0, y1, a) => { const g = x.createLinearGradient(0, Y(y0), 0, Y(y1)); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(-rf, Y(y0), rf * 2, Y(y1 - y0)); };
-  band(-.272, -.245, .28);                                       // shadow under the fairing
-  x.fillStyle = black(rb); x.fillRect(-rb, Y(-.102), rb * 2, Y(.066));   // carbon interstage
-  x.fillStyle = 'rgba(255,255,255,.09)'; x.fillRect(-rb * .55, Y(-.102), rb * .25, Y(.066));
-  band(-.036, -.02, .3);
-  // soot on the first stage, heavier near the engines, with streaks
-  let g = x.createLinearGradient(0, Y(.1), 0, Y(.46));
-  g.addColorStop(0, 'rgba(60,52,46,0)'); g.addColorStop(.6, 'rgba(60,52,46,.22)'); g.addColorStop(1, 'rgba(48,40,34,.62)');
-  x.fillStyle = g; x.fillRect(-rb, Y(.1), rb * 2, Y(.36));
-  const r = prng(11);
-  for (let i = 0; i < 9; i++) { const sx = -rb + r() * rb * 2, sy = Y(.18 + r() * .14); x.fillStyle = `rgba(50,42,36,${.05 + r() * .07})`; x.fillRect(sx, sy, w * (.03 + r() * .05), Y(.46) - sy); }
-  // panel lines and fairing seam
-  x.strokeStyle = 'rgba(20,28,40,.2)'; x.lineWidth = .6;
-  [-.2, -.14, .06, .16, .26, .36].forEach(k => { x.beginPath(); x.moveTo(-rb, Y(k)); x.lineTo(rb, Y(k)); x.stroke(); });
-  x.beginPath(); x.moveTo(w * .1, Y(-.492)); x.lineTo(w * .1, Y(-.3)); x.stroke();
-  x.beginPath(); x.moveTo(-rf, Y(-.36)); x.lineTo(rf, Y(-.36)); x.stroke();
-  // raceway
-  g = x.createLinearGradient(rb * .4, 0, rb * .58, 0); g.addColorStop(0, '#c9ced4'); g.addColorStop(1, '#7c858f');
-  x.fillStyle = g; x.fillRect(rb * .4, Y(-.02), rb * .18, Y(.44));
-  x.fillStyle = 'rgba(0,0,0,.16)'; x.fillRect(rb * .58, Y(-.02), rb * .08, Y(.44));
-  // flame-orange accent and vertical name
-  x.fillStyle = 'rgba(255,122,47,.92)'; x.fillRect(-rb, Y(-.028), rb * 2, Y(.008));
-  if (fontsOk) {
-    x.save(); x.translate(-rb * .12, Y(.2)); x.rotate(-Math.PI / 2);
-    x.font = `700 ${w * .52}px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillStyle = 'rgba(22,27,35,.78)'; x.fillText('S T U D Y H U B', 0, 0); x.restore();
-  }
-  x.restore();
-  // rim light and outline
-  x.save(); body(); x.strokeStyle = 'rgba(0,0,0,.28)'; x.lineWidth = .7; x.stroke(); x.restore();
-  x.fillStyle = 'rgba(190,215,255,.4)'; x.fillRect(rb - .9, Y(-.27), .9, Y(.72));
-  // folded landing legs on both edges
-  for (const s of [-1, 1]) {
-    x.fillStyle = s < 0 ? '#2a2f36' : '#15181c';
-    x.beginPath(); x.moveTo(s * rb * .78, Y(.27)); x.lineTo(s * rb * 1.12, Y(.29)); x.lineTo(s * rb * 1.16, Y(.462));
-    x.lineTo(s * rb * .78, Y(.462)); x.closePath(); x.fill();
-    x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(s < 0 ? -rb * 1.1 : rb * .8, Y(.29), .7, Y(.17));
-  }
-  // stowed grid fins
-  for (const s of [-1, 1]) {
-    const fx = s < 0 ? -rb - w * .2 : rb, fy = Y(-.098), fw = w * .2, fh = Y(.024);
-    x.fillStyle = '#1b1e23'; x.fillRect(fx, fy, fw, fh);
-    x.strokeStyle = 'rgba(150,160,175,.45)'; x.lineWidth = .5; x.beginPath();
-    for (let i = 1; i < 3; i++) { x.moveTo(fx + fw * i / 3, fy); x.lineTo(fx + fw * i / 3, fy + fh); }
-    x.moveTo(fx, fy + fh / 2); x.lineTo(fx + fw, fy + fh / 2); x.stroke();
-  }
-  return { c, cw, ch, ox: cw / 2, oy };
-}
-
-function plume(ctx, nx, w0, hw, L, y0, sway, stops) {
-  const g = ctx.createLinearGradient(0, y0, 0, y0 + L);
-  stops.forEach(([o, c]) => g.addColorStop(o, c));
-  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(nx - w0, y0);
-  ctx.bezierCurveTo(nx - hw * 1.05, y0 + L * .28, nx - hw * .5 + sway * .5, y0 + L * .74, nx + sway, y0 + L);
-  ctx.bezierCurveTo(nx + hw * .5 + sway * .5, y0 + L * .74, nx + hw * 1.05, y0 + L * .28, nx + w0, y0);
-  ctx.closePath(); ctx.fill();
-}
-function drawFlame(ctx, h, thr, p, t) {
-  const w = h * VW, y0 = h * NOZ, vac = ss(.1, .42, p), dense = 1 - vac;
-  const fl = 1 + .06 * Math.sin(t * 41) + .045 * Math.sin(t * 67 + 1.7) + .05 * (Math.random() - .5);
-  const L = h * (.42 + .95 * thr) * fl * (1 + .55 * vac), hw = w * (.34 + .2 * thr + 1.2 * vac);
-  const sway = Math.sin(t * 4.7) * w * .05, a = thr;
-  ctx.globalCompositeOperation = 'lighter';
-  let g = ctx.createRadialGradient(0, y0, 0, 0, y0, w * 2.8);
-  g.addColorStop(0, `rgba(255,196,130,${.5 * a})`); g.addColorStop(1, 'rgba(255,120,40,0)');
-  ctx.fillStyle = g; ctx.fillRect(-w * 2.8, y0 - w * 2.8, w * 5.6, w * 5.6);
-  plume(ctx, 0, w * .48, hw, L, y0, sway, [[0, `rgba(255,170,92,${.72 * a * (1 - .4 * vac)})`], [.35, `rgba(255,108,40,${.42 * a})`], [.75, `rgba(190,60,30,${.15 * a})`], [1, 'rgba(120,40,20,0)']]);
-  plume(ctx, 0, w * .4, hw * .6, L * .66, y0, sway * .6, [[0, `rgba(255,236,186,${.85 * a})`], [.4, `rgba(255,186,92,${.5 * a})`], [1, 'rgba(255,140,50,0)']]);
-  for (const [nx, s] of [[-w * .32, .74], [w * .32, .74], [0, 1]]) {
-    plume(ctx, nx, w * .19 * s, w * .16 * s, L * .3 * s * (1 - .35 * vac), y0 - (s < 1 ? h * .004 : 0), 0, [[0, `rgba(255,255,255,${.95 * a})`], [.45, `rgba(255,246,214,${.6 * a})`], [1, 'rgba(255,220,150,0)']]);
-  }
-  if (dense > .05 && thr > .3) for (let i = 0; i < 4; i++) { // Mach diamonds
-    const yy = y0 + L * (.13 + i * .095), rr = w * (.2 - i * .03), al = (.6 - i * .13) * dense * a * (.85 + .15 * Math.sin(t * 50 + i));
-    blob(ctx, sway * (yy - y0) / L, yy, rr, rr * 1.7, [[0, `rgba(255,255,240,${al})`], [.5, `rgba(255,220,160,${al * .45})`], [1, 'rgba(255,200,120,0)']]);
-  }
-  ctx.globalCompositeOperation = 'source-over';
-}
-
-export function drawVehicle(ctx, x, y, h, thrust, tilt = 0, env = {}) {
-  const dpr = ctx.getTransform ? Math.min(2, Math.max(1, ctx.getTransform().a)) : 1;
-  const s = memo(`v${Math.round(h)}@${dpr}${fontsOk ? 'f' : ''}`, () => buildVehicle(Math.round(h), dpr));
-  const t = env.t ?? performance.now() / 1000;
-  ctx.save(); ctx.translate(x, y); if (tilt) ctx.rotate(tilt);
-  if (thrust > .02) drawFlame(ctx, h, thrust, env.p || 0, t);
-  ctx.drawImage(s.c, -s.ox, -s.oy, s.cw, s.ch);
-  if (thrust > .02) {
-    ctx.globalCompositeOperation = 'lighter';
-    blob(ctx, 0, h * .54, h * VW * .4, h * VW * .22, [[0, `rgba(255,150,70,${.55 * thrust})`], [1, 'rgba(255,90,30,0)']]);
-    ctx.globalCompositeOperation = 'source-over';
-  }
-  ctx.restore();
 }
 
 // ---------- planet pictures: rendered from public NASA and USGS maps by tools/ascent-planets.py ----------
@@ -571,7 +441,7 @@ export function prewarm({ W, H, dpr }) {
   idle(step);
 }
 export const cool = () => { warmTok++; clearDeep(); }; // the game closed: drop whatever has not been built yet
-export function fontsReady() { fontsOk = true; for (const k of [...cache.keys()]) if (k[0] === 'v') cache.delete(k); }
+export const fontsReady = useFont;
 
 export const rocket = {
   id: 'rocket', title: 'Math', layers: [], milestones: MILESTONES,

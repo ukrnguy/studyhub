@@ -19,7 +19,7 @@ const dsmooth = (k) => 30 * k * k * (k - 1) * (k - 1);
 const OBST = 'button, a[href], input, select, textarea, summary, label, [role=button], [tabindex]:not(#app), svg, canvas:not(.tq-canvas), img, video:not(#film), progress, meter, i, [data-dial], [data-land], .rbar, .tq-bat, .dstrip, .timeline, .grid, .chips2, .adots, .coll, .tq-host.room';
 const PERCH = '#view .sec, #view .card, #view .course2, #view .next, #view .rcard, #view .drop, #view .ascent-card, #view .fm-door';
 const LEDGE = '#view h2, #view h3, #hero-body h1';
-const BUSY = ['intro', 'quiz', 'inbox', 'attend', 'film', 'ascent', 'fm', 'focus'];
+const BUSY = ['intro', 'quiz', 'inbox', 'attend', 'film', 'ascent', 'fm', 'focus', 'tqclose'];
 
 export function roamer(tq, { onTap, onArrive } = {}) {
   const app = $('app');
@@ -268,6 +268,7 @@ export function roamer(tq, { onTap, onArrive } = {}) {
     host,
     // before the tab changes: remember where he is on screen, so on the new page he rolls on from there
     leaving() {
+      tq.quiet();   // what he said belonged to that page
       if (mode === 'roam') { const [vx, vy] = feetView(); from = { x: vx, y: vy, ppu: A.ppu * s }; } else if (mode === 'room') from = tq.screenPos();
     },
     // called after every render. stay: he'd rather stay home on this page (nothing to say, low, late, bad weather)
@@ -295,6 +296,7 @@ export function roamer(tq, { onTap, onArrive } = {}) {
       if (onArrive) onArrive(tab);
     },
     set transition(p) { vt = p; },
+    halt() { token++; moving = false; tq.drive(0, 0); },   // he stops where he is (a close-up starts from there)
     hide() { token++; moving = false; mode = 'off'; host.hidden = true; },
     get mode() { return mode; },
     timer(text, frac) {

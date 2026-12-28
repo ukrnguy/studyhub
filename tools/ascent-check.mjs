@@ -26,7 +26,7 @@ const browser = await chromium.launch();
 async function open(label, w, h, url, scale = 1, opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, ...opts });
   await ctx.route((u) => u.origin !== BASE, (r) => r.abort());
-  const page = await ctx.newPage(), errors = [];
+  const page = await ctx.newPage(), errors = []; page.setDefaultTimeout(15000);
   page.on('console', (m) => { if (m.type === 'error' && !/ERR_FAILED/.test(m.text())) errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(BASE + url);
@@ -60,6 +60,7 @@ async function game(label, w, h, scale) {
     for (const c of window.__ascent.cards) {
       window.__ascent.showCard(c.id);
       const top = document.querySelector('.asc-card').getBoundingClientRect().top;
+      window.__ascent.show();
       for (const e of document.querySelectorAll('.asc-opt, .asc-q')) if (e.scrollWidth > e.clientWidth + 1) out.push(c.front);
       if (top < innerHeight * .3) out.push(`tall (${Math.round(top)}): ${c.front}`);
     }
@@ -106,6 +107,17 @@ async function clock() { // the card clock stands still in the background; two m
   const a = await left(); await page.waitForTimeout(900); const b = await left();
   await page.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); });
   check(Math.abs(a - b) < 60, `rules: clock pauses in the background (${a} -> ${b})`);
+  // Ignite: options stay hidden until called, a new card has no clock, a seen one shows them when the fuel is gone
+  const st = () => page.evaluate(() => window.__ascent.state()), seen = () => page.locator('.asc-opt').first().isVisible();
+  await ready(page); const f = await st(); check(f.fresh && f.stage === 'recall' && !(await seen()), 'rules: a new card hides its options');
+  await page.waitForTimeout(1200); check(Math.abs((await st()).remaining - f.remaining) < 60, 'rules: a new card has no clock');
+  await page.click('.asc-ign'); await page.waitForTimeout(200); check((await st()).lit && await seen(), 'rules: Ignite brings the options up'); await page.evaluate(() => window.__ascent.answer(true));
+  await ready(page); await page.waitForTimeout(300); await page.click('.asc-show'); check(!(await st()).lit && await seen(), 'rules: the options can be asked for'); await page.evaluate(() => window.__ascent.answer(true));
+  const id = await page.evaluate(() => window.__ascent.state().card); await ready(page); await page.evaluate((c) => window.__ascent.showCard(c), id);
+  check(!(await st()).fresh, 'rules: the second time it has a clock'); await page.waitForFunction(() => window.__ascent.state().stage === 'pick', null, { timeout: 12000 });
+  check(!(await st()).lit && await seen(), 'rules: out of fuel, the options come up anyway'); await page.evaluate(() => window.__ascent.answer(true));
+  await ready(page); await page.keyboard.press('Space'); await page.waitForTimeout(350); await page.keyboard.press('Space'); await page.waitForTimeout(100); check((await st()).lit, 'rules: Space ignites');
+  await page.evaluate(() => { window.__ascent.jumpTo(.34); window.__ascent.answer(false); }); check(Math.abs((await st()).p - .29) < .001, 'rules: a wrong answer after igniting falls'); await answer(page);
   await page.evaluate(() => window.__ascent.jumpTo(.3)); await answer(page, false); await answer(page, false);
   check((await page.evaluate(() => window.__ascent.state().p)) === .26, 'rules: two misses fall back to the Karman line');
   await ready(page); await page.evaluate(() => { const a = window.__ascent; a.jumpTo(1.41); a.betAt(8); a.answer(true); });
@@ -123,13 +135,13 @@ async function app(label, w, h, scale) {
   const modes = await page.locator('.ap-mode').allInnerTexts();
   check(modes.length === 2 && /3 due/.test(modes[0]) && !/coming/.test(modes.join()), `${label}: picker (${modes.map((m) => m.replace(/\n/g, ' / ')).join(' | ')})`);
   await page.click('[data-mode="math100"]'); await page.waitForSelector('#ascent .asc'); await page.waitForTimeout(1100);
-  await page.click('.asc-go >> nth=0'); await page.waitForSelector('.asc-card:not(.off) .asc-opt'); await page.waitForTimeout(300);
-  await page.click('.asc-opt >> nth=0'); await page.waitForTimeout(200);
+  await page.click('.asc-go >> nth=0'); await page.waitForSelector('.asc-card:not(.off) .asc-ign'); await page.waitForTimeout(400); await page.click('.asc-ign');
+  await page.click('.asc-card:not(.recall) .asc-opt >> nth=0'); await page.waitForTimeout(200);
   await page.click('.asc-land'); await page.waitForTimeout(1300); await shot('3-report');
   const s = await page.evaluate(() => window.__app.calls.filter((c) => c[0] === 'saveRecall').pop()[1]);
   check(s[0] === 'math100' && Object.keys(s[2]).length >= 3, `${label}: the flight is saved`);
-  await page.evaluate(() => { window.__app.failSaves = true; }); await page.click('.asc-again'); await page.waitForSelector('.asc-card:not(.off) .asc-opt'); await page.waitForTimeout(300);
-  await page.click('.asc-opt >> nth=0'); await page.waitForTimeout(150); await page.click('.asc-land'); await page.waitForTimeout(500);
+  await page.evaluate(() => { window.__app.failSaves = true; }); await page.click('.asc-again'); await page.waitForSelector('.asc-card:not(.off) .asc-ign'); await page.waitForTimeout(400); await page.click('.asc-ign');
+  await page.click('.asc-card:not(.recall) .asc-opt >> nth=0'); await page.waitForTimeout(150); await page.click('.asc-land'); await page.waitForTimeout(500);
   check(/Could not save/.test(await page.locator('.asc-toast').innerText()), `${label}: a failed save is said in the game`);
   await page.waitForTimeout(900); await page.click('.asc-done'); await page.waitForTimeout(1100);
   check(!(await page.$('#ascent')) && !(await page.evaluate(() => document.body.classList.contains('ascent'))), `${label}: back on Today`);

@@ -130,3 +130,20 @@
 .asc .asc-bet h2 { font-size: 32px; text-wrap: balance; }
 .asc .asc-card.bet { border-color: rgba(255, 208, 138, .6); box-shadow: 0 0 34px rgba(255, 170, 80, .22), inset 0 1px 0 rgba(255, 255, 255, .07); }
 .asc .asc-card.bet .asc-set { color: var(--gold); }
+
+/* Ignite: the options are laid out from the start, so the panel keeps its size, and stay hidden until they are called */
+.asc .asc-snd { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 10px); left: calc(env(safe-area-inset-left, 0px) + 62px); width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; background: rgba(4, 8, 18, .5); border: 1px solid rgba(255, 255, 255, .16); color: rgba(238, 242, 248, .9); }
+.asc .asc-snd .x, .asc .asc-snd.mute .w { display: none; } .asc .asc-snd.mute .x { display: inline; } .asc .asc-snd.mute { color: var(--dim); }
+.asc .asc-stage { display: grid; } .asc .asc-stage > * { grid-area: 1 / 1; min-width: 0; }
+.asc .asc-card.recall .asc-opts { visibility: hidden; max-height: 150px; overflow: hidden; } /* long answers wait folded, so the rocket keeps its room */
+.asc .asc-card:not(.recall) .asc-recall { visibility: hidden; opacity: 0; }
+.asc .asc-recall { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.asc .asc-ign { width: 100%; min-height: 72px; border-radius: 20px; font-size: 27px; letter-spacing: .1em; }
+.asc .asc-show { min-height: 44px; padding: 0 18px; font: 500 16px/1 var(--hud); letter-spacing: .04em; color: var(--dim); }
+.asc .asc-card.recall .asc-bar i { background: linear-gradient(90deg, #ff6c22, #ffd08a); }
+.asc .asc-card.free .asc-bar { opacity: 0; }
+.asc .asc-card:not(.recall) .asc-opts { animation: asc-flash .16s ease-out; }
+@keyframes asc-flash { from { opacity: 0; transform: scale(.965); } }
+.asc.asc-reduced .asc-card:not(.recall) .asc-opts { animation: none; }
+@media (min-width: 720px) and (min-height: 560px) { .asc .asc-snd { top: 16px; left: 68px; } }

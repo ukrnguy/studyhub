@@ -312,3 +312,30 @@ test('every seed card renders in KaTeX with no errors', () => {
 test('seed card text never contains a pipe or a newline', () => {
   for (const c of seed) for (const t of [c.front, c.answer, c.why, ...c.wrong]) assert.ok(!/[|\n]/.test(t), `${c.front}: ${t}`);
 });
+
+import { recallSeconds, flashSeconds, thrustFor, FALL, AIRBORNE } from '../public/ascent/core.js';
+
+test('Ignite: sooner pays more, waiting pays least, a new card has one fixed push', () => {
+  assert.ok(thrustFor(true, false, 0, 8) > thrustFor(true, false, 4, 8));
+  assert.ok(thrustFor(true, false, 8, 8) > thrustFor(false, false, 0, 8) * 2);
+  assert.equal(thrustFor(true, true, 0, 8), thrustFor(true, true, 60, 8));
+  assert.equal(flashSeconds(10), 3); assert.equal(flashSeconds(500), 5);
+  assert.equal(recallSeconds(0), 9); assert.equal(recallSeconds(40), 5);
+});
+
+test('Ignite: a wrong answer falls, but never under the last world or back onto the pad', () => {
+  const miss = (p, ms, how) => answer({ ...newRun(), p, ms }, false, 1, 0, 6, 1, how).run.p;
+  near(miss(.5, 3, { fall: FALL }), .45);
+  near(miss(.41, 3, { fall: FALL }), .4);
+  near(miss(.06, 0, { fall: FALL }), AIRBORNE);
+  near(miss(.02, 0, { fall: FALL }), .02);
+  near(miss(.5, 3), .5);
+});
+
+test('a card picked from the options without igniting does not move up', () => {
+  const NOW = 1.8e12, DAY = 864e5;
+  assert.deepEqual(grade({}, 'n', true, NOW, false).n, { b: 1, seen: 1, t: NOW });
+  const old = { x: { b: 3, seen: 4, t: NOW - 9 * DAY } }, after = grade(old, 'x', true, NOW, false);
+  assert.deepEqual(after.x, { b: 3, seen: 5, t: NOW - 9 * DAY }); assert.ok(isDue(after.x, NOW));
+  assert.equal(grade(old, 'x', false, NOW, false).x.b, 1);
+});

@@ -139,7 +139,19 @@ export function newRun() {
   return { p: 0, combo: 0, wrongRun: 0, ms: 0, stallUntil: 0, crashed: false };
 }
 
-export function answer(run, ok, dtSec, nowMs, limitSec = CARD_SECONDS, boost = 1) {
+// ---------- Ignite: say the answer in your head first, then the options flash up ----------
+// Seconds of fuel to recall in, by the last world reached. When it runs out the options come up anyway.
+const RECALL_BY_MS = [9, 8, 7, 7, 6, 6, 5];
+export const recallSeconds = ms => RECALL_BY_MS[clamp(ms | 0, 0, RECALL_BY_MS.length - 1)];
+// Seconds to find the answer after igniting: enough to read four options, not to work them out. len is their total visible length.
+export const flashSeconds = len => 3 + clamp((len - 24) / 20, 0, 2);
+// How hard a right answer pushes. Igniting pays more the sooner it comes; a card never seen has no clock, so one fixed push.
+export const thrustFor = (lit, fresh, dtSec, limitSec) => (!lit ? .35 : fresh ? 1.2 : clamp(1.7 - .8 * (dtSec / limitSec), .9, 1.7));
+export const FALL = .05; // what a wrong answer after igniting costs, never below the last world reached
+export const AIRBORNE = .035; // progress just after liftoff: no fall goes under it
+
+// how: { sf } replaces the speed bonus, { fall } is lost on a miss.
+export function answer(run, ok, dtSec, nowMs, limitSec = CARD_SECONDS, boost = 1, how = {}) {
   if (!ok) {
     const wrongRun = run.wrongRun + 1;
     if (wrongRun >= 2) {
@@ -149,11 +161,11 @@ export function answer(run, ok, dtSec, nowMs, limitSec = CARD_SECONDS, boost = 1
       };
     }
     return {
-      run: { ...run, combo: 0, wrongRun, stallUntil: nowMs + STALL_MS, crashed: false },
+      run: { ...run, p: Math.min(run.p, Math.max(worldAt(run.ms).p, AIRBORNE, run.p - (how.fall || 0))), combo: 0, wrongRun, stallUntil: nowMs + STALL_MS, crashed: false },
       gainKm: 0, crossed: [], crash: false,
     };
   }
-  const sf = clamp(1.6 - 1.5 * (dtSec / limitSec), 0.5, 1.6); // bonus is relative to this card's own limit
+  const sf = how.sf ?? clamp(1.6 - 1.5 * (dtSec / limitSec), 0.5, 1.6); // bonus is relative to this card's own limit
   const gain = 0.032 * sf * (1 + Math.min(run.combo, 10) * 0.08);
   const p = boost === 'warp' ? worldAt(run.ms + 2).p : run.p + gain * boost;
   const crossed = [], ms = Math.max(run.ms, worldIndex(p));
@@ -212,9 +224,11 @@ export function pickNext(cards, boxes, recent, rnd = Math.random, tierCap = 3, n
 }
 
 // A right answer moves a card up only once it has rested, so repeating it within one evening doesn't make it "solid".
-export function grade(boxes, id, ok, nowMs = Date.now()) {
+// recalled: false when the options were shown first. Picking it out of four is not knowing it, so the card stays where it is.
+export function grade(boxes, id, ok, nowMs = Date.now(), recalled = true) {
   const cur = boxes[id] || { b: 1, seen: 0 }, seen = cur.seen + 1;
   if (!ok) return { ...boxes, [id]: { b: 1, seen, t: nowMs } };
+  if (!recalled) return { ...boxes, [id]: { ...cur, seen, t: cur.t || nowMs } };
   if (cur.seen && !isDue(cur, nowMs)) return { ...boxes, [id]: { ...cur, seen } };
   return { ...boxes, [id]: { b: Math.min(TOP_BOX, cur.b + 1), seen, t: nowMs } };
 }

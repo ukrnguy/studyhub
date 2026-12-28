@@ -66,3 +66,13 @@ One game engine plus swappable scene packs. Rules, scoring, effects and cards ar
 - Moon, Mars and Earth are pictures rendered from public maps by tools/ascent-planets.py; the drawn ones remain as fallback. This replaces the planned backdrop photos.
 - Checks: `npm test`, `node tools/ascent-check.mjs`.
 - Not built: a Chem scene of its own, and the weekly refresh task.
+
+## Ignite, 2026-12-27
+
+Vlad asked for the best balance of addictive, fun and effective, and approved this: recall comes before the options.
+
+- A card opens with the question only. **Ignite** means "I have it": the four options show for 3 to 5 s (longer when they are long). Sooner pays more (x1.7 down to x0.9). A right answer can set off a surge; a wrong one falls by .05 of progress, never below the last world reached.
+- **Show options**, or running out of fuel, shows them without igniting: a small climb (x0.35), no surge, and the card does not move up a box, because picking from four is not recalling.
+- A card never seen before has no clock until he ignites. Bet cards can only be ignited or waited out.
+- Next, once he likes the feel: mastered cards answered by building the formula from tiles.
+- `vehicle.js` lights the rocket pixel by pixel as a solid of revolution, so it rolls. The streak turns the flame blue. `sound.js` makes the engine and cues on the device; a button mutes it and the choice is kept. A phone that drops under about 43 frames a second gets a simpler flame.

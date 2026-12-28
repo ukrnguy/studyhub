@@ -2,7 +2,8 @@
 // The scene pack (e.g. rocket.js) supplies the look; core.js supplies the rules. This module never
 // writes to Firestore: results leave only through onSave / onExit.
 import { setTex, texReady, visLen } from './tex.js';
-import { worldAt, worldIndex, LEG, distParts, bigNumber, surge, offersBet, betResult, isDue, altKm, fmtKm, newRun, answer, pickNext, grade, shuffleOptions, cardSeconds, maxTier, promptOf, deckStats } from './core.js';
+import { worldAt, worldIndex, LEG, distParts, bigNumber, surge, offersBet, betResult, isDue, altKm, fmtKm, newRun, answer, pickNext, grade, shuffleOptions, cardSeconds, maxTier, promptOf, deckStats, recallSeconds, flashSeconds, thrustFor, FALL } from './core.js';
+import { makeSound } from './sound.js';
 
 const TAU = Math.PI * 2, CAP = 250, SMOKE_CAP = 96, LIFT_MS = 2400, LIFT_P = .035;
 const FONT = '"Barlow Condensed", "Arial Narrow", sans-serif';
@@ -34,10 +35,11 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   el.className = 'asc' + (reduced ? ' asc-reduced' : '');
   el.innerHTML = `<canvas class="asc-cv" aria-hidden="true"></canvas><div class="asc-safe" aria-hidden="true"></div>
 <button type="button" class="asc-close" aria-label="Close"><span aria-hidden="true">×</span></button>
+<button type="button" class="asc-snd"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 <button type="button" class="asc-land" hidden>Save best &amp; land</button>
 <div class="asc-msgs" aria-live="polite"><p class="asc-warn">Engine stall. One more miss and you crash.</p><p class="asc-toast"></p></div>
 <div class="asc-padui"><p class="asc-kicker">Ascent · <span></span></p><p class="asc-best"></p>
-<p class="asc-hint">Right answers climb, fast ones climb higher. Two misses in a row and you crash.</p>
+<p class="asc-hint"></p>
 <button type="button" class="asc-go">Begin ascent</button><p class="asc-credit">Planet maps: NASA, JPL, USGS, B. Jónsson, J. Hastings-Trew</p></div>
 <section class="asc-report asc-bet off" aria-labelledby="asc-bh" inert><p class="asc-kicker">The bet</p><h2 id="asc-bh"></h2><p class="asc-rsub"></p>
 <div class="asc-ract"><button type="button" class="asc-go asc-take">Take the bet</button><button type="button" class="asc-pass">Play safe</button></div></section>
@@ -45,12 +47,13 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
 <div class="asc-miss"><p>Worth another look</p><ul></ul></div>
 <div class="asc-ract"><button type="button" class="asc-go asc-again">Fly again</button><button type="button" class="asc-done">Done</button></div></section>
 <section class="asc-card off" aria-label="Question" inert><div class="asc-bar"><i></i></div>
-<p class="asc-set"></p><p class="asc-ask"></p><p class="asc-q"></p><div class="asc-opts"></div><p class="asc-why"></p><p class="asc-next">Tap anywhere to continue</p></section>`;
+<p class="asc-set"></p><p class="asc-ask"></p><p class="asc-q"></p><div class="asc-stage"><div class="asc-opts"></div><div class="asc-recall"><button type="button" class="asc-go asc-ign">Ignite</button><button type="button" class="asc-show">Show options</button></div></div><p class="asc-why"></p><p class="asc-next">Tap anywhere to continue</p></section>`;
   const $ = s => el.querySelector(s);
   const cv = $('.asc-cv'), ctx = cv.getContext('2d'), safeEl = $('.asc-safe');
   const landBtn = $('.asc-land'), warnEl = $('.asc-warn'), toastEl = $('.asc-toast'), padUI = $('.asc-padui');
   const goBtn = $('.asc-go'), cardEl = $('.asc-card'), barEl = $('.asc-bar i'), setEl = $('.asc-set'), askEl = $('.asc-ask');
   const qEl = $('.asc-q'), optsEl = $('.asc-opts'), whyEl = $('.asc-why'), nextEl = $('.asc-next');
+  const recEl = $('.asc-recall'), ignBtn = $('.asc-ign'), showBtn = $('.asc-show'), sndBtn = $('.asc-snd'), snd = makeSound();
   const repEl = $('.asc-flight'), betEl = $('.asc-bet');
   $('.asc-kicker span').textContent = pack.title || '';
   root.append(el);
@@ -63,7 +66,8 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   let msShown = 0, toastUntil = 0, whyUntil = 0, starShift = 0, flyY = 0, shift = 0, panelH = 250, padH = 170;
   let emitAcc = 0, spr = null, comboC = null, rx = 0, ry = 0, rh = 120;
   let fade = { a: 0, from: 0, to: 0, t0: 0, dur: 1 };
-  let flown = 0, right = 0, up = 0, missed = new Map(), startBest = best;
+  let thrust = 1, flown = 0, right = 0, up = 0, missed = new Map(), startBest = best;
+  let pace = 16, lite = false, askedAt = 0, stage = 'recall', lit = false, fresh = false, burn = 0, heat = 0, roll = .5, spin = 0, kick = 0, kickV = 0, punch = 0, charge = 0; // Ignite, and how the rocket moves with it
   let seed = 1, reel = null, betting = false, betFor = 0, betsMade = new Set(), rare = 0, top = 0;
   const world = i => worldAt(i, seed); // this flight, for the report
   const timers = [], parts = [], rings = [], floats = [], vr = seeded(4242);
@@ -116,15 +120,16 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   const climbTo = (p, dur, ease = inOut) => { tw = { from: q, to: p, t0: gt, dur, ease }; };
   const fadeTo = (to, dur) => { fade = { a: fade.a, from: fade.a, to, t0: gt, dur }; };
   function onVis() {
-    paused = document.hidden; last = performance.now();
+    paused = document.hidden; last = performance.now(); snd.pause(paused);
     if (document.hidden && phase !== 'pad' && !landing) saveBest(); // the OS may kill a backgrounded PWA; the run itself carries on
   }
   document.addEventListener('visibilitychange', onVis);
   function onKey(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (waiting && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); proceed(); return; }
+    if (!locked && stage === 'recall' && (e.key === ' ' || e.key === 'Enter') && !e.target.closest?.('button')) { e.preventDefault(); if (!e.repeat) ignite(); return; }
     const i = '1234'.indexOf(e.key);
-    if (i >= 0 && !locked && optsEl.children[i]) { e.preventDefault(); optsEl.children[i].click(); }
+    if (i >= 0 && !locked && stage === 'pick' && optsEl.children[i]) { e.preventDefault(); optsEl.children[i].click(); }
   }
   window.addEventListener('keydown', onKey);
   let fontTimer = setTimeout(() => { hudReady = true; }, 1500);
@@ -136,8 +141,8 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   function padView() {
     padUI.classList.remove('off'); padUI.inert = false;
     $('.asc-best').textContent = best > 0 ? `Best ${fmtKm(best)}` : 'No best yet';
-    const st = deckStats(cards, boxes, Date.now()), goal = 'Fast right answers climb higher. Two misses in a row and you crash.';
-    $('.asc-hint').textContent = !canPlay ? 'No cards yet for this mode' : st.due ? `${goal} ${st.due === 1 ? '1 card is' : `${st.due} cards are`} due, and those can set off a surge.` : goal;
+    const st = deckStats(cards, boxes, Date.now()), goal = 'Know the answer? Ignite, then find it. Two misses in a row and you crash.';
+    $('.asc-hint').textContent = !canPlay ? 'No cards yet for this mode' : st.due ? `${goal} ${st.due === 1 ? '1 card is' : `${st.due} cards are`} due.` : goal;
     goBtn.disabled = !canPlay;
     if (W) pack.prewarm?.({ W, H, dpr });
   }
@@ -150,6 +155,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   // ---------- flow ----------
   function begin() {
     if (phase !== 'pad' || !canPlay) return;
+    snd.start(); snd.play('ignite');
     seed = Math.floor(rnd() * 2147483647) + 1; pack.newFlight?.(seed);
     phase = 'lift'; liftT0 = gt; padUI.classList.add('off'); padUI.inert = true;
     el.style.setProperty('--asc-low', `${panelH + 20}px`);
@@ -161,22 +167,43 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     const c = forced || pickNext(cards, boxes, recent, rnd, maxTier(run.ms)); forced = null;
     if (!c) { land(); return; }
     card = c; setEl.textContent = betting ? `The bet: ${world(run.ms + 1).hidden ? 'an unknown world' : world(run.ms + 1).n}` : c.set || ''; cardEl.classList.toggle('bet', betting); { const pr = promptOf(c); askEl.textContent = pr.ask; askEl.hidden = !pr.ask; setTex(qEl, pr.expr); qEl.classList.toggle('long', visLen(pr.expr) > 30); }
-    limit = cardSeconds(run.ms); whyEl.textContent = ''; whyEl.classList.remove('on');
+    whyEl.textContent = ''; whyEl.classList.remove('on');
     const choices = shuffleOptions(c, rnd);
     optsEl.classList.toggle('wide', choices.some(o => visLen(o) > 14));
     optsEl.replaceChildren(...choices.map(o => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'asc-opt'; b.dataset.v = o; setTex(b, o);
       b.addEventListener('click', () => resolve(b, o === c.answer)); return b;
     }));
+    { const b = boxes[c.id]; fresh = !b || !b.seen; }
+    stage = 'recall'; lit = false; limit = recallSeconds(run.ms); optsEl.inert = true; recEl.inert = false; showBtn.hidden = betting;
+    cardEl.classList.add('recall'); cardEl.classList.toggle('free', fresh); if (fresh && !betting) setEl.textContent = `New card${c.set ? ` · ${c.set}` : ''}`;
     showCard(true); cardEl.classList.remove('fresh'); void cardEl.offsetWidth; cardEl.classList.add('fresh');
-    cardT0 = gt; locked = false; whyUntil = 0; waiting = false; creepOn = false; nextEl.classList.remove('on'); optsEl.classList.remove('done');
+    cardT0 = gt; askedAt = performance.now(); locked = false; whyUntil = 0; waiting = false; creepOn = false; nextEl.classList.remove('on'); optsEl.classList.remove('done');
   }
+  // The first half of a card is only the question. Igniting says "I have it": the options flash up and more is at stake.
+  function reveal(ignited) {
+    if (locked || !card || stage !== 'recall' || performance.now() - askedAt < 250) return false; // a tap meant for the last card does not count
+    stage = 'pick'; lit = ignited; thrust = thrustFor(ignited, fresh, (gt - cardT0) / 1000, limit);
+    limit = ignited ? flashSeconds([...optsEl.children].reduce((n, b) => n + visLen(b.dataset.v), 0)) : cardSeconds(run.ms);
+    cardT0 = gt; optsEl.inert = false; recEl.inert = true; cardEl.classList.remove('recall'); cardEl.classList.toggle('free', fresh && !ignited);
+    optsEl.querySelector('button').focus({ preventScroll: true });
+    return true;
+  }
+  function ignite() {
+    if (!reveal(true)) return;
+    snd.play('ignite'); burn = 1; kickV = -190 * U; spin += 1.6;
+    if (!reduced) { shakeA = 8; punch = 1; flash = Math.max(flash, .16); }
+    try { navigator.vibrate?.(25); } catch { /* not supported */ }
+    rings.push({ r: rh * .1, v: 420, l: 1, d: 2, c: heat > .5 ? '170,200,255' : '255,220,170', w: 4, y: rh * .55, f: .3 });
+    for (let i = 0; i < 26; i++) { const a = Math.PI * (.5 + (vr() - .5) * .8), sp = 200 + vr() * 380; spawn({ k: 'spark', x: rx, y: ry + rh * .55, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, l: 1, d: 1.7 + vr(), s: 1 + vr() * 1.3, dr: 1.6, c: '255,214,150' }); }
+  }
+  function show() { if (reveal(false)) snd.play('options'); }
   function resolve(btn, ok) {
     if (locked || !card) return; locked = true;
     const box = boxes[card.id], was = (box || { b: 1 }).b, wager = betting; betting = false;
-    const luck = ok && !wager && (!box || !box.seen || isDue(box, Date.now())) ? surge(rnd) : 0; // only cards worth asking can set one off
-    const res = wager ? betResult(run, ok) : answer(run, ok, Math.min(limit, (gt - cardT0) / 1000), gt, limit, luck || 1);
-    run = res.run; boxes = grade(boxes, card.id, ok); flown++;
+    const luck = ok && lit && !wager && (!box || !box.seen || isDue(box, Date.now())) ? surge(rnd) : 0; // only cards worth asking can set one off
+    const res = wager ? betResult(run, ok) : answer(run, ok, Math.min(limit, (gt - cardT0) / 1000), gt, limit, luck || 1, { sf: thrust, fall: lit ? FALL : 0 });
+    const lost = run.p - res.run.p; run = res.run; boxes = grade(boxes, card.id, ok, Date.now(), lit); flown++;
     if (ok) { right++; if (boxes[card.id].b > was) up++; } else missed.set(card.id, card);
     recent = [card.id, ...recent].slice(0, 10);
     optsEl.classList.add('done'); for (const b of optsEl.children) { b.setAttribute('aria-disabled', 'true'); b.tabIndex = -1; if (b.dataset.v === card.answer) b.classList.add('ok'); }
@@ -186,9 +213,9 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
       scored = true; peakKm = Math.max(peakKm, altKm(run.p)); // the run's peak survives a later crash
       const far = worldIndex(run.p); if (far > top) { for (let i = top + 1; i <= far; i++) if (world(i).rare) rare++; top = far; }
       for (const i of res.crossed) if (offersBet(i) && !betsMade.has(i)) betFor = i;
-      const go = () => { correctFx(res.gainKm); climbTo(run.p, luck === 'warp' || wager ? 2300 : luck ? 1500 : 1050); };
+      const go = () => { snd.play(luck ? 'surge' : 'right', luck || run.combo); correctFx(res.gainKm, luck); climbTo(run.p, luck === 'warp' || wager ? 2300 : luck ? 1500 : 1050); };
       if (luck) { // the reel spins first, and the climb follows what it lands on
-        const spin = reduced ? 0 : 900; reel = { t0: gt, spin, x: luck };
+        const spin = reduced ? 0 : 900; burn = Math.max(burn, .5); reel = { t0: gt, spin, x: luck }; for (let i = 1; i <= 17 && spin; i++) after(spin * (1 - Math.cbrt(1 - i / 17)), () => snd.play('tick', i / 17));
         after(spin, () => { go(); burst(luck === 'warp' ? 60 : 30, 1.4); if (!reduced) { flash = luck === 'warp' ? .8 : .3; shakeA = luck === 'warp' ? 11 : 7; } try { navigator.vibrate?.(luck === 'warp' ? [30, 40, 30, 40, 90] : [20, 40, 45]); } catch { /* not supported */ } });
         whyEl.textContent = 'Why: ' + card.why; whyEl.classList.add('on'); wait(spin + 700, false); return;
       }
@@ -197,12 +224,13 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     }
     whyEl.textContent = 'Why: ' + card.why; whyEl.classList.add('on'); whyUntil = 0; // stays until you tap
     if (res.crash) { betFor = 0; crash(wager); return; }
-    if (!reduced) shakeA = 3;
+    snd.play('wrong'); burn = 0; if (lost > 0) { climbTo(run.p, 1000); kickV = 120 * U; floats.push({ s: 'Flameout', t0: gt, bad: 1 }); }
+    if (!reduced) shakeA = lit ? 7 : 3;
     wait(Math.max(600, run.stallUntil - gt), false);
   }
   function crash(lost) {
     const back = world(run.ms);
-    hide = true; explode(rx, ry); toast(`${lost ? 'Bet lost' : 'Crashed'}. Back to ${run.ms < 6 ? lowerName(back.n) : back.n}.`, 2800);
+    hide = true; burn = 0; snd.play('crash'); explode(rx, ry); toast(`${lost ? 'Bet lost' : 'Crashed'}. Back to ${run.ms < 6 ? lowerName(back.n) : back.n}.`, 2800);
     after(1260, () => fadeTo(.85, 240));
     after(1520, () => { q = run.p; tw = null; vel = 0; msShown = run.ms; for (let i = parts.length - 1; i >= 0; i--) if (parts[i].w) parts.splice(i, 1); fadeTo(0, 420); });
     after(1600, () => { hide = false; rings.push({ r: rh * .2, v: 160, l: 1, d: 1.6, c: '143,211,255', w: 2 }); });
@@ -220,7 +248,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     after(460, () => {
       phase = 'pad'; run = newRun(); q = 0; tw = null; vel = 0; arms = 0; msShown = 0; card = null; hide = false; hudA = 0; peakKm = 0; scored = false;
       parts.length = rings.length = floats.length = 0; landing = false;
-      flown = right = up = 0; missed = new Map(); startBest = best; reel = null; betting = false; betFor = 0; betsMade = new Set(); rare = 0; top = 0; closeBet();
+      flown = right = up = 0; missed = new Map(); startBest = best; burn = heat = charge = kick = kickV = 0; reel = null; betting = false; betFor = 0; betsMade = new Set(); rare = 0; top = 0; closeBet();
       padView(); if (rep) report(rep); fadeTo(0, 520);
       el.style.setProperty('--asc-low', `${padH + 38}px`);
     });
@@ -252,7 +280,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   const choose = take => { if (betEl.inert || landing) return; closeBet(); betting = take; ask(); };
   function milestone(i) {
     const m = world(i); if (!m.f) return;
-    toast([m.n, m.f], m.rare ? 4500 : 3000); if (m.rare) burst(40, 1.6);
+    snd.play('world'); toast([m.n, m.f], m.rare ? 4500 : 3000); if (m.rare) burst(40, 1.6);
     if (!reduced) flash = .55;
     rings.push({ r: 10, v: 560, l: 1, d: .9, c: '255,250,240', w: 4 });
     burst(26, 1.3);
@@ -264,8 +292,9 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     for (let i = 0; i < n; i++) { const a = vr() * TAU, sp = (120 + vr() * 200) * k;
       spawn({ k: 'spark', x: rx, y: ry + (vr() - .5) * rh * .3, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, l: 1, d: 1.1 + vr() * .7, s: 1.4 + vr() * 1.4, dr: 2, c: vr() < .55 ? '255,214,150' : '160,220,255' }); }
   }
-  function correctFx(gain) {
-    boost = 1; if (!reduced) shakeA = 5;
+  function correctFx(gain, luck) {
+    boost = 1; if (lit) { burn = 1; kickV = -150 * U; } if (!reduced) { shakeA = lit ? 7 : 4; punch = Math.max(punch, lit ? 1 : .4); }
+    spin += luck ? 11 : lit ? 3 : 1; // a surge sends it into a barrel roll
     if (run.combo >= 2) popT = gt;
     rings.push({ r: rh * .14, v: 300, l: 1, d: 1.5, c: '255,208,138', w: 3.5 }, { r: rh * .1, v: 190, l: 1, d: 1.2, c: '143,211,255', w: 2 });
     burst(22);
@@ -287,8 +316,10 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
       return { k: 'smoke', x: rx + side * vr() * rh * .1, y: groundY - rh * .02, vx: side * (90 + vr() * 230) * U, vy: -vr() * 26, l: 1, d: .3 + vr() * .12, s: 10 + vr() * 10, g: (34 + vr() * 30) * U, dr: 1.1, a: .75, w: 1 }; });
     else if (phase === 'lift' && L > .36 && q < .05) add(26, () => ({ k: 'smoke', x: rx + (vr() - .5) * rh * .1, y: ny, vx: (vr() - .5) * 60, vy: 40 + vr() * 50, l: 1, d: .45, s: 8 + vr() * 6, g: 26, dr: .8, a: .6, w: 1 }));
     else if (stalled && !hide) add(14, () => ({ k: 'dark', x: rx + (vr() - .5) * 8, y: ny, vx: (vr() - .5) * 40, vy: 40 + vr() * 20, l: 1, d: .8, s: 5 + vr() * 5, g: 22, dr: 1, a: .55 }));
-    else if (phase === 'fly' && !hide && thr > .1 && q < .14) add(9, () => ({ k: 'smoke', x: rx + (vr() - .5) * 6, y: ny + rh * .35, vx: (vr() - .5) * 24, vy: 60, l: 1, d: .7, s: 7, g: 20, dr: .6, a: .35 * (1 - ss(.06, .14, q)), w: 1 }));
+    else if (phase === 'fly' && !hide && thr > .1 && q < .14) add(24, () => ({ k: 'smoke', x: rx + (vr() - .5) * 10, y: ny + rh * (.5 + .3 * burn), vx: (vr() - .5) * 34, vy: 90 + vr() * 60, l: 1, d: .6, s: 7 + vr() * 5, g: 26, dr: .6, a: .35 * (1 - ss(.06, .14, q)), w: 1 }));
+    else if (phase === 'fly' && !hide && thr > .3 && !reduced) add(10 + 70 * burn + 14 * heat, () => ({ k: 'spark', x: rx + (vr() - .5) * rh * .1, y: ny + rh * (.1 + vr() * .5), vx: (vr() - .5) * 90, vy: 220 + vr() * 260, l: 1, d: 1.3 + vr(), s: .5 + vr() * .7, dr: .4, c: heat > .5 ? '160,196,255' : '255,186,110' }));
     else emitAcc = 0;
+    if (!hide && (phase === 'pad' || phase === 'lift' && L < .5) && vr() < dt * 16) spawn({ k: 'smoke', x: rx + (vr() < .5 ? -1 : 1) * rh * .06, y: ry - rh * (.06 - vr() * .06), vx: (vr() - .4) * 34, vy: 5 + vr() * 16, l: 1, d: .5, s: 2 + vr() * 3, g: 11, dr: .8, a: .4, w: 1 }); // cold vapour off the tanks
   }
 
   // ---------- HUD ----------
@@ -410,7 +441,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     for (let i = floats.length - 1; i >= 0; i--) { // floating "+N km"
       const f = floats[i], kk = (gt - f.t0) / 1150; if (kk >= 1) { floats.splice(i, 1); continue; }
       ctx.globalAlpha = 1 - kk * kk;
-      txt(f.s, rx + rh * .13 + 12 * s, ry - rh * .1 - outCubic(kk) * 46 * s, 19 * s, 700, 'left', '#8fd3ff');
+      txt(f.s, rx + rh * .13 + 12 * s, ry - rh * .1 - outCubic(kk) * 46 * s, 19 * s, 700, 'left', f.bad ? '#ff8d7d' : '#8fd3ff');
     }
     ctx.globalAlpha = 1;
   }
@@ -420,6 +451,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     raf = requestAnimationFrame(frame);
     const dtMs = Math.max(0, Math.min(50, now - last)); last = now;
     if (paused || !W) return;
+    pace = lerp(pace, dtMs, .02); if (pace > 23) lite = true; // a phone that cannot keep up gets a simpler flame
     gt += dtMs; const dt = dtMs / 1000, t = gt / 1000;
     for (let i = 0; i < timers.length;) { if (timers[i].at <= gt) { const f = timers[i].fn; timers.splice(i, 1); f(); } else i++; }
     if (dead) return;
@@ -432,15 +464,20 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     } else vel *= Math.exp(-dt * 6);
     while (q >= world(msShown + 1).p - 1e-9) milestone(++msShown);
     if (card && !locked) {
-      if (hold) cardT0 += dtMs;
+      if (hold || fresh && !lit) cardT0 += dtMs; // no clock on a card he has never seen
       const rem = limit * 1000 - (gt - cardT0);
       barEl.style.transform = `scaleX(${cl(rem / (limit * 1000), 0, 1)})`;
       barEl.parentNode.classList.toggle('low', rem < 2000);
-      if (rem <= 0) resolve(null, false);
+      charge = stage === 'recall' && !fresh ? 1 - cl(rem / (limit * 1000), 0, 1) : 0;
+      if (rem <= 0) { if (stage === 'recall') show(); else resolve(null, false); }
     }
     if (toastUntil && gt > toastUntil) { toastEl.classList.remove('on'); toastUntil = 0; }
     if (whyUntil && gt > whyUntil) { whyEl.classList.remove('on'); whyUntil = 0; }
     warnEl.classList.toggle('on', phase === 'fly' && run.wrongRun === 1 && !landing);
+    if (locked) charge = 0;
+    burn = Math.max(0, burn - dt * (stage === 'pick' && lit && !locked ? .12 : .75)); heat = lerp(heat, cl((run.combo - 2) / 7, 0, 1), Math.min(1, dt * 2)); punch = Math.max(0, punch - dt * 2.4);
+    spin *= Math.exp(-dt * 1.3); roll += (.22 + spin) * dt * (reduced ? .3 : phase === 'pad' ? .5 : 1);
+    kickV += (-kick * 95 - kickV * 9) * dt; kick = cl(kick + kickV * dt, -40, 40);
     boost = Math.max(0, boost - dt * .9); flash = Math.max(0, flash - dt * 1.4); shakeA *= Math.exp(-dt * 7);
     hudA = lerp(hudA, phase === 'pad' || !hudReady ? 0 : 1, Math.min(1, dt * 3));
     if (fade.to !== fade.a) fade.a = lerp(fade.from, fade.to, Math.min(1, (gt - fade.t0) / fade.dur));
@@ -459,17 +496,20 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     const nShift = Math.max(0, Yw(q) - D * e), dShift = nShift - shift; shift = nShift;
     const stalled = phase === 'fly' && gt < run.stallUntil;
     sink = lerp(sink, stalled ? 10 : 0, Math.min(1, dt * 4));
-    rx = W / 2; ry = lerp(padRY, flyY, e) + (phase === 'fly' ? Math.sin(t * 1.6) * 2.5 * e : 0) + sink;
-    const thr = phase === 'lift' ? .95 * ss(0, .3, (gt - liftT0) / LIFT_MS) : phase === 'fly' ? (tw ? .95 : creepOn && waiting ? .8 : .62 + .35 * boost) : 0;
+    rx = W / 2; ry = lerp(padRY, flyY, e) + (phase === 'fly' ? Math.sin(t * 1.6) * 2.5 * e : 0) + sink + (reduced ? 0 : kick);
+    const thr = phase === 'lift' ? .95 * ss(0, .3, (gt - liftT0) / LIFT_MS) : phase === 'fly' ? (tw ? .95 : creepOn && waiting ? .8 : stage === 'pick' && lit && !locked ? .9 : stage === 'recall' && !locked ? .46 + .16 * charge : .62 + .35 * boost) : 0;
     thrS = lerp(thrS, thr, Math.min(1, dt * 6));
     let th = thrS, tilt = 0;
     if (stalled) { th = vr() < .3 ? .12 + .3 * vr() : .04; tilt = Math.sin(t * 9) * (reduced ? .015 : .045); }
+    else if (phase === 'fly' && !reduced) tilt = Math.sin(t * .9) * .022 + Math.sin(t * 2.3 + 1) * .009 + (charge > .5 ? Math.sin(t * 44) * .004 * charge : 0);
     if (hide) th = 0;
+    snd.engine(phase === 'pad' ? 0 : th, burn, q);
     const vw = Math.max(0, vel) * H * 7 + 8; starShift += vw * dt;
     const starA = ss(.07, .22, q), nearStars = starA * (1 - .7 * ss(2.12, 2.4, q)); // few stars of its own outside the galaxy
     const v = { W, H, dpr, q, t, vel, viewTop, viewBottom, padY, rx, ry, h, shift, arms, starA, starShift, reduced, seed, sy: a => padY + shift - Yw(a) };
 
     ctx.save();
+    if (punch > 0) { const k = 1 + .045 * punch * punch; ctx.translate(rx, ry); ctx.scale(k, k); ctx.translate(-rx, -ry); }
     if (shakeA > .05) ctx.translate(shakeA * (Math.sin(t * 91) * .6 + Math.sin(t * 137) * .4), shakeA * (Math.sin(t * 103 + 1) * .6 + Math.sin(t * 151) * .4));
     const [top, botC] = pack.sky(q), sg = ctx.createLinearGradient(0, 0, 0, H);
     sg.addColorStop(0, rgb(top)); sg.addColorStop(1, rgb(botC)); ctx.fillStyle = sg; ctx.fillRect(-20, -20, W + 40, H + 40);
@@ -490,7 +530,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
       ctx.globalAlpha = a; ctx.drawImage(L.im, (W - iw) / 2, (H - ih) / 2, iw, ih); ctx.globalAlpha = 1;
     }
     pack.drawPad?.(ctx, v);
-    if (!hide) pack.drawVehicle(ctx, rx, ry, h, th, tilt, { p: q, t });
+    if (!hide) pack.drawVehicle(ctx, rx, ry, h, th, tilt, { p: q, t, burn, heat, roll, calm: reduced, lite });
     emit(dt, ry + h * .56, padY + shift, th, stalled);
     for (let i = parts.length - 1; i >= 0; i--) {
       const p = parts[i], f = Math.exp(-dt * (p.dr || 0));
@@ -518,7 +558,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     }
     for (let i = rings.length - 1; i >= 0; i--) {
       const r = rings[i]; r.l -= dt * r.d; r.r += r.v * dt * r.l; if (r.l <= 0) { rings.splice(i, 1); continue; }
-      ctx.globalAlpha = r.l; ctx.strokeStyle = `rgb(${r.c})`; ctx.lineWidth = r.w * r.l; ctx.beginPath(); ctx.arc(rx, ry, r.r, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = r.l; ctx.strokeStyle = `rgb(${r.c})`; ctx.lineWidth = r.w * r.l; ctx.beginPath(); ctx.ellipse(rx, ry + (r.y || 0), r.r, r.r * (r.f || 1), 0, 0, TAU); ctx.stroke();
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.restore();
@@ -533,6 +573,9 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   // ---------- wiring ----------
   el.addEventListener('click', e => { if (!e.target.closest('button')) proceed(); });
   goBtn.addEventListener('click', begin);
+  ignBtn.addEventListener('click', ignite); showBtn.addEventListener('click', show);
+  const sndView = () => { sndBtn.classList.toggle('mute', !snd.on); sndBtn.setAttribute('aria-label', snd.on ? 'Turn sound off' : 'Turn sound on'); };
+  sndBtn.addEventListener('click', () => { snd.toggle(); sndView(); }); sndView();
   $('.asc-again').addEventListener('click', () => { closeReport(); begin(); });
   $('.asc-take').addEventListener('click', () => choose(true));
   $('.asc-pass').addEventListener('click', () => choose(false));
@@ -542,21 +585,22 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   fit(); padView(); raf = requestAnimationFrame(frame);
   if (debug) Object.assign(debug, {
     begin,
-    answer(ok) { if (locked || !card) return false; resolve([...optsEl.children].find(b => (b.dataset.v === card.answer) === !!ok), !!ok); return true; },
+    ignite() { askedAt = 0; ignite(); }, show() { askedAt = 0; show(); },
+    answer(ok, plain) { if (locked || !card) return false; if (stage === 'recall') { askedAt = 0; if (plain) show(); else ignite(); } resolve([...optsEl.children].find(b => (b.dataset.v === card.answer) === !!ok), !!ok); return true; },
     next() { proceed(); return !waiting; },
     setCombo(n) { run = { ...run, combo: n }; },
     jumpTo(p) { const ms = worldIndex(p); run = { ...run, p, ms }; q = p; tw = null; msShown = ms; },
     showCard(match) { const c = cards.find(c => c.id === match || c.answer === match || c.front === match); if (c && phase === 'fly') { forced = c; ask(); } return !!c; },
     hold(on) { hold = !!on; },
     world: i => world(i), betAt(i) { betFor = i; },
-    state: () => ({ phase, ms: run.ms, bet: !betEl.inert, betting, q, p: run.p, peakKm, scored, combo: run.combo, wrongRun: run.wrongRun, card: card && card.id, locked, waiting, readyIn: Math.max(0, readyAt - gt), parts: parts.length,
+    state: () => ({ phase, ms: run.ms, bet: !betEl.inert, betting, q, p: run.p, peakKm, scored, combo: run.combo, wrongRun: run.wrongRun, card: card && card.id, stage, lit, fresh, limit, burn, heat, locked, waiting, readyIn: Math.max(0, readyAt - gt), parts: parts.length,
       remaining: card ? limit * 1000 - (gt - cardT0) : null, gt }),
   });
   function stop() {
     if (dead) return; dead = true;
     cancelAnimationFrame(raf); clearTimeout(fontTimer); ro.disconnect();
     document.removeEventListener('visibilitychange', onVis); window.removeEventListener('keydown', onKey);
-    timers.length = parts.length = 0; pack.cool?.(); el.remove();
+    timers.length = parts.length = 0; pack.cool?.(); snd.stop(); el.remove();
   }
   return { stop, notice: msg => { if (!dead) toast(msg, 4000); } };
 }

@@ -33,7 +33,7 @@ export const isLight = (d) => d.rows.length + (d.act ? 1 : 0) <= 2;
 export function dayFit(day, now, isDone, isToday) {
   const midnight = Date.parse(`${day.key}T00:00:00Z`) + OFFSET;
   const items = (day.items || []).filter((i) => i.at);
-  const fixed = items.filter((i) => i.kind === 'event' || i.kind === 'meal').sort((a, b) => a.at - b.at || a.end - b.end);
+  const fixed = items.filter((i) => i.kind === 'event' || i.kind === 'exam' || i.kind === 'meal').sort((a, b) => a.at - b.at || a.end - b.end);
   const work = items.filter((i) => isWork(i) && !isDone(i)).sort((a, b) => a.at - b.at);
   const from = isToday ? Math.max(now, midnight + 8 * 60 * MIN) : midnight + 8 * 60 * MIN, to = midnight + 22 * 60 * MIN;
   const segs = [], used = new Set();
