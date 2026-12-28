@@ -35,7 +35,7 @@ async function open(label, w, h, url, scale = 1, opts = {}) {
 // Text that leaves its box, or a panel that leaves the screen.
 const spill = (page) => page.evaluate(() => {
   const out = [];
-  for (const e of document.querySelectorAll('.asc-opt, .asc-q, .asc-why, .asc-best, .asc-hint, .asc-go, .asc-done, .asc-report h2, .asc-miss li > *')) {
+  for (const e of document.querySelectorAll('.asc-opt, .asc-q, .asc-why, .asc-best, .asc-hint, .asc-go, .asc-done, .asc-report h2, .asc-miss li > *, .ap-l, .ap-mode b, .ap-r em')) {
     const r = e.getBoundingClientRect(); if (!r.width || getComputedStyle(e).visibility === 'hidden') continue;
     if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') out.push(e.textContent);
     if (r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.push('off screen: ' + e.className);
@@ -126,6 +126,46 @@ async function clock() { // the card clock stands still in the background; two m
   await end();
 }
 
+async function tiles() { // mastered cards: no options, the answer is built from pieces
+  for (const [w, h] of [[390, 844], [360, 640], [1280, 800]]) for (const mode of ['math100', 'chem103']) {
+    const label = `tiles ${w} ${mode}`, { page, shot, end } = await open(`tiles-${w}-${mode}`, w, h, `/tools/ascent-preview.html?mastered&mode=${mode}`);
+    await page.waitForFunction(() => window.__ascent); await page.waitForTimeout(400); await page.click('.asc-go >> nth=0'); await ready(page);
+    await page.evaluate(() => window.__ascent.hold(true));
+    const bad = await page.evaluate(() => { // every card that can be built fits, with its answer half filled in
+      const out = [];
+      for (const c of window.__ascent.cards) {
+        window.__ascent.showCard(c.id); const b = window.__ascent.build(); if (!b) continue;
+        window.__ascent.ignite();
+        for (const v of b.want.slice(0, -1)) [...document.querySelectorAll('.asc-tile')].find((t) => t.dataset.v === v).click();
+        for (const e of document.querySelectorAll('.asc-tile, .asc-line > span, .asc-q, .asc-ans > span')) if (e.scrollWidth > e.clientWidth + 1) out.push(`${c.front}: ${e.textContent}`);
+        const top = document.querySelector('.asc-card').getBoundingClientRect().top; if (top < innerHeight * .28) out.push(`tall (${Math.round(top)}): ${c.front}`);
+      }
+      return out;
+    });
+    check(!bad.length, `${label}: every mastered card fits ${bad.slice(0, 4).join(' ; ')}`);
+    if (w === 390) {
+      const pick = (v) => page.evaluate((x) => [...document.querySelectorAll('.asc-tile')].find((t) => t.dataset.v === x).click(), v), st = () => page.evaluate(() => window.__ascent.state());
+      const front = mode === 'math100' ? 'Product rule: $(fg)^\\prime=$' : 'nitrate';
+      const second = mode === 'math100' ? 'Complete: $\\sin 2x=$' : 'sulfate'; // a miss sends a card back to its options, so the rest needs another one
+      const start = async () => { await page.evaluate((f) => window.__ascent.showCard(f), front); check(!(await page.locator('.asc-opt').count()) && !(await page.locator('.asc-tile').first().isVisible()), `${label}: no options, pieces hidden until called`); await page.waitForTimeout(300); await page.click('.asc-ign'); };
+      await start(); const order = mode === 'math100' ? ['f', "g'", '+', 'g', "f'"] : ['N', 'O', '₃', '⁻'];
+      await pick(order[1]); await page.waitForTimeout(150); await page.click('.asc-undo'); check(!(await page.evaluate(() => window.__ascent.build().picks.length)), `${label}: Undo takes a piece back`);
+      for (const v of order.slice(0, -1)) await pick(v);
+      check(!(await st()).locked, `${label}: nothing is decided before the last piece`); await shot('1-building');
+      await pick(order.at(-1)); await page.waitForTimeout(400);
+      check((await st()).combo === 1 && await page.locator('.asc-build.ok').count() === 1, `${label}: the built answer is right, in another order too`); await shot('2-right');
+      await ready(page); await start(); for (const v of [...order].fill(order[0])) await pick(v); await page.waitForTimeout(400);
+      check((await st()).combo === 0 && await page.locator('.asc-ans').isVisible(), `${label}: a wrong one shows the answer`); await shot('3-wrong');
+      await ready(page); await page.evaluate((f) => window.__ascent.showCard(f), front); check(await page.locator('.asc-opt').count() === 4, `${label}: a missed card has options again`);
+      await page.evaluate((f) => { window.__ascent.showCard(f); }, second); await page.waitForTimeout(300); await page.keyboard.press('Space'); await page.keyboard.press('1'); await page.keyboard.press('2'); await page.keyboard.press('Backspace');
+      check((await page.evaluate(() => window.__ascent.build().picks.length)) === 1, `${label}: keys place pieces and take them back`);
+      await page.evaluate(() => { window.__ascent.hold(false); }); await page.waitForFunction(() => window.__ascent.state().locked, null, { timeout: 25000 });
+      check((await st()).wrongRun > 0 || (await st()).waiting && (await st()).combo === 0, `${label}: out of time counts as a miss`);
+    }
+    await end();
+  }
+}
+
 async function app(label, w, h, scale) {
   const { page, shot, end } = await open(label, w, h, '/tools/ascent-app-preview.html', scale);
   await page.waitForFunction(() => window.__app && document.querySelector('[data-act="ascent"]')); await page.waitForTimeout(900);
@@ -133,7 +173,7 @@ async function app(label, w, h, scale) {
   check(/3 due/.test(await row.innerText()), `${label}: Today shows the due count (${(await row.innerText()).replace(/\n/g, ' ')})`);
   await row.click(); await page.waitForSelector('#asc-pick.on'); await page.waitForTimeout(500); await shot('2-picker');
   const modes = await page.locator('.ap-mode').allInnerTexts();
-  check(modes.length === 2 && /3 due/.test(modes[0]) && !/coming/.test(modes.join()), `${label}: picker (${modes.map((m) => m.replace(/\n/g, ' / ')).join(' | ')})`);
+  check(modes.length === 2 && /3 due · 1 mastered/i.test(modes[0]) && !(await spill(page)).length && !/coming/.test(modes.join()), `${label}: picker (${modes.map((m) => m.replace(/\n/g, ' / ')).join(' | ')})`);
   await page.click('[data-mode="math100"]'); await page.waitForSelector('#ascent .asc'); await page.waitForTimeout(1100);
   await page.click('.asc-go >> nth=0'); await page.waitForSelector('.asc-card:not(.off) .asc-ign'); await page.waitForTimeout(400); await page.click('.asc-ign');
   await page.click('.asc-card:not(.recall) .asc-opt >> nth=0'); await page.waitForTimeout(200);
@@ -149,7 +189,7 @@ async function app(label, w, h, scale) {
 }
 
 // A second argument runs only the parts whose name contains it, e.g. "short".
-const parts = [['phone', () => game('phone', 360, 740, 2)], ['rules', clock], ['app-phone', () => app('app-phone', 390, 844, 2)],
+const parts = [['phone', () => game('phone', 360, 740, 2)], ['rules', clock], ['tiles', tiles], ['app-phone', () => app('app-phone', 390, 844, 2)],
   ['short', () => game('short', 360, 640, 1)], ['wide', () => game('wide', 1280, 800, 1)], ['app-wide', () => app('app-wide', 1280, 800, 1)]];
 const want = parts.filter(([n]) => n.includes(process.argv[3] || ''));
 await Promise.all(want.filter(([n]) => !n.startsWith('app')).map(([, run]) => run()));
