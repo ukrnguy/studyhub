@@ -3,7 +3,7 @@
 // Milky Way, Earth texture) is pre-rendered once per size, so a frame is mostly drawImage calls.
 import { MILESTONES, LEG, worldAt, worldIndex } from './core.js';
 import { build } from './deepsky.js';
-import { drawVehicle, useFont, VW } from './vehicle.js';
+import { drawVehicle, loadRocket, useFont, VW } from './vehicle.js';
 
 const TAU = Math.PI * 2;
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -429,7 +429,7 @@ export function drawFront(ctx, v) { if (v.q < .16) cloudsDraw(ctx, v, true); }
 let warmTok = 0;
 export function prewarm({ W, H, dpr }) {
   const tok = ++warmTok;
-  loadPictures();
+  loadPictures(); loadRocket();
   const jobs = [[`mw${W}x${H}@${dpr}`, () => buildMilkyWay(W, H, dpr)]];
   const idle = fn => typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 50);
   const step = () => {

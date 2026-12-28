@@ -1,13 +1,14 @@
-// The rocket as a solid of revolution, lit pixel by pixel: sunlight, skylight, a rim and the glow of its own
-// engines. It rolls, so the name, the legs and the fins come round. About 14,000 pixels on a phone per frame.
-// Also here: the exhaust. rocket.js decides where it all goes.
+// The rocket and its exhaust. rocket.js decides where they go.
+// The body is path-traced ahead of time by tools/ascent-rocket.py: 32 steps of half a turn, once in sunlight, once
+// under an open sky and once in the light of its own engines. Each frame mixes the three for the height it is at.
+// Until those pictures have loaded, or if they never do, the hull is lit pixel by pixel here instead.
 const TAU = Math.PI * 2;
 const lerp = (a, b, t) => a + (b - a) * t;
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 const ss = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const FONT = '"Barlow Condensed", "Arial Narrow", sans-serif';
-export const VW = .14, NOZ = .553; // body width / height; nozzle exit below the centre (x h)
-const RB = VW / 2, RF = VW * .6, PITCH = .3; // tank and fairing radius (x h); the camera looks slightly up at it
+export const VW = .093, NOZ = .545; // body width / height; nozzle exit below the centre (x h)
+const RB = VW / 2, RF = VW * .67, PITCH = .3; // tank and fairing radius (x h); the camera looks slightly up at it
 const TW = 512; // texture columns round the body
 
 function canvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
@@ -114,7 +115,7 @@ function engines(x, h, roll, glow) { // the dark base plate and nine bells, the 
   x.fillStyle = g; x.beginPath(); x.ellipse(0, by, R, R * PITCH, 0, 0, TAU); x.fill();
   for (let i = 0; i < 8; i++) { const a = -roll + TAU * i / 8; n.push([Math.sin(a) * R * .68, by - Math.cos(a) * R * .68 * PITCH, Math.cos(a)]); }
   n.push([0, by, 0]); n.sort((a, b) => a[2] - b[2]);
-  const e = h * .0165, t = e * .42, L = h * .042;
+  const e = h * .0115, t = e * .42, L = h * .042;
   for (const [nx, ny, z] of n) {
     const m = x.createLinearGradient(nx - e, 0, nx + e, 0), v = 1 + .2 * z;
     m.addColorStop(0, grey(96 * v, 30 * glow)); m.addColorStop(.3, grey(168 * v, 40 * glow)); m.addColorStop(.65, grey(70 * v, 60 * glow)); m.addColorStop(1, grey(28 * v, 40 * glow));
@@ -142,13 +143,13 @@ const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
 function tongue(name, c0, c1) {
   if (puffs[name]) return puffs[name];
   const W = 48, H = 128, c = canvas(W, H), x = c.getContext('2d'), im = x.createImageData(W, H);
-  for (let j = 0; j < H; j++) { const v = j / H, w = (.34 + .3 * Math.sin(Math.min(1, v * 2.2) * Math.PI / 2)) * (1 - .72 * v * v), a = (1 - v) ** 1.25 * Math.min(1, v * 14 + .4);
+  for (let j = 0; j < H; j++) { const v = j / H, w = (.2 + .44 * Math.sin(Math.min(1, v * 3) * Math.PI / 2)) * (1 - .72 * v * v), a = (1 - v) ** 1.25 * Math.min(1, v * 18 + .1);
     for (let i = 0; i < W; i++) { const u = Math.abs((i + .5) / W * 2 - 1), q = (j * W + i) * 4, f = Math.exp(-((u / w) ** 2.4) * 1.5) * a * (1 - ss(.8, 1, u)); for (let k = 0; k < 3; k++) im.data[q + k] = lerp(c0[k], c1[k], Math.min(1, v * 1.5 + u * .4)); im.data[q + 3] = f * 255; } }
   x.putImageData(im, 0, 0); return (puffs[name] = c);
 }
 // thr 0..1, burn 0..1 (afterburner after igniting), heat 0..1 (the streak: orange turns blue-white)
 function fire(x, h, thr, p, t, burn, heat, calm, lite) {
-  const w = h * VW, y0 = h * (NOZ - .012), vac = ss(.1, .42, p), dense = 1 - vac, B = x.globalCompositeOperation;
+  const w = h * VW * 1.2, y0 = h * (NOZ - .012), vac = ss(.1, .42, p), dense = 1 - vac, B = x.globalCompositeOperation;
   const fl = calm ? 1 : 1 + .05 * Math.sin(t * 41) + .04 * Math.sin(t * 67 + 1.7) + .05 * (Math.random() - .5);
   const L = h * (.36 + .72 * thr + .62 * burn) * fl * (1 + .3 * vac), hw = w * (.42 + .2 * thr + .7 * vac + .2 * burn), sway = Math.sin(t * 3.1) * w * .09;
   const out = mix([255, 108, 40], [92, 110, 255], heat), mid = mix([255, 188, 96], [130, 196, 255], heat);
@@ -183,19 +184,50 @@ function cone(x, h, k, t) { // the cloud that forms round it near the speed of s
   x.globalCompositeOperation = 'source-over';
 }
 
-export function drawVehicle(ctx, x, y, h, thrust, tilt = 0, env = {}) {
-  const dpr = ctx.getTransform ? cl(Math.hypot(ctx.getTransform().a, ctx.getTransform().b), 1, 2) : 1, k = Math.round(h), D = dpr > 1.5 ? 2 : dpr > 1.2 ? 1.5 : 1;
+function drawnBody(ctx, h, roll, air, glow, heat) { // the stand-in
+  const m = ctx.getTransform(), dpr = cl(Math.hypot(m.a, m.b), 1, 2), k = Math.round(h), D = dpr > 1.5 ? 2 : dpr > 1.2 ? 1.5 : 1;
   if (!hull || hull.h !== k || hull.dpr !== D || hull.named !== fontsOk) hull = build(k, D, fontsOk);
-  const t = env.t ?? performance.now() / 1000, p = env.p || 0, burn = env.burn || 0, heat = env.heat || 0, roll = env.roll || 0;
-  const air = 1 - ss(.08, .24, p), glow = thrust > .02 ? thrust * (.7 + .5 * burn) * (env.calm ? 1 : .92 + .16 * Math.random()) : 0;
-  const sun = mix([1.02, 1, .96], [1.02, .84, .68], air), sky = mix([.13, .17, .25], [.36, .4, .5], air); // hard light in space, soft at dawn
-  shade(hull, roll, sun, sky, glow, mix([1.5, .72, .3], [.6, .85, 1.6], heat));
-  ctx.save(); ctx.translate(x, y); if (tilt) ctx.rotate(tilt);
-  if (thrust > .02) fire(ctx, h, thrust, p, t, burn, heat, env.calm, env.lite);
+  shade(hull, roll, mix([1.02, 1, .96], [1.02, .84, .68], air), mix([.13, .17, .25], [.36, .4, .5], air), glow, mix([1.5, .72, .3], [.6, .85, 1.6], heat));
   legs(ctx, h, roll, false, glow); fins(ctx, h, roll, false);
   const w = hull.W / hull.dpr; ctx.drawImage(hull.c, -w / 2, -h / 2, w, (hull.H + 2) / hull.dpr);
   engines(ctx, h, roll, glow); legs(ctx, h, roll, true, glow); fins(ctx, h, roll, true);
-  if (thrust > .02) { const s = h * VW * (.7 + .5 * burn); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = cl(.7 * thrust, 0, 1); ctx.drawImage(puff(heat > .5 ? 'blue' : 'hot', heat > .5 ? BLUE : HOT), -s, h * .55 - s * .55, s * 2, s * 1.1); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+}
+
+// ---------- the rendered body ----------
+const CELL = [128, 640], COLS = 8, FRAMES = 32, ROW = 300, TALL = 541; // as in tools/ascent-rocket.py; ROW = its middle; TALL = px from nose to tail
+const sheets = {};
+export function loadRocket() {
+  for (const k of ['sun', 'sky', 'glow']) {
+    if (sheets[k]) continue;
+    const im = sheets[k] = new Image(); im.decoding = 'async'; im.onerror = () => { delete sheets[k]; }; im.src = `/media/ascent/rocket-${k}.webp`;
+  }
+}
+const loaded = () => ['sun', 'sky', 'glow'].every(k => sheets[k]?.complete && sheets[k].naturalWidth);
+let body = null, light = null;
+function mixBody(roll, air, glow, tint) {
+  const [W, H] = CELL; if (!body) { body = canvas(W, H).getContext('2d'); light = canvas(W, H).getContext('2d'); }
+  const at = ((roll / Math.PI % 1 + 1) % 1) * FRAMES, a = Math.floor(at) % FRAMES, b = (a + 1) % FRAMES, f = at - Math.floor(at);
+  const put = (x, k, n, al, op = 'source-over') => { x.globalCompositeOperation = op; x.globalAlpha = al; x.drawImage(sheets[k], n % COLS * W, Math.floor(n / COLS) * H, W, H, 0, 0, W, H); };
+  const wash = (x, c) => { x.globalCompositeOperation = 'multiply'; x.globalAlpha = 1; x.fillStyle = `rgb(${c.map(v => cl(v, 0, 255) | 0)})`; x.fillRect(0, 0, W, H); };
+  put(body, 'sun', a, 1); put(body, 'sun', b, f);
+  wash(body, mix([240, 237, 234], [206, 164, 132], air)); if (air > .01) put(body, 'sky', a, .34 * air, 'lighter'); // a low, warm sun on the pad
+  if (glow > .01) { // the engines light it from below, in the colour of the flame
+    light.globalCompositeOperation = 'source-over'; light.globalAlpha = 1; light.fillStyle = '#000'; light.fillRect(0, 0, W, H); put(light, 'glow', a, 1); put(light, 'glow', b, f); wash(light, tint);
+    body.globalCompositeOperation = 'lighter'; for (let g = glow; g > .01; g--) { body.globalAlpha = Math.min(1, g); body.drawImage(light.canvas, 0, 0); }
+  }
+  put(body, 'glow', a, 1, 'destination-in'); return body.canvas;
+}
+
+export function drawVehicle(ctx, x, y, h, thrust, tilt = 0, env = {}) {
+  const t = env.t ?? performance.now() / 1000, p = env.p || 0, burn = env.burn || 0, heat = env.heat || 0, roll = env.roll || 0;
+  const air = 1 - ss(.08, .24, p), glow = thrust > .02 ? thrust * (.7 + .5 * burn) * (env.calm ? 1 : .92 + .16 * Math.random()) : 0;
+  ctx.save(); ctx.translate(x, y); if (tilt) ctx.rotate(tilt);
+  if (thrust > .02) fire(ctx, h, thrust, p, t, burn, heat, env.calm, env.lite);
+  if (loaded()) {
+    const c = mixBody(roll, air, glow * .68, mix([255, 158, 84], [140, 178, 255], heat)), k = h / TALL;
+    ctx.imageSmoothingQuality = 'high'; ctx.drawImage(c, -CELL[0] / 2 * k, -ROW * k, CELL[0] * k, CELL[1] * k);
+  } else drawnBody(ctx, h, roll, air, glow, heat);
+  if (thrust > .02) { const s = h * VW * (.62 + .5 * burn); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = cl(.6 * thrust, 0, 1); ctx.drawImage(puff(heat > .5 ? 'blue' : 'hot', heat > .5 ? BLUE : HOT), -s, h * (NOZ + .012) - s * .5, s * 2, s); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   const cv = ss(.045, .058, p) * (1 - ss(.075, .092, p)) * (thrust > .3 ? 1 : 0); if (cv > .02) cone(ctx, h, cv, t);
   ctx.restore();
 }

@@ -75,4 +75,4 @@ Vlad asked for the best balance of addictive, fun and effective, and approved th
 - **Show options**, or running out of fuel, shows them without igniting: a small climb (x0.35), no surge, and the card does not move up a box, because picking from four is not recalling.
 - A card never seen before has no clock until he ignites. Bet cards can only be ignited or waited out.
 - Next, once he likes the feel: mastered cards answered by building the formula from tiles.
-- `vehicle.js` lights the rocket pixel by pixel as a solid of revolution, so it rolls. The streak turns the flame blue. `sound.js` makes the engine and cues on the device; a button mutes it and the choice is kept. A phone that drops under about 43 frames a second gets a simpler flame.
+- The rocket is a Blender model (`tools/ascent-rocket.py`), path-traced in 32 turn steps and three lights that `vehicle.js` mixes by height and thrust; until the sheets load, `vehicle.js` lights a simpler hull itself. The streak turns the flame blue. `sound.js` makes the engine and cues on the device; a button mutes it and the choice is kept. A phone that drops under about 43 frames a second gets a simpler flame.

@@ -100,7 +100,7 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     if (cv.height !== ph) cv.height = ph;
     const cs = getComputedStyle(safeEl);
     [sat, sar, sab, sal] = ['Top', 'Right', 'Bottom', 'Left'].map(k => parseFloat(cs['padding' + k]) || 0);
-    hs = W >= 720 && H >= 560 ? 1.4 : 1; U = Math.min(W, 560) / 360; rh = cl(H * (hs > 1 ? .24 : .21), 110, 220);
+    hs = W >= 720 && H >= 560 ? 1.4 : 1; U = Math.min(W, 560) / 360; rh = cl(H * (hs > 1 ? .28 : .25), 120, 260);
     if (!spr || spr.dpr !== dpr) buildSprites();
     if (!flyY) flyY = H * .4;
     if (moved) { comboC = null; if (phase === 'pad') pack.prewarm?.({ W, H, dpr }); }
