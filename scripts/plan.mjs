@@ -42,7 +42,7 @@ export const RULES = [
   { id: 'ahead', rule: 'Work due Monday to Friday is placed on the weekend before, and nothing is planned for its own due day.', why: 'Your own Canvas data: late and last-hour hand-ins cluster on due days.', evidence: 'Your data', sourceTitle: 'Hand-in timing in the Week tab', sourceUrl: '' },
   { id: 'spacing', rule: 'A topic comes back after about 15% of the days left until that final (2 to 7 days).', why: 'The best gap between study sessions grows with the time until the test: about 20% of it for tests a few weeks away.', evidence: 'Strong', sourceTitle: 'Cepeda et al. 2008, Psychological Science', sourceUrl: 'https://doi.org/10.1111/j.1467-9280.2008.02209.x' },
   { id: 'mix', rule: 'Review blocks rotate between courses and ask for mixed problem types.', why: 'Meta-analysis of 59 studies: mixed practice beats blocked practice (g = 0.42), most for similar-looking and complex material.', evidence: 'Moderate', sourceTitle: 'Brunmair & Richter 2019, Psychological Bulletin', sourceUrl: 'https://doi.org/10.1037/bul0000209' },
-  { id: 'padding', rule: 'Every time estimate is raised by 25%.', why: 'Students predicted 33.9 days for a thesis and took 55.5; only about 30% finished when they predicted.', evidence: 'Moderate', sourceTitle: 'Buehler, Griffin & Ross 1994, JPSP', sourceUrl: 'https://doi.org/10.1037/0022-3514.67.3.366' },
+  { id: 'padding', rule: 'Time guesses are learned from your finished work: the full timer time on each task, by kind (quiz, homework, report). Until there is enough of it, 25% is added.', why: 'Students predicted 33.9 days for a thesis and took 55.5; only about 30% finished when they predicted.', evidence: 'Moderate', sourceTitle: 'Buehler, Griffin & Ross 1994, JPSP', sourceUrl: 'https://doi.org/10.1037/0022-3514.67.3.366' },
   { id: 'breaks', rule: 'Blocks are capped at 90 minutes with a 15-minute break after each (20 after a long one).', why: 'Meta-analysis of 22 samples: short breaks raise vigor (d = 0.36) and cut fatigue (d = 0.35); demanding work needs breaks longer than 10 minutes.', evidence: 'Moderate', sourceTitle: 'Albulescu et al. 2022, PLOS ONE', sourceUrl: 'https://doi.org/10.1371/journal.pone.0272460' },
   { id: 'exercise', rule: 'When you train during the day, the review block goes about 30 minutes after it when that slot is free.', why: 'A single exercise session gives a small boost to thinking afterwards (g = 0.10 across 79 studies).', evidence: 'Weak', sourceTitle: 'Chang et al. 2012, Brain Research', sourceUrl: 'https://doi.org/10.1016/j.brainres.2012.02.068' },
   { id: 'lecture', rule: 'Each lecture gets a short review the same day, picked by its topic: cards for something to memorize, a paper problem for something to practise, a "why" question for an idea, a solved example for something complicated. All of a day\'s reviews together stop at 20 minutes, and homework on the topic replaces the paper problem. The reason you tap after a miss decides what comes next.', why: 'A test on the same day as the class raised exam scores by about 10%. Across 222 classroom studies, targeted questions beat "write down everything you remember", and feedback after each answer added to the gain. Restudying right after a test is worth more than restudying cold (test-potentiated learning).', evidence: 'Strong', sourceTitle: 'Yang et al. 2021, Psychological Bulletin; Lyle & Crawford 2011', sourceUrl: 'https://doi.org/10.1037/bul0000309' },
@@ -96,6 +96,8 @@ const REVIEW_EVENT = /(mixed set|warm-up|review|study block|retrieval)/i;
 // Only courses with lecture checks: the others have roll call but no recap, check or catch-up.
 const checkedLecture = (title) => { const c = lectureIn(title); return hasCheck(c) ? c : ''; };
 
+// How long each kind of work really takes him, learned from finished to-dos (scripts/guess.mjs). Without it: 25% on top.
+const factorOf = (learned, title, code) => (learned && learned.factor ? learned.factor(title, code) : PAD);
 // A "Minutes: N" line in the task's description (or a Todoist duration) wins over the guess from its title.
 export const taskMinutes = (t) => {
   const m = String((t && t.description) || '').match(/^Minutes:\s*(\d{1,3})\s*$/m);
@@ -113,7 +115,7 @@ export function estimateMinutes(title) {
 
 export const topicKey = (code, topic) => 'rv-' + `${code}-${topic}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams = [], topics = [], reviewed = {}, pace = {}, logged = {}, commit = null, opens = {}, checks = [], lectureMiss = {}, practiced = {}, doneIds = [], health = null, attend = {}, review = {}, neglect = {}, midterms = {} }) {
+export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams = [], topics = [], reviewed = {}, learned = null, logged = {}, commit = null, opens = {}, checks = [], lectureMiss = {}, practiced = {}, doneIds = [], health = null, attend = {}, review = {}, neglect = {}, midterms = {} }) {
   const doneSet = new Set(doneIds);
   // Plan to the end of term: every dated to-do up to the last final gets its time, not just the next 12 days.
   const lastExam = exams.map((e) => e.date).sort().pop();
@@ -411,10 +413,9 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     const dueDow = days[dueIdx].dow;
     const weekend = later(['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(dueDow) ? candidates.filter((d) => d.dow === 'Sat' || d.dow === 'Sun').sort((a, b) => a.key.localeCompare(b.key)) : []);
     // Padded estimate, split into parts of at most 90 minutes.
-    // The padding per course is learned from his own timer: measured minutes against planned minutes.
     const code = codeIn(t.title);
     // Minutes already logged on this to-do (working ahead) come off the estimate.
-    const left = (t.mins || estimateMinutes(t.title)) * (pace[code] || PAD) - (logged[t.id] || 0);
+    const left = (t.mins || estimateMinutes(t.title)) * factorOf(learned, t.title, code) - (logged[t.id] || 0);
     if (left < 10) continue;
     const total = Math.max(15, Math.ceil(left / 15) * 15);
     const parts = Math.ceil(total / MAX_BLOCK);
@@ -566,7 +567,7 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     // Every open to-do with its estimate and logged minutes, for the All to-dos list.
     todos: tasks.filter((t) => !EXAM.test(t.content) && !NOT_WORK.test(t.content)).map((t) => {
       const code = codeIn(t.content);
-      return { id: t.id, title: t.content, opens: opens[t.id] || (String(t.description || '').match(/Opens:\s*(\d{4}-\d{2}-\d{2})/) || [])[1] || '', due: t.due ? String(t.due.date).slice(0, 10) : '', est: Math.ceil((taskMinutes(t) * (pace[code] || PAD)) / 5) * 5, logged: logged[t.id] || 0 };
+      return { id: t.id, title: t.content, opens: opens[t.id] || (String(t.description || '').match(/Opens:\s*(\d{4}-\d{2}-\d{2})/) || [])[1] || '', due: t.due ? String(t.due.date).slice(0, 10) : '', est: Math.ceil((taskMinutes(t) * factorOf(learned, t.content, code)) / 5) * 5, logged: logged[t.id] || 0, basis: (learned && learned.basis(t.content, code)) || null };
     }).concat(postlabs).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')),
     planned: work.length - unplaced.length,
     finals: exams.map((e) => {

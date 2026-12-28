@@ -19,6 +19,7 @@ import { fmtKm, dueCount } from './ascent/core.js';
 import { holidayLine } from './holiday.js';
 import { midAfter, midCard, midPlan } from './midterm-view.js';
 import { waiting, watched } from './story.js';
+import { totals } from './clock.js';
 import { niceName, dayAhead, dayFit, dueNext, isLight, isWork } from './day.js';
 import { COLORS, TERM, codeFromSlug, codeIn as courseOf, reviewCourse, slug } from './courses.js';
 
@@ -78,7 +79,7 @@ export function focusStats(state, now) {
     }
     break;
   }
-  return { days, streak, cracked, todayDone: doneBy[today] || 0, today, restToday: !!(c.rest || {})[today], weekMin: days.reduce((t, d) => t + d.min, 0), pace: (state.data.week && state.data.week.pace) || {} };
+  return { days, streak, cracked, todayDone: doneBy[today] || 0, today, restToday: !!(c.rest || {})[today], weekMin: days.reduce((t, d) => t + d.min, 0) };
 }
 
 // "I have N minutes": the one thing to do now. First unfinished planned item that fits, otherwise the start of the next block.
@@ -444,14 +445,6 @@ export function buildProgress(state, now) {
   return { mission: ms, stage: Math.min(4, Math.floor(Math.min(1, mins / target) * 4 + 1e-9)), toNext: Math.max(0, h(Math.ceil(Math.min(1, mins / target) * 4 + 1e-9) / 4 * target - mins)), done: h(mins), total: h(target), p: Math.min(1, mins / target), week: `${y}-${String(m + 1).padStart(2, '0')}@${start}`, month: local.toLocaleDateString('en-CA', { month: 'long', timeZone: 'UTC' }) };
 }
 
-// Minutes studied today (timer runs and Claude sessions), and minutes logged per planned block.
-export function todayMin(state, now) {
-  const key = (ms) => new Date(ms - 6 * 3600e3).toISOString().slice(0, 10), k = key(now);
-  let t = 0;
-  for (const e of studyLog(state)) if (e && e.s && key(e.s) === k) t += runMin(e);
-  for (const s of ((state.data.sessions || {}).items || [])) if (!s.mistake && key(s.at) === k) t += s.min || 0;
-  return t;
-}
 const hm = (m) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`);
 
 // The longest run of days ever reached: what unlocks footage. Never goes down, so an unlocked clip stays unlocked.
@@ -686,6 +679,19 @@ function doNow(d, state, now) {
     ${state.openRow === rowKey(i) ? `<div class="more">${i.sub ? `<p>${esc(i.sub)}</p>` : ''}<div class="acts">${btn('done', i.id, 'Mark done')}${i.kind === 'review' ? claudeLink(i) : ''}</div></div>` : ''}</div>`;
 }
 
+// Everything that counts as study, as { s, m }: timer sessions, checks, and Claude sessions.
+const studied = (state) => [...studyLog(state).map((e) => ({ s: e.s, m: runMin(e) })), ...((state.data.sessions || {}).items || []).filter((s) => !s.mistake).map((s) => ({ s: s.at, m: s.min || 0 }))];
+export const studyTotals = (state, now) => totals(studied(state), now);
+// The study clock, first on Today. While it runs, ui.js writes the ticking numbers into [data-live], so the markup stays still.
+function clockRow(state, now, pd) {
+  const f = state.clock, t = studyTotals(state, now), up = t.week - t.before;
+  const week = `${hm(t.week)} this week${pd.total ? pd.ok ? ' · all done' : ` · ${pd.n} of ${pd.total} done` : ''}`;
+  const than = t.before >= 30 ? up ? `${hm(Math.abs(up))} ${up > 0 ? 'more' : 'less'} than last week by now` : 'Level with last week by now' : '';
+  const sub = f ? `<span data-live="line">${esc(f.title || 'Studying')}</span>` : `<span>${esc(week)}</span>`;
+  return `<div class="clk${f ? ' on' : ''}"><button class="rb" ${f ? 'data-clock="open" aria-label="Open the running timer"' : 'data-go="progress" aria-label="More study numbers"'}><b><em${f ? ' data-live="today"' : ''}>${hm(t.today)}</em> today</b>${sub}${than && !f ? `<span>${esc(than)}</span>` : ''}</button>
+    <button class="act" data-clock="${f ? 'pause' : 'start'}"${f ? ' data-live="button"' : ''}>${f ? 'Pause' : 'Study'}</button></div>`;
+}
+
 const views = {
   home(state) {
     return finalsDoor(state) + views.homeBody(state);
@@ -709,11 +715,10 @@ const views = {
       const over = !d.act && !d.rows.length && w.days[1];
       const rows = over ? w.days[1].items.filter((i) => i.kind !== 'meal') : d.rows;
       const note = today.health ? `<p class="note1">${esc(today.health)}</p>` : '';
-      const pd = perfectToday(state, now), tm = todayMin(state, now), past = d.past;
-      html += `<section class="sec daylist">${over ? '<div class="head"><h3>Tomorrow</h3></div>' : ''}${d.act ? doNow(d, state, now) : ''}${note}
+      const pd = perfectToday(state, now), past = d.past;
+      html += `<section class="sec daylist">${clockRow(state, now, pd)}${over ? '<div class="head"><h3>Tomorrow</h3></div>' : ''}${d.act ? doNow(d, state, now) : ''}${note}
         ${rows.length ? `<ul class="rows">${rows.map((i) => dayRow(i, state, done)).join('')}</ul>` : d.act ? '' : '<p class="muted pad">Nothing scheduled.</p>'}
-        ${past.length ? `<details class="fr past" data-k="past"><summary><span>Earlier today</span><em>${past.length}</em></summary><ul class="rows">${past.map((i) => dayRow(i, state, done)).join('')}</ul></details>` : ''}
-        <p class="tally"><span>${tm ? esc(hm(tm)) : '0 min'} studied today</span>${pd.total ? `<span>${pd.ok ? 'All done' : `${pd.n} of ${pd.total} done`}</span>` : ''}</p></section>`;
+        ${past.length ? `<details class="fr past" data-k="past"><summary><span>Earlier today</span><em>${past.length}</em></summary><ul class="rows">${past.map((i) => dayRow(i, state, done)).join('')}</ul></details>` : ''}</section>`;
 
       html += midCard(state, now);
 
@@ -867,7 +872,7 @@ const views = {
       top += `<section class="sec todos"><div class="head"><h3>To-dos</h3><span>${todos.length} open</span></div>
         <ul class="rows tlist${state.todoAll ? ' all' : ''}">${todos.map((t) => { const lg = Math.max(t.logged || 0, mine[t.id] || 0), left = Math.max(15, Math.round((t.est - lg) / 5) * 5);
           const shut = t.opens && t.opens > todayKey;
-          return dayRow({ kind: 'task', id: t.id, title: t.title }, state, done, { noTime: true, right: shut ? `opens ${dayOf(t.opens)}` : t.due ? dayOf(t.due) : 'no date', min: left, fact: lg ? `${hm(lg)} logged of about ${hm(t.est)}` : `About ${hm(t.est)}` }); }).join('')}</ul>
+          return dayRow({ kind: 'task', id: t.id, title: t.title }, state, done, { noTime: true, right: shut ? `opens ${dayOf(t.opens)}` : t.due ? dayOf(t.due) : 'no date', min: left, fact: lg ? `${hm(lg)} logged of about ${hm(t.est)}` : `About ${hm(t.est)}${t.basis ? `. Your last ${t.basis.n} took ${t.basis.lo === t.basis.hi ? hm(t.basis.lo) : `${hm(t.basis.lo)} to ${hm(t.basis.hi)}`}` : ''}` }); }).join('')}</ul>
         ${todos.length > 6 && !state.todoAll ? `<button class="link" data-todos="all">Show all ${todos.length}</button>` : ''}</section>`;
     }
     top += midPlan(state, state.now || Date.now());
