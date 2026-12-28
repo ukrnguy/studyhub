@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { validCard, parseDeck, mergeDeck, cardId, buildDeck, deckAlertOf } from '../scripts/deck.mjs';
+import { validCard, parseDeck, mergeDeck, cardId, buildDeck, deckAlertOf, deckText } from '../scripts/deck.mjs';
 
 const line = (o = {}) => ['MATH 100', 'trig', 'd/dx sin x', 'cos x', '−cos x', 'sin x', '−sin x', 'basic rule', '2026-11-01'].map((v, i) => Object.values(o)[0] !== undefined && o[i] !== undefined ? o[i] : v).join(' | ');
 const withField = (i, v) => { const f = line().split(' | '); f[i] = v; return f.join(' | '); };
@@ -49,6 +49,13 @@ test('buildDeck assigns ids to seed and dedupes against todoist', () => {
   assert.equal(d.length, 2); assert.equal(d[0].id, cardId('MATH 100', 'd/dx sin x'));
   assert.equal(buildDeck(seedJson, '', TODAY).length, 1);
   assert.equal(buildDeck(seedJson, null, TODAY).length, 1);
+});
+
+test('cards are read from every deck task, in order, and from nothing else', () => {
+  const task = (content, front) => ({ content, description: 'DECK v1 | header\n' + withField(2, front) });
+  const text = deckText([task('StudyHub Memory Deck 10 (do not complete)', 'c'), task('StudyHub Memory Deck 2 (do not complete)', 'b'), task('StudyHub Memory Deck (do not complete)', 'a'), task('StudyHub Quiz (do not complete)', 'x')]);
+  assert.deepEqual(parseDeck(text, TODAY).map((c) => c.front), ['a', 'b', 'c']);
+  assert.equal(parseDeck(deckText([]), TODAY).length, 0);
 });
 
 test('every seed card passes the Todoist validation, ids unique', () => {

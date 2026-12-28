@@ -35,6 +35,13 @@ export function parseDeck(text, todayKey) {
   return out;
 }
 
+// A Todoist description holds about 16,000 characters, so cards spread over "StudyHub Memory Deck", "... 2", "... 3".
+// Joins them in order under one header line, which parseDeck skips.
+export function deckText(tasks) {
+  const no = (t) => { const m = String(t.content || '').match(/^StudyHub Memory Deck(?: (\d+))? \(do not complete\)$/); return m ? Number(m[1] || 1) : 0; };
+  return ['DECK', ...tasks.filter(no).sort((a, b) => no(a) - no(b)).flatMap((t) => String(t.description || '').split('\n').slice(1))].join('\n');
+}
+
 export function mergeDeck(seed, extra) {
   const seen = new Set(), out = [];
   for (const c of [...seed, ...extra]) { if (seen.has(c.id)) continue; seen.add(c.id); out.push(c); }
