@@ -316,7 +316,7 @@ export function mount(state, hooks) {
   // He lives on the page (roam.js): he rolls to a free spot on whichever tab is open, goes into his room when his room on
   // Progress is in view, and sits on the focus screen during a timed block. If the block is minimised he rides along
   // on the page with a small timer.
-  var tq, roam, tqClose, tqScene, tqLoading, tqDone, tqWoke, skyNow, tqTrophy, tqCheer;   // var without values: render() can run before this line on start-up
+  var tq, roam, tqClose, tqScene, tqLoading, tqDone, tqWoke, skyNow, tqTrophy, tqCheer, tqTraces, tqMonths, tqRoom;   // var without values: render() can run before this line on start-up
   const tqBusy = () => ['intro', 'quiz', 'inbox', 'attend', 'film', 'ascent', 'fm', 'tqclose'].some((c) => document.body.classList.contains(c)) || !!document.querySelector('#stageshow:not([hidden])');
   function mountTorque() {
     // keep the sync's copy of his charge current: write when the % moves by 5+, the mood changes, or the month item flips
@@ -331,6 +331,12 @@ export function mount(state, hooks) {
       const now = state.now || Date.now(), ts = torqueState(state, now);
       tq.light(film.poster); tq.set({ wear: state.debug && state.debug.wear != null ? state.debug.wear : torqueWear(state, now), charge: ts.charge, night: ts.night, exam: ts.exam, month: ts.month, unlocked: ts.unlocked, phase: document.documentElement.dataset.phase, sky: skyNow, work: fz ? { start: Date.now() - elapsed(fz), planned: fz.planned } : null });
       tq.flags(torqueFlags(state, now));
+      const won = (m) => ((((state.controls || {}).tq || {}).won) || {})[m];
+      tqRoom = tqTraces.torqueTraces(state, now, tqMonths); tq.traces(tqRoom);
+      const el = document.querySelector('[data-torque="room"]'); if (el) el.setAttribute('aria-label', tqTraces.tracesLabel(tqRoom));
+      // an earned hat is written down once, so it stays on its hook even if the study record behind it changes
+      const fresh = state.gotControls && hooks.saveTorque ? [...tqRoom.hats, ...(ts.unlocked ? [ts.month] : [])].filter((m) => !won(m)) : [];
+      if (fresh.length) { const add = Object.fromEntries(fresh.map((m) => [m, true])), c = (state.controls ||= {}); c.tq = { ...c.tq, won: { ...(c.tq || {}).won, ...add } }; hooks.saveTorque({ won: add }); }
       if (full) { roam.hide(); tq.attach($('focus-tq'), 'focus'); return; }
       tq.onTap(tqTap);
       if (document.body.classList.contains('intro')) { setTimeout(mountTorque, 400); return; }   // after the arrival screen
@@ -345,9 +351,9 @@ export function mount(state, hooks) {
     if (tq) return go();
     if (tqLoading || calm) return;
     tqLoading = true;
-    Promise.all([import('./torque.js'), import('./roam.js'), import('./torque-close.js')]).then(([m, r, c]) => {
+    Promise.all([import('./torque.js'), import('./roam.js'), import('./torque-close.js'), import('./torque-traces.js')]).then(([m, r, c, t]) => {
       tq = m.torque(); if (!tq) return;
-      tqClose = c.closeUp; tqSentences = m.sentences;
+      tqTraces = t; tqMonths = Object.keys(m.ITEMS); tq.onThing((kind, x) => t.traceLine(kind, tqRoom, x)); tqClose = c.closeUp; tqSentences = m.sentences;
       tq.holiday(!!state.holiday);
       roam = r.roamer(tq, { onTap: () => tqTap(), onArrive: tqArrive });
       go();

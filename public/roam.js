@@ -7,7 +7,7 @@
 // instead of covering anything. He may also stay home (ui.js decides): then he is simply not on the page.
 //
 // Positions are his feet, in #app coordinates. His box is sized from the 3D camera (torque.roamAnchor), so the box can
-// grow and shrink with him: going into his room he grows to the room's scale while he rolls to its door, so there's no
+// grow and shrink with him: going into his workshop he grows to its scale while he rolls to its side, so there's no
 // jump in size when the room takes over.
 
 const $ = (id) => document.getElementById(id);
@@ -149,39 +149,25 @@ export function roamer(tq, { onTap, onArrive } = {}) {
     if (ok) { mode = 'home'; host.hidden = true; }
   }
 
-  // ---------------------------------------------------------------- his room on Progress, through a garage door
+  // ---------------------------------------------------------------- his workshop on Progress
   const room = () => document.querySelector('[data-torque="room"]');
   function roomShown() { const r = room(); if (!r) return 0; const b = r.getBoundingClientRect(); return clamp((Math.min(b.bottom, innerHeight) - Math.max(b.top, 0)) / b.height, 0, 1); }
-  // A roll-up door in the back wall of his room, at his spot, that exists only while he comes in
-  function makeDoor(r, spot) {
-    const rb = r.getBoundingClientRect(), w = spot.ppu * 1.05, h = spot.ppu * 1.75;
-    const d = document.createElement('div'); d.className = 'tq-door';
-    d.style.cssText = `left:${(spot.x - rb.left - w / 2).toFixed(1)}px; top:${(spot.y - rb.top - h + spot.ppu * 0.05).toFixed(1)}px; width:${w.toFixed(1)}px; height:${h.toFixed(1)}px`;
-    d.innerHTML = '<i class="in"></i><i class="sh"><b>T-01</b></i><i class="fr"></i>';
-    r.appendChild(d); return d;
-  }
   function enterHomeQuiet() { const r = room(); if (!r) return; mode = 'room'; host.hidden = true; tq.cue('home'); tq.attach(r, 'room'); }
-  // He rolls up to the room's card and goes in BEHIND it (the card is frosted glass, so he is seen softly through it),
-  // growing to the room's scale on the way. Once he is inside, the door in the back wall slides open from the inside
-  // and he is standing there, sharp, at the same size. The door then closes behind him and fades away.
+  // He rolls to the nearer side of the room's card and goes in BEHIND it (the card is frosted glass, so he is seen softly
+  // through it), growing to the room's scale on the way. Then he comes rolling into the workshop from that side.
   async function goHome() {
     const r = room(); if (!r) return;
     if (mode !== 'roam') return enterHomeQuiet();
-    const card = r.closest('.sec') || r, spot = tq.roomSpot(r);
+    const card = r.closest('.sec') || r, cr = r.getBoundingClientRect(), side = feetView()[0] < cr.left + cr.width / 2 ? -1 : 1, spot = tq.roomDoor(r, side);
+    tq.still(r);
     let behind = false;
-    const ok = await rollTo(spot.x, spot.y, { scale: spot.ppu / A.ppu, speed: 280, onStep: (ax, ay) => {
+    const ok = await rollTo(spot.x, spot.y, { scale: spot.ppu / A.ppu, speed: 380, onStep: (ax, ay) => {
       if (behind) return;
       const cb = card.getBoundingClientRect(), [vx, vy] = [ax + origin().left, ay + origin().top];
       if (vx > cb.left + 6 && vx < cb.right - 6 && vy > cb.top + 6 && vy < cb.bottom) { behind = true; host.classList.add('behind'); }
     } });
     if (!ok || !r.isConnected) { host.classList.remove('behind'); return; }
-    const door = makeDoor(r, tq.roomSpot(r));
-    requestAnimationFrame(() => door.classList.add('on'));
-    await wait(260);                                   // the closed door fades in over the spot where he stands behind the glass
-    tq.cue('home'); tq.attach(r, 'room'); mode = 'room'; host.hidden = true; host.classList.remove('behind'); s = 1;
-    await wait(140); door.classList.add('open');       // rolls up from inside: he is there
-    await wait(1000); door.classList.add('shut');
-    setTimeout(() => door.remove(), 900);
+    tq.attach(r, 'room'); tq.cue('enter', side); mode = 'room'; host.hidden = true; host.classList.remove('behind'); s = 1;
   }
   // out of the room: he starts where and as big as he was in it, and shrinks back to page size as he rolls
   function leaveHome(start) {
@@ -281,6 +267,7 @@ export function roamer(tq, { onTap, onArrive } = {}) {
       else if (changed && mode === 'roam' && from) { const [ax, ay] = toApp(from.x, from.y); put(ax, ay, clamp(from.ppu / A.ppu, 0.5, 4)); }
       from = null;
       if (r) {   // Progress: he's at home whenever his room is in view
+        if (mode !== 'room') tq.still(r);
         // a re-render can rebuild the Progress page and with it his room: move his canvas into the new one
         if (mode === 'room') { if (tq.view !== 'room' || tq.host !== r) tq.attach(r, 'room'); return; }
         if (roomShown() > 0.5) { if (mode === 'roam') { await settled(); await goHome(); } else enterHomeQuiet(); if (onArrive) onArrive(tab); return; }
