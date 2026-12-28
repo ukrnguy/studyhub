@@ -13,6 +13,7 @@
   --frost: hsla(var(--tint-h), 14%, 9%, .64); --hair: .5px solid rgba(255, 255, 255, .15);
   --r-xl: 26px; --r-m: 16px;
 }
+@property --head { syntax: "<length>"; inherits: true; initial-value: 0px; }
 html, body { overflow-x: clip; }   /* Torque leaning in from the edge must not widen the page */
 
 /* ---------- The picture ---------- */
@@ -261,6 +262,12 @@ body.focus #stage::after { opacity: 1; background: linear-gradient(180deg, rgba(
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
   #stage > #film, #stage > .film-hold { height: 100%; }
   #stage::after, body:not([data-tab="home"]) #stage::after { background: linear-gradient(180deg, rgba(0, 0, 0, .45), transparent 130px, transparent 34%, rgba(0, 0, 0, .55)); }
+  /* The clip fills the window here, so the shade under the headline carries on to the bottom edge instead of ending as a dark stripe
+     across the picture. It belongs to the picture (scrolling leaves it alone) and starts from --head, the headline block's height. */
+  #app #hero::before { display: none; }
+  body { --head: 40svh; transition: background-color .6s ease, color .6s ease, --head .5s cubic-bezier(.2, .8, .2, 1); } body[data-tab="home"].quiet { --head: 56svh; }
+  body:not(.intro, .film, .peek, .focus, .ascent) #stage::after { background: linear-gradient(180deg, rgba(0, 0, 0, .45), transparent 130px),
+    linear-gradient(180deg, transparent calc(var(--head) - 380px), rgba(0, 0, 0, .1) calc(var(--head) - 310px), rgba(0, 0, 0, .36) calc(var(--head) - 200px), rgba(0, 0, 0, .46) calc(var(--head) - 120px), rgba(0, 0, 0, .56)); }
   #app #hero, body[data-tab="home"] #app #hero { max-width: 1120px; min-height: 40svh; padding: 1.6rem 1.2rem 1.6rem; }
   body[data-tab="home"].quiet #app #hero { min-height: 56svh; }
   #app #hero .lede, body[data-tab="week"] #app #hero .lede { font-size: clamp(2.8rem, 4.4vw, 4rem); max-width: 20ch; } #app #hero .under { font-size: 1.15rem; }
@@ -270,7 +277,7 @@ body.focus #stage::after { opacity: 1; background: linear-gradient(180deg, rgba(
   body[data-tab="grades"] #app main > .sec, body[data-tab="grades"] #app main > .courses { grid-column: auto; max-width: none; } body[data-tab="grades"] #app main > .sec.pay { grid-column: 1 / -1; }
   body[data-tab="week"] #app main, body[data-tab="progress"] #app main, body[data-tab="body"] #app main { max-width: 760px; }
 }
-@media (prefers-reduced-motion: reduce) { #app #hero, #app .fr > summary::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { body, #app #hero, #app .fr > summary::after { transition: none; } }
 @media (prefers-contrast: more) { :root { --frost: rgba(12, 11, 10, .94); --muted: #fff; } }
 
 /* Buttons on the screens above keep the same pill */
