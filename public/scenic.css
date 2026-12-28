@@ -124,6 +124,20 @@ body[data-tab] #app .dues > button { text-align: left; border-radius: 20px; padd
 #app .fb { padding: 0 0 1rem; } #app .fb h2 { font-size: 1.08rem; line-height: 1.3; margin: 0 0 .3rem; } #app .fb .acts { margin-top: .8rem; } #app .fb .chips { padding: 0; }
 #app .sky-mark { font-family: inherit; opacity: 1; margin: 0; }
 #app .hstats { padding: .6rem 0 .2rem; } #app .hs b { font-family: var(--display); font-weight: 600; } #app .htip { border: 0; padding: 0; margin-top: 1rem; } #app .hs em { color: var(--muted); opacity: 1; }
+/* The Body tab: tonight, the day's sharp hours, and 14 nights. White carries the amounts; gold only marks short nights. */
+#app .hnight p + p { margin-top: .4rem; } #app .htips .htip:first-of-type { margin-top: 0; } #app .htip h2 { font-size: 1.08rem; line-height: 1.3; }
+.hstrip { position: relative; display: flex; gap: 2px; height: 26px; } .hstrip i { border-radius: 4px; min-width: 0; }
+.hstrip .slow, .hstrip .wind { background: rgba(255, 255, 255, .13); } .hstrip .good { background: rgba(255, 255, 255, .3); } .hstrip .sharp, .hkey .sharp { background: rgba(255, 255, 255, .6); } .hstrip .dip, .hkey .dip { background: rgba(255, 255, 255, .2); } .hstrip .best, .hkey .best { background: rgba(255, 255, 255, .95); }
+.hstrip u { position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--lamp); box-shadow: 0 0 0 2px rgba(20, 18, 16, .75); }
+#app .hkey { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: .6rem 0 .5rem; padding: 0; list-style: none; font-size: .84rem; color: var(--muted); font-variant-numeric: tabular-nums; } .hkey li { display: flex; align-items: center; gap: .35rem; } .hkey b { color: #fff; font-weight: 500; }
+.hkey i { width: 10px; height: 10px; border-radius: 3px; } .hkey .line { height: 0; width: 14px; border-top: 2px dashed #fff; border-radius: 0; }
+.hplot { position: relative; height: 168px; margin: .2rem 0 1.5rem; } .hg { position: absolute; left: 0; right: 0; border-top: 1px solid rgba(255, 255, 255, .1); } .hg b { position: absolute; left: 0; top: -.62rem; padding-right: .35rem; font: 400 .74rem var(--body); color: var(--muted); font-variant-numeric: tabular-nums; }
+.hg:not(.on) { left: 2.7rem; } .hg:not(.on) b { left: -2.7rem; } .hg.on { left: 2.7rem; border-top: 2px dashed rgba(255, 255, 255, .85); z-index: 1; }
+.hcols { position: absolute; inset: 0 0 0 2.7rem; display: grid; grid-template-columns: repeat(14, 1fr); } .hcols > div { position: relative; } .hcols i { position: absolute; left: 50%; width: min(60%, 18px); transform: translateX(-50%); border-radius: 4px; background: rgba(255, 255, 255, .62); } .hcols > div:hover i { background: #fff; }
+.hcols i.short, .hkey .short, .hcols > div:hover i.short { background: repeating-linear-gradient(135deg, var(--warn) 0 4px, rgba(240, 192, 104, .55) 4px 7px); } .hcols s { position: absolute; bottom: -1.35rem; left: 0; right: 0; text-align: center; text-decoration: none; font-size: .74rem; color: var(--muted); }
+.htab { width: 100%; border-collapse: collapse; font-size: .86rem; font-variant-numeric: tabular-nums; } .htab th { text-align: left; font-weight: 400; color: var(--muted); } .htab th, .htab td { padding: .3rem .4rem .3rem 0; border-bottom: var(--hair); }
+.hsrc { font-size: .86rem; } .hsrc li { margin: .4rem 0; } @media (min-width: 900px) { #app .hstats { grid-template-columns: repeat(3, minmax(0, 1fr)); } } #app .hs em { white-space: normal; } #app .hago { margin: 0 1rem .8rem; font-size: .84rem; text-align: center; }
+@media (forced-colors: active) { .hstrip i, .hcols i, .hkey i { border: 1px solid CanvasText; } }
 #app .pick { background: rgba(255, 255, 255, .08); border: 0; border-radius: var(--r-m); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 #app .mini > summary { min-height: 44px; display: flex; align-items: center; color: var(--muted); font-size: .9rem; margin: 0; }
 
@@ -172,7 +186,7 @@ body[data-tab] #app .fold { background: none; border: 0; padding: 0; margin: 0 0
 #app .fold[open] > summary { margin-bottom: .7rem; }
 
 /* ---------- The bar: the only glass ---------- */
-#app nav, :root[data-theme="day"] #app nav { left: 0; right: 0; width: min(348px, calc(100vw - 32px)); max-width: none; margin: 0 auto; bottom: calc(env(safe-area-inset-bottom) + 14px); padding: 5px; border-radius: 36px; border: .5px solid rgba(255, 255, 255, .28);
+#app nav, :root[data-theme="day"] #app nav { left: 0; right: 0; width: min(410px, calc(100vw - 24px)); max-width: none; margin: 0 auto; bottom: calc(env(safe-area-inset-bottom) + 14px); padding: 5px; border-radius: 36px; border: .5px solid rgba(255, 255, 255, .28);
   background: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .06)), hsla(var(--tint-h), 12%, 9%, .52);
   -webkit-backdrop-filter: blur(16px) saturate(1.8); backdrop-filter: blur(16px) saturate(1.8);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), inset 0 -1px 0 rgba(255, 255, 255, .08), 0 10px 30px rgba(0, 0, 0, .38); }
@@ -254,7 +268,7 @@ body.focus #stage::after { opacity: 1; background: linear-gradient(180deg, rgba(
   body[data-tab="home"] #app main, body[data-tab="grades"] #app main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 1rem; align-items: start; }
   body[data-tab="home"] #app main > * { grid-column: 2; } body[data-tab="home"] #app main > .daylist { grid-column: 1; grid-row: 1 / span 9; } body[data-tab="home"] #app main > :is(.tabname, .alert, .fm-door) { grid-column: 1 / -1; } body[data-tab="home"] #app main:has(> :is(.alert, .fm-door)) > .daylist { grid-row: auto / span 9; }
   body[data-tab="grades"] #app main > .sec, body[data-tab="grades"] #app main > .courses { grid-column: auto; max-width: none; } body[data-tab="grades"] #app main > .sec.pay { grid-column: 1 / -1; }
-  body[data-tab="week"] #app main, body[data-tab="progress"] #app main { max-width: 760px; }
+  body[data-tab="week"] #app main, body[data-tab="progress"] #app main, body[data-tab="body"] #app main { max-width: 760px; }
 }
 @media (prefers-reduced-motion: reduce) { #app #hero, #app .fr > summary::after { transition: none; } }
 @media (prefers-contrast: more) { :root { --frost: rgba(12, 11, 10, .94); --muted: #fff; } }
