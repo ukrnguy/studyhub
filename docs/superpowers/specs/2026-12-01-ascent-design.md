@@ -84,5 +84,6 @@ Vlad: the planets were so realistic they looked fake, and the buttons did not se
 - `tone(q)` in `rocket.js` gives each place one colour. It drives the haze round the world, the grade over the picture, the light on the rocket and `--tone` on the console, so they change together.
 - Planet pictures go through `graded()`: a little soft, dark side sunk into the scene, haze on the lit edge.
 - `lens()` in `game.js` is the one camera: bloom, colour, lifted blacks, vignette and grain over sky, rocket and flame alike. Slow phones skip the bloom and the grain.
-- The interface is the rocket's console: metal keys, one typeface, `.asc-lit` for the flame's light on its top edge. The Ignite key is the fuel gauge.
-- The readouts say each thing once: height and next world on the left, the scale on the right. Speed, status, the small map and the second height are gone.
+- The buttons share the style of the flight readouts, on Vlad's word ("I really liked the design of the stats ... translate that design to all of the other buttons"): a small spaced capital label (`data-l`), a big narrow white value, a warm accent, no boxes. A thin rule marks where to press; under the main button it is the fuel.
+- The question, bet and report lie on the darkened scene, with no panel.
+- The left column has status, altitude, velocity, next world and the trajectory (removed once, brought back at his request). Its lower part gives way to messages and tall cards.

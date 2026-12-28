@@ -2,7 +2,7 @@
 // The scene pack (e.g. rocket.js) supplies the look; core.js supplies the rules. This module never
 // writes to Firestore: results leave only through onSave / onExit.
 import { setTex, texReady, visLen } from './tex.js';
-import { worldAt, worldIndex, distParts, surge, offersBet, betResult, isDue, altKm, fmtKm, newRun, answer, pickNext, grade, shuffleOptions, cardSeconds, maxTier, promptOf, deckStats, recallSeconds, flashSeconds, thrustFor, FALL } from './core.js';
+import { worldAt, worldIndex, LEG, distParts, bigNumber, surge, offersBet, betResult, isDue, altKm, fmtKm, newRun, answer, pickNext, grade, shuffleOptions, cardSeconds, maxTier, promptOf, deckStats, recallSeconds, flashSeconds, thrustFor, FALL } from './core.js';
 import { makeSound } from './sound.js';
 
 const TAU = Math.PI * 2, CAP = 250, SMOKE_CAP = 96, LIFT_MS = 2400, LIFT_P = .035;
@@ -14,6 +14,9 @@ const inOut = k => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
 const outCubic = k => 1 - (1 - k) ** 3;
 const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
 const lowerName = n => n.split(' ').map(s => /^[A-Z]{2,}$/.test(s) ? s : s.toLowerCase()).join(' ');
+const VEL = [[0, 0], [.035, .4], [.1, 1.7], [.26, 3.6], [.4, 7.66], [.6, 10.2], [.8, 1.1], [.9, 3.4], [1, 5.6]];
+const velAt = q => { for (let i = 1; i < VEL.length; i++) if (q <= VEL[i][0]) return lerp(VEL[i - 1][1], VEL[i][1], ss(VEL[i - 1][0], VEL[i][0], q)); return lerp(5.6, 17, ss(1, 1.6, q)); };
+const FTL = 1.62, lightAt = q => 10 ** ((q - FTL) * 3); // past Neptune only a story can fly this fast, so it reads in multiples of light speed
 const compact = distParts;
 
 function seeded(s) { return () => (s = s * 16807 % 2147483647) / 2147483647; }
@@ -33,18 +36,18 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
   el.innerHTML = `<canvas class="asc-cv" aria-hidden="true"></canvas><div class="asc-safe" aria-hidden="true"></div>
 <button type="button" class="asc-close" aria-label="Close"><span aria-hidden="true">×</span></button>
 <button type="button" class="asc-snd"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
-<button type="button" class="asc-land" hidden>Land and save</button>
+<button type="button" class="asc-land" data-l="End flight" hidden>Land and save</button>
 <div class="asc-msgs" aria-live="polite"><p class="asc-warn">Engine stall. One more miss and you crash.</p><p class="asc-toast"></p></div>
 <div class="asc-padui"><p class="asc-kicker">Ascent · <span></span></p><p class="asc-best"></p>
 <p class="asc-hint"></p>
-<button type="button" class="asc-go">Begin ascent</button><p class="asc-credit">Planet maps: NASA, JPL, USGS, B. Jónsson, J. Hastings-Trew</p></div>
+<button type="button" class="asc-go" data-l="All systems ready">Begin ascent</button><p class="asc-credit">Planet maps: NASA, JPL, USGS, B. Jónsson, J. Hastings-Trew</p></div>
 <section class="asc-report asc-bet off" aria-labelledby="asc-bh" inert><p class="asc-kicker">The bet</p><h2 id="asc-bh"></h2><p class="asc-rsub"></p>
-<div class="asc-ract"><button type="button" class="asc-go asc-take">Take the bet</button><button type="button" class="asc-pass">Play safe</button></div></section>
+<div class="asc-ract"><button type="button" class="asc-go asc-take" data-l="All or nothing">Take the bet</button><button type="button" class="asc-pass" data-l="Normal card">Play safe</button></div></section>
 <section class="asc-report asc-flight off" aria-labelledby="asc-rh" inert><p class="asc-kicker">Flight report</p><h2 id="asc-rh"></h2><p class="asc-rsub"></p>
 <div class="asc-miss"><p>Worth another look</p><ul></ul></div>
-<div class="asc-ract"><button type="button" class="asc-go asc-again">Fly again</button><button type="button" class="asc-done">Done</button></div></section>
+<div class="asc-ract"><button type="button" class="asc-go asc-again" data-l="Next flight">Fly again</button><button type="button" class="asc-done" data-l="Back to Today">Done</button></div></section>
 <section class="asc-card off" aria-label="Question" inert><div class="asc-lit"></div><div class="asc-bar"><i></i></div>
-<p class="asc-set"></p><p class="asc-ask"></p><p class="asc-q"></p><div class="asc-stage"><div class="asc-opts"></div><div class="asc-recall"><button type="button" class="asc-go asc-ign">Ignite</button><button type="button" class="asc-show">Show options</button></div></div><p class="asc-why"></p><p class="asc-next">Tap anywhere to continue</p></section>`;
+<p class="asc-set"></p><p class="asc-ask"></p><p class="asc-q"></p><div class="asc-stage"><div class="asc-opts"></div><div class="asc-recall"><button type="button" class="asc-go asc-ign" data-l="I know it">Ignite</button><button type="button" class="asc-show" data-l="Not sure">Show options</button></div></div><p class="asc-why"></p><p class="asc-next">Tap anywhere to continue</p></section>`;
   const $ = s => el.querySelector(s);
   const cv = $('.asc-cv'), ctx = cv.getContext('2d'), safeEl = $('.asc-safe');
   const landBtn = $('.asc-land'), warnEl = $('.asc-warn'), toastEl = $('.asc-toast'), padUI = $('.asc-padui');
@@ -167,8 +170,8 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     whyEl.textContent = ''; whyEl.classList.remove('on');
     const choices = shuffleOptions(c, rnd);
     optsEl.classList.toggle('wide', choices.some(o => visLen(o) > 14));
-    optsEl.replaceChildren(...choices.map(o => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'asc-opt'; b.dataset.v = o; setTex(b, o);
+    optsEl.replaceChildren(...choices.map((o, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'asc-opt'; b.dataset.v = o; b.dataset.l = 'ABCDEF'[i]; setTex(b, o);
       b.addEventListener('click', () => resolve(b, o === c.answer)); return b;
     }));
     { const b = boxes[c.id]; fresh = !b || !b.seen; }
@@ -339,17 +342,41 @@ export function playAscent({ root, pack, cards = [], boxes = {}, best = 0, reduc
     return (comboC = { n, c, w, h });
   }
   const unitName = u => (u.length > 3 ? u.toLowerCase() : u === 'KM' ? 'km' : u === 'LY' ? 'ly' : u);
-  function hud(viewTop, viewBottom) { // height and what comes next on the left, the scale on the right; nothing is said twice
-    const s = hs, x0 = sal + 18 * s, dim = 'rgba(226,226,224,.7)', ink = '#eeece7', lamp = rgb(tn.map(c => lerp(c, 255, .25) | 0));
+  function hud(viewTop, viewBottom) { // the readouts on the left (the buttons in ascent.css share their style), the scale on the right
+    const s = hs, x0 = sal + 18 * s, dim = 'rgba(226,226,224,.74)', lamp = rgb(tn.map(c => lerp(c, 255, .25) | 0));
     ctx.shadowColor = 'rgba(4,6,12,.8)'; ctx.shadowBlur = 8 * dpr; ctx.globalAlpha = hudA; // readable over a bright world without a panel behind it
-    let y = viewTop + 28 * s;
-    const stalled = gt < run.stallUntil, km = altKm(q), [an, au] = compact(km), nx = world(msShown + 1);
-    const aw = txt(an, x0, y, 34 * s, 700, 'left', ink); txt(unitName(au), x0 + aw + 5, y, 15 * s, 500, 'left', dim, .3);
-    y += 23 * s;
-    if (hide || stalled) txt(hide ? 'Vehicle lost' : 'Engine stall', x0, y, 17 * s, 700, 'left', '#ff8f7a', .3);
-    else {
-      txt(nx.hidden ? 'Unknown world' : nx.n, x0, y, 17 * s, 500, 'left', lamp, .3);
-      if (nx.km > km) { const [dn, du] = compact(nx.km - km); y += 17 * s; txt(`in ${dn} ${unitName(du)}`, x0, y, 14.5 * s, 500, 'left', dim, .2); }
+    const low = viewBottom - (toastUntil > gt || gt < run.stallUntil ? 52 : W > 900 ? -70 : 0); // on a computer the question sits beside this column; a message over the question needs the lines at the bottom
+    let y = viewTop + 12 * s;
+    const stalled = gt < run.stallUntil, st = hide ? ['ANOMALY', '#ff7b6b'] : stalled ? ['ENGINE STALL', '#ff7b6b']
+      : phase === 'lift' ? ((gt - liftT0) / LIFT_MS < .36 ? ['IGNITION', '#ffc078'] : ['LIFTOFF', '#8fd3ff']) : ['NOMINAL', '#9fe3c0'];
+    ctx.fillStyle = st[1]; ctx.beginPath(); ctx.arc(x0 + 3 * s, y - 4 * s, 3 * s, 0, TAU); ctx.fill();
+    txt(st[0], x0 + 11 * s, y, 12 * s, 500, 'left', st[1], 1.6);
+    const km = altKm(q), [an, au] = compact(km);
+    y += 24 * s; txt('ALTITUDE', x0, y, 11 * s, 500, 'left', dim, 1.6);
+    y += 28 * s; const aw = txt(an, x0, y, 31 * s, 700, 'left', '#ffffff'); txt(au, x0 + aw + 4, y, (au === 'KM' ? 13 : 11) * s, 500, 'left', dim, 1);
+    y += 22 * s; txt('VELOCITY', x0, y, 11 * s, 500, 'left', dim, 1.6);
+    const [vn, vu] = q < FTL ? [(velAt(q) + Math.max(0, Math.min(vel, 1)) * 6).toFixed(1), ''] : bigNumber(lightAt(q));
+    y += 24 * s; const vw = txt(vn, x0, y, 23 * s, 700, 'left', '#ffffff'); txt(q < FTL ? 'KM/S' : `${vu ? vu.toUpperCase() + ' ' : ''}× LIGHT`, x0 + vw + 4, y, 12 * s, 500, 'left', dim, 1);
+    const nx = world(msShown + 1);
+    const room = low - y > 60 * s; // a tall card on a short phone leaves no space for the rest
+    if (room) { y += 22 * s; txt('NEXT', x0, y, 11 * s, 500, 'left', dim, 1.6);
+    y += 19 * s; txt(nx.hidden ? 'Unknown' : nx.n, x0, y, 16 * s, 500, 'left', '#ffd08a');
+    if (nx.km > km) { const [dn, du] = compact(nx.km - km); y += 16 * s; txt(`${dn} ${du.toLowerCase()} to go`, x0, y, 13 * s, 500, 'left', dim); } }
+    y += 16 * s;
+    if (room && low - y > 70 * s) { // trajectory arc: Earth to Mars, then one leg at a time
+      y += 14 * s; const li = worldIndex(q), far = q >= 1, along = far ? (q - world(li).p) / LEG : q; txt(far ? 'THIS LEG' : 'TRAJECTORY', x0, y, 11 * s, 500, 'left', dim, 1.6);
+      const ax = x0 + 6 * s, ay = y + 52 * s, bx = x0 + 102 * s, by = y + 12 * s, cx = x0 + 18 * s, cy = y + 6 * s;
+      const P = u => [(1 - u) ** 2 * ax + 2 * (1 - u) * u * cx + u * u * bx, (1 - u) ** 2 * ay + 2 * (1 - u) * u * cy + u * u * by];
+      ctx.setLineDash([2, 3]); ctx.strokeStyle = 'rgba(196,214,238,.35)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(cx, cy, bx, by); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = '#8fd3ff'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(ax, ay);
+      for (let i = 1; i <= 24; i++) { const [px, py] = P(along * i / 24); ctx.lineTo(px, py); } ctx.stroke();
+      if (!far) for (let i = 1; i < 6; i++) { const m = world(i); const [px, py] = P(m.p); ctx.fillStyle = m.p <= q ? '#8fd3ff' : 'rgba(196,214,238,.45)'; ctx.fillRect(px - 1.5, py - 1.5, 3, 3); }
+      radial(ctx, ax, ay, 6 * s, far ? [[0, '#f4f7ff'], [.6, 'rgba(190,210,245,.7)'], [1, 'rgba(160,190,240,0)']] : [[0, '#7fc0ff'], [.7, '#2a6fc0'], [1, 'rgba(42,111,192,0)']]);
+      radial(ctx, bx, by, 5 * s, far ? [[0, '#ffe2b0'], [.6, 'rgba(255,190,110,.7)'], [1, 'rgba(255,170,90,0)']] : [[0, '#f0a070'], [.7, '#b2502c'], [1, 'rgba(178,80,44,0)']]);
+      const [px, py] = P(along), pr = 3.5 * s + (reduced ? 0 : Math.sin(gt / 250) * .8);
+      ctx.fillStyle = 'rgba(255,122,47,.25)'; ctx.beginPath(); ctx.arc(px, py, pr * 2.2, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#ff7a2f'; ctx.beginPath(); ctx.arc(px, py, pr, 0, TAU); ctx.fill();
     }
     ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
     // the scale, right edge, centred on the rocket
