@@ -24,7 +24,7 @@ function soft(w, h, r, d, m, bev = 0.01, top = 1) {
 }
 function torx(m, dk, r = 0.0085) { const g = new THREE.Group(); g.add(zc(r, r, 0.005, m, 24)); const s = new THREE.Shape(); for (let i = 0; i <= 48; i++) { const a = i / 48 * 2 * PI, q = r * (0.5 + 0.13 * Math.cos(6 * a)); i ? s.lineTo(Math.cos(a) * q, Math.sin(a) * q) : s.moveTo(Math.cos(a) * q, Math.sin(a) * q); } const h = new THREE.Mesh(new THREE.ShapeGeometry(s), dk); h.position.z = 0.0028; g.add(h); return g; }
 // Parts that never move against each other become one mesh per material, so he costs a few dozen draw calls instead of hundreds.
-function fuse(root, keep = []) {
+export function fuse(root, keep = []) {
   root.updateMatrixWorld(true);
   const inv = root.matrixWorld.clone().invert(), by = new Map(), gone = [];
   (function walk(o) {
