@@ -14,7 +14,7 @@ import { courseInfo, hasCheck, labIn, lectureIn, normCode, reviewCourse, slug, T
 import { parseVoice } from '../public/voice.js';
 import { comingUp, keepSnapshots, watchOf } from '../public/neglect.js';
 import { voiceFacts, factLines, voiceHistory, saidLines } from './voice.mjs';
-import { buildDeck, deckAlertOf } from './deck.mjs';
+import { buildDeck, deckAlertOf, deckText } from './deck.mjs';
 import IcalExpander from 'ical-expander';
 import cronParser from 'cron-parser';
 import { computeCourse, termGpa, submissionPatterns } from './grades.mjs';
@@ -293,10 +293,9 @@ async function syncTodoist(controls) {
   await db.doc('hub/quiz').set({ updatedAt: stamp, items: quiz, papers: old.papers, ideas: old.ideas });
   console.log(`checks: ${checks.length} lecture checks, ${checks.filter((ck) => ck.done).length} answered`);
   console.log(`quiz: ${quiz.length} questions; bank: ${Object.keys(added.bank.topics).length} topics, ${due.length} due`);
-  // Ascent memory deck: bundled seed cards plus lines from the Todoist deck task. Failure here never stops the sync.
+  // Ascent memory deck: bundled seed cards plus lines from the Todoist deck tasks. Failure here never stops the sync.
   try {
-    const deckTask = tasks.find((t) => t.content === 'StudyHub Memory Deck (do not complete)');
-    const cards = buildDeck(fs.readFileSync('config/deck-seed.json', 'utf8'), deckTask ? deckTask.description : '', todayK);
+    const cards = buildDeck(fs.readFileSync('config/deck-seed.json', 'utf8'), deckText(tasks), todayK);
     const known = new Set(Array.isArray(prev.deckIds) ? prev.deckIds : []);
     const added = Array.isArray(prev.deckIds) ? cards.map((c) => c.id).filter((id) => !known.has(id)) : [];
     await db.doc('hub/deck').set({ updatedAt: stamp, cards, added });
