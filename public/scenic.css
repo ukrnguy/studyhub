@@ -95,6 +95,8 @@ html.lite body[data-tab] #app :is(.sec, .card, .course2, .fm-door, .banner, .due
 #app .row { display: grid; grid-template-columns: 2.9rem 1.75rem 1fr auto; align-items: center; column-gap: .3rem; min-height: 44px; padding: 0; border: 0; border-bottom: var(--hair); }
 #app .row:last-child { border-bottom: 0; }
 #app .row:not(:has(> .t)) { grid-template-columns: 1.75rem 1fr auto; }
+#app .rows.num .row { grid-template-columns: 1.4rem 1.75rem 1fr auto; } #app .rows.num .row .more { padding-left: 3.45rem; }   /* a day in order: a number where the time was */
+#app .sec .head.sethead { margin: 1.2rem 0 .3rem; }
 #app .row .t, #app .row .r { font-size: .88rem; color: var(--muted); font-variant-numeric: tabular-nums; } #app .row .r { text-align: right; max-width: 9.5rem; padding-left: .4rem; }
 #app .row .rb b { font-weight: 550; font-size: 1rem; letter-spacing: -.01em; line-height: 1.25; display: block; padding: .35rem 0; }
 #app .row .bar { width: 4px; height: 22px; border-radius: 2px; background: var(--c); margin-left: 8px; }

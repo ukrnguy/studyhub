@@ -20,6 +20,7 @@ import { holidayLine } from './holiday.js';
 import { midAfter, midCard, midPlan } from './midterm-view.js';
 import { waiting, watched } from './story.js';
 import { totals } from './clock.js';
+import { inOrder, orderAhead, orderDay, sumLeft } from './order.js';
 import { niceName, dayAhead, dayFit, dueNext, isLight, isWork } from './day.js';
 import { COLORS, TERM, codeFromSlug, codeIn as courseOf, reviewCourse, slug } from './courses.js';
 
@@ -85,15 +86,16 @@ export function focusStats(state, now) {
 // "I have N minutes": the one thing to do now. First unfinished planned item that fits, otherwise the start of the next block.
 function pickFor(min, state, done) {
   const w = state.data.week;
-  const todo = (w.days || []).slice(0, 4).flatMap((d) => d.items).filter((i) => (i.kind === 'block' || i.kind === 'review') && i.id && !(done.includes(i.id) || done.reviewed[i.id] > 0));
+  const loose = inOrder(state.controls), opt = orderOpt(state, done, state.now || Date.now());
+  const todo = (w.days || []).slice(0, 4).flatMap((d) => (loose ? orderDay(d, opt).filter((i) => !i.wait) : d.items)).filter((i) => (i.kind === 'block' || i.kind === 'review') && i.id && !(done.includes(i.id) || done.reviewed[i.id] > 0));
   if (!todo.length) return '<p class="muted">Nothing left in the plan for the next few days. Take the time off.</p>';
-  const fit = todo.find((i) => minsOf(i) <= min + 5);
+  const size = (i) => i.left || minsOf(i), fit = todo.find((i) => size(i) <= min + 5);
   const i = fit || todo[0];
   // Optional extra practice before a study lab: offered here only, never planned.
   const live = (w.extras || []).filter((x) => x.until > Date.now() && !done.includes(x.id));
   const xps = [...live.filter((x) => x.prep && min >= 15), ...live.filter((x) => !x.prep).slice(0, 1).filter(() => min >= 30)];
-  const extra = xps.map((xp) => `<div class="pick opt" style="--c:${COLORS[xp.course] || '#f0b45a'}"><span class="bar"></span><span class="nb"><span class="k">${xp.prep ? 'Lab prep, no slot left' : 'Optional'}</span><b>${esc(xp.title)}</b><span class="sub">${esc(xp.sub)}</span></span>${startBtn({ id: xp.id, title: xp.title }, Math.min(min, xp.min), 'Start')}</div>`).join('');
-  return `<div class="pick" style="--c:${COLORS[courseOf(i.title)] || '#f0b45a'}"><span class="bar"></span><span class="nb"><span class="k">${fit ? `Fits in ${min} minutes` : `Does not fit whole. Do the first ${min} minutes.`}</span><b>${esc(i.title)}</b>${i.sub ? `<span class="sub">${esc(i.sub)}</span>` : ''}</span>${startBtn(i, fit ? minsOf(i) : min, 'Start')}</div>` + extra;
+  const extra = xps.map((xp) => `<div class="pick opt" style="--c:${COLORS[xp.course] || '#f0b45a'}"><span class="bar"></span><span class="nb"><span class="k">${xp.prep ? 'Lab prep still to do' : 'Optional'}</span><b>${esc(xp.title)}</b><span class="sub">${esc(xp.sub)}</span></span>${startBtn({ id: xp.id, title: xp.title }, Math.min(min, xp.min), 'Start')}</div>`).join('');
+  return `<div class="pick" style="--c:${COLORS[courseOf(i.title)] || '#f0b45a'}"><span class="bar"></span><span class="nb"><span class="k">${fit ? `Fits in ${min} minutes` : `Does not fit whole. Do the first ${min} minutes.`}</span><b>${esc(i.title)}</b>${i.sub ? `<span class="sub">${esc(i.sub)}</span>` : ''}</span>${startBtn(i, fit ? size(i) : min, 'Start')}</div>` + extra;
 }
 
 // "Prove it": one harder question on the topic settles the whole block. Shown when the topic has one he hasn't tried this week.
@@ -131,11 +133,11 @@ function dayRow(i, state, done, opt = {}) {
   const canFinish = (isWork(i) || i.kind === 'task') && i.id && !over;
   const errText = /^Logged error: /.test(i.sub || '') ? i.sub.replace(/^Logged error: /, '') : '';
   const gone = errText && i.id && done.dismissed[i.id] && sameErr(done.dismissed[i.id].err, errText);
-  const start = String(i.time || '').replace('due ', '').split(/[–-]/)[0];
+  const start = opt.num ? String(opt.num) : String(i.time || '').replace('due ', '').split(/[–-]/)[0];
   const mark = canFinish ? `<button class="o" data-act="done" data-id="${esc(i.id)}" aria-label="Mark ${esc(niceName(i.title))} done"></button>` : over ? `<span class="o on">${DONE_TICK}</span>` : '<i class="bar"></i>';
-  const right = opt.right != null ? opt.right : i.kind === 'task' ? 'due' : isWork(i) ? hm(minsOf(i)) : i.where || '';
+  const right = opt.right != null ? opt.right : i.kind === 'task' ? 'due' : isWork(i) ? hm(i.left || minsOf(i)) : i.where || '';
   const logged = done.timed && done.timed['t:' + String(i.title || '').slice(0, 60)];
-  const facts = [opt.fact, i.kind !== 'task' && i.end > i.at ? String(i.time) : '', isWork(i) ? '' : i.where, gone ? 'Closed notes' : i.sub, logged ? `${over ? 'Done in' : 'Logged'} ${hm(logged)}` : ''].filter(Boolean);
+  const facts = [opt.fact, !opt.num && !opt.loose && i.kind !== 'task' && i.end > i.at ? String(i.time) : '', isWork(i) ? '' : i.where, gone ? 'Closed notes' : i.sub, logged ? `${over ? 'Done in' : 'Logged'} ${hm(logged)}` : ''].filter(Boolean);
   const acts = over ? '' : [
     isWork(i) && i.id ? startBtn(i, opt.min) : i.kind === 'task' && i.id && opt.min ? startBtn({ id: i.id, title: i.title }, opt.min) : '',
     i.kind === 'review' ? claudeLink(i) : '', i.kind === 'review' ? proveBtn(i, state) : '',
@@ -145,15 +147,21 @@ function dayRow(i, state, done, opt = {}) {
     ${opt.noTime ? '' : `<span class="t">${esc(start)}</span>`}${mark}<button class="rb" data-row="${esc(key)}" aria-expanded="${open}"><b>${esc(niceName(i.title))}</b></button><span class="r">${esc(right)}</span>
     ${open ? `<div class="more">${facts.length ? `<p>${facts.map(esc).join('<br>')}</p>` : ''}${acts ? `<div class="acts">${acts}</div>` : ''}</div>` : ''}</li>`;
 }
+// A day in order: the work, numbered, each with its minutes. `from` is the first number.
+const capital = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const orderOpt = (state, done, now) => ({ now, isDone: (i) => i.id && (done.includes(i.id) || done.reviewed[i.id] > 0), log: studyLog(state).map((e) => ({ s: e.s, m: runMin(e), i: e.i })), since: Date.parse((state.data.week || {}).updatedAt || 0) || 0 });
+const orderRows = (list, state, done, from = 1) => (list.length ? `<ul class="rows num">${list.map((i, n) => dayRow(i, state, done, { num: from + n, min: i.left, right: i.wait ? `after ${clock(i.wait)}` : hm(i.left), fact: [capital(i.why), i.wait ? `${hm(i.left)}, best after ${clock(i.wait)}` : ''].filter(Boolean).join('. ') })).join('')}</ul>` : '');
+const setRows = (list, state, done, loose) => (list.length ? `<ul class="rows">${list.map((i) => dayRow(i, state, done, { loose })).join('')}</ul>` : '');
 // A settings-style line that opens: what it is on the left, its current value on the right.
 const foldRow = (key, name, value, body, open = false) => `<details class="fr" data-k="${key}"${open ? ' open' : ''}><summary><span>${name}</span><em>${esc(value)}</em></summary><div class="fb">${body}</div></details>`;
 
 // Day grid: a time axis with each item drawn at its real length, like a calendar day view. Classes are solid,
 // planned work is outlined in its course colour, meals are hatched, due times are pins. Tap a block for its actions.
 const toMin = (t) => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
-function dayGrid(day, state, done, isToday) {
+function dayGrid(day, state, done, isToday, loose = false) {
   const PX = 1.15, rows = [];
   for (const [n, i] of (day.items || []).entries()) {
+    if (loose && isWork(i)) continue;   // in order: only what has a time of its own
     const [a, b] = String(i.time || '').split(/[–-]/);
     const s0 = toMin(a), e0 = toMin(b);
     if (s0 == null) continue;
@@ -185,7 +193,7 @@ function dayGrid(day, state, done, isToday) {
   };
   const pins = rows.filter((r) => r.pin).map((r) => `<button class="gp${r.n === pick ? ' on' : ''}" data-grid="${esc(day.key)}:${r.n}" style="top:${y(r.s)}px;--c:${COLORS[courseOf(r.i.title)] || 'var(--lamp)'}"><span>Due ${esc(String(r.i.time).replace('due ', ''))} · ${esc(r.i.title)}</span></button>`).join('');
   const nowLine = nowMin != null && nowMin > h0 && nowMin < h1 ? `<i class="gnow" style="top:${y(nowMin)}px"></i>` : '';
-  const allDay = (day.items || []).map((i, n) => ({ i, n })).filter(({ i }) => i.time === 'all day' || i.time === 'any time' || (i.kind === 'task' && i.time === 'due'));
+  const allDay = (day.items || []).map((i, n) => ({ i, n })).filter(({ i }) => !(loose && isWork(i)) && (i.time === 'all day' || i.time === 'any time' || (i.kind === 'task' && i.time === 'due')));
   const sel = pick >= 0 ? (day.items || [])[pick] : null;
   return `${allDay.length ? `<ul class="gall">${allDay.map(({ i, n }) => i.time === 'any time' ? `<li class="any${n === pick ? ' on' : ''}" style="--c:${COLORS[courseOf(i.title)] || 'var(--muted)'}"><button data-grid="${esc(day.key)}:${n}">Any time · ${esc(i.title)}</button></li>` : `<li style="--c:${COLORS[courseOf(i.title)] || 'var(--muted)'}">${i.kind === 'task' ? 'Due today · ' : ''}${esc(i.title)}</li>`).join('')}</ul>` : ''}
     <div class="grid" style="height:${y(h1) + 4}px">${hours.join('')}<div class="gcol">${spans.map(cell).join('')}${pins}</div>${nowLine}</div>
@@ -246,7 +254,8 @@ export function settingsHtml(state) {
   const line1 = !list.length ? 'No agent runs recorded yet.' : bad.length ? `${bad.map((a) => `${a.name}: ${a.status}, last run ${when(a.lastRun)}`).join('. ')}.` : 'All agents ran normally.';
   const hp = state.holidayPref || 'auto';
   const holiday = `<div class="hol-row"><span>Holiday mood<span class="sub">${hp === 'auto' ? 'Auto: on from Dec 1 to Jan 6' : hp === 'on' ? 'On all year' : 'Off'}</span></span><span class="seg" role="group" aria-label="Holiday mood">${['auto', 'on', 'off'].map((v) => `<button data-holiday="${v}" aria-pressed="${hp === v}" class="${hp === v ? 'on' : ''}">${v === 'auto' ? 'Auto' : v === 'on' ? 'On' : 'Off'}</button>`).join('')}</span></div>`;
-  return `<section class="settings">${holiday}<h3>Agents</h3><p class="${bad.length ? 'warn' : 'muted'}">${esc(line1)}</p>
+  const loose = inOrder(state.controls), daymode = `<div class="hol-row"><span>Study plan<span class="sub">${loose ? 'A list in order, start whenever you like' : 'Each block has a set time'}</span></span><span class="seg" role="group" aria-label="Study plan">${[['order', 'In order'], ['clock', 'By the clock']].map(([v, name]) => `<button data-act="daymode" data-id="${v}" aria-pressed="${(v === 'order') === loose}" class="${(v === 'order') === loose ? 'on' : ''}">${name}</button>`).join('')}</span></div>`;
+  return `<section class="settings">${daymode}${holiday}<h3>Agents</h3><p class="${bad.length ? 'warn' : 'muted'}">${esc(line1)}</p>
     <details class="mini"><summary>Agents and settings</summary>
     <ul class="comp2">${list.map((a) => { const paused = want[a.id] ? !!want[a.id].paused : a.paused; const pending = want[a.id] && !!want[a.id].paused !== a.paused;
       return `<li><span>${esc(a.name)}<span class="sub">${paused ? 'Paused' : a.status === 'ok' ? 'Running' : esc(a.status)} · last run ${esc(when(a.lastRun))}${pending ? ' · change applies at the next sync' : ''}</span></span>${a.controllable ? btn('pause', a.id, paused ? 'Resume' : 'Pause', `data-paused="${paused ? '1' : ''}"`) : ''}</li>`; }).join('')}</ul>
@@ -544,6 +553,7 @@ export function heroOf(tab, state) {
     if (!days.length) return '<h1 class="lede">Plan</h1>';
     const dn = agentDone(state), d = days.find((x) => x.key === state.planDay) || days[0], today = d === days[0];
     const f = dayFit(d, now, (i) => i.id && (dn.includes(i.id) || dn.reviewed[i.id] > 0), today);
+    if (inOrder(state.controls)) f.work = sumLeft(orderDay(d, orderOpt(state, dn, now)));
     return `<h1 class="lede">${f.work ? `${esc(hm(f.work))} of work, ${f.free ? `${esc(hm(f.free))} to fit it in` : 'no free time left'}` : today ? 'Nothing left to do today' : 'No work planned'}</h1><p class="under">${today ? 'Today, around your classes' : `${esc(d.label)}, around your classes`}</p>`;
   }
   if (tab === 'progress') {
@@ -565,6 +575,11 @@ export function heroOf(tab, state) {
   const free = today.freeAfter && d.left ? `Free after ${today.freeAfter}` : !d.left && !due && today.plannedMin ? 'The evening is yours.' : '';
   // A class within the hour and a half leads; otherwise what is left does.
   let head = rest, under = free;
+  if (d.todo && d.left) {
+    const f = dayFit(today, now, () => false, true).free;
+    head = `${hm(d.min)} left today`;
+    under = f < d.min ? `Only ${hm(f)} free before 22:00. Start at the top.` : `${d.left === 1 ? 'One thing' : words[d.left] || `${d.left} things`}, whenever you like`;
+  }
   const ev = d.event;
   if (ev && ev.at <= now) { head = `${niceName(ev.title)} until ${clock(ev.end || ev.at)}`; under = ev.where ? `In ${ev.where}` : free; }
   else if (ev && ev.at - now <= 90 * 60e3) { head = `${niceName(ev.title).replace(/ lecture$/, '')} in ${span(Math.round((ev.at - now) / 60e3))}`; under = `${clock(ev.at)}${ev.where ? ` in ${ev.where}` : ''}`; }
@@ -586,6 +601,7 @@ export function heroOf(tab, state) {
 // Today's items sorted into what matters now (day.js). `quiet` gives the footage more of the screen.
 function dayOf(state, now) {
   const done = agentDone(state), today = state.data.week.days[0];
+  if (inOrder(state.controls)) return { done, today, d: orderAhead(today, orderOpt(state, done, now)) };
   return { done, today, d: dayAhead(today.items, now, (i) => i.id && (done.includes(i.id) || done.reviewed[i.id] > 0)) };
 }
 export function isQuiet(state) {
@@ -669,26 +685,36 @@ function bodyPage(h, now) {
 }
 
 const shortDay = (k, weekday = false) => new Date(k.slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-CA', weekday ? { weekday: 'long', timeZone: 'UTC' } : { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const nowCard = (i, line, min, state) => {
+  return `<div class="now1" style="--c:${COLORS[courseOf(i.title)] || 'var(--lamp)'}"><button class="rb" data-row="${esc(rowKey(i))}" aria-expanded="${state.openRow === rowKey(i)}"><b>${esc(niceName(i.title))}</b><span>${esc(line)}</span></button>
+    ${startBtn(i, min, 'Start')}
+    ${state.openRow === rowKey(i) ? `<div class="more">${i.sub ? `<p>${esc(i.sub)}</p>` : ''}<div class="acts">${btn('done', i.id, 'Mark done')}${i.kind === 'review' ? claudeLink(i) : ''}</div></div>` : ''}</div>`;
+};
 // The one thing to do now. It carries the screen's only filled button.
 function doNow(d, state, now) {
-  const i = d.act, min = minsOf(i), live = i.at <= now && i.end > now, late = i.end <= now;
+  const i = d.act;
+  if (d.todo) {
+    // How much of it fits before the next class, when that is soon enough to matter.
+    const room = d.event && d.event.at > now ? Math.floor((d.event.at - now) / 300e3) * 5 : 0, class1 = room && room <= 180;
+    const fit = !class1 ? '' : room + 5 >= i.left ? ', fits before class' : room >= 20 ? `, ${hm(room)} of it before class` : '';
+    return nowCard(i, `${hm(i.left)}${i.why ? `, ${i.why}` : ''}${fit}`, i.left, state);
+  }
+  const min = minsOf(i), live = i.at <= now && i.end > now, late = i.end <= now;
   const fits = d.event && d.event.at > now && (live || late || i.at < d.event.at) && now + min * 60e3 <= d.event.at + 5 * 60e3;
   const when = live ? `Now, ${span(Math.round((i.end - now) / 60000))} left` : late ? `Planned for ${clock(i.at)}, ${hm(min)}` : `At ${clock(i.at)}, ${hm(min)}`;
-  return `<div class="now1" style="--c:${COLORS[courseOf(i.title)] || 'var(--lamp)'}"><button class="rb" data-row="${esc(rowKey(i))}" aria-expanded="${state.openRow === rowKey(i)}"><b>${esc(niceName(i.title))}</b><span>${esc(when)}${fits ? ', fits before class' : ''}</span></button>
-    ${startBtn(i, live ? Math.max(5, Math.round((i.end - now) / 60000)) : undefined, 'Start')}
-    ${state.openRow === rowKey(i) ? `<div class="more">${i.sub ? `<p>${esc(i.sub)}</p>` : ''}<div class="acts">${btn('done', i.id, 'Mark done')}${i.kind === 'review' ? claudeLink(i) : ''}</div></div>` : ''}</div>`;
+  return nowCard(i, `${when}${fits ? ', fits before class' : ''}`, live ? Math.max(5, Math.round((i.end - now) / 60000)) : undefined, state);
 }
 
 // Everything that counts as study, as { s, m }: timer sessions, checks, and Claude sessions.
 const studied = (state) => [...studyLog(state).map((e) => ({ s: e.s, m: runMin(e) })), ...((state.data.sessions || {}).items || []).filter((s) => !s.mistake).map((s) => ({ s: s.at, m: s.min || 0 }))];
 export const studyTotals = (state, now) => totals(studied(state), now);
 // The study clock, first on Today. While it runs, ui.js writes the ticking numbers into [data-live], so the markup stays still.
-function clockRow(state, now, pd) {
+function clockRow(state, now, pd, d) {
   const f = state.clock, t = studyTotals(state, now), up = t.week - t.before;
   const week = `${hm(t.week)} this week${pd.total ? pd.ok ? ' · all done' : ` · ${pd.n} of ${pd.total} done` : ''}`;
   const than = t.before >= 30 ? up ? `${hm(Math.abs(up))} ${up > 0 ? 'more' : 'less'} than last week by now` : 'Level with last week by now' : '';
   const sub = f ? `<span data-live="line">${esc(f.title || 'Studying')}</span>` : `<span>${esc(week)}</span>`;
-  return `<div class="clk${f ? ' on' : ''}"><button class="rb" ${f ? 'data-clock="open" aria-label="Open the running timer"' : 'data-go="progress" aria-label="More study numbers"'}><b><em${f ? ' data-live="today"' : ''}>${hm(t.today)}</em> today</b>${sub}${than && !f ? `<span>${esc(than)}</span>` : ''}</button>
+  return `<div class="clk${f ? ' on' : ''}"><button class="rb" ${f ? 'data-clock="open" aria-label="Open the running timer"' : 'data-go="progress" aria-label="More study numbers"'}><b><em${f ? ' data-live="today"' : ''}>${hm(t.today)}</em> ${d.todo && d.min ? `of ${hm(t.today + d.min)}` : 'today'}</b>${sub}${than && !f ? `<span>${esc(than)}</span>` : ''}</button>
     <button class="act" data-clock="${f ? 'pause' : 'start'}"${f ? ' data-live="button"' : ''}>${f ? 'Pause' : 'Study'}</button></div>`;
 }
 
@@ -714,11 +740,13 @@ const views = {
       // The day: the one thing to do first, then what is left. When today is over, tomorrow.
       const over = !d.act && !d.rows.length && w.days[1];
       const rows = over ? w.days[1].items.filter((i) => i.kind !== 'meal') : d.rows;
+      const next = d.todo && over ? orderAhead(w.days[1], orderOpt(state, done, now)) : d;
+      const list = d.todo ? `${orderRows(over && next.act ? [next.act, ...next.todo] : next.todo, state, done, d.act ? 2 : 1)}${next.set.length ? `${next.todo.length || d.act || over ? '<div class="head sethead"><h3>At set times</h3></div>' : ''}${setRows(next.set, state, done)}` : ''}` : setRows(rows, state, done);
       const note = today.health ? `<p class="note1">${esc(today.health)}</p>` : '';
       const pd = perfectToday(state, now), past = d.past;
-      html += `<section class="sec daylist">${clockRow(state, now, pd)}${over ? '<div class="head"><h3>Tomorrow</h3></div>' : ''}${d.act ? doNow(d, state, now) : ''}${note}
-        ${rows.length ? `<ul class="rows">${rows.map((i) => dayRow(i, state, done)).join('')}</ul>` : d.act ? '' : '<p class="muted pad">Nothing scheduled.</p>'}
-        ${past.length ? `<details class="fr past" data-k="past"><summary><span>Earlier today</span><em>${past.length}</em></summary><ul class="rows">${past.map((i) => dayRow(i, state, done)).join('')}</ul></details>` : ''}</section>`;
+      html += `<section class="sec daylist">${clockRow(state, now, pd, d)}${over ? '<div class="head"><h3>Tomorrow</h3></div>' : ''}${d.act ? doNow(d, state, now) : ''}${note}
+        ${rows.length ? list : d.act ? '' : '<p class="muted pad">Nothing scheduled.</p>'}
+        ${past.length ? `<details class="fr past" data-k="past"><summary><span>Earlier today</span><em>${past.length}</em></summary>${setRows(past, state, done, !!d.todo)}</details>` : ''}</section>`;
 
       html += midCard(state, now);
 
@@ -848,10 +876,11 @@ const views = {
     const unplaced = d.unplaced || [];
     const hrs = (m) => (!m ? '' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
     const wk = d.days.slice(0, 7);
+    const loose = inOrder(state.controls), opt = orderOpt(state, done, state.now || Date.now());
     const dayCard = (day, n) => `
       <section class="sec day${day.weekend ? ' weekend' : ''}${n === 0 ? ' today' : ''}"><div class="dhead"><h2>${n === 0 ? 'Today' : esc(day.label)}</h2>
-        <span>${[day.plannedMin ? hrs(day.plannedMin) : '', day.freeAfter ? `free after ${esc(day.freeAfter)}` : ''].filter(Boolean).join(' · ')}</span></div>
-        ${(day.items || []).length ? `<ul class="rows">${day.items.filter((i) => i.kind !== 'meal').map((i) => dayRow(i, state, done)).join('')}</ul>` : '<p class="muted quiet">Nothing scheduled</p>'}
+        <span>${[day.plannedMin ? hrs(day.plannedMin) : '', day.freeAfter && !loose ? `free after ${esc(day.freeAfter)}` : ''].filter(Boolean).join(' · ')}</span></div>
+        ${(day.items || []).length ? loose ? orderRows(orderDay(day, opt), state, done) + setRows(day.items.filter((i) => i.kind !== 'meal' && !isWork(i)), state, done) : setRows(day.items.filter((i) => i.kind !== 'meal'), state, done) : '<p class="muted quiet">Nothing scheduled</p>'}
       </section>`;
     const alertList = (title, list) => `<section class="sec alert"><div class="head"><h3>${title}</h3><span>${list.length}</span></div><ul class="rows">${list.map((t) => dayRow({ kind: 'task', id: t.id, title: t.title }, state, done, { noTime: true, right: shortDay(t.due), min: 30 })).join('')}</ul></section>`;
     let top = '';
@@ -891,20 +920,21 @@ const views = {
     const isDone = (i) => i.id && (done.includes(i.id) || done.reviewed[i.id] > 0), dueOn = (k) => (d.todos || []).filter((t) => t.due && t.due.slice(0, 10) === k && !done.includes(t.id)).slice(0, 3);
     const strip = `<div class="dstrip">${wk.map((x, n) => `<button class="ds${x.key === selKey ? ' on' : ''}${x.weekend ? ' we' : ''}" data-pday="${esc(x.key)}"><span>${n === 0 ? 'Today' : esc(x.label.slice(0, 3))}</span><b>${esc(x.label.replace(/^[A-Za-z]+, [A-Za-z]+ /, ''))}</b><i>${dueOn(x.key).map((t) => `<u style="--c:${COLORS[courseOf(t.title)] || 'var(--muted)'}"></u>`).join('')}</i></button>`).join('')}</div>`;
     // The day as classes and the free time between them: work sits in the stretch it is planned for.
-    const fit = dayFit(sd, Date.now(), isDone, si === 0), gone = fit.segs.filter((x) => x.past && x.item.kind !== 'meal');
+    const work = loose ? orderDay(sd, opt) : [], fit = dayFit(loose ? { ...sd, items: (sd.items || []).filter((i) => !isWork(i)) } : sd, Date.now(), isDone, si === 0), gone = fit.segs.filter((x) => x.past && x.item.kind !== 'meal');
     const finished = (sd.items || []).filter((i) => (isWork(i) || i.kind === 'task') && isDone(i)), dueToday = (sd.items || []).filter((i) => i.kind === 'task' && !isDone(i));
-    const loose = (sd.items || []).filter((i) => !i.at && i.kind !== 'task');
-    const rowsOf = (list) => `<ul class="rows">${list.map((i) => dayRow(i, state, done)).join('')}</ul>`;
+    const undated = loose ? [] : (sd.items || []).filter((i) => !i.at && i.kind !== 'task');
+    const rowsOf = (list) => setRows(list, state, done, loose);
     const body = fit.segs.filter((x) => !x.past).map((x) => x.gap
       ? x.items.length ? `<div class="slot"><p class="sh"><b>${clock(x.start)} to ${clock(x.end)}</b><span>${esc(hm(x.used))} of ${esc(hm(Math.max(x.free, x.used)))} used</span></p>${rowsOf(x.items)}</div>` : `<p class="gfree">${esc(hm(x.free))} free</p>`
       : x.item.kind === 'meal' ? `<p class="gmeal"><span>${clock(x.item.at)}</span>${esc(x.item.title)}</p>` : rowsOf([x.item])).join('');
     const grid = `<section class="sec planday">${strip}
-      ${loose.length || dueToday.length ? rowsOf([...dueToday, ...loose]) : ''}
+      ${orderRows(work, state, done)}${loose && work.length ? '<div class="head sethead"><h3>At set times</h3></div>' : ''}
+      ${undated.length || dueToday.length ? rowsOf([...dueToday, ...undated]) : ''}
       ${fit.earlier.length ? `<div class="slot late"><p class="sh"><b>Earlier, not done</b></p>${rowsOf(fit.earlier)}</div>` : ''}
       ${body}
       ${gone.length || finished.length ? `<details class="fr past" data-k="planpast"><summary><span>${si === 0 ? 'Earlier today' : 'Done'}</span><em>${gone.length + finished.length}</em></summary>${rowsOf([...gone.map((x) => x.item), ...finished])}</details>` : ''}
-      <details class="fr" data-k="grid"><summary><span>Hour by hour</span><em></em></summary>${dayGrid(sd, state, done, si === 0)}</details></section>`;
-    return (overdue.length ? alertList('Overdue', overdue) : '') + (unplaced.length ? alertList('No free slot before the deadline', unplaced) : '')
+      <details class="fr" data-k="grid"><summary><span>Hour by hour</span><em></em></summary>${dayGrid(sd, state, done, si === 0, loose)}</details></section>`;
+    return (overdue.length ? alertList('Overdue', overdue) : '') + (unplaced.length ? alertList(loose ? 'Not enough time before the deadline' : 'No free slot before the deadline', unplaced) : '')
       + top.replace('<!--grid-->', '').replace(/^/, () => grid)
       + (d.days.length > 7 ? `<details class="fold" data-k="later"><summary>Later: ${esc(d.days[7].label)} to ${esc(d.days[d.days.length - 1].label)}</summary>${d.days.slice(7).map((x) => dayCard(x, 9)).join('')}</details>` : '')
       ;
@@ -1141,7 +1171,7 @@ export function torqueNeglect(state, now, again = false) {
   if (!n) return null;
   const days = state.data.week.days || [], slot = freeSlot(days, now), day = slot ? days.findIndex((d) => d.key === voiceDay(slot.at)) : -1;
   const when = day === 0 ? 'today' : day === 1 ? 'tomorrow' : day > 1 ? String(days[day].label || '').split(',')[0] : '';
-  const button = slot ? `Book 45 min ${when} at ${tqClock(slot.at)}` : 'Add a study block';
+  const button = slot ? inOrder(state.controls) ? `Add 45 min ${when}` : `Book 45 min ${when} at ${tqClock(slot.at)}` : 'Add a study block';
   const scene = { ...n, span: n.min ? tqSpan(n.min) : '0 min', color: COLORS[n.code] || '#cf9f50', other: n.than && { name: n.than.code || 'your plan', span: tqSpan(n.than.min), color: COLORS[n.than.code] || '#cbbfae' } };
   return { key: `neglect:${n.code}`, code: n.code, text: n.text, scene, act: `<button class="act start" data-tqn="add" data-course="${esc(n.code)}">${esc(button)}</button>`, emote: 'worried' };
 }
@@ -1166,11 +1196,13 @@ function tqToday(state, now) {
   const w = state.data.week || {}, today = (w.days || [])[0] || { items: [] }, done = agentDone(state);
   const isDone = (i) => i.id && (done.includes(i.id) || done.reviewed[i.id] > 0);
   const open = (today.items || []).filter((i) => (i.kind === 'block' || i.kind === 'review') && i.id && !isDone(i) && (i.end || i.at || now + 1) > now).sort((a, b) => (a.at || 0) - (b.at || 0));
-  const live = open.find((i) => i.at && i.at <= now);
-  const next = open.find((i) => i.at && i.at > now);
+  // In order: nothing is "on now", there is only the top of the list.
+  const top = inOrder(state.controls) ? orderDay(today, orderOpt(state, done, now)).find((i) => i.id && !i.wait) : null, loose = inOrder(state.controls);
+  const live = loose ? null : open.find((i) => i.at && i.at <= now);
+  const next = loose ? null : open.find((i) => i.at && i.at > now);
   const overdue = (w.overdue || []).filter((t) => t.id && !done.includes(t.id));
   const soon = ((w.days || []).slice(0, 2).flatMap((d) => d.items || [])).filter((i) => i.kind === 'task' && i.id && !isDone(i) && i.at && i.at > now && i.at - now < 24 * 3600e3).sort((a, b) => a.at - b.at);
-  return { w, open, live, next, overdue, soon };
+  return { w, open, live, next, top, overdue, soon };
 }
 function tqHeavy(w) {
   const days = (w.days || []).slice(0, 7), busy = days.filter((d) => d.plannedMin > 0);
@@ -1198,6 +1230,7 @@ export function torqueTalk(state, now, tab, mem = {}) {
     if (T.live) { const left = Math.max(5, Math.round((T.live.end - now) / 60000)); return { key: `live:${T.live.id}`, text: `${tqShort(T.live.title)} is on now. ${left} min left in the slot.`, act: startBtn(T.live, left, 'Start it'), emote: 'nod' }; }
     if (T.soon.length && T.soon[0].at - now < 12 * 3600e3) { const s = T.soon[0]; return { key: `due:${s.id}`, text: `${tqShort(s.title)} is due at ${tqClock(s.at)}.`, act: '', emote: 'worried' }; }
     if (T.next && T.next.at - now < 3 * 3600e3) return { key: `next:${T.next.id}`, text: `Next up: ${tqShort(T.next.title)} at ${tqClock(T.next.at)}.`, act: startBtn(T.next, undefined, 'Start early'), emote: 'wave' };
+    if (T.top) return { key: `next:${T.top.id}`, text: `First on your list: ${tqShort(T.top.title)}, ${tqHrs(T.top.left)}${T.top.why ? `, ${T.top.why}` : ''}.`, act: startBtn(T.top, T.top.left, 'Start it'), emote: 'wave' };
     const pd = perfectToday(state, now);
     if (pd.ok) return { key: `perfect:${pd.key}`, text: `All ${pd.total} planned today are done. The rest of the day is yours.`, act: '', emote: 'excited' };
     if (state.holiday) return { key: `xmas:${new Date(now - 6 * 3600e3).toISOString().slice(0, 10)}`, text: holidayLine(now), act: '', emote: 'wave' };
@@ -1239,6 +1272,7 @@ export function torqueSuggest(state, now) {
   const ng = torqueNeglect(state, now, true);
   if (ng) return ng;
   if (hour >= 23 || hour < 5) return { text: 'Nothing here that can\'t wait until morning.', act: '' };
+  if (T.top) return { text: `Best move: ${tqShort(T.top.title)}, ${tqHrs(T.top.left)}${T.top.why ? `, ${T.top.why}` : ''}.`, act: startBtn(T.top, T.top.left, 'Start it') };
   if (T.next) return { text: `Best move: start ${tqShort(T.next.title)} early. It is at ${tqClock(T.next.at)}.`, act: startBtn(T.next, undefined, 'Start early') };
   const r = readinessOf(state, now).filter((x) => x.daysLeft >= 0 && x.daysLeft <= 21).sort((a, b) => a.daysLeft - b.daysLeft)[0];
   if (r && r.weak[0]) { const t = r.weak[0]; return { text: `Best move: 25 minutes on ${tqShort(t.t, 40)} for the ${r.code} final.`, act: startBtn({ id: t.id, title: `Review: ${r.code} · ${t.t}` }, 25, 'Review it') }; }
