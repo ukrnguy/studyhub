@@ -9,6 +9,7 @@
 import { TERM, codeIn, courseInfo, hasCheck, labIn, lectureIn, slug } from '../public/courses.js';
 import { addedBlocks, addedItem, span } from '../public/neglect.js';
 import { MID, STAGES, WINDOW, planSessions, sessionSub, sessionTitle } from '../public/midterm.js';
+import { COLD } from '../public/cold.js';
 import { orderDay } from '../public/order.js';
 import { BUDGET, KINDS, firstPaper, fitDaily, fitDay, guessKinds, historyBy, nextStep } from '../public/review.js';
 
@@ -49,7 +50,8 @@ export const RULES = [
   { id: 'lecture', rule: 'Each lecture gets a short review the same day, picked by its topic: cards for something to memorize, a paper problem for something to practise, a "why" question for an idea, a solved example for something complicated. All of a day\'s reviews together stop at 20 minutes, and homework on the topic replaces the paper problem. The reason you tap after a miss decides what comes next.', why: 'A test on the same day as the class raised exam scores by about 10%. Across 222 classroom studies, targeted questions beat "write down everything you remember", and feedback after each answer added to the gain. Restudying right after a test is worth more than restudying cold (test-potentiated learning).', evidence: 'Strong', sourceTitle: 'Yang et al. 2021, Psychological Bulletin; Lyle & Crawford 2011', sourceUrl: 'https://doi.org/10.1037/bul0000309' },
   { id: 'ceiling', rule: 'Inside 3 weeks of a final the cap rises to 3 hours on class days and 4 hours on days with no classes (plus one 40-minute review). It never goes past that.', why: 'People at the top of demanding fields sustain about 4 hours a day of full-concentration practice, in sessions of about 90 minutes; more hours came with lower quality, not more learning.', evidence: 'Moderate', sourceTitle: 'Ericsson, Krampe & Tesch-Romer 1993, Psychological Review', sourceUrl: 'https://doi.org/10.1037/0033-295X.100.3.363' },
   { id: 'labs', rule: 'Study labs (MATH 101, MATH 102) get up to 2 hours of prep, the lab assignment included, split over two of the three days before. Prelabs (EN PH 131) get 30 minutes the day before. Labs in the first week of term get none. Extra homework is offered in "I have N minutes", never planned.', why: 'The same hours spread over two sessions are retained better than one session the night before.', evidence: 'Strong', sourceTitle: 'Cepeda et al. 2006, Psychological Bulletin', sourceUrl: 'https://doi.org/10.1037/0033-2909.132.3.354' },
-  { id: 'midterm', rule: 'From 12 days before a midterm, about four short sessions a week go to its tested topics: find the gaps, fix them by the reason you missed them, rehearse against the clock with the last tenth for checking, and a light evening before. Longer review blocks wait until it is over.', why: 'Practice tests beat rereading for later test scores (g = 0.50 across 159 comparisons), and spreading them over days beats one long session.', evidence: 'Strong', sourceTitle: 'Rowland 2014, Psychological Bulletin', sourceUrl: 'https://doi.org/10.1037/a0037559' },
+  { id: 'midterm', rule: 'From 12 days before a midterm, about four short sessions a week go to its tested topics: find the gaps, rehearse against the clock 5 or 6 days before with the last tenth for checking, fix what that shows by the reason you missed it, and a light evening before. Longer review blocks wait until it is over.', why: 'Practice tests beat rereading for later test scores (g = 0.50 across 159 comparisons), and spreading them over days beats one long session.', evidence: 'Strong', sourceTitle: 'Rowland 2014, Psychological Bulletin', sourceUrl: 'https://doi.org/10.1037/a0037559' },
+  { id: 'cold', rule: 'From January 14, one closed-book set on CHEM after Thursday\'s lecture takes the place of the longer review blocks: 25 minutes, or one problem in a heavy week. Homework goes first. If you skip it, it waits until Sunday and is then gone. A midterm within a week replaces it.', why: 'Quizzing raised results by a medium amount across 222 classroom studies (0.50), but only about 0.10 against other active study. The 25 minutes and the Thursday are judgement calls.', evidence: 'Moderate', sourceTitle: 'Yang et al. 2021, Psychological Bulletin', sourceUrl: 'https://doi.org/10.1037/bul0000309' },
   { id: 'day', rule: 'Lunch and dinner are kept free (35 minutes, 20 on a tight day), 15 minutes are kept for the walk before and after each class, and a block of 25 minutes or more only goes in a free stretch of at least 45 minutes.', why: 'Your own setup: Lister is a 10 to 15 minute walk from class, and short gaps between classes are not usable for real work.', evidence: 'Your data', sourceTitle: 'Your answers, Nov 14', sourceUrl: '' },
   { id: 'limits', rule: 'Planned work is capped at 2.5 hours on weekdays (plus one 40-minute review) and 4 hours on weekend days. Evenings are used only when something is due within 2 days, and nothing ends after 22:00.', why: 'Switching off from work in free time goes with less exhaustion, better sleep and better performance (86 studies, 38,124 people; correlational). Sleep across the weeks before a test tracks grades.', evidence: 'Moderate', sourceTitle: 'Wendsche & Lohmann-Haislah 2017, Frontiers in Psychology', sourceUrl: 'https://doi.org/10.3389/fpsyg.2016.02072' },
   { id: 'sleep', rule: 'When your Garmin shows 3 of the last 5 nights under 6 hours of sleep, optional work today and tomorrow is cut by 25%. Work due within 2 days and lab prep are never cut.', why: 'Sleeping 6 hours or less for two weeks caused thinking deficits like up to 2 nights with no sleep at all, and people did not notice it in themselves. The 3-of-5 nights and 25% are judgment calls.', evidence: 'Strong', sourceTitle: 'Van Dongen et al. 2003, Sleep', sourceUrl: 'https://doi.org/10.1093/sleep/26.2.117' },
@@ -66,6 +68,7 @@ export const NOT_USED = 'Not used: self-set, evenly spaced deadlines. The 2002 s
 const PAD = 1.25, MAX_BLOCK = 90, CAP_WEEKDAY = 150, CAP_WEEKEND = 240, CAP_STRETCH_CLASS = 180, CAP_STRETCH_FREE = 240, STRETCH_DAYS = 21;
 const CLASS = /\b(LEC|LAB|SEM)\b/;
 const WALK = 15, MIN_GAP = 45;
+const COLD_FULL_UP_TO = 0.8;   // the full Cold Start needs a fifth of the limits free from its day to Sunday; a judgement call
 // A lecture review: what is in it depends on the topic's type (public/review.js), and all of a day's reviews share one budget.
 const ckSub = (ck) => {
   const p = ck.paper ? { ex: 'a solved example', solve: 'a paper problem' }[firstPaper(ck.kinds)] : '', n = Math.min(ck.n, KINDS[ck.kinds[0]].qs);
@@ -122,7 +125,7 @@ export function estimateMinutes(title) {
 
 export const topicKey = (code, topic) => 'rv-' + `${code}-${topic}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams = [], topics = [], reviewed = {}, learned = null, logged = {}, commit = null, opens = {}, checks = [], lectureMiss = {}, practiced = {}, doneIds = [], health = null, attend = {}, review = {}, neglect = {}, midterms = {}, order = false, studied = { today: 0, before: 0, planned: 0 } }) {
+export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams = [], topics = [], reviewed = {}, learned = null, logged = {}, commit = null, opens = {}, checks = [], lectureMiss = {}, practiced = {}, doneIds = [], health = null, attend = {}, review = {}, neglect = {}, midterms = {}, cold = {}, order = false, studied = { today: 0, before: 0, planned: 0 } }) {
   const doneSet = new Set(doneIds);
   // Plan to the end of term: every dated to-do up to the last final gets its time, not just the next 12 days.
   const lastExam = exams.map((e) => e.date).sort().pop();
@@ -475,6 +478,19 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     if (placed < parts) unplaced.push({ id: t.id, title: t.title, due: t.due });
   }
 
+  // Cold Start (public/cold.js): after the homework, so nothing moves for it. When the work from its first open day to Sunday
+  // fills most of the daily limits, or some of it did not fit, it is one problem instead of the full set.
+  for (const c of cold.weeks || []) {
+    const open = days.filter((d) => d.key >= c.key && Date.parse(d.key) - Date.parse(c.key) <= 3 * 86400e3); if (!open.length) continue;
+    const limit = open.reduce((n, d) => n + (['Sat', 'Sun'].includes(d.dow) ? CAP_WEEKEND : CAP_WEEKDAY), 0), load = open.reduce((n, d) => n + d.planned + (d.spent || 0), 0);
+    const over = open.some((d) => d.items.some((i) => /over your daily cap/.test(i.rule || ''))) || unplaced.some((u) => Date.parse(u.due) - Date.parse(open[open.length - 1].key) <= 86400e3);
+    const min = c.short || over || load >= limit * COLD_FULL_UP_TO ? COLD.short : COLD.full;
+    const row = { kind: 'block', recap: true, check: true, title: `${COLD.code}: Cold Start`, sub: min === COLD.full ? 'A few older problems with your notes closed, then it stops' : 'One older problem with your notes closed, then done', id: c.id, min, from: c.from };
+    let slot = null, on = open[0];
+    for (const d of open) { slot = allocate(d, 8 * 60, 21 * 60 + 30, min, c.from, 40); if (slot) { on = d; break; } }
+    on.items.push(slot ? { ...row, sort: slot[0].getTime(), time: `${hm(slot[0])}–${hm(slot[1])}`, end: slot[1].getTime() } : { ...row, sort: zoned(on.key, 23 * 60 + 57).getTime(), time: 'any time' });
+  }
+
   // Midterm mode: its sessions go in after the homework, one a day. A session that fits on none of its days is left out.
   const midDays = new Set();
   for (const x of planSessions({ list: mids, now: now.getTime(), done: midterms.done, score: midterms.score })) {
@@ -560,6 +576,7 @@ export function buildWeek({ now, calItems, pastLabs = [], tasks, grades, exams =
     // A course that is only starting has no older weeks to mix: it gets a block only when one of its topics is due.
     const live = ranked.filter((c) => !starting.includes(c) || poolOf(c).length);
     if (!live.length && !finalsNear.length) break;
+    if (cold.on && d.key >= COLD.from && !finalsNear.length) break;   // Cold Start stands in for the longer review blocks
     const code = finalsNear.length && (reviews % 2 === 0 || !live.length) ? finalsNear[0].code : live[reviews % live.length];
     const t = pickTopic(code), len = blockMin(t);
     const slot = (afterTraining ? allocate(d, 9 * 60, 19 * 60, len, d.trainingEnd + 30 * 60e3, 40) : null) || allocate(d, 13 * 60, 18 * 60, len, 0, 40) || anyHour(d, len, 40, false);

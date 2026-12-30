@@ -282,6 +282,13 @@ export function firstTry(rec) {
   if (rec.f && typeof rec.f.s === 'number') return rec.f;
   return (rec.tries || 1) === 1 ? { s: rec.s, h: rec.h || 0, sec: rec.sec || 0 } : { s: 0, h: rec.h || 0, sec: rec.sec || 0 };
 }
+// The first-try field to save with a new result: the one already kept, or this one if it is the first. A record from before
+// first tries were stored gives its own result, as long as it was never redone.
+export function keepFirst(prev, now) {
+  if (!prev || typeof prev.s !== 'number') return { f: now };
+  if (prev.f) return { f: prev.f };
+  return (prev.tries || 1) === 1 ? { f: firstTry(prev) } : {};
+}
 export function diagnose(pack, recs = {}) {
   const d = pack.diag || {}, ready = d.ready ?? 80, floor = d.floor ?? 60, study = d.study ?? 65, slowX = d.slowX ?? 2;
   const areas = new Map();

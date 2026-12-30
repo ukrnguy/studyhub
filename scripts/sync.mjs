@@ -8,8 +8,9 @@ import { getMessaging } from 'firebase-admin/messaging';
 import { JWT } from 'google-auth-library';
 import { buildWeek, buildSuggestions, calDate, dayKey, healthFlags, localHour, taskMinutes, topicKey } from './plan.mjs';
 import { addToBank, matchTopic, publishFor, readLectures } from './bank.mjs';
-import { WHY, dueTopics } from '../public/review.js';
-import { midCourses } from '../public/midterm.js';
+import { WHY, dueTopics, provenOf } from '../public/review.js';
+import { listMidterms, midCourses } from '../public/midterm.js';
+import { coldData } from './cold.mjs';
 import { midtermData } from './midterms.mjs';
 import { personalInsights } from './insights.mjs';
 import { courseInfo, hasCheck, labIn, lectureIn, normCode, reviewCourse, slug, TERM } from '../public/courses.js';
@@ -283,9 +284,7 @@ async function syncTodoist(controls) {
   // Every past question of the term is kept, and the topics due today are picked from it.
   const bankRef = db.doc('hub/bank'), added = addToBank((await bankRef.get()).data(), lectures, now.getTime());
   if (added.changed) await bankRef.set({ updatedAt: stamp, ...added.bank });
-  const solved = {};
-  for (const [k, at] of Object.entries(controls.reviewed || {})) if (at > 0) solved[k] = [at];
-  for (const [k, list] of Object.entries(controls.revLog || {})) solved[k] = [...new Set([...(solved[k] || []), ...(Array.isArray(list) ? list : [])])];
+  const solved = provenOf(controls);   // a ticked review is not a right answer
   const kinds = { ...Object.fromEntries(Object.entries(added.bank.topics).map(([k, t]) => [k, t.kinds])), ...ownKinds };
   const due = dueTopics({ bank: added.bank, quiz: answered, solved, kinds, now: now.getTime(), current: lectures.filter((L) => L.date >= dayOf(now.getTime() - 4 * 86400e3)).map((L) => L.k) });
   const old = publishFor(added.bank, due.slice(0, 12), topics.map((t) => topicKey(t.course, t.topic)));
@@ -347,8 +346,12 @@ async function syncTodoist(controls) {
   // A right answer on a later day clears it: the daily reviews bring the topic back for that.
   const answers = Object.values(controls.quiz || {}).filter((r) => r && r.k), fixedLater = (r) => answers.some((x) => x.k === r.k && x.ok && x.s !== 'ex' && dayOf(x.at) > dayOf(r.at));
   for (const r of answers) {
-    if (r.ok === false && !fixedLater(r) && !(reviewedNow[r.k] > r.at) && !sessionErrors[r.k]) sessionErrors[r.k] = { err: r.s === 'mid' ? `Lost marks under exam conditions${WHY[r.w] ? `: ${WHY[r.w].n.toLowerCase()}` : ''}` : `${r.l ? 'Missed after the lecture' : 'Missed a warm-up question'}: ${String(r.q || '').slice(0, 90)}`, at: r.at, soft: true, lec: !!r.l || r.s === 'mid' };
+    if (r.ok === false && !fixedLater(r) && !(reviewedNow[r.k] > r.at) && !sessionErrors[r.k]) sessionErrors[r.k] = { err: r.s === 'cold' ? `Missed in Cold Start: ${String(r.q || '').slice(0, 90)}` : r.s === 'mid' ? `Lost marks under exam conditions${WHY[r.w] ? `: ${WHY[r.w].n.toLowerCase()}` : ''}` : `${r.l ? 'Missed after the lecture' : 'Missed a warm-up question'}: ${String(r.q || '').slice(0, 90)}`, at: r.at, soft: true, lec: !!r.l || r.s === 'mid' };
   }
+  // Sessions finished without help are the only proof kept outside the app's own questions (review.js provenOf).
+  const addOk = {};
+  for (const se of sessions) if (se.key && !se.err && se.unaided && !((controls.revOk || {})[se.key] || []).includes(se.at)) (addOk[se.key] ||= []).push(se.at);
+  if (Object.keys(addOk).length) await db.doc('controls/state').set({ revOk: Object.fromEntries(Object.entries(addOk).map(([k, l]) => [k, FieldValue.arrayUnion(...l)])) }, { merge: true });
   const addReviewed = Object.fromEntries(Object.entries(reviewedNow).filter(([k, v]) => (controls.reviewed || {})[k] !== v));
   if (Object.keys(addReviewed).length) await db.doc('controls/state').set({ reviewed: addReviewed, revLog: Object.fromEntries(Object.entries(addReviewed).map(([k, at]) => [k, FieldValue.arrayUnion(at)])) }, { merge: true });
   // "Not an issue": an error he dismissed in the app stays cleared for as long as its text does not change.
@@ -434,6 +437,13 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
   const midNow = JSON.stringify(mid.doc), midWas = (await db.doc('hub/midterm').get()).data() || {};
   if (mid.doc && midNow !== midWas.json) await db.doc('hub/midterm').set({ updatedAt: stamp, json: midNow });
   console.log(`midterms: ${(mid.plan.list || []).length} ahead`);
+  // Cold Start: this week's closed-book set (hub/cold) and the weeks the planner should place.
+  let cold = { doc: { id: '', set: [] }, plan: {}, state: prev.cold || {} };
+  try { cold = coldData({ now: now.getTime(), calItems: allCal, controls, bank, mids: listMidterms(mid.doc ? mid.doc.auto : prev.midterms, controls.mt), exams, prev }); } catch (err) { console.log(`cold start: ${err.message}`); }   // never stops the week plan
+  nextState.cold = cold.state;
+  const coldNow = JSON.stringify(cold.doc), coldWas = (await db.doc('hub/cold').get()).data() || {};
+  if (coldNow !== coldWas.json) await db.doc('hub/cold').set({ updatedAt: stamp, json: coldNow });
+  console.log(`cold start: ${cold.doc.id || 'none open'}, ${cold.doc.set.length} problems`);
   // The day in order, unless he switched back to set times. What he studied today and yesterday shapes what is left for today.
   const order = inOrder(controls), claude = ((await db.doc('hub/sessions').get()).data() || {}).items || [];
   const put = { ...studiedOf([...(Array.isArray(controls.focusLog) ? controls.focusLog : []), ...claude.filter((s) => !s.mistake).map((s) => ({ s: s.at, m: s.min || 0 }))], now.getTime()), planned: (prev.plannedMin || {})[dayKey(new Date(now.getTime() - 86400e3))] || 0 };
@@ -455,10 +465,10 @@ async function writeWeek(tasks, topics, reviewedNow, checks = [], lectureMiss = 
     return items;
   };
   const sunday = (start) => new Date(Date.parse(start + 'T12:00:00Z') + 6 * 86400e3).toISOString().slice(0, 10);
-  let week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, learned, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health, neglect: controls.neglect || {}, midterms: mid.plan, order, studied: put });
+  let week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, learned, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health, neglect: controls.neglect || {}, midterms: mid.plan, cold: cold.plan, order, studied: put });
   if (!commit) { commit = { week: thisMon, end: sunday(thisMon), lockedAt: now.getTime(), items: lockFrom(week, week.days[0].key, sunday(thisMon)) }; }
   if (dow === 6 && local.getUTCHours() >= 20 && !nextCommit) nextCommit = { week: nextMon, end: sunday(nextMon), lockedAt: now.getTime(), items: lockFrom(week, nextMon, sunday(nextMon)) };
-  week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, learned, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health, neglect: controls.neglect || {}, midterms: mid.plan, order, studied: put });
+  week = buildWeek({ now, calItems, pastLabs, tasks, grades, exams, topics, reviewed: reviewedNow || controls.reviewed || {}, learned, logged, commit, opens: controls.opensOn || {}, checks: checks.map((c) => ({ ...c })), lectureMiss, practiced, review, doneIds: Object.keys(controls.doneAt || {}), attend: controls.attend || {}, health, neglect: controls.neglect || {}, midterms: mid.plan, cold: cold.plan, order, studied: put });
   // Done: a committed to-do no longer open in Todoist, or a committed review reviewed after the lock.
   const open = new Set(tasks.map((t) => t.id)), rv = reviewedNow || controls.reviewed || {};
   // Reviews are counted, not matched by topic: the planner may swap which topic a review block covers.

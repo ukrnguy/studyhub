@@ -13,14 +13,14 @@ export function matchTopic(topics, course, text) {
   return mine.find((x) => { const tw = words(x.topic); return tw.filter((w) => sw.has(w)).length / Math.max(1, Math.min(sw.size, tw.length)) >= 0.7; }) || null;
 }
 const hash = (s) => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h.toString(36); };
-const EXTRA = ['PRACTICE', 'SLIDES', 'SOURCE', 'IDEA', 'TYPE', 'METHOD', 'PROVE', 'QUESTION'];
+const EXTRA = ['PRACTICE', 'SLIDES', 'SOURCE', 'IDEA', 'TYPE', 'METHOD', 'PROVE', 'QUESTION', 'AGAIN'];
 const letter = (x) => { const s = String(x || '').toUpperCase(); return s.length === 1 ? 'ABCD'.indexOf(s) : -1; };
 
 // One lecture per course and date. Lines: "DATE | COURSE | TOPIC | …", then one of
 //   QUESTION | A | B | C | D | LETTER | EXPLANATION       (the literal word QUESTION may stand in front, as the writer does)
 //   TYPE | practice+memorize | lesson | topic it builds on; another
 //   METHOD | … or PROVE | …                              (same fields as a question: name the method; the harder "Prove it")
-//   PRACTICE | PROBLEM | ANSWER | SOLUTION, IDEA | n | TITLE | BODY, SLIDES | URL, SOURCE | schedule
+//   PRACTICE | PROBLEM | ANSWER | SOLUTION, AGAIN | (the problem before it with new numbers, same fields), IDEA | n | TITLE | BODY, SLIDES | URL, SOURCE | schedule
 export function readLectures(lines, topics, { from, to }) {
   const by = {};
   for (const line of lines) {
@@ -34,6 +34,7 @@ export function readLectures(lines, topics, { from, to }) {
       if (kinds.length) L.kinds = kinds; else if (SKIP_LESSON.includes(String(f[4]).toLowerCase())) L.lesson = String(f[4]).toLowerCase();
       L.needs = String(f[6] || '').split(';').map((x) => matchTopic(topics, f[1], x.trim())).filter(Boolean).map((x) => topicKey(x.course, x.topic));
     } else if (kind === 'PRACTICE') { if (f[4] && f[5] && L.practice.length < 2) L.practice.push({ id: `${id}-p${L.practice.length}`, p: f[4].slice(0, 400), a: f[5].slice(0, 200), s: f.slice(6).join(', ').slice(0, 600) }); }
+    else if (kind === 'AGAIN') { const p = L.practice[L.practice.length - 1]; if (p && !p.again && f[4] && f[5]) p.again = { p: f[4].slice(0, 400), a: f[5].slice(0, 200), s: f.slice(6).join(', ').slice(0, 600) }; }
     else if (kind === 'IDEA') { if (/^[0-3]$/.test(f[4]) && f[5] && f[6]) L.ideas[f[4]] = { t: f[5].slice(0, 70), b: f.slice(6).join(', ').slice(0, 420) }; }
     else if (kind === 'SLIDES') { if (/^https:\/\/canvas\.ualberta\.ca\//.test(f[4])) L.slides = f[4]; }
     else if (kind === 'SOURCE') L.source = /schedule/i.test(f[4]) ? 'schedule' : 'slides';

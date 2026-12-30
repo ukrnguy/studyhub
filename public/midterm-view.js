@@ -1,7 +1,7 @@
 // Midterm mode on the page: the card on Today, the line in Plan, and its panel (topics, dates, lost marks). Returns HTML
 // strings and reads only the state, so it can be tested without a page. The rules are in midterm.js.
 import { AFTER, STAGES, WINDOW, daysTo, defaultTested, gapsOf, listMidterms, midCourses, planSessions, sessionInfo, summary } from './midterm.js';
-import { WHY, noon } from './review.js';
+import { WHY, noon, provenOf } from './review.js';
 import { COLORS, TERM } from './courses.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -22,7 +22,7 @@ const list = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.leng
 export function midsOf(state, now) {
   const hub = hubOf(state), c = state.controls || {}, mt = c.mt || {}, all = listMidterms(hub.auto, mt);
   const kinds = { ...Object.fromEntries(Object.values(hub.topics).flat().map((t) => [t.k, t.kinds])), ...(c.kinds || {}) };
-  const solved = Object.fromEntries([...new Set([...Object.keys(c.reviewed || {}), ...Object.keys(c.revLog || {})])].map((k) => [k, [...new Set([...(c.reviewed || {})[k] > 0 ? [c.reviewed[k]] : [], ...((c.revLog || {})[k] || [])])]]));
+  const solved = provenOf(c);
   // A topic without stored questions still has its name.
   const pool = { ...hub.pool, topics: { ...Object.fromEntries(Object.entries(hub.topics).flatMap(([course, ts]) => ts.map((t) => [t.k, { course, topic: t.t, kinds: t.kinds, at: t.at }]))), ...hub.pool.topics } };
   return all.map((m) => {

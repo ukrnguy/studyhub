@@ -358,3 +358,18 @@ body.mt #stage > #film { height: 100%; -webkit-mask-image: none; mask-image: non
 #mt :focus-visible, #app .mpanel :focus-visible { outline: 2px solid #f0c068; outline-offset: 2px; }
 @media (min-width: 900px) { #mt { padding-top: 2.4rem; padding-bottom: 2.4rem; } #mt .mtbox:has(.mbar) { flex: 0 1 auto; margin: auto; min-height: min(34rem, 76vh); } #mt .mopts { grid-template-columns: 1fr 1fr; } }
 @media (prefers-reduced-motion: reduce) { #mt, #mt .mtbox.in { transition: none; animation: none; } #mt .qring .v { transition: none; } }
+
+/* A final answer, typed before the solution shows (Cold Start, the timed set, paper problems). */
+.typed { display: block; margin: 0 0 1.1rem; color: rgba(255, 255, 255, .74); font-size: .92rem; } .typed[hidden] { display: none; }
+.typed input { display: block; width: 100%; min-height: 50px; margin-top: .35rem; padding: 0 .95rem; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .12); color: #fff; font: inherit; font-size: 1.06rem; } .typed input::placeholder { color: rgba(255, 255, 255, .5); }
+.typed input:focus-visible { outline: 2px solid #f0c068; outline-offset: 2px; } .typed input:read-only { background: none; padding: 0; }
+/* Cold Start: the timed set's screen, without the clock. */
+#mt .csbar { display: flex; align-items: center; gap: 1rem; min-height: 44px; margin-bottom: 1rem; } #mt .cline { flex: 1; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .18); overflow: hidden; } #mt .cline i { display: block; height: 100%; width: 0; border-radius: 3px; background: rgba(255, 255, 255, .72); transition: width 1s linear; }
+#mt .mtbox:has(.csbar) { margin: 0 auto; flex: 1; display: flex; flex-direction: column; } #mt .mtbox:has(.csbar) > .peek-actions { margin-top: auto; padding-top: 1.4rem; }
+#mt .ccheck { color: var(--muted); font-size: .96rem; } #mt .ccheck[hidden] { display: none; } #mt .cq { font-size: 1.14rem; line-height: 1.55; margin: .4rem 0 1.2rem; overflow-wrap: anywhere; } #mt .cgiven { white-space: pre-wrap; }
+#mt .cpast p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 1rem 0 .5rem; font-size: .98rem; }
+#mt .cans { margin: 0 0 1rem; } #mt .cans div { display: flex; gap: 1rem; padding: .5rem 0; border-top: .5px solid rgba(255, 255, 255, .15); } #mt .cans dt { flex: 0 0 4.2rem; color: var(--muted); } #mt .cans dd { margin: 0; min-width: 0; overflow-wrap: anywhere; line-height: 1.5; }
+#mt .mlines em { font-style: normal; margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+#mt .cres { list-style: none; margin: 0 0 1.1rem; padding: 0; } #mt .cres li { display: flex; justify-content: space-between; gap: 1rem; padding: .65rem 0; border-top: .5px solid rgba(255, 255, 255, .15); line-height: 1.35; } #mt .cres em { font-style: normal; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (min-width: 900px) { #mt .mtbox:has(.csbar) { flex: 0 1 auto; margin: auto; min-height: min(34rem, 76vh); } }
+@media (prefers-reduced-motion: reduce) { #mt .cline i { transition: none; } }

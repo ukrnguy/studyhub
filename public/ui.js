@@ -5,6 +5,7 @@ import { playChest, preloadChest } from './chest.js';
 import { COLORS, CURRENT, TERM } from './courses.js';
 import { STAGES, buildSession, ownId, sessionInfo, tagged } from './midterm.js';
 import { midById, midPanel, runOf } from './midterm-view.js';
+import { COLD, coldHubOf, coldRunOf, setFor } from './cold.js';
 import { backFrom, elapsed, hms, isSaved, liveToday, reconcile, splitAtMidnight, togglePause, unshare } from './clock.js';
 import { canFloat, openFloat } from './float.js';
 import { blockId, freeSlot, withAdded } from './neglect.js';
@@ -827,12 +828,15 @@ export function mount(state, hooks) {
     $('rev-check').hidden = !(st.mode === 'solve' && st.why === 'slip');
     $('rev-ans').hidden = !ex; $('rev-why').hidden = true;
     $('rev-show').hidden = ex; $('rev-show').textContent = st.mode === 'setup' ? 'Show the setup' : 'Show answer';
+    $('rev-mine').hidden = st.mode !== 'solve'; $('rev-type').value = ''; $('rev-type').readOnly = false; typeWord();
     $('rev-got').hidden = $('rev-miss').hidden = true; $('rev-later').hidden = false;
     $('rev-next').hidden = !ex; $('rev-next').textContent = nextWord();
   }
-  function paperShow() { $('rev-ans').hidden = false; $('rev-show').hidden = true; $('rev-check').hidden = true; $('rev-got').hidden = $('rev-miss').hidden = false; $('rev-later').hidden = true; }
+  const typeWord = () => { if (!$('rev-mine').hidden) $('rev-show').textContent = $('rev-type').value.trim() ? 'Show answer' : 'I don\'t have an answer. Show it'; };
+  // The answer is typed before the solution shows, so the mark is about what he had, not about what he recognised.
+  function paperShow() { $('rev-type').readOnly = true; $('rev-ans').hidden = false; $('rev-show').hidden = true; $('rev-check').hidden = true; $('rev-got').hidden = !$('rev-mine').hidden && !$('rev-type').value.trim(); $('rev-miss').hidden = false; $('rev-later').hidden = true; }
   function paperMark(ok) {
-    const run = quizRun, st = run.steps[run.i]; record(st, st.id, ok, st.p.p);
+    const run = quizRun, st = run.steps[run.i], typed = $('rev-type').value.trim(); record(st, st.id, ok, st.p.p); if (st.mode === 'solve' && typed) run.res[st.id].a = typed.slice(0, 200);
     if (ok) { const r = $('rev-got').getBoundingClientRect(); sparks(r.left + r.width / 2, r.top, 16, 90); if (navigator.vibrate) navigator.vibrate(12); return stepNext(); }
     $('rev-got').hidden = $('rev-miss').hidden = true; if (st.k) askWhy($('rev-why'), st.id);
     $('rev-next').hidden = false; $('rev-next').textContent = nextWord();
@@ -904,6 +908,18 @@ export function mount(state, hooks) {
     if (!plan.steps.length) return openTimed(id, from, plan);
     startQuiz(plan.steps, (whole) => { if (whole) openTimed(id, from, plan); }, id, { onto: true });
   }
+  // Cold Start (cold-ui.js): one button, nothing to choose. A set that is still going opens where it was.
+  async function openColdStart(id, min = COLD.full) {
+    if (mtRun) return;
+    const run = coldRunOf(state), hub = coldHubOf(state), going = run && run.id === id;
+    if (!going && hub.id !== id) return banner(id > `cs-${todayKey()}` ? 'This one opens on Thursday, after the lecture.' : 'The problems are not on this device yet. Pull to refresh in a minute.');
+    mtRun = true;
+    try {
+      const m = await import('./cold-ui.js');
+      document.body.classList.remove('inbox', 'peek'); $('inbox').hidden = true;
+      mtRun = m.openCold({ id, min, set: setFor(hub.set, min), run: going ? run : null }, { save: hooks.saveCold, logTime: hooks.logTime, banner, calm, onExit: () => { mtRun = null; render(); } });
+    } catch (err) { console.error(err); mtRun = null; document.body.classList.remove('mt'); banner('Could not open Cold Start. Check the connection and try again.'); }
+  }
   // Its panel: dates, topics, and the marks lost on the real one.
   function midTap(b) {
     const k = b.dataset.mt, v = state.mtView || {}, d = b.dataset;
@@ -933,6 +949,7 @@ export function mount(state, hooks) {
     const plan = ((state.data.week || {}).days || []).flatMap((d) => d.items || []).find((i) => i.id === id) || {};
     if (prove) { const q = proveFor(state, id); return q ? startQuiz([{ t: 'q', q, k: id, s: 'prove', idea: q.idea || null, topic: q.topic }], null, id) : banner(late); }
     if (/^ms-/.test(id)) return openMid(id);
+    if (/^cs-/.test(id)) return openColdStart(id, plan.min);
     if (/^dr-/.test(id)) {
       const steps = dailySteps(plan.steps || [], hub, todayKey()).filter((st) => !st.id || !seen[st.id]);
       return steps.length ? startQuiz(steps, null, id) : banner(late);
@@ -1332,7 +1349,7 @@ export function mount(state, hooks) {
     if (t.closest('#peek-close')) return peek(false);
     if (t.closest('#peek-next')) return pickClip(true);
     if (t.closest('#signout') || t.closest('[data-switch]')) return hooks.signOut();
-    const dm = t.closest('button[data-act="daymode"]');
+    const dm = t.closest('button[data-act="daymode"], button[data-act="cold"]');
     if (dm) return dm.getAttribute('aria-pressed') === 'true' ? undefined : hooks.act(dm);
     const hol = t.closest('button[data-holiday]');
     if (hol) { setHolidayPref(hol.dataset.holiday); lastNotes = ''; return render(); }
@@ -1433,6 +1450,7 @@ export function mount(state, hooks) {
 
   // What-if sliders on Grades: move a course's average on the remaining work, see the letter and the term GPA change.
   $('app').addEventListener('input', (e) => {
+    if (e.target.id === 'rev-type') return typeWord();
     const sl = e.target.closest('input[data-what]'); if (!sl) return;
     const courses = (state.data.grades || {}).courses || [];
     const picks = {};

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BUDGET, DAY, dailySteps, dueTopics, fitDaily, fitDay, guessKinds, lectureSteps, nextStep, noon, parseKinds, setupOf } from '../public/review.js';
+import { BUDGET, DAY, dailySteps, dueTopics, fitDaily, fitDay, guessKinds, historyBy, lectureSteps, nextStep, noon, parseKinds, provenOf, setupOf } from '../public/review.js';
 import { addToBank, publishFor, readLectures } from '../scripts/bank.mjs';
 import { buildWeek, topicKey } from '../scripts/plan.mjs';
 import { earnings } from '../public/rewards.js';
@@ -12,6 +12,12 @@ const topics = [{ course: 'MATH 102', topic: 'Row reduction' }, { course: 'MATH 
 const q = (date, code, topic, text, kind = 'QUESTION') => `${date} | ${code} | ${topic} | ${kind} | ${text} | a | b | c | d | B | because`;
 const lec = (date, code, topic, type, extra = []) => [`${date} | ${code} | ${topic} | TYPE | ${type}`, ...[1, 2, 3].map((n) => q(date, code, topic, `${topic} ${n}?`)), `${date} | ${code} | ${topic} | IDEA | 1 | Title | Body`, `${date} | ${code} | ${topic} | IDEA | 0 | Whole | All of it`, `${date} | ${code} | ${topic} | PRACTICE | Problem | 4 | 1) set up 2) plug in 3) solve 4) check`, ...extra];
 const read = (lines) => readLectures(lines, topics, { from: '2027-01-04', to: '2027-02-28' });
+test('a ticked review is not a right answer; a session finished without help still is', () => {
+  const k = 'rv-math-101-shells', t = Date.parse('2027-01-20T18:00:00Z'), tick = { reviewed: { [k]: t }, revLog: { [k]: [t] }, doneAt: { [k]: t } };
+  assert.deepEqual(provenOf(tick), {}); assert.deepEqual(provenOf({ ...tick, revOk: { [k]: [t + 5] } }), { [k]: [t + 5] }); assert.deepEqual(provenOf(null), {});
+  const miss = { at: t - 2 * DAY, ok: false, k, s: 'q', w: 'idea' };
+  assert.ok(nextStep(historyBy({ a: miss }, provenOf(tick))[k], ['prac'], 0, t).miss);
+});
 const plan = (now, extra) => buildWeek({ now: at(...now), calItems: winterCalendar().filter((i) => i.end >= at(...now) - 12 * 3600e3), tasks: [], grades: { courses: [] }, ...extra });
 
 test('types are read from the label, two at most, and guessed only without one', () => {

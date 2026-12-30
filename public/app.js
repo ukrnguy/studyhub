@@ -83,7 +83,7 @@ onAuthStateChanged(auth, (user) => {
   state.email = user.email || '';
   ui.enter('Vlad');
   unsubs.push(onSnapshot(doc(db, 'controls', 'state'), { includeMetadataChanges: true }, (snap) => { state.controls = snap.exists() ? snap.data() : {}; state.gotControls = true; ui.syncClock(!snap.metadata.fromCache); render(); }, () => {}));
-  for (const key of ['grades', 'agents', 'week', 'suggestions', 'patterns', 'status', 'alerts', 'sessions', 'quiz', 'aurora', 'health', 'torque', 'deck', 'finals', 'midterm']) {
+  for (const key of ['grades', 'agents', 'week', 'suggestions', 'patterns', 'status', 'alerts', 'sessions', 'quiz', 'aurora', 'health', 'torque', 'deck', 'finals', 'midterm', 'cold']) {
     unsubs.push(onSnapshot(doc(db, 'hub', key), (snap) => { state.data[key] = snap.exists() ? snap.data() : null; render(); },
       (err) => { if (err.code === 'permission-denied') state.denied = true; render(); }));
   }
@@ -132,6 +132,7 @@ async function act(b) {
     }
     if (b.dataset.act === 'pause') await setDoc(ref, { agents: { [id]: { paused: !b.dataset.paused } } }, { merge: true });
     if (b.dataset.act === 'done') await setDoc(ref, doneUpdate(id), { merge: true });
+    if (b.dataset.act === 'cold') { await setDoc(ref, { cs: { off: id === 'off' } }, { merge: true }); banner(id === 'off' ? 'Cold Start is off. The longer review blocks come back at the next sync.' : 'Cold Start is on again from the next sync.'); }
     if (b.dataset.act === 'daymode') { await setDoc(ref, { dayMode: id }, { merge: true }); banner(id === 'clock' ? 'Back to set times. The plan follows at the next sync.' : 'Your day is a list in order now.'); }
     if (b.dataset.act === 'rest') await setDoc(ref, { rest: { [id]: !b.dataset.on } }, { merge: true });
     if (b.dataset.act === 'dismiss') { await setDoc(ref, { dismissed: { [id]: { at: Date.now(), err: b.dataset.err || '' } } }, { merge: true }); banner('Cleared. It stays cleared unless a new error is logged for that topic.'); }
@@ -214,10 +215,15 @@ function saveMidterm(patch, doneId) {
   return setDoc(doc(db, 'controls', 'state'), { mt: patch, ...(doneId ? { doneAt: { [doneId]: Date.now() } } : {}) }, { merge: true }).catch((err) => banner('Could not save: ' + (err.code || 'error')));
 }
 
+// Cold Start: the set in progress, each finished set's first tries, and the switch that turns it off. quiz: answers for the reviews.
+function saveCold(patch, doneId, quiz = {}) {
+  return setDoc(doc(db, 'controls', 'state'), { cs: patch, ...(Object.keys(quiz).length ? { quiz } : {}), ...(doneId ? { doneAt: { [doneId]: Date.now() } } : {}) }, { merge: true }).catch((err) => banner('Could not save: ' + (err.code || 'error')));
+}
+
 // The running timer is mirrored to the database: the other device shows the same clock, and the sync can send a
 // "still working?" alert when the app is closed.
 function focusNow(f) { setDoc(doc(db, 'controls', 'state'), { focusNow: f ? share(f) : null }, { merge: true }).catch(() => {}); }
 
-const ui = mount(state, { act, logFocus, saveQuiz, saveKind, saveDrop, saveAttend, saveRecall, saveFinals, saveMidterm, logTime, config: firebaseConfig, saveTorque, saveVoice, saveNeglect, savePerfect, saveStory, focusNow, enableAlerts, signOut: () => signOut(auth) });
+const ui = mount(state, { act, logFocus, saveQuiz, saveKind, saveDrop, saveAttend, saveRecall, saveFinals, saveMidterm, saveCold, logTime, config: firebaseConfig, saveTorque, saveVoice, saveNeglect, savePerfect, saveStory, focusNow, enableAlerts, signOut: () => signOut(auth) });
 function render() { ui.render(); }
 function banner(text) { ui.banner(text); }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { qState, packStats, nextQuestion, topicStats, timedOpen, campaign, daysLeft, countdown, clock, scoreOf, parseScan, markPrompt , tryNextModel } from '../public/finals/core.js';
+import { qState, packStats, nextQuestion, topicStats, timedOpen, campaign, daysLeft, countdown, clock, scoreOf, parseScan, markPrompt , tryNextModel, keepFirst } from '../public/finals/core.js';
 import * as C2 from '../public/finals/core.js';
 import { loadPacks } from '../scripts/finals.mjs';
 
@@ -326,4 +326,10 @@ test('phys130 Dec 2019 final: 50 one-mark MCQ in 180 min, each with an exam tip,
     const best = nums.reduce((b, x, i) => (Math.abs(x - v) < Math.abs((nums[b] ?? Infinity) - v) || Number.isNaN(nums[b]) ? i : b), 0);
     assert.equal('abcde'[best], q.key, `Q${n}: ${v} against ${q.choices}`);
   }
+});
+test('the first try is kept when a question is redone, also for records from before it was stored', () => {
+  assert.deepEqual(keepFirst(undefined, { s: 2, h: 0, sec: 9 }), { f: { s: 2, h: 0, sec: 9 } });
+  assert.deepEqual(keepFirst({ s: 5, f: { s: 1, h: 0, sec: 4 }, tries: 3 }, { s: 5, h: 0, sec: 9 }), { f: { s: 1, h: 0, sec: 4 } });
+  assert.deepEqual(keepFirst({ s: 1, h: 1, sec: 30, tries: 1 }, { s: 5, h: 0, sec: 9 }), { f: { s: 1, h: 1, sec: 30 } });
+  assert.deepEqual(keepFirst({ s: 3, tries: 2 }, { s: 5, h: 0, sec: 9 }), {});   // the first one is already lost
 });

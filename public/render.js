@@ -20,6 +20,7 @@ import { holidayLine } from './holiday.js';
 import { midAfter, midCard, midPlan } from './midterm-view.js';
 import { waiting, watched } from './story.js';
 import { totals } from './clock.js';
+import { isOff } from './cold.js';
 import { inOrder, orderAhead, orderDay, sumLeft } from './order.js';
 import { niceName, dayAhead, dayFit, dueNext, isLight, isWork } from './day.js';
 import { COLORS, TERM, codeFromSlug, codeIn as courseOf, reviewCourse, slug } from './courses.js';
@@ -50,7 +51,7 @@ const dismissBtn = (id, err) => `<button class="act ghosty" data-act="dismiss" d
 
 // One row of a day: time, rail dot, title, and a Done button for work you can finish.
 const minsOf = (i) => (i.min ? i.min : i.at && i.end ? Math.max(10, Math.round((i.end - i.at) / 60000)) : 30);
-export const startBtn = (i, min, label = 'Start timer') => i.check || /^(lc|dr)-/.test(String(i.id || '')) ? `<button class="act start" data-act="check" data-id="${esc(i.id)}">${/^ms-/.test(String(i.id)) ? 'Start' : 'Answer'}</button>` : `<button class="act start" data-act="focus" data-id="${esc(i.id)}" data-min="${min || minsOf(i)}" data-title="${esc(i.title)}" data-course="${esc(courseOf(i.title) || '')}">${label}</button>`;
+export const startBtn = (i, min, label = 'Start timer') => i.check || /^(lc|dr)-/.test(String(i.id || '')) ? `<button class="act start" data-act="check" data-id="${esc(i.id)}">${/^(ms|cs)-/.test(String(i.id)) ? 'Start' : 'Answer'}</button>` : `<button class="act start" data-act="focus" data-id="${esc(i.id)}" data-min="${min || minsOf(i)}" data-title="${esc(i.title)}" data-course="${esc(courseOf(i.title) || '')}">${label}</button>`;
 
 // Streak: a day counts when at least one planned block was finished, however long it took. A rest day (marked by him, or a
 // day the plan gave no blocks) keeps the streak. A day with blocks and nothing finished ends it.
@@ -201,7 +202,7 @@ function dayGrid(day, state, done, isToday, loose = false) {
 }
 
 function agentDone(state) {
-  const list = [...((state.controls && state.controls.doneTasks) || []), ...Object.keys((state.controls && state.controls.doneAt) || {}).filter((k) => /^(lc|dr)-/.test(k) || k.includes('~'))];
+  const list = [...((state.controls && state.controls.doneTasks) || []), ...Object.keys((state.controls && state.controls.doneAt) || {}).filter((k) => /^(lc|dr|cs)-/.test(k) || k.includes('~'))];
   list.reviewed = (state.controls && state.controls.reviewed) || {};
   list.dismissed = (state.controls && state.controls.dismissed) || {};
   list.timed = {};
@@ -255,7 +256,8 @@ export function settingsHtml(state) {
   const hp = state.holidayPref || 'auto';
   const holiday = `<div class="hol-row"><span>Holiday mood<span class="sub">${hp === 'auto' ? 'Auto: on from Dec 1 to Jan 6' : hp === 'on' ? 'On all year' : 'Off'}</span></span><span class="seg" role="group" aria-label="Holiday mood">${['auto', 'on', 'off'].map((v) => `<button data-holiday="${v}" aria-pressed="${hp === v}" class="${hp === v ? 'on' : ''}">${v === 'auto' ? 'Auto' : v === 'on' ? 'On' : 'Off'}</button>`).join('')}</span></div>`;
   const loose = inOrder(state.controls), daymode = `<div class="hol-row"><span>Study plan<span class="sub">${loose ? 'A list in order, start whenever you like' : 'Each block has a set time'}</span></span><span class="seg" role="group" aria-label="Study plan">${[['order', 'In order'], ['clock', 'By the clock']].map(([v, name]) => `<button data-act="daymode" data-id="${v}" aria-pressed="${(v === 'order') === loose}" class="${(v === 'order') === loose ? 'on' : ''}">${name}</button>`).join('')}</span></div>`;
-  return `<section class="settings">${daymode}${holiday}<h3>Agents</h3><p class="${bad.length ? 'warn' : 'muted'}">${esc(line1)}</p>
+  const csOff = isOff(state.controls), coldrow = ((k) => k < TERM.start || k > TERM.end)(new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10)) ? '' : `<div class="hol-row"><span>Cold Start<span class="sub">${csOff ? 'Off, the longer review blocks are back' : 'One closed-book set on Thursdays instead of longer reviews'}</span></span><span class="seg" role="group" aria-label="Cold Start">${[['on', 'On'], ['off', 'Off']].map(([v, name]) => `<button data-act="cold" data-id="${v}" aria-pressed="${(v === 'off') === csOff}" class="${(v === 'off') === csOff ? 'on' : ''}">${name}</button>`).join('')}</span></div>`;
+  return `<section class="settings">${daymode}${coldrow}${holiday}<h3>Agents</h3><p class="${bad.length ? 'warn' : 'muted'}">${esc(line1)}</p>
     <details class="mini"><summary>Agents and settings</summary>
     <ul class="comp2">${list.map((a) => { const paused = want[a.id] ? !!want[a.id].paused : a.paused; const pending = want[a.id] && !!want[a.id].paused !== a.paused;
       return `<li><span>${esc(a.name)}<span class="sub">${paused ? 'Paused' : a.status === 'ok' ? 'Running' : esc(a.status)} · last run ${esc(when(a.lastRun))}${pending ? ' · change applies at the next sync' : ''}</span></span>${a.controllable ? btn('pause', a.id, paused ? 'Resume' : 'Pause', `data-paused="${paused ? '1' : ''}"`) : ''}</li>`; }).join('')}</ul>
