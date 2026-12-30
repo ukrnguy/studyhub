@@ -19,6 +19,7 @@ export const WHY = {
   method: { n: 'Wrong method', next: 'practice at picking the method', days: 2 },
 };
 // Minutes for one step of a review.
+export const COLD_BACK = 8;   // days: a problem missed in Cold Start returns there first (cold.js)
 export const STEP_MIN = { q: 1.2, card: 1, method: 0.5, explain: 4, ex: 4, setup: 4, solve: 7 };
 
 export function parseKinds(text) {
@@ -36,7 +37,7 @@ const GUESS = [
 ];
 export const guessKinds = (topic) => { const g = GUESS.find(([, re]) => re.test(topic || '')); return [g ? g[0] : 'prac']; };
 
-// Every answer ever saved, grouped by topic. `solved` holds finished review blocks and unaided sessions: { topicId: [ms] }.
+// Every answer ever saved, grouped by topic. `solved` holds sessions finished without help (provenOf): { topicId: [ms] }.
 export function historyBy(quiz = {}, solved = {}) {
   const by = {};
   for (const r of Object.values(quiz || {})) if (r && r.k && r.at) (by[r.k] ||= []).push(r);
@@ -44,6 +45,10 @@ export function historyBy(quiz = {}, solved = {}) {
   for (const l of Object.values(by)) l.sort((a, b) => a.at - b.at);
   return by;
 }
+
+// The topics he showed he can do without help: sessions with Claude finished unaided (controls.revOk, written by the sync).
+// Ticking a review off is not one of them; it only says the block is done.
+export const provenOf = (controls) => Object.fromEntries(Object.entries((controls || {}).revOk || {}).map(([k, l]) => [k, (Array.isArray(l) ? l : []).filter((at) => at > 0)]).filter(([, l]) => l.length));
 
 // Where one topic stands. `taught` is the lecture's time. Returns null once every type it has is finished.
 export function nextStep(hist, kinds, taught, now) {
@@ -56,13 +61,13 @@ export function nextStep(hist, kinds, taught, now) {
     const why = WHY[last.w] ? last.w : '';
     let again = 0;   // days in a row he didn't get it
     for (const d of [...new Set(hist.map((r) => dk(r.at)))].reverse()) { const m = hist.filter((r) => dk(r.at) === d && r.ok === false); if (!m.length) break; if (m.some((r) => r.w === 'idea')) again += 1; }
-    const step = why === 'slip' ? (last.s === 'solve' || last.s === 'setup' ? last.s : 'q') : why === 'forgot' ? 'card' : why === 'method' ? 'method' : 'explain';
-    return { step, kind: kinds[0], why, miss: true, stuck: again >= 2, due: noon(dk(last.at)) + (why ? WHY[why].days : 1) * DAY, touched: hist[hist.length - 1].at };
+    const step = why === 'slip' ? (last.s === 'solve' || last.s === 'setup' ? last.s : last.s === 'cold' ? 'solve' : 'q') : why === 'forgot' ? 'card' : why === 'method' ? 'method' : 'explain';
+    return { step, kind: kinds[0], why, miss: true, stuck: again >= 2, due: noon(dk(last.at)) + (last.s === 'cold' ? COLD_BACK : why ? WHY[why].days : 1) * DAY, touched: hist[hist.length - 1].at };
   }
   const ease = misses.length === 0 ? 1.25 : misses.length >= 2 ? 0.75 : 1, touched = hist.length ? hist[hist.length - 1].at : 0;
   const all = kinds.map((kind, n) => {
     const K = KINDS[kind];
-    const mine = hist.filter((r) => r.ok && (!last || after(r)) && (['prove', 'done'].includes(r.s) || (K.paper ? r.s === 'solve' : !['ex', 'setup', 'solve'].includes(r.s))));
+    const mine = hist.filter((r) => r.ok && (!last || after(r)) && (['prove', 'done', 'cold'].includes(r.s) || (K.paper ? r.s === 'solve' : !['ex', 'setup', 'solve'].includes(r.s))));
     const days = [...new Set(mine.map((r) => dk(r.at)))], clean = days.length;
     const stage = kind !== 'cx' || clean ? 'solve' : hist.some((r) => r.ok && r.s === 'setup') ? 'solve' : hist.some((r) => r.s === 'ex') ? 'setup' : 'ex';
     const step = K.paper ? stage : 'q';

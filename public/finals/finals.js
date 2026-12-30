@@ -519,8 +519,8 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
       const sec = Math.min(5400, Math.max(1, Math.round((now - w.since) / 1000)));
       const lost = q.scheme.map((_, k) => k).filter((k) => !w.ticks[k]);
       const lc = { ...(prev.lc || {}) }; for (const k of lost) lc[k] = (lc[k] || 0) + 1;
-      const first = prev.f ? { f: prev.f } : typeof prev.s !== 'number' ? { f: { s: score, h: w.hints, sec } } : {};   // first attempt, kept for diagnosis packs
-      const rec = { s: score, h: w.hints, at: now, via: w.via, sec, tot: (prev.tot || 0) + sec, tries: (prev.tries || 0) + 1, lost, lc, ...first, ...extra };
+      const first = C.keepFirst(prev, { s: score, h: w.hints, sec });
+      const rec = { s: score, h: w.hints, at: now, via: w.via, sec, tot: (prev.tot || 0) + sec, tries: (prev.tries || 0) + 1, lost, lc, ...first, ...(w.mine ? { a: w.mine } : {}), ...extra };
       const before = { xp: xpNow(), rank: C.rankOf(xpNow()).name, chain: chainNow() };
       w.final = rec; finished++;
       (over[p.id] ||= {})[q.id] = rec;               // visible at once, so the debrief already counts it
@@ -554,7 +554,14 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
           w.hints < q.tips.length ? btn(`Open hint ${w.hints + 1}`, () => { w.hints++; paint(); }, 'fm-btn ghost') : null),
         mc ? (lockB = btn(lockLabel(), lockIt, `fm-btn fm-lockin${w.pick == null ? ' wait' : ''}`, { disabled: w.pick == null })) : btn('Done. Check my solution', () => phase('check')));
     }
-    if (w.phase === 'check') {
+    if (w.phase === 'check' && w.mine == null) {
+      // The final answer is typed before the marking scheme, which holds the solution, can be seen.
+      const box = el('textarea', { class: 'fm-mine', rows: 2, maxlength: 300, 'aria-label': 'Your final answer', placeholder: 'Type your final answer' });
+      const see = btn('Show the marking scheme', () => { w.mine = box.value.trim(); paint(); }, 'fm-btn', { disabled: true });
+      box.addEventListener('input', () => { see.disabled = !box.value.trim(); });
+      out.push(panel('Your answer', 'Before you look', box), see, btn('I don\'t have an answer', () => { w.mine = ''; paint(); }, 'fm-btn ghost'));
+    } else if (w.phase === 'check') {
+      if (w.mine) out.push(panel('Your answer', 'As you typed it', el('p', {}, w.mine)));
       const score = C.scoreOf(q, w.ticks);
       const runScan = async () => {
         if (w.busy || !w.photos.length) return;
@@ -705,7 +712,7 @@ export function openFinals({ getState, save, onExit, config, reduced, logTime })
         const t = ticksOf(x), prev = base[x.id] || {}, sec = secs[x.id] || 0, pk = C.isMC(x) && Number.isInteger(picks[x.id]) ? { pk: C.mcLabel(x, picks[x.id]) } : {};
         const lost = x.scheme.map((_, k) => k).filter((k) => !t[k]), lc = { ...(prev.lc || {}) };
         for (const k of lost) lc[k] = (lc[k] || 0) + 1;
-        const first = prev.f ? { f: prev.f } : typeof prev.s !== 'number' ? { f: { s: C.scoreOf(x, t), h: 0, sec } } : {};
+        const first = C.keepFirst(prev, { s: C.scoreOf(x, t), h: 0, sec });
         q[x.id] = { s: C.scoreOf(x, t), h: 0, at, via: 'timed', tries: (prev.tries || 0) + 1, lost, lc, ...first, ...pk, ...(sec ? { sec, tot: (prev.tot || 0) + sec } : {}) };
         (over[p.id] ||= {})[x.id] = q[x.id];
       }

@@ -58,9 +58,10 @@ test('tested topics are what was taught since the last midterm, and his own taps
 const stages = (plan) => plan.map((s) => `${s.left}:${s.stage}`).join(' ');
 const sched = (now, x = {}) => planSessions({ list: [mid()], now: noon(now), done: {}, ...x });
 test('nothing is planned until 12 days before', () => assert.deepEqual(sched('2027-01-29'), []));
-test('the 12 days: find the gaps, fix them three times, rehearse, a light evening', () => {
-  assert.equal(stages(sched('2027-01-30')), '12:find 8:fix 6:fix 4:fix 3:reh 1:eve');
-  assert.deepEqual(sched('2027-01-30').map((s) => s.min), [20, 30, 30, 30, 40, 25]);
+test('the 12 days: find the gaps, rehearse 5 or 6 days before, then fix what it found, and a light evening', () => {
+  assert.equal(stages(sched('2027-01-30')), '12:find 6:reh 4:fix 2:fix 1:eve');
+  assert.deepEqual(sched('2027-01-30').map((s) => s.min), [20, 40, 30, 30, 25]);
+  assert.equal(stages(sched('2027-02-06')), '5:reh 4:fix 2:fix 1:eve');
 });
 test('no seven days hold more than four sessions for one midterm, also after a missed one', () => {
   for (const now of ['2027-01-30', '2027-02-03', '2027-02-04', '2027-02-05']) {
@@ -69,12 +70,12 @@ test('no seven days hold more than four sessions for one midterm, also after a m
   }
 });
 test('a finished session is not planned again and keeps its number', () => {
-  const done = { 'ms-math101-2027-02-11-find': noon('2027-01-30'), 'ms-math101-2027-02-11-fix1': noon('2027-02-03') };
-  assert.deepEqual(sched('2027-02-04', { done }).map((s) => s.id.slice(22)), ['fix2', 'fix3', 'reh', 'eve']);
+  const done = { 'ms-math101-2027-02-11-find': noon('2027-01-30'), 'ms-math101-2027-02-11-reh': noon('2027-02-05'), 'ms-math101-2027-02-11-fix1': noon('2027-02-07') };
+  assert.deepEqual(sched('2027-02-08', { done }).map((s) => s.id.slice(22)), ['fix2', 'eve']);
 });
-test('a midterm entered late still gets what fits: a set first, a rehearsal, and nothing new the day before', () => {
-  assert.equal(stages(sched('2027-02-05')), '6:find 4:fix 3:reh 1:eve');
-  assert.equal(stages(sched('2027-02-08')), '3:reh 1:eve');
+test('a midterm entered late still gets what fits: the rehearsal first, then fixing, and nothing new the day before', () => {
+  assert.equal(stages(sched('2027-02-05')), '6:reh 4:fix 2:fix 1:eve');
+  assert.equal(stages(sched('2027-02-08')), '3:reh 2:fix 1:eve');
   assert.equal(stages(sched('2027-02-10')), '1:eve');
   assert.deepEqual(sched('2027-02-11'), []);
 });
@@ -84,10 +85,10 @@ test('a second midterm two days later always gets at least one fix session', () 
     for (const code of ['MATH 101', 'CHEM 105']) assert.ok(p.some((s) => s.code === code && s.stage === 'fix'), `${now} ${code}`);
   }
 });
-test('two midterms close together share the fix sessions, and the one with more weight and gaps gets more', () => {
+test('two midterms close together share the fix sessions, and the one with more weight and gaps never gets fewer', () => {
   const two = (a, b) => planSessions({ list: [mid(), mid('2027-02-12', { id: 'mt-chem105-2027-02-12', code: 'CHEM 105' })], now: noon('2027-01-31'), done: {}, score: { 'mt-math101-2027-02-11': a, 'mt-chem105-2027-02-12': b } });
   const p = two(9, 3), n = (code, stage) => p.filter((s) => s.code === code && s.stage === stage).length;
-  assert.ok(n('MATH 101', 'fix') > n('CHEM 105', 'fix')); assert.ok(p.filter((s) => s.stage === 'fix').length <= 4);
+  assert.ok(n('MATH 101', 'fix') >= n('CHEM 105', 'fix')); assert.ok(n('CHEM 105', 'fix') >= 1); assert.ok(p.filter((s) => s.stage === 'fix').length <= 4);
   for (const code of ['MATH 101', 'CHEM 105']) for (const s of ['find', 'reh', 'eve']) assert.equal(n(code, s), 1);
   const days = p.map((s) => s.days[0]); assert.equal(new Set(days).size, days.length);
 });
@@ -184,7 +185,7 @@ test('a session day is not mistaken for an exam day by Torque', () => {
 test('the summary names the next session and what is open', () => {
   const w = plan('2027-01-31', { midterms: { list: [mid()], done: { 'ms-math101-2027-02-11-find': noon('2027-01-30') } } });
   const s = summary({ m: mid(), days: w.days, done: { 'ms-math101-2027-02-11-find': 1 }, ctx: ctx('2027-01-31', { quiz: rec(qid(0), key(0), '2027-01-30', false, 'q', 'idea') }) });
-  assert.equal(s.left, 11); assert.deepEqual(s.stages.map((x) => x.state), ['done', 'now', 'todo', 'todo']); assert.equal(s.next.id, 'ms-math101-2027-02-11-fix1'); assert.equal(s.gaps, 1); assert.equal(s.of, 6);
+  assert.equal(s.left, 11); assert.deepEqual(s.stages.map((x) => x.state), ['done', 'now', 'todo', 'todo']); assert.equal(s.next.id, 'ms-math101-2027-02-11-reh'); assert.equal(s.gaps, 1); assert.equal(s.of, 6);
 });
 
 // ---------- in the sync ----------

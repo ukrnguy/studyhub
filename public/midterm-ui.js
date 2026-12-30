@@ -53,6 +53,7 @@ export function openMidterm(sid, h, { from = Date.now(), plan = null } = {}) {
   }
 
   // ---------- the clock ----------
+  const typedOf = (q) => (typeof run.picks[q.id] === 'string' ? run.picks[q.id] : '');
   const bar = () => `<div class="mbar"><b class="mclock" role="timer"></b><span class="mphase"></span><button class="mleave" data-m="leave">Leave</button></div>`;
   function beat() {
     if (!run || run.stop || !['work', 'check'].includes(screen)) return;
@@ -75,7 +76,7 @@ export function openMidterm(sid, h, { from = Date.now(), plan = null } = {}) {
     const q = pack.questions[at], mc = isMC(q), last = at === pack.questions.length - 1;
     html(`<div class="mtbox">${bar()}${strip()}<p class="mcheck" hidden>Checking time. Finish this one, then <button class="mlink" data-m="check">go over your answers</button></p>
       <p class="mtop">${mc ? 'Pick one' : `On paper, ${plural(q.marks, 'mark')}`}</p><h2 class="mq${mc ? '' : ' long'}"></h2>
-      ${mc ? `<div class="mopts">${q.choices.map((c, i) => `<button class="opt${run.picks[q.id] === i ? ' on' : ''}" data-m="pick" data-i="${i}" aria-pressed="${run.picks[q.id] === i}"></button>`).join('')}</div>` : `<button class="opt mdone${run.picks[q.id] ? ' on' : ''}" data-m="wrote" aria-pressed="${!!run.picks[q.id]}">Solved it on paper</button>`}
+      ${mc ? `<div class="mopts">${q.choices.map((c, i) => `<button class="opt${run.picks[q.id] === i ? ' on' : ''}" data-m="pick" data-i="${i}" aria-pressed="${run.picks[q.id] === i}"></button>`).join('')}</div>` : `<label class="typed">Your answer<input data-q="${esc(q.id)}" value="${esc(typedOf(q))}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200"></label>`}
       <div class="peek-actions"><button class="primary" data-m="${last ? 'check' : 'next'}">${last ? 'Check my answers' : 'Next'}</button>${at ? '<button class="glass" data-m="prev">Back</button>' : ''}</div></div>`);
     tex(root.querySelector('.mq'), q.q); if (mc) root.querySelectorAll('.mopts .opt').forEach((b, i) => tex(b, q.choices[i]));
     beat(); const on = root.querySelector('.mstrip .on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
@@ -84,7 +85,7 @@ export function openMidterm(sid, h, { from = Date.now(), plan = null } = {}) {
     screen = 'check'; if (!run.chk) { run.chk = { at: now(), picks: { ...run.picks } }; keep(); }
     const open = pack.questions.filter((q) => run.picks[q.id] == null).length;
     html(`<div class="mtbox">${bar()}<h2>Go over your answers</h2><ul class="mchecks">${CHECKS.map((t) => `<li>${t}</li>`).join('')}</ul>${open ? `<p class="mnote">${plural(open, 'question')} without an answer.</p>` : ''}
-      <ul class="mlist">${pack.questions.map((q, i) => `<li><button data-m="go" data-i="${i}"><i>${q.n}</i><span class="lq"></span><em>${run.picks[q.id] == null ? 'Empty' : isMC(q) ? 'abcd'[run.picks[q.id]].toUpperCase() : 'On paper'}</em></button></li>`).join('')}</ul>
+      <ul class="mlist">${pack.questions.map((q, i) => `<li><button data-m="go" data-i="${i}"><i>${q.n}</i><span class="lq"></span><em>${run.picks[q.id] == null ? 'Empty' : isMC(q) ? 'abcd'[run.picks[q.id]].toUpperCase() : esc(typedOf(q).slice(0, 24)) || 'On paper'}</em></button></li>`).join('')}</ul>
       <div class="peek-actions"><button class="primary" data-m="finish">Finish and mark</button></div></div>`);
     root.querySelectorAll('.lq').forEach((el, i) => tex(el, pack.questions[i].q)); beat();
   }
@@ -100,7 +101,7 @@ export function openMidterm(sid, h, { from = Date.now(), plan = null } = {}) {
     screen = 'mark'; at = i; const q = todo[i], mc = isMC(q), t = ticksOf(q), got = mc ? 0 : scoreOf(q, t), full = got >= q.marks, pic = photo[q.id] || {};
     html(`<div class="mtbox"><p class="mtop">Marking ${i + 1} of ${todo.length}${q.topic ? ` · ${esc(q.topic)}` : ''}</p><h2 class="mq${mc ? '' : ' long'}"></h2>
       ${mc ? `<div class="mopts">${q.choices.map((c, n) => (n === mcKey(q) || n === run.picks[q.id] ? `<div class="opt ${n === mcKey(q) ? 'right' : 'wrong'}" data-n="${n}"></div>` : '')).join('')}</div>${run.picks[q.id] == null ? '<p class="mnote">You left this one empty.</p>' : ''}<p class="msol"></p>`
-        : `<p class="mans"></p><p class="muted">Tick each step that is in your work.</p><ul class="mlines">${q.scheme.map((l, n) => `<li><button data-m="tick" data-i="${n}" aria-pressed="${!!t[n]}"><i></i><span></span></button>${(pic.why || [])[n] ? `<small>${esc(pic.why[n])}</small>` : ''}</li>`).join('')}</ul>
+        : `<p class="mnote">${typedOf(q) ? `You typed: ${esc(typedOf(q))}` : 'You typed no answer.'}</p><p class="mans"></p><p class="muted">Tick each step that is in your work.</p><ul class="mlines">${q.scheme.map((l, n) => `<li><button data-m="tick" data-i="${n}" aria-pressed="${!!t[n]}"><i></i><span></span></button>${(pic.why || [])[n] ? `<small>${esc(pic.why[n])}</small>` : ''}</li>`).join('')}</ul>
           <div class="acts"><button class="act" data-m="all">All of it</button><label class="act mphoto">${pic.busy ? 'Reading your photo' : 'Mark from a photo'}<input type="file" accept="image/*" multiple${pic.busy ? ' disabled' : ''}></label></div>${pic.note ? `<p class="mnote" role="status">${esc(pic.note)}</p>` : ''}`}
       ${mc || !full ? `<div class="whys"><p>${marks.why[q.id] ? `Next time: ${esc(WHY[marks.why[q.id]].next)}.` : 'What happened?'}</p>${Object.entries(WHY).map(([w, y]) => `<button data-m="why" data-w="${w}" aria-pressed="${marks.why[q.id] === w}">${esc(y.n)}</button>`).join('')}</div>` : ''}
       <div class="peek-actions"><button class="primary" data-m="marked">${i === todo.length - 1 ? 'See the result' : 'Next'}</button></div></div>`);
@@ -137,7 +138,7 @@ export function openMidterm(sid, h, { from = Date.now(), plan = null } = {}) {
     h.logTime({ s: run.from, m: Math.max(1, Math.round(ms / 60e3)), p: 0, c: info.code, t: `${info.code}: ${STAGES[info.stage].title}`, i: sid, f: 1 });
     result = { ...r, used }; run = null;
   }
-  const NEXT = { find: 'The next sessions start with the gaps you just found.', fix: 'The next session is built from what is still open.', reh: 'The evening before is only cards and problems you have already solved.' };
+  const NEXT = { find: 'The next sessions start with the gaps you just found.', reh: 'The next sessions fix what you just found.', fix: 'The next session is built from what is still open.' };
   function report() {
     screen = 'report'; const min = run.min, r = markRun(pack, set, run, marks, now()); save(r);
     const pct = r.score / Math.max(1, r.total), len = 2 * Math.PI * 52, why = Object.entries(r.why).map(([w, n]) => `${n} ${{ slip: n === 1 ? 'slip' : 'slips', forgot: 'forgotten', idea: 'not understood', method: 'wrong method' }[w]}`);
@@ -156,7 +157,6 @@ export function openMidterm(sid, h, { from = Date.now(), plan = null } = {}) {
     leave: () => { if (run) h.banner(run.stop ? 'Your marking is saved. Resume from the card on Today.' : 'The clock keeps running. Resume from the card on Today.'); close(); },
     go: (b) => { at = Number(b.dataset.i); work(); }, next: () => { at += 1; work(); }, prev: () => { at -= 1; work(); }, check, finish,
     pick: (b) => { const q = pack.questions[at], n = Number(b.dataset.i); run.picks = { ...run.picks, [q.id]: n }; keep(); root.querySelectorAll('.mopts .opt').forEach((o, i) => { o.classList.toggle('on', i === n); o.setAttribute('aria-pressed', String(i === n)); }); root.querySelector('.mstrip .on').classList.add('ans'); if (navigator.vibrate) navigator.vibrate(8); },
-    wrote: (b) => { const q = pack.questions[at], on = !run.picks[q.id]; run.picks = { ...run.picks }; if (on) run.picks[q.id] = 1; else delete run.picks[q.id]; keep(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); root.querySelector('.mstrip .on').classList.toggle('ans', on); },
     tick: (b) => { const q = toMark()[at], t = [...ticksOf(q)], n = Number(b.dataset.i); t[n] = !t[n]; marks.ticks[q.id] = t; if (t.every(Boolean)) delete marks.why[q.id]; keep(); remark(); },
     all: () => { const q = toMark()[at]; marks.ticks[q.id] = q.scheme.map(() => true); delete marks.why[q.id]; keep(); remark(); },
     why: (b) => { marks.why[toMark()[at].id] = b.dataset.w; keep(); remark(); }, marked: () => mark(at + 1),
@@ -167,6 +167,13 @@ export function openMidterm(sid, h, { from = Date.now(), plan = null } = {}) {
     if (b.dataset.m && ACT[b.dataset.m]) return ACT[b.dataset.m](b);
     if (b.dataset.mt === 'tag') { openK = openK === b.dataset.k ? '' : b.dataset.k; return reold(); }
     if (b.dataset.mt === 'why') { if (tags[b.dataset.k] === b.dataset.w) delete tags[b.dataset.k]; else tags[b.dataset.k] = b.dataset.w; openK = ''; keep(); return reold(); }
+  });
+  // A typed answer to a paper problem, kept as he writes.
+  let saving = 0;
+  root.addEventListener('input', (e) => {
+    const q = e.target.dataset.q, text = e.target.value.trim(); if (!q || !run) return; e.stopPropagation();
+    run.picks = { ...run.picks }; if (text) run.picks[q] = text; else delete run.picks[q];
+    root.querySelector('.mstrip .on').classList.toggle('ans', !!text); clearTimeout(saving); saving = setTimeout(() => { if (run) keep(); }, 900);
   });
   root.addEventListener('change', (e) => { if (e.target.type === 'file') fromPhoto(e.target.files); });
   tick = setInterval(beat, 250); document.addEventListener('visibilitychange', beat);

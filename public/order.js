@@ -13,10 +13,13 @@ export const inOrder = (controls) => ((controls || {}).dayMode || 'order') !== '
 
 // Lower goes first. A reason he can check, never the hour: what has to be finished soonest, then what he added himself,
 // today's lectures (their checks run out), later deadlines, and last the reviews that can move a day.
-function rank(i, day) {
+// Cold Start waits for anything due within two days (hurry), then goes before the rest.
+function rank(i, day, cold) {
   const id = String(i.id || ''), left = i.need ? gap(day, i.need) : null;
   if (left !== null && left <= 1) return Math.max(0, left);
   if (/^nb-/.test(id)) return 2;
+  if (/^cs-/.test(id)) return 2.5;
+  if (cold && left === 2) return 2.4;
   if (/^(cu|lr|lc)-/.test(id)) return 3;
   if (left !== null) return 4;
   if (i.kind === 'block' && !/^dr-/.test(id)) return 5;
@@ -33,6 +36,7 @@ export function whyOf(i, today) {
   if (i.need) { const d = dayWord(i.need, today); return `${/^lp-/.test(id) ? 'lab' : /^ms-/.test(id) ? 'midterm' : 'due'} ${d}`.replace('due overdue', 'overdue'); }
   if (/^nb-/.test(id)) return 'you added it';
   if (/^cu-/.test(id)) return 'missed lecture';
+  if (/^cs-/.test(id)) return 'notes closed';
   if (/^(lr|lc)-/.test(id)) return / · from /.test(i.sub || '') ? 'earlier lecture' : 'from the lecture';
   return /^Logged error/.test(i.sub || '') ? 'logged error' : /^dr-/.test(id) || i.kind === 'review' ? 'review' : '';
 }
@@ -42,7 +46,8 @@ export function whyOf(i, today) {
 export function orderDay(day, { now, isDone = () => false, log = [], since = Infinity }) {
   const today = keyOf(now), here = day.key === today, spent = {};
   if (here) for (const e of log) if (e && e.i && e.m > 0 && e.s + e.m * 60e3 > since) spent[baseId(e.i)] = (spent[baseId(e.i)] || 0) + e.m;
-  const list = (day.items || []).filter((i) => isWork(i) && !isDone(i)).map((i, n) => ({ i, n, r: rank(i, day.key), wait: here && i.from > now ? i.from : 0 }));
+  const work = (day.items || []).filter((i) => isWork(i) && !isDone(i)), cold = work.some((i) => /^cs-/.test(String(i.id || '')));
+  const list = work.map((i, n) => ({ i, n, r: rank(i, day.key, cold), wait: here && i.from > now ? i.from : 0 }));
   list.sort((a, b) => (a.wait > 0) - (b.wait > 0) || a.wait - b.wait || a.r - b.r || String(a.i.need || '').localeCompare(String(b.i.need || '')) || (a.i.from || 0) - (b.i.from || 0) || (a.i.at || 0) - (b.i.at || 0) || a.n - b.n);
   return list.map(({ i, wait }) => {
     const b = baseId(i.id), full = minsOf(i), off = Math.min(spent[b] || 0, full);

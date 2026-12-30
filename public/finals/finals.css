@@ -350,3 +350,4 @@ body.fm { overflow: hidden; }
 #fm .fm-diag b { font: 700 13px var(--cond); text-align: right; } #fm .fm-diag em { font-style: normal; font-size: 10.5px; text-align: right; }
 #fm .fm-diag .d-weak i u { background: var(--rd); } #fm .fm-diag .d-weak em { color: var(--rd); }
 #fm .fm-diag .d-patch i u { background: var(--am); } #fm .fm-diag .d-patch em { color: var(--am); } #fm .fm-diag .d-ok em { color: var(--gr); }
+#fm .fm-mine { display: block; width: 100%; min-height: 64px; padding: 10px 12px; border: 1px solid var(--am); background: transparent; color: inherit; font: inherit; font-size: 16px; resize: vertical; }

@@ -1,0 +1,488 @@
+{
+ "about": "Older CHEM problems for Cold Start (public/cold.js). src points at a Finals Mode question; alt is the same problem with new numbers, used once if he misses it. Written and checked for StudyHub, Dec 30, 2026.",
+ "for": "CHEM 105",
+ "problems": [
+  {
+   "src": "chem103-drill3/p6q3",
+   "group": "gases",
+   "num": [],
+   "alt": {
+    "q": "A solvent vapour contains 62.04% C, 10.41% H and 27.55% O by mass. If 1.50 L of the vapour at 77 °C and 0.380 atm weighs 1.15 g, what is the molecular formula?",
+    "answer": "$\\mathrm{C_{3}H_{6}O}$",
+    "num": [],
+    "scheme": [
+     {
+      "m": 1,
+      "t": "Moles in 100 g: C 5.166, H 10.33, O 1.722; divide by 1.722: C 3.00, H 6.00, O 1.00, so the empirical formula is $\\mathrm{C_{3}H_{6}O}$ (58.1 g/mol)."
+     },
+     {
+      "m": 1,
+      "t": "$n=\\dfrac{(0.380)(1.50)}{(0.08206)(350.15)}=0.01984$ mol, $M=\\dfrac{1.15}{0.01984}=58.0$ g/mol."
+     },
+     {
+      "m": 2,
+      "t": "$M\\approx$ empirical mass, so the molecular formula is $\\mathrm{C_{3}H_{6}O}$."
+     }
+    ]
+   }
+  },
+  {
+   "src": "chem103-drill3/p6q4",
+   "group": "gases",
+   "num": [
+    1.184,
+    1.799,
+    453
+   ],
+   "alt": {
+    "q": "(a) Density of air ($M=28.96$ g/mol) at 20 °C and 0.950 atm in g/L. (b) Show that an argon-filled balloon at 20 °C and 0.950 atm will not rise. (c) Minimum temperature to which the argon must be heated for the balloon to rise (ignore the mass of the balloon).",
+    "answer": "(a) 1.144 g/L; (b) 1.578 g/L > 1.144; (c) 404 K (131 °C)",
+    "num": [
+     1.144,
+     1.578,
+     404
+    ],
+    "scheme": [
+     {
+      "m": 1,
+      "t": "(a) $\\rho_{air}=\\dfrac{(0.950)(28.96)}{(0.08206)(293.15)}=1.144$ g/L."
+     },
+     {
+      "m": 1,
+      "t": "(b) $\\rho_{Ar}=\\dfrac{(0.950)(39.95)}{(0.08206)(293.15)}=1.578$ g/L $>1.144$, so it is heavier than the air it displaces and does not rise."
+     },
+     {
+      "m": 3,
+      "t": "(c) At the same pressure the density falls as $1/T$: $T>293.15\\times\\dfrac{39.95}{28.96}=404$ K ($131$ °C)."
+     }
+    ]
+   }
+  },
+  {
+   "src": "chem103-drill3/p6q5",
+   "group": "gases",
+   "num": [
+    31.5,
+    0.639,
+    0.319,
+    0.042
+   ],
+   "alt": {
+    "q": "Electrolysis of 1.10 g water makes a mixture of H$_2$ and O$_2$ collected over water at 25 °C, barometric pressure 755 mmHg, wet volume 2.33 L. (a) What must the vapour pressure of water at 25 °C be? (b) What are the mole fractions of the components in the wet gas?",
+    "answer": "(a) 24.1 mmHg; (b) H$_2$ 0.645, O$_2$ 0.323, H$_2$O 0.032",
+    "num": [
+     24.1,
+     0.645,
+     0.323,
+     0.032
+    ],
+    "scheme": [
+     {
+      "m": 1,
+      "t": "$n(\\text{H}_2\\text{O})=1.10/18.015=0.06106$ mol, giving $n(\\text{H}_2)=0.06106$ and $n(\\text{O}_2)=0.03053$ mol: $n_{dry}=0.09159$ mol."
+     },
+     {
+      "m": 1,
+      "t": "Wet gas: $n_{tot}=\\dfrac{(755/760)(2.33)}{(0.08206)(298.15)}=0.09461$ mol, so water vapour is $0.09461-0.09159=0.00302$ mol."
+     },
+     {
+      "m": 1,
+      "t": "(a) $p_{H_2O}=\\dfrac{0.00302}{0.09461}(755)=24.1$ mmHg."
+     },
+     {
+      "m": 2,
+      "t": "(b) $x(\\text{H}_2)=0.645$, $x(\\text{O}_2)=0.323$, $x(\\text{H}_2\\text{O})=0.032$."
+     }
+    ]
+   }
+  },
+  {
+   "src": "chem103-drill3/p6q1",
+   "group": "gases",
+   "num": [
+    6200000,
+    0.286,
+    0.143,
+    0.571
+   ],
+   "alt": {
+    "q": "Half a tonne of ammonium nitrate (500 kg) decomposes explosively to nitrogen, oxygen and water vapour. Calculate the total volume (L) of gases formed at 250 °C and 2.00 atm, and the partial pressure of each gas.",
+    "answer": "$V=4.69\\times10^5$ L; $p(\\text{N}_2)=0.571$, $p(\\text{O}_2)=0.286$, $p(\\text{H}_2\\text{O})=1.14$ atm",
+    "num": [
+     469000,
+     0.571,
+     0.286,
+     1.14
+    ],
+    "scheme": [
+     {
+      "m": 1,
+      "t": "$\\mathrm{2\\,NH_{4}NO_{3} \\to 2\\,N_{2} + O_{2} + 4\\,H_{2}O}$. $n(\\text{NH}_4\\text{NO}_3)=\\dfrac{5.00\\times10^5}{80.04}=6.247\\times10^3$ mol."
+     },
+     {
+      "m": 1,
+      "t": "$n_{gas}=6.247\\times10^3\\times\\dfrac72=2.186\\times10^4$ mol."
+     },
+     {
+      "m": 1,
+      "t": "$T=523.15$ K; $V=\\dfrac{nRT}{p}=\\dfrac{(2.186\\times10^4)(0.08206)(523.15)}{2.00}=4.69\\times10^5$ L."
+     },
+     {
+      "m": 3,
+      "t": "Partial pressures ($p_{total}=2.00$ atm): N$_2$ $=\\tfrac27(2.00)=0.571$ atm, O$_2$ $=\\tfrac17(2.00)=0.286$ atm, H$_2$O $=\\tfrac47(2.00)=1.14$ atm."
+     }
+    ]
+   }
+  },
+  {
+   "src": "chem103-drill3/p6q6",
+   "group": "gases",
+   "num": [],
+   "alt": {
+    "q": "Nitrogen, krypton and helium at 300 K. (a) Without calculation rank by (i) increasing average kinetic energy, (ii) increasing $u_{rms}$, then confirm numerically. (b) Sketch the speed distribution curves. (c) What happens to the average kinetic energy if the temperature in kelvin doubles? (d) When can samples of N$_2$ and Kr have the same average speed?",
+    "answer": "KE equal; $u_{rms}$ Kr < N$_2$ < He (299, 517, 1370 m/s); KE doubles; N$_2$ at about a third of the temperature of Kr",
+    "num": [],
+    "scheme": [
+     {
+      "m": 1,
+      "t": "(a)(i) All three have the same average KE (same $T$). (ii) $u_{rms}$: Kr < N$_2$ < He. Numbers from $\\sqrt{3RT/M}$: Kr 299 m/s, N$_2$ 517 m/s, He $1.37\\times10^3$ m/s."
+     },
+     {
+      "m": 1,
+      "t": "(b) Three curves with the same area: Kr narrow and tall at the lowest speed, N$_2$ in the middle, He broad and low at the highest speed."
+     },
+     {
+      "m": 1,
+      "t": "(c) The average KE is proportional to $T$ in kelvin, so it doubles."
+     },
+     {
+      "m": 3,
+      "t": "(d) The same average speed needs the same $T/M$: $T_{N_2}/T_{Kr}=28.02/83.80=0.334$, about a third of the temperature of the krypton."
+     }
+    ]
+   }
+  },
+  {
+   "src": "chem103-drill3/p5q5",
+   "group": "acids",
+   "num": [],
+   "alt": {
+    "q": "Is the aqueous solution strongly acidic, weakly acidic, neutral, weakly basic or strongly basic? (a) KOH, (b) HI, (c) HF, (d) CH$_3$NH$_2$, (e) NH$_4$Cl, (f) NaF, (g) NaClO$_4$, (h) CH$_3$COOK.",
+    "answer": "(a) strongly basic; (b) strongly acidic; (c) weakly acidic; (d) weakly basic; (e) weakly acidic; (f) weakly basic; (g) neutral; (h) weakly basic",
+    "num": [],
+    "scheme": [
+     {
+      "m": 1,
+      "t": "(a) Strongly basic (strong base). (b) Strongly acidic (strong acid). (c) Weakly acidic: HF is the weak one of the hydrogen halides. (d) Weakly basic (an amine)."
+     },
+     {
+      "m": 2,
+      "t": "(e) $\\mathrm{NH_{4}^{+} + H_{2}O \\rightleftharpoons NH_{3} + H_{3}O^{+}}$, Cl$^-$ neutral: weakly acidic. (f) $\\mathrm{F^{-} + H_{2}O \\rightleftharpoons HF + OH^{-}}$: weakly basic."
+     },
+     {
+      "m": 2,
+      "t": "(g) Both ions neutral (ClO$_4^-$ is the conjugate base of a strong acid). (h) Acetate is the conjugate base of a weak acid: weakly basic."
+     }
+    ]
+   }
+  },
+  {
+   "src": "chem103-drill3/p5q7",
+   "group": "acids",
+   "easy": true,
+   "num": [],
+   "alt": {
+    "q": "Rank in the order specified and say why: (a) increasing acid strength: HClO$_4$, HClO, HClO$_3$, HClO$_2$; (b) increasing basicity: F$^-$, NH$_2^-$, OH$^-$.",
+    "answer": "(a) HClO < HClO$_2$ < HClO$_3$ < HClO$_4$; (b) F$^-$ < OH$^-$ < NH$_2^-$",
+    "num": [],
+    "scheme": [
+     {
+      "m": 1,
+      "t": "(a) More O atoms on Cl spread the negative charge of the conjugate base and stabilise it: $\\mathrm{HClO}$ < $\\mathrm{HClO_{2}}$ < $\\mathrm{HClO_{3}}$ < $\\mathrm{HClO_{4}}$."
+     },
+     {
+      "m": 2,
+      "t": "(b) The stronger the acid, the weaker its conjugate base. Acidity is $\\mathrm{NH_{3}}$ < $\\mathrm{H_{2}O}$ < $\\mathrm{HF}$, so basicity is $\\mathrm{F^{-}}$ < $\\mathrm{OH^{-}}$ < $\\mathrm{NH_{2}^{-}}$."
+     }
+    ]
+   }
+  },
+  {
+   "src": "chem103-drill3/p5q6",
+   "group": "acids",
+   "easy": true,
+   "num": [],
+   "alt": {
+    "q": "Which are amphiprotic in aqueous solution: CO$_3^{2-}$, HSO$_3^-$, H$_3$O$^+$, H$_2$PO$_4^-$, Cl$^-$? For these, write equations acting as an acid and as a base.",
+    "answer": "HSO$_3^-$, H$_2$PO$_4^-$",
+    "num": [],
+    "scheme": [
+     {
+      "m": 1,
+      "t": "Amphiprotic: $\\mathrm{HSO_{3}^{-}}$ and $\\mathrm{H_{2}PO_{4}^{-}}$. Not: $\\mathrm{CO_{3}^{2-}}$ (base only), $\\mathrm{H_{3}O^{+}}$ (acid only), $\\mathrm{Cl^{-}}$ (neither in water)."
+     },
+     {
+      "m": 1,
+      "t": "$\\mathrm{HSO_{3}^{-} + H_{2}O \\rightleftharpoons SO_{3}^{2-} + H_{3}O^{+}}$ (acid), $\\mathrm{HSO_{3}^{-} + H_{2}O \\rightleftharpoons H_{2}SO_{3} + OH^{-}}$ (base)."
+     },
+     {
+      "m": 1,
+      "t": "$\\mathrm{H_{2}PO_{4}^{-} + H_{2}O \\rightleftharpoons HPO_{4}^{2-} + H_{3}O^{+}}$ (acid), $\\mathrm{H_{2}PO_{4}^{-} + H_{2}O \\rightleftharpoons H_{3}PO_{4} + OH^{-}}$ (base)."
+     }
+    ]
+   }
+  },
+  {
+   "src": "chem103-drill3/p5q4",
+   "group": "acids",
+   "num": [],
+   "alt": {
+    "q": "Classify as Arrhenius, Brønsted-Lowry or Lewis; identify acid and base: (a) BF$_3$ + NH$_3$ $\\to$ F$_3$B–NH$_3$; (b) HNO$_3$ + H$_2$O $\\to$ H$_3$O$^+$ + NO$_3^-$; (c) 2 Na + 2 H$_2$O $\\to$ 2 NaOH + H$_2$; (d) Cu$^{2+}$ + 4 NH$_3$ $\\to$ [Cu(NH$_3$)$_4$]$^{2+}$.",
+    "answer": "(a) Lewis; (b) Arrhenius, BL and Lewis; (c) none (redox); (d) Lewis",
+    "num": [],
+    "scheme": [
+     {
+      "m": 1,
+      "t": "(a) Lewis only: BF$_3$ (electron-deficient B) accepts the lone pair of NH$_3$."
+     },
+     {
+      "m": 1,
+      "t": "(b) Brønsted-Lowry: HNO$_3$ gives a proton (acid) to H$_2$O (base). It also fits Arrhenius (H$^+$ in water) and Lewis."
+     },
+     {
+      "m": 1,
+      "t": "(c) None: a redox reaction, Na is oxidised and H is reduced."
+     },
+     {
+      "m": 1,
+      "t": "(d) Lewis only: Cu$^{2+}$ accepts lone pairs (acid) from NH$_3$ (base)."
+     }
+    ]
+   }
+  },
+  {
+   "src": "chem103-drill2/p3q3",
+   "group": "bonding",
+   "num": [
+    -1267,
+    -912
+   ],
+   "given": "Bond energies (kJ/mol): C–H 413, C–C 347, C–O 358, O–H 467, O=O 498, C=O 745, C=O in CO$_2$ 799.",
+   "alt": {
+    "q": "Compare methanol (CH$_3$OH) and formic acid (HCOOH) as fuels. (a) Which would give the greater enthalpy of combustion per mole, by inspection of their structures? (b) Confirm by calculating the enthalpy of combustion of each using the bond energies.",
+    "answer": "Methanol: $-655$ kJ/mol; formic acid: $-300$ kJ/mol; methanol is the better fuel",
+    "num": [
+     -655,
+     -300
+    ],
+    "scheme": [
+     {
+      "m": 1,
+      "t": "(a) Methanol is more reduced (more C–H, no C=O); formic acid is already partly oxidized, so it releases less energy."
+     },
+     {
+      "m": 1,
+      "t": "(b) Methanol: $\\mathrm{CH_{3}OH + \\tfrac32\\,O_{2} \\to CO_{2} + 2\\,H_{2}O}$. Broken: 3 C–H (1239) + C–O (358) + O–H (467) + 1.5 O=O (747) = 2811 kJ. Formed: 2 C=O (1598) + 4 O–H (1868) = 3466 kJ. $\\Delta H=-655$ kJ/mol."
+     },
+     {
+      "m": 3,
+      "t": "Formic acid: $\\mathrm{HCOOH + \\tfrac12\\,O_{2} \\to CO_{2} + H_{2}O}$. Broken: C–H (413) + C=O (745) + C–O (358) + O–H (467) + 0.5 O=O (249) = 2232 kJ. Formed: 2 C=O (1598) + 2 O–H (934) = 2532 kJ. $\\Delta H=-300$ kJ/mol."
+     }
+    ]
+   }
+  },
+  {
+   "src": "chem103-drill2/p3q4",
+   "group": "bonding",
+   "num": [
+    301
+   ],
+   "alt": {
+    "q": "For H$_2$(g) + Cl$_2$(g) $\\to$ 2 HCl(g), $\\Delta H=-184$ kJ. The bond energies are H–H 436 and Cl–Cl 243 kJ/mol. Estimate the H–Cl bond energy. Compare it with the average of H–H and Cl–Cl, and explain the difference.",
+    "answer": "$\\approx432$ kJ/mol, above the average of 340, because the H–Cl bond is polar",
+    "num": [
+     432
+    ],
+    "scheme": [
+     {
+      "m": 1,
+      "t": "$-184=(436+243)-2\\,BE_{\\text{H–Cl}}$, so $2\\,BE=679+184=863$ kJ."
+     },
+     {
+      "m": 1,
+      "t": "$BE\\approx432$ kJ/mol."
+     },
+     {
+      "m": 2,
+      "t": "The average is $(436+243)/2=340$ kJ/mol. H–Cl is stronger because Cl is more electronegative than H: the partial charges add an ionic attraction to the shared pair."
+     }
+    ]
+   }
+  },
+  {
+   "src": "chem103-drill1/p1q2",
+   "group": "atoms",
+   "easy": true,
+   "num": [
+    57.2,
+    42.8
+   ],
+   "given": "Atomic number of Sb: 51. Atomic mass of Sb: 121.76 u.",
+   "alt": {
+    "q": "Gallium occurs as two isotopes, one with mass 68.926 u and the other 70.925 u. (a) Write the ${}^A_ZX$ notation for each isotope with the numbers of neutrons, protons and electrons. (b) Use the atomic mass of Ga to calculate the natural abundance of each.",
+    "given": "Atomic number of Ga: 31. Atomic mass of Ga: 69.723 u.",
+    "answer": "${}^{69}$Ga 60.1%, ${}^{71}$Ga 39.9%",
+    "num": [
+     60.1,
+     39.9
+    ],
+    "scheme": [
+     {
+      "m": 1,
+      "t": "(a) ${}^{69}_{31}$Ga: 38 n, 31 p, 31 e$^-$. ${}^{71}_{31}$Ga: 40 n, 31 p, 31 e$^-$."
+     },
+     {
+      "m": 1,
+      "t": "(b) $69.723=68.926\\,x+70.925\\,(1-x)$."
+     },
+     {
+      "m": 1,
+      "t": "$x=\\dfrac{70.925-69.723}{1.999}=0.601$."
+     },
+     {
+      "m": 1,
+      "t": "${}^{69}$Ga is 60.1% and ${}^{71}$Ga is 39.9%."
+     }
+    ]
+   }
+  },
+  {
+   "src": "chem103-drill1/p1q4",
+   "group": "atoms",
+   "num": [
+    450,
+    667000000000000
+   ],
+   "alt": {
+    "q": "Potassium has a work function $\\phi=222$ kJ/mol. What ranges of wavelength and frequency of light can cause it to emit electrons? Does green light at 500 nm work? Does red light at 650 nm?",
+    "answer": "$\\lambda\\le539$ nm, $\\nu\\ge5.56\\times10^{14}$ s$^{-1}$; green works, red does not",
+    "num": [
+     539,
+     556000000000000
+    ],
+    "scheme": [
+     {
+      "m": 1,
+      "t": "$\\phi=\\dfrac{222\\times10^3}{6.022\\times10^{23}}=3.686\\times10^{-19}$ J per electron."
+     },
+     {
+      "m": 1,
+      "t": "$\\nu_{min}=\\dfrac{3.686\\times10^{-19}}{6.626\\times10^{-34}}=5.56\\times10^{14}$ s$^{-1}$."
+     },
+     {
+      "m": 1,
+      "t": "$\\lambda_{max}=\\dfrac{hc}{\\phi}=\\dfrac{(6.626\\times10^{-34})(2.998\\times10^{8})}{3.686\\times10^{-19}}=5.39\\times10^{-7}$ m $=539$ nm."
+     },
+     {
+      "m": 2,
+      "t": "Green, 500 nm: $3.97\\times10^{-19}$ J per photon, above $\\phi$, so it works. Red, 650 nm: $3.06\\times10^{-19}$ J, below $\\phi$, so it does not, however bright it is."
+     }
+    ]
+   }
+  },
+  {
+   "src": "chem103-drill1/p1q5",
+   "group": "atoms",
+   "num": [
+    121.6,
+    91.18,
+    5
+   ],
+   "alt": {
+    "q": "For the Balmer series $\\nu=3.2881\\times10^{15}\\ \\text{s}^{-1}\\left(\\dfrac1{2^2}-\\dfrac1{n^2}\\right)$, $n=3,4,\\dots$ (a) Calculate the maximum and minimum wavelength lines in nm. (b) What $n$ corresponds to a line at 434.2 nm? (c) Is there a line at 450 nm? Explain.",
+    "answer": "(a) 656.5 nm and 364.7 nm; (b) $n=5$; (c) no, $n=4.6$ is not an integer",
+    "num": [
+     656.5,
+     364.7,
+     5
+    ],
+    "scheme": [
+     {
+      "m": 1,
+      "t": "(a) $n=3$: $\\nu=3.2881\\times10^{15}(5/36)=4.567\\times10^{14}$, $\\lambda=\\dfrac{2.998\\times10^8}{4.567\\times10^{14}}=656.5$ nm (maximum)."
+     },
+     {
+      "m": 1,
+      "t": "$n\\to\\infty$: $\\nu=3.2881\\times10^{15}/4=8.220\\times10^{14}$, $\\lambda=364.7$ nm (minimum, the series limit)."
+     },
+     {
+      "m": 1,
+      "t": "(b) $\\nu=c/434.2\\text{ nm}=6.905\\times10^{14}$, so $\\tfrac14-1/n^2=0.2100$, $n^2=25.0$, $n=5$."
+     },
+     {
+      "m": 2,
+      "t": "(c) 450 nm: $\\tfrac14-1/n^2=0.2026$, $n=4.59$, not an integer, so there is no line at 450 nm."
+     }
+    ]
+   }
+  },
+  {
+   "src": "chem103-drill1/p1q6",
+   "group": "atoms",
+   "easy": true,
+   "num": [
+    3
+   ],
+   "alt": {
+    "q": "Excited hydrogen atoms emit 486.3 nm radiation in a transition from an upper level $n$ to $n=2$. What is $n$? What is the colour?",
+    "answer": "$n=4$ (the $4\\to2$ line), blue-green",
+    "num": [
+     4
+    ],
+    "scheme": [
+     {
+      "m": 1,
+      "t": "$\\Delta E=\\dfrac{hc}{\\lambda}=4.085\\times10^{-19}$ J."
+     },
+     {
+      "m": 1,
+      "t": "$\\dfrac14-\\dfrac1{n^2}=\\dfrac{4.085\\times10^{-19}}{2.179\\times10^{-18}}=0.1875$, so $\\dfrac1{n^2}=0.0625$ and $n=4$."
+     },
+     {
+      "m": 1,
+      "t": "486 nm is blue-green."
+     }
+    ]
+   }
+  },
+  {
+   "src": "chem103-drill1/p2q6",
+   "group": "atoms",
+   "easy": true,
+   "num": [
+    11800
+   ],
+   "alt": {
+    "q": "Explain why the fourth ionization energy of Be(g) can be calculated exactly but IE$_1$ cannot. Calculate IE$_4$ for Be in kJ/mol.",
+    "answer": "$\\text{IE}_4=2.10\\times10^{4}$ kJ/mol",
+    "num": [
+     21000
+    ],
+    "scheme": [
+     {
+      "m": 1,
+      "t": "IE$_1$ involves electron-electron repulsion, which cannot be calculated exactly. IE$_4$ removes the last electron from the one-electron ion $\\mathrm{Be^{3+}}$, which is hydrogen-like."
+     },
+     {
+      "m": 1,
+      "t": "IE$_4=R_H\\dfrac{Z^2}{1^2}=(2.179\\times10^{-18})(16)=3.486\\times10^{-17}$ J per ion."
+     },
+     {
+      "m": 2,
+      "t": "Per mole: $3.486\\times10^{-17}\\times6.022\\times10^{23}=2.10\\times10^{7}$ J/mol $=2.10\\times10^4$ kJ/mol."
+     }
+    ]
+   }
+  }
+ ]
+}
